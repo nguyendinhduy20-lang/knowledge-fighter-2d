@@ -86,6 +86,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   pausedRef.current = paused;
+  const [offlineLoadError, setOfflineLoadError] = useState<string | null>(null);
+  const [offlineRetry, setOfflineRetry] = useState(0);
 
   // Private quiz state (ONLY my own question is ever rendered)
   const [question, setQuestion] = useState<PublicQuestion | null>(null);
@@ -416,16 +418,31 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
 
   const handleOfflineAnswerRef = useRef(handleOfflineAnswer);
   handleOfflineAnswerRef.current = handleOfflineAnswer;
+  const drawOfflineQuestionRef = useRef(drawOfflineQuestion);
+  drawOfflineQuestionRef.current = drawOfflineQuestion;
+  const emitFinishSummaryRef = useRef(emitFinishSummary);
+  emitFinishSummaryRef.current = emitFinishSummary;
+  const runCountdownSequenceRef = useRef(runCountdownSequence);
+  runCountdownSequenceRef.current = runCountdownSequence;
 
   useEffect(() => {
     if (mode !== 'offline') return;
     let alive = true;
+    setOfflineLoadError(null);
     matchStartRef.current = Date.now();
-    assetLoader.loadQuestions(field).then((qs) => {
-      if (!alive) return;
-      quizRef.current = new QuizEngine(qs, Date.now());
-      runCountdownSequence(1, drawOfflineQuestion);
-    });
+    assetLoader
+      .loadQuestions(field)
+      .then((qs) => {
+        if (!alive) return;
+        quizRef.current = new QuizEngine(qs, Date.now());
+        runCountdownSequenceRef.current(1, () => drawOfflineQuestionRef.current());
+      })
+      .catch((err) => {
+        if (!alive) return;
+        console.error('Offline question load error:', err);
+        setCountdownLabel(null);
+        setOfflineLoadError('Không thể tải bộ câu hỏi của lĩnh vực này. Hãy bấm Thử lại để vào trận.');
+      });
 
     const secTimer = window.setInterval(() => {
       if (pausedRef.current || finishedRef.current || !activeFullQRef.current) return;
@@ -436,7 +453,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           setP1(out.p1);
           setP2(out.p2);
           if (out.matchWinner) {
-            schedule(() => emitFinishSummary(out.matchWinner!, out.p1, out.p2), 900);
+            schedule(() => emitFinishSummaryRef.current(out.matchWinner!, out.p1, out.p2), 900);
           } else {
             const nextR = roundRef.current + 1;
             roundRef.current = nextR;
@@ -445,7 +462,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
             const rP2 = resetForNextRound(out.p2);
             setP1(rP1);
             setP2(rP2);
-            runCountdownSequence(nextR, drawOfflineQuestion);
+            runCountdownSequenceRef.current(nextR, () => drawOfflineQuestionRef.current());
           }
           return COMBAT_CONFIG.ROUND_TIME_SEC;
         }
@@ -457,7 +474,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       alive = false;
       clearInterval(secTimer);
     };
-  }, [mode, field, drawOfflineQuestion, emitFinishSummary, runCountdownSequence, schedule]);
+  }, [mode, field, offlineRetry, schedule]);
 
   // =================== ONLINE MODE PRIVATE QUIZ STREAM ===================
   useEffect(() => {
@@ -629,6 +646,39 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         countdownLabel={countdownLabel}
         speedLinesKey={speedLinesKey}
       />
+
+      {/* Offline Load Error Recovery Modal */}
+      {offlineLoadError && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/85 p-4">
+          <div className="comic-panel-lg rounded-2xl p-6 max-w-sm w-full text-center space-y-4 bg-[#151B2E]">
+            <h3 className="font-comic-title text-lg text-[#FF3B30] comic-stroke-sm uppercase">
+              LỖI TẢI BỘ CÂU HỎI
+            </h3>
+            <p className="text-xs font-semibold text-slate-200">{offlineLoadError}</p>
+            <div className="flex flex-col gap-2.5">
+              <button
+                onClick={() => {
+                  setCountdownLabel('HIỆP 1');
+                  setOfflineLoadError(null);
+                  setOfflineRetry((r) => r + 1);
+                }}
+                className="comic-skew-btn w-full py-2.5 bg-[#FFE600] text-[#0B0E18] font-black text-sm uppercase cursor-pointer"
+              >
+                <span>THỬ TẢI LẠI</span>
+              </button>
+              <button
+                onClick={() => {
+                  soundEngine.stopBGM();
+                  onForfeit();
+                }}
+                className="comic-skew-btn w-full py-2.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-sm uppercase cursor-pointer"
+              >
+                <span>VỀ SẢNH CHÍNH</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Pause / Forfeit Neo-Comic Modal */}
       {paused && (

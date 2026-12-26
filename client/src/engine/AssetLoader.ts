@@ -1,10 +1,10 @@
 import type { FieldId } from '@shared/fields';
 import type { ArenaDef, Catalog, CharacterDef, Question } from '@shared/types';
-import { isNativeAndroid } from '../services/nativeAndroid';
+import { DEFAULT_PRODUCTION_SERVER_URL, isNativeAndroid } from '../services/nativeAndroid';
 
-async function fetchJsonGzip<T>(gzUrl: string): Promise<T> {
-  const res = await fetch(gzUrl);
-  if (!res.ok) throw new Error(`HTTP ${res.status} loading ${gzUrl}`);
+async function fetchJsonAuto<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
   const buf = await res.arrayBuffer();
   const bytes = new Uint8Array(buf);
   const isGzipped = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
@@ -32,6 +32,10 @@ class AssetLoaderImpl {
         .then((cat) => {
           this.catalogCache = cat;
           return cat;
+        })
+        .catch((err) => {
+          this.catalogPromise = null;
+          throw err;
         });
     }
     return this.catalogPromise;
@@ -45,14 +49,34 @@ class AssetLoaderImpl {
     let p = this.questionCache.get(field);
     if (!p) {
       p = (async () => {
-        // Inside native Android APK (Capacitor), dist/client/data/questions only packs lossless .json.gz (6 MB vs 45 MB)
+        // Android aapt2 automatically strips `.gz` and decompresses `.json.gz` -> `.json` inside APK assets,
+        // while Express serves `.json` with pre-compressed gzip on Web/Cloud Run.
+        // Try plain `.json` first, then `.json.gz`, then remote production server fallback on Android!
+        const candidates = [
+          `/data/questions/${field}.json?v=4`,
+          `/data/questions/${field}.json.gz?v=4`,
+        ];
         if (isNativeAndroid()) {
-          return fetchJsonGzip<Question[]>(`/data/questions/${field}.json.gz?v=4`);
+          candidates.push(`${DEFAULT_PRODUCTION_SERVER_URL}/data/questions/${field}.json?v=4`);
         }
-        const r = await fetch(`/data/questions/${field}.json?v=4`);
-        if (r.ok) return (await r.json()) as Question[];
-        return fetchJsonGzip<Question[]>(`/data/questions/${field}.json.gz?v=4`);
-      })();
+
+        let lastErr: unknown = null;
+        for (const url of candidates) {
+          try {
+            const list = await fetchJsonAuto<Question[]>(url);
+            if (Array.isArray(list) && list.length > 0) {
+              return list;
+            }
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr instanceof Error ? lastErr : new Error(`Không thể tải bộ câu hỏi lĩnh vực ${field}`);
+      })().catch((err) => {
+        // Never pin a rejected promise in cache so retries always succeed
+        this.questionCache.delete(field);
+        throw err;
+      });
       this.questionCache.set(field, p);
     }
     return p;
