@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Express, Request, Response } from 'express';
@@ -277,5 +278,89 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
       console.error('unlock error:', err);
       res.status(500).json({ ok: false, error: 'Không thể xử lý mở khóa vật phẩm.' });
     }
+  });
+
+  // Short-lived, single-use OAuth credential handoff for native Android APK (Chrome browser -> deep link -> WebView)
+  interface MobileHandoffEntry {
+    idToken: string;
+    accessToken: string;
+    customToken: string;
+    state: string;
+    expiresAt: number;
+  }
+  const mobileHandoffs = new Map<string, MobileHandoffEntry>();
+
+  const pruneMobileHandoffs = () => {
+    const now = Date.now();
+    for (const [k, v] of mobileHandoffs) {
+      if (v.expiresAt <= now) mobileHandoffs.delete(k);
+    }
+    while (mobileHandoffs.size > 500) {
+      const oldest = mobileHandoffs.keys().next().value;
+      if (!oldest) break;
+      mobileHandoffs.delete(oldest);
+    }
+  };
+
+  app.post('/api/auth/mobile-handoff', async (req, res) => {
+    const decoded = await verifyCaller(req, res);
+    if (!decoded || !adminAuth) return;
+
+    const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.slice(0, 8192) : '';
+    const accessToken = typeof req.body?.accessToken === 'string' ? req.body.accessToken.slice(0, 8192) : '';
+    const state = typeof req.body?.state === 'string' ? req.body.state.slice(0, 128) : '';
+
+    let customToken = '';
+    if (!idToken && !accessToken) {
+      try {
+        customToken = await adminAuth.createCustomToken(decoded.uid);
+      } catch (err) {
+        console.warn('createCustomToken fallback unavailable:', err);
+      }
+    }
+
+    if (!idToken && !accessToken && !customToken) {
+      res.status(400).json({ ok: false, error: 'Không nhận được phiên xác thực Google hợp lệ.' });
+      return;
+    }
+
+    pruneMobileHandoffs();
+    const code = crypto.randomBytes(24).toString('base64url');
+    mobileHandoffs.set(code, {
+      idToken,
+      accessToken,
+      customToken,
+      state,
+      expiresAt: Date.now() + 180_000,
+    });
+    res.json({ ok: true, code, expiresInSec: 180 });
+  });
+
+  app.post('/api/auth/mobile-redeem', (req, res) => {
+    pruneMobileHandoffs();
+    const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
+    const state = typeof req.body?.state === 'string' ? req.body.state.trim() : '';
+    if (!code || code.length > 128) {
+      res.status(400).json({ ok: false, error: 'Mã đăng nhập không hợp lệ.' });
+      return;
+    }
+
+    const entry = mobileHandoffs.get(code);
+    mobileHandoffs.delete(code); // strictly single-use
+    if (!entry || entry.expiresAt <= Date.now()) {
+      res.status(401).json({ ok: false, error: 'Mã đăng nhập đã hết hạn hoặc đã sử dụng. Vui lòng thử lại.' });
+      return;
+    }
+    if (entry.state && state && entry.state !== state) {
+      res.status(401).json({ ok: false, error: 'Phiên xác thực không khớp. Vui lòng đăng nhập lại.' });
+      return;
+    }
+
+    res.json({
+      ok: true,
+      idToken: entry.idToken || undefined,
+      accessToken: entry.accessToken || undefined,
+      customToken: entry.customToken || undefined,
+    });
   });
 }

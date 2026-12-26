@@ -18,6 +18,7 @@ import { ArenaSelectScreen } from './screens/ArenaSelectScreen';
 import { BattleScreen } from './screens/BattleScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { OnlineLobbyScreen } from './screens/OnlineLobbyScreen';
+import { MobileAuthBridge } from './components/MobileAuthBridge';
 
 type OfflineScreen = 'home' | 'offline_field' | 'offline_char' | 'offline_arena' | 'offline_battle' | 'result';
 type Screen = OfflineScreen | 'online';
@@ -703,15 +704,23 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
 };
 
 export const App: React.FC = () => {
+  const isMobileAuthBridge =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mobile_auth') === '1';
+
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isMobileAuthBridge) return;
     assetLoader
       .loadCatalog()
       .then((c) => setCatalog(c))
       .catch((e) => setLoadErr(String(e)));
-  }, []);
+  }, [isMobileAuthBridge]);
+
+  if (isMobileAuthBridge) {
+    return <MobileAuthBridge />;
+  }
 
   if (loadErr) {
     return (

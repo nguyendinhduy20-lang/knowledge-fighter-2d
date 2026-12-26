@@ -1,15 +1,23 @@
 /**
  * Native Android / Capacitor bridge helpers.
- * Detects when the app runs inside the Android APK WebView, exposes fullscreen / back-button
- * integration, and routes Online PvP & Cloud Save calls to the live Cloud Run backend.
+ * Detects when the app runs inside the Android APK WebView, exposes fullscreen / back-button /
+ * external Chrome Google OAuth deep-link integration, and routes Online PvP & Cloud Save calls
+ * to the live Cloud Run backend.
  */
 
 export const DEFAULT_PRODUCTION_SERVER_URL = 'https://knowfightonline.cloud.run';
+
+export interface NativeAuthPayload {
+  code: string;
+  state?: string;
+}
 
 interface KnowFightNativeBridge {
   isNativeAndroid?: () => boolean;
   enterFullscreen?: () => void;
   exitApp?: () => void;
+  openExternalAuth?: (url: string) => boolean;
+  consumePendingAuthPayload?: () => string;
 }
 
 declare global {
@@ -20,6 +28,7 @@ declare global {
       getPlatform?: () => string;
     };
     __knowFightBack?: () => boolean;
+    __knowFightAuthCallback?: (payload: NativeAuthPayload) => void;
   }
 }
 
@@ -64,4 +73,37 @@ export function exitNativeAndroidApp(): void {
   } catch {
     // ignore
   }
+}
+
+export function openNativeExternalAuth(url: string): boolean {
+  try {
+    if (window.KnowFightNative?.openExternalAuth) {
+      return Boolean(window.KnowFightNative.openExternalAuth(url));
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function consumeNativePendingAuth(): NativeAuthPayload | null {
+  try {
+    const raw = window.KnowFightNative?.consumePendingAuthPayload?.();
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<NativeAuthPayload>;
+    if (parsed && typeof parsed.code === 'string' && parsed.code.trim()) {
+      return {
+        code: parsed.code.trim(),
+        state: typeof parsed.state === 'string' ? parsed.state : '',
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
 }

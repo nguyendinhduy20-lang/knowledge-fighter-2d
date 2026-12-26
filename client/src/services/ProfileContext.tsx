@@ -22,6 +22,7 @@ import {
 import type { Catalog } from '@shared/types';
 import {
   auth,
+  completeAndroidGoogleSignIn,
   db,
   getStandaloneBrowserUrl,
   handleFirestoreError,
@@ -29,7 +30,12 @@ import {
   signInWithGooglePopup,
   signOutGoogle,
 } from './firebase';
-import { getApiBaseUrl } from './nativeAndroid';
+import {
+  consumeNativePendingAuth,
+  getApiBaseUrl,
+  isNativeAndroid,
+  type NativeAuthPayload,
+} from './nativeAndroid';
 
 const GUEST_STORAGE_KEY = 'kf_guest_profile_v1';
 
@@ -150,6 +156,7 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
         return;
       }
 
+      setAuthError(null);
       setSyncing(true);
       try {
         // Server-authoritative bootstrap via Firebase Admin SDK (verifies ID token)
@@ -205,6 +212,39 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
       unsubMatches?.();
     };
   }, [catalog]);
+
+  // Receive deep-link Google OAuth callback (`com.knowfight.arena2d://auth?code=...`) inside Android APK
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    let active = true;
+
+    const handleNativeAuth = async (payload: NativeAuthPayload) => {
+      if (!active || !payload?.code) return;
+      setSyncing(true);
+      setAuthError(null);
+      const res = await completeAndroidGoogleSignIn(payload.code, payload.state);
+      if (!active) return;
+      if (!res.ok) {
+        setSyncing(false);
+        setAuthError({ message: res.message, showStandaloneLink: false });
+      }
+      // On success, onAuthStateChanged fires automatically and clears syncing
+    };
+
+    window.__knowFightAuthCallback = (payload: NativeAuthPayload) => {
+      void handleNativeAuth(payload);
+    };
+
+    const pending = consumeNativePendingAuth();
+    if (pending) {
+      void handleNativeAuth(pending);
+    }
+
+    return () => {
+      active = false;
+      delete window.__knowFightAuthCallback;
+    };
+  }, []);
 
   const signInWithGoogle = useCallback(async (): Promise<boolean> => {
     setAuthError(null);

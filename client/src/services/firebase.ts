@@ -1,14 +1,26 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
+  signInWithCredential,
+  signInWithCustomToken,
   signInWithPopup,
+  signInWithRedirect,
   signOut as fbSignOut,
   type User,
+  type UserCredential,
 } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../../firebase-applet-config.json';
-import { DEFAULT_PRODUCTION_SERVER_URL, isNativeAndroid } from './nativeAndroid';
+import {
+  DEFAULT_PRODUCTION_SERVER_URL,
+  getApiBaseUrl,
+  isNativeAndroid,
+  openNativeExternalAuth,
+} from './nativeAndroid';
+
+const MOBILE_AUTH_STATE_KEY = 'kf_mobile_auth_state_v1';
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfig.apiKey,
@@ -86,17 +98,153 @@ export function isEmbeddedPreview(): boolean {
   }
 }
 
+export function createGoogleProvider(): GoogleAuthProvider {
+  const provider = new GoogleAuthProvider();
+  provider.addScope('openid');
+  provider.addScope('email');
+  provider.addScope('profile');
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return provider;
+}
+
+/**
+ * Inside the native Android APK, opens the system browser (Chrome) at our authorized
+ * KnowFightOnline mobile-auth bridge page so Google OAuth never hits WebView blocks,
+ * then returns directly to the app via `com.knowfight.arena2d://auth?code=...`.
+ */
+export function startAndroidGoogleSignIn(): {
+  ok: false;
+  code: string;
+  message: string;
+  showStandaloneLink: boolean;
+} {
+  const state = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  try {
+    window.localStorage.setItem(MOBILE_AUTH_STATE_KEY, state);
+  } catch {
+    // ignore storage errors
+  }
+
+  const baseUrl = (getApiBaseUrl() || DEFAULT_PRODUCTION_SERVER_URL).replace(/\/+$/, '');
+  const authUrl = `${baseUrl}/?mobile_auth=1&state=${encodeURIComponent(state)}`;
+  const launched = openNativeExternalAuth(authUrl);
+
+  if (!launched) {
+    return {
+      ok: false,
+      code: 'android-browser-failed',
+      message: 'Không thể mở trình duyệt trên điện thoại để đăng nhập Gmail. Vui lòng thử lại.',
+      showStandaloneLink: true,
+    };
+  }
+
+  return {
+    ok: false,
+    code: 'android-browser-launched',
+    message:
+      'Đang mở trình duyệt để chọn tài khoản Gmail... Sau khi xác nhận, trò chơi sẽ tự động quay lại và đồng bộ tài khoản!',
+    showStandaloneLink: false,
+  };
+}
+
+/**
+ * Called inside the native Android APK when `com.knowfight.arena2d://auth?code=...` returns.
+ * Redeems the single-use code with the backend and signs into Firebase Auth natively inside
+ * WebView via `signInWithCredential` (direct Identity Toolkit REST call — zero WebView OAuth!).
+ */
+export async function completeAndroidGoogleSignIn(
+  code: string,
+  state?: string,
+): Promise<{ ok: true; user: User } | { ok: false; message: string }> {
+  try {
+    let expectedState = '';
+    try {
+      expectedState = window.localStorage.getItem(MOBILE_AUTH_STATE_KEY) || '';
+      window.localStorage.removeItem(MOBILE_AUTH_STATE_KEY);
+    } catch {
+      // ignore
+    }
+
+    const baseUrl = (getApiBaseUrl() || DEFAULT_PRODUCTION_SERVER_URL).replace(/\/+$/, '');
+    const res = await fetch(`${baseUrl}/api/auth/mobile-redeem`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code: code.trim(),
+        state: state || expectedState || '',
+      }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      idToken?: string;
+      accessToken?: string;
+      customToken?: string;
+      error?: string;
+    };
+
+    if (!res.ok || !data.ok) {
+      return {
+        ok: false,
+        message: data.error || 'Không thể hoàn tất đăng nhập Gmail. Vui lòng thử lại.',
+      };
+    }
+
+    let userCred: UserCredential;
+    if (data.idToken || data.accessToken) {
+      const oauthCred = GoogleAuthProvider.credential(data.idToken || null, data.accessToken || null);
+      userCred = await signInWithCredential(auth, oauthCred);
+    } else if (data.customToken) {
+      userCred = await signInWithCustomToken(auth, data.customToken);
+    } else {
+      return { ok: false, message: 'Thiếu thông tin phiên xác thực Google.' };
+    }
+
+    return { ok: true, user: userCred.user };
+  } catch (err) {
+    console.error('completeAndroidGoogleSignIn error:', err);
+    return {
+      ok: false,
+      message: 'Đăng nhập Gmail thất bại do lỗi mạng hoặc phiên hết hạn. Vui lòng thử lại.',
+    };
+  }
+}
+
+/**
+ * Used on the external Chrome mobile-auth bridge page (`?mobile_auth=1`) to trade a real
+ * Firebase Google Sign-In UserCredential for a short-lived one-time deep-link code.
+ */
+export async function createMobileHandoffCode(
+  userCred: UserCredential,
+  state: string,
+): Promise<{ ok: true; code: string } | { ok: false; error: string }> {
+  const oauthCred = GoogleAuthProvider.credentialFromResult(userCred);
+  const firebaseIdToken = await userCred.user.getIdToken();
+  const res = await fetch('/api/auth/mobile-handoff', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${firebaseIdToken}`,
+    },
+    body: JSON.stringify({
+      idToken: oauthCred?.idToken || '',
+      accessToken: oauthCred?.accessToken || '',
+      state,
+    }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string; error?: string };
+  if (!res.ok || !data.ok || !data.code) {
+    return { ok: false, error: data.error || 'Không thể tạo mã chuyển về ứng dụng Android.' };
+  }
+  return { ok: true, code: data.code };
+}
+
+export { getRedirectResult, signInWithPopup, signInWithRedirect };
+
 export async function signInWithGooglePopup(): Promise<
   { ok: true; user: User } | { ok: false; code: string; message: string; showStandaloneLink: boolean }
 > {
   if (isNativeAndroid()) {
-    return {
-      ok: false,
-      code: 'android-webview',
-      message:
-        'Tiến trình của bạn đã được tự động lưu ngay trên điện thoại! (Google chặn đăng nhập popup trong WebView — bạn có thể mở bản web nếu muốn đồng bộ Gmail.)',
-      showStandaloneLink: true,
-    };
+    return startAndroidGoogleSignIn();
   }
 
   // Normalize 127.0.0.1 -> localhost before popup sign-in
@@ -108,8 +256,7 @@ export async function signInWithGooglePopup(): Promise<
   }
 
   try {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
+    const provider = createGoogleProvider();
     const res = await signInWithPopup(auth, provider);
     return { ok: true, user: res.user };
   } catch (err: unknown) {
@@ -118,18 +265,25 @@ export async function signInWithGooglePopup(): Promise<
       'auth/popup-blocked',
       'auth/popup-closed-by-user',
       'auth/cancelled-popup-request',
-      'auth/unauthorized-domain',
+      'auth/operation-not-supported-in-this-environment',
     ]);
-    const showStandaloneLink = isEmbeddedPreview() || popupFallbackCodes.has(code);
-    const message =
-      code === 'auth/popup-closed-by-user'
-        ? 'Cửa sổ đăng nhập đã đóng. Thử lại hoặc mở trong tab trình duyệt riêng.'
-        : code === 'auth/popup-blocked'
-          ? 'Trình duyệt chặn popup đăng nhập. Hãy mở trong tab mới để đăng nhập Google.'
-          : code === 'auth/unauthorized-domain'
-            ? 'Tên miền hiện tại đang đồng bộ xác thực (tối đa 60 giây). Hãy tải lại trang hoặc mở trong trình duyệt.'
-            : `Đăng nhập không thành công (${code}).`;
-    return { ok: false, code, message, showStandaloneLink };
+    if (popupFallbackCodes.has(code) && isEmbeddedPreview()) {
+      return {
+        ok: false,
+        code,
+        message: 'Trình duyệt xem trước đang chặn cửa sổ đăng nhập Google. Mở ứng dụng ở tab mới để đăng nhập Gmail.',
+        showStandaloneLink: true,
+      };
+    }
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      return { ok: false, code, message: 'Bạn đã đóng cửa sổ đăng nhập Google.', showStandaloneLink: false };
+    }
+    return {
+      ok: false,
+      code,
+      message: `Không thể đăng nhập Gmail (${code}). Vui lòng thử lại hoặc mở ở tab mới.`,
+      showStandaloneLink: true,
+    };
   }
 }
 
