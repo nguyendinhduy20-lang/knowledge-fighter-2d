@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="84" viewBox="0 0 240 84" fill="none">
+<defs>
+  <linearGradient id="jr_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="jr_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="28%" stop-color="#F7DF8B"/>
+    <stop offset="72%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="jr_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#172038" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#0A0E19" stop-opacity="0.94"/>
+  </linearGradient>
+  <linearGradient id="jr_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#22D3EE"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="jr_crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FB7185"/>
+    <stop offset="50%" stop-color="#E11D48"/>
+    <stop offset="100%" stop-color="#D97706"/>
+  </linearGradient>
+</defs>
+  <polygon points="16,4 236,4 224,80 4,80" fill="#10B981" stroke="#F7DF8B" stroke-width="2.5"/>
+  <text x="120" y="51" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="24" fill="#FFFFFF" letter-spacing="1">VÀO PHÒNG</text>
+</svg>

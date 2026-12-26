@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" viewBox="0 0 440 320">
+
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#8C6B18"/>
+    </linearGradient>
+    <linearGradient id="goldVert" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5C0"/>
+      <stop offset="45%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#7A5B10"/>
+    </linearGradient>
+    <linearGradient id="darkPanel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E1629" stop-opacity="0.93"/>
+      <stop offset="100%" stop-color="#070B16" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <filter id="glowGold" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+
+    <rect x="8" y="8" width="424" height="304" rx="16" fill="url(#darkPanel)" stroke="#06B6D4" stroke-width="2.8" />
+    <!-- Top color bar accent -->
+    <rect x="22" y="8" width="396" height="6" rx="3" fill="#06B6D4"/>
+    
+    <g fill="none" stroke="#06B6D4" stroke-width="2.2" stroke-linecap="square">
+      <path d="M 16 32 L 16 16 L 32 16 M 21 28 L 21 21 L 28 21"/>
+      <path d="M 408 16 L 424 16 L 424 32 M 412 21 L 419 21 L 419 28"/>
+      <path d="M 16 288 L 16 304 L 32 304 M 21 292 L 21 299 L 28 299"/>
+      <path d="M 408 304 L 424 304 L 424 288 M 412 299 L 419 299 L 419 292"/>
+    </g>
+    
+
+    <!-- Emblem Badge -->
+    <circle cx="72" cy="74" r="38" fill="#0B1325" stroke="#06B6D4" stroke-width="2.5"/>
+    <g transform="translate(72,74)">
+        <ellipse cx="0" cy="0" rx="23" ry="9" fill="none" stroke="#06B6D4" stroke-width="2.6" transform="rotate(30)"/>
+        <ellipse cx="0" cy="0" rx="23" ry="9" fill="none" stroke="#06B6D4" stroke-width="2.6" transform="rotate(-30)"/>
+        <ellipse cx="0" cy="0" rx="23" ry="9" fill="none" stroke="#FFF2B2" stroke-width="2" transform="rotate(90)"/>
+        <circle cx="0" cy="0" r="5.5" fill="#FFFFFF"/>
+        </g>
+    
+        <rect x="296" y="22" width="118" height="28" rx="6" fill="#0B1325" stroke="#06B6D4" stroke-width="1.4"/>
+        <text x="355" y="41" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="12" font-weight="800" fill="#E2E8F0">1,000 CÂU</text>
+        
+
+    <!-- Theme Title & Subtitle -->
+    <text x="30" y="150" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="23" font-weight="900" fill="#FFFFFF" letter-spacing="0.8">KHOA HỌC &amp; CN</text>
+    <text x="30" y="176" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="13" font-weight="600" fill="#94A3B8">Vũ trụ, AI, sinh học &amp; phát minh</text>
+
+    <line x1="30" y1="194" x2="410" y2="194" stroke="#1E293B" stroke-width="1.5"/>
+
+    <!-- Fighter & Arena Unlock Progress Bars -->
+    <text x="30" y="224" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="12" font-weight="800" fill="#CBD5E1">TƯỚNG ĐÃ MỞ</text>
+    <text x="200" y="224" text-anchor="end" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="13" font-weight="900" fill="#38BDF8">5/8</text>
+    <rect x="30" y="234" width="170" height="12" rx="6" fill="#080E1D" stroke="#334155" stroke-width="1.2"/>
+    <rect x="32" y="236" width="102" height="8" rx="4" fill="#06B6D4"/>
+
+    <text x="240" y="224" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="12" font-weight="800" fill="#CBD5E1">SÀN ĐẤU ĐÃ MỞ</text>
+    <text x="410" y="224" text-anchor="end" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="13" font-weight="900" fill="#FFF2B2">5/8</text>
+    <rect x="240" y="234" width="170" height="12" rx="6" fill="#080E1D" stroke="#334155" stroke-width="1.2"/>
+    <rect x="242" y="236" width="102" height="8" rx="4" fill="url(#goldGrad)"/>
+
+    <!-- Footer hint -->
+    <text x="30" y="280" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="12" font-weight="700" fill="#F7DF8B">Mở sẵn 4 tướng &amp; 4 sàn · Mở thêm bằng Know Coin</text>
+    
+</svg>

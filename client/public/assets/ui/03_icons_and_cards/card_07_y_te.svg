@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="0 0 440 260" fill="none">
+<defs>
+  <linearGradient id="cd_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="cd_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="30%" stop-color="#F7DF8B"/>
+    <stop offset="70%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="cd_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#19223A" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#0B0F1A" stop-opacity="0.95"/>
+  </linearGradient>
+  <filter id="cd_glow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="4" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  <defs>
+    <radialGradient id="cg_07_y_te" cx="50%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#0B0F1A" stop-opacity="0.96"/>
+    </radialGradient>
+  </defs>
+  <polygon points="20,4 436,4 420,256 4,256" fill="url(#cg_07_y_te)" stroke="#10B981" stroke-width="3"/>
+  <polygon points="26,11 428,11 414,249 12,249" fill="none" stroke="url(#cd_gold)" stroke-width="1.3" opacity="0.75"/>
+  <g transform="translate(24,16) scale(0.7,0.7)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#cd_gold)" stroke-width="2" stroke-linecap="square"/>
+  <path d="M6,20 L6,6 L20,6 L20,12 L12,12 L12,16" stroke="url(#cd_gold)" stroke-width="1.5" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-1.5" y="-1.5" width="4" height="4" fill="#F7DF8B"/>
+</g>
+  <g transform="translate(416,244) scale(-0.7,-0.7)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#cd_gold)" stroke-width="2" stroke-linecap="square"/>
+  <path d="M6,20 L6,6 L20,6 L20,12 L12,12 L12,16" stroke="url(#cd_gold)" stroke-width="1.5" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-1.5" y="-1.5" width="4" height="4" fill="#F7DF8B"/>
+</g>
+  <g transform="translate(152, 22) scale(0.53)"><path d="M128,44 L202,72 L202,132 C202,174 166,204 128,216 C90,204 54,174 54,132 L54,72 Z" fill="#10B981" fill-opacity="0.3" stroke="#6EE7B7" stroke-width="7" stroke-linejoin="round"/>
+  <rect x="114" y="88" width="28" height="76" rx="6" fill="#FFFFFF"/>
+  <rect x="90" y="112" width="76" height="28" rx="6" fill="#FFFFFF"/>
+  <polyline points="72,126 100,126 112,102 128,150 142,114 154,126 184,126" stroke="#F7DF8B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="220" y="198" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="25" fill="#FFFFFF">Y tế & Sức khỏe</text>
+  <rect x="135" y="212" width="170" height="24" rx="12" fill="#10B981" fill-opacity="0.28" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="220" y="229" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="700" font-size="13" fill="#6EE7B7">1.000 CÂU HỎI · CÂN BẰNG</text>
+</svg>

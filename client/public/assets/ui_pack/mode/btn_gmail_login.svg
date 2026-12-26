@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="56" viewBox="0 0 270 56" fill="none">
+<defs>
+  <linearGradient id="nv_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="nv_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="28%" stop-color="#F7DF8B"/>
+    <stop offset="72%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="nv_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#172038" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#0A0E19" stop-opacity="0.94"/>
+  </linearGradient>
+  <linearGradient id="nv_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#22D3EE"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="nv_crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FB7185"/>
+    <stop offset="50%" stop-color="#E11D48"/>
+    <stop offset="100%" stop-color="#D97706"/>
+  </linearGradient>
+</defs>
+  <polygon points="12,4 266,4 258,52 4,52" fill="url(#nv_dark)" stroke="#38BDF8" stroke-width="2"/>
+  <polygon points="12,4 20,4 12,52 4,52" fill="#38BDF8" opacity="0.8"/>
+  <rect x="18" y="18" width="26" height="20" rx="3" stroke="#38BDF8" stroke-width="2.2"/><polyline points="19,19 31,30 43,19" stroke="#F7DF8B" stroke-width="2.2"/>
+  <text x="152" y="35" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="16" fill="#F8FAFC" letter-spacing="0.8">ĐĂNG NHẬP GMAIL</text>
+</svg>

@@ -1,0 +1,484 @@
+import React, { useEffect, useRef, useState } from 'react';
+import type { RoomSnapshot, Side } from '@shared/protocol';
+import { useProfile } from '../services/ProfileContext';
+import { soundEngine } from '../engine/SoundEngine';
+import { resolveAvatarUrl } from '../engine/AssetLoader';
+
+interface OnlineLobbyScreenProps {
+  room: RoomSnapshot | null;
+  mySlot: Side | null;
+  queued: boolean;
+  error: string | null;
+  onQuickMatch: () => void;
+  onCancelQueue: () => void;
+  onCreateRoom: () => void;
+  onJoinRoom: (code: string) => void;
+  onSendChat: (text: string) => void;
+  onToggleReady: (ready: boolean) => void;
+  onLeaveRoom: () => void;
+}
+
+const MODE_ONLINE_BG = '/assets/neo_comic/modes/online.webp';
+
+const QUICK_CHIPS = [
+  'Đấu Văn hóa VN nhé?',
+  'Thử Khoa học & CN đi!',
+  'Đấu Âm nhạc hoặc Điện ảnh?',
+  'Sẵn sàng chiến đấu!',
+];
+
+export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
+  room,
+  mySlot,
+  queued,
+  error,
+  onQuickMatch,
+  onCancelQueue,
+  onCreateRoom,
+  onJoinRoom,
+  onSendChat,
+  onToggleReady,
+  onLeaveRoom,
+}) => {
+  const { profile } = useProfile();
+  const [joinCode, setJoinCode] = useState('');
+  const [chatText, setChatText] = useState('');
+  const [copied, setCopied] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [room?.chat.length]);
+
+  const handleCopyCode = () => {
+    if (!room) return;
+    navigator.clipboard?.writeText(room.code).catch(() => {});
+    soundEngine.playClick();
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleChatSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatText.trim()) return;
+    onSendChat(chatText.trim());
+    setChatText('');
+  };
+
+  // Phase 1: Online Matchmaking Hub (Quick Match / Create Room / Join by Code)
+  if (!room) {
+    return (
+      <div className="relative flex-1 flex flex-col items-center justify-center px-[2%] sm:px-[3%] py-[1.2%] sm:py-[2%] overflow-hidden bg-[#151B2E]">
+        <img
+          src={MODE_ONLINE_BG}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-42"
+        />
+        <div className="absolute inset-0 bg-[#151B2E]/68 comic-halftone pointer-events-none" />
+
+        <div className="relative z-10 w-full h-full comic-panel-lg rounded-xl sm:rounded-2xl px-[clamp(10px,2.4vw,48px)] py-[clamp(8px,1.8vh,40px)] flex flex-col justify-between gap-[clamp(6px,1.4vh,28px)] overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2.5 bg-[#FF2A85] border-b-[2px] sm:border-b-[3px] border-[#0B0E18]" />
+
+          {/* Header */}
+          <div className="text-center pt-0.5 shrink-0">
+            <span className="mobile-hide-short inline-block px-[clamp(14px,1.5vw,28px)] py-[clamp(3px,0.45vh,8px)] bg-[#FF2A85] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew text-[clamp(10px,0.9vw,16px)] font-black tracking-[0.16em] text-white uppercase">
+              <span>SẢNH ĐẤU ONLINE • PvP 1VS1</span>
+            </span>
+            <h2 className="font-comic-title text-[clamp(17px,min(2.8vw,5.4vh),54px)] leading-tight text-[#FFE600] comic-stroke-md -skew-x-6 mt-[clamp(2px,0.5vh,12px)] uppercase">
+              TÌM TRẬN NHANH &amp; PHÒNG RIÊNG
+            </h2>
+            <p className="mobile-hide-short text-[clamp(11px,1.02vw,18px)] font-semibold text-slate-200 mt-0.5">
+              Phòng chờ tích hợp Chat bong bóng thoại • Gộp chung toàn bộ sàn đấu đã mở khóa của cả 2 người chơi!
+            </p>
+          </div>
+
+          {error && (
+            <div className="comic-panel-sm px-4 py-1 rounded-xl bg-[#FF3B30] text-white text-[clamp(11px,1vw,16px)] font-black text-center shrink-0">
+              ⚠ {error}
+            </div>
+          )}
+
+          {/* 3 Large Spacious Neo-Comic Action Panels */}
+          <div className="flex-1 grid grid-cols-1 min-[560px]:grid-cols-3 gap-[clamp(8px,1.8vw,34px)] items-stretch min-h-0">
+            {/* Quick Match */}
+            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,2vw,34px)] py-[clamp(8px,1.5vh,32px)] bg-[#1E2742] comic-halftone-cyan flex flex-col justify-between gap-[clamp(5px,1vh,22px)] relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 bg-[#00E5FF] border-b-2 border-[#0B0E18]" />
+              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(4px,0.9vh,16px)]">
+                <div className="mobile-hide-short w-[clamp(36px,6vh,82px)] h-[clamp(36px,6vh,82px)] rounded-xl sm:rounded-2xl bg-[#00E5FF] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(18px,3vh,42px)] -rotate-3 shrink-0">
+                  ⚡
+                </div>
+                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#00E5FF] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-[#0B0E18] uppercase">
+                  <span>⚡ GHÉP CẶP TỰ ĐỘNG</span>
+                </span>
+                <p className="text-[clamp(10.5px,min(1.05vw,2.7vh),19px)] font-semibold text-slate-200 leading-snug max-w-md line-clamp-2 sm:line-clamp-3">
+                  Tự động ghép ngay 2 người chơi đang tìm trận vào cùng phòng đấu thời gian thực.
+                </p>
+              </div>
+              {queued ? (
+                <div className="space-y-1.5 sm:space-y-2">
+                  <div className="px-3 py-[clamp(5px,1vh,16px)] rounded-xl bg-[#00E5FF] border-[3px] border-[#0B0E18] text-[clamp(10.5px,1.05vw,18px)] font-black text-[#0B0E18] text-center animate-pulse">
+                    ĐANG TÌM ĐỐI THỦ 1VS1...
+                  </div>
+                  <button
+                    onClick={onCancelQueue}
+                    className="comic-btn-sm w-full py-[clamp(5px,0.8vh,13px)] rounded-lg bg-[#FFFDF5] text-[clamp(10.5px,1vw,16px)] font-black text-[#0B0E18] uppercase cursor-pointer"
+                  >
+                    HỦY TÌM TRẬN
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={onQuickMatch}
+                  data-testid="btn-quick-match"
+                  className="comic-skew-btn w-full py-[clamp(7px,1.3vh,20px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
+                >
+                  <span>⚡ TÌM TRẬN NHANH</span>
+                </button>
+              )}
+            </div>
+
+            {/* Create Private Room */}
+            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,2vw,34px)] py-[clamp(8px,1.5vh,32px)] bg-[#1E2742] comic-halftone-yellow flex flex-col justify-between gap-[clamp(5px,1vh,22px)] relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 bg-[#FFE600] border-b-2 border-[#0B0E18]" />
+              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(4px,0.9vh,16px)]">
+                <div className="mobile-hide-short w-[clamp(36px,6vh,82px)] h-[clamp(36px,6vh,82px)] rounded-xl sm:rounded-2xl bg-[#FFE600] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(18px,3vh,42px)] rotate-3 shrink-0">
+                  ★
+                </div>
+                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#FFE600] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-[#0B0E18] uppercase">
+                  <span>★ PHÒNG RIÊNG CÓ MÃ</span>
+                </span>
+                <p className="text-[clamp(10.5px,min(1.05vw,2.7vh),19px)] font-semibold text-slate-200 leading-snug max-w-md line-clamp-2 sm:line-clamp-3">
+                  Sinh mã phòng 6 ký tự (VD: VN8K2P) kèm nút sao chép nhanh gửi bạn bè cùng vào đấu.
+                </p>
+              </div>
+              <button
+                onClick={onCreateRoom}
+                data-testid="btn-create-room"
+                className="comic-skew-btn w-full py-[clamp(7px,1.3vh,20px)] bg-[#FFE600] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
+              >
+                <span>★ TẠO PHÒNG RIÊNG</span>
+              </button>
+            </div>
+
+            {/* Join by Code */}
+            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,2vw,34px)] py-[clamp(8px,1.5vh,32px)] bg-[#1E2742] comic-halftone-magenta flex flex-col justify-between gap-[clamp(5px,1vh,20px)] relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 bg-[#FF2A85] border-b-2 border-[#0B0E18]" />
+              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(4px,0.8vh,14px)]">
+                <div className="mobile-hide-short w-[clamp(36px,6vh,82px)] h-[clamp(36px,6vh,82px)] rounded-xl sm:rounded-2xl bg-[#FF2A85] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(16px,2.8vh,38px)] text-white -rotate-3 shrink-0">
+                  🔑
+                </div>
+                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#FF2A85] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-white uppercase">
+                  <span>🔑 VÀO BẰNG MÃ PHÒNG</span>
+                </span>
+                <p className="mobile-hide-short text-[clamp(10.5px,1.05vw,19px)] font-semibold text-slate-200 leading-snug max-w-md">
+                  Nhập mã phòng 6 ký tự của bạn bè để tham gia ngay lập tức.
+                </p>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (joinCode.trim().length >= 4) onJoinRoom(joinCode.trim().toUpperCase());
+                }}
+                className="space-y-[clamp(5px,0.9vh,14px)]"
+              >
+                <input
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+                  placeholder="VN8K2P"
+                  data-testid="input-room-code"
+                  className="w-full px-3 py-[clamp(4px,0.9vh,16px)] rounded-xl bg-[#FFFDF5] border-[2.5px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] outline-none text-center font-comic-num text-[clamp(13px,min(1.6vw,3.4vh),30px)] font-bold tracking-[0.24em] text-[#0B0E18] uppercase placeholder:text-slate-400"
+                />
+                <button
+                  type="submit"
+                  disabled={joinCode.trim().length < 4}
+                  data-testid="btn-join-room"
+                  className="comic-skew-btn w-full py-[clamp(7px,1.2vh,18px)] bg-[#FF2A85] disabled:opacity-45 text-white font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
+                >
+                  <span>VÀO PHÒNG →</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {/* Account Summary Footer */}
+          <div className="flex justify-center shrink-0">
+            <div className="px-[clamp(10px,1.8vw,34px)] py-[clamp(3px,0.55vh,11px)] rounded-xl bg-[#0B0E18] border-[2px] sm:border-[2.5px] border-[#FFE600]/75 text-center text-[clamp(9.5px,min(0.95vw,2.3vh),17px)] font-bold text-slate-200 truncate max-w-full">
+              Tài khoản: <span className="text-[#FFE600] font-black uppercase">{profile.displayName}</span> (Cấp{' '}
+              <span className="font-comic-num text-[#00E5FF]">{profile.level}</span>) •{' '}
+              <span className="font-comic-num text-[#FFFDF5]">{profile.unlockedChars.length}</span> Tướng •{' '}
+              <span className="font-comic-num text-[#22C55E]">{profile.unlockedArenas.length}</span> Sàn đấu sẵn sàng góp phòng
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Phase 2: 2-Player Versus Poster Lobby + Comic Speech-Bubble Chat
+  const me = mySlot === 'p1' ? room.members.p1 : room.members.p2;
+  const p1 = room.members.p1;
+  const p2 = room.members.p2;
+  const unionTotal = new Set([...p1.unlockedArenas, ...(p2?.unlockedArenas || [])]).size;
+
+  return (
+    <div className="relative flex-1 flex flex-col gap-1.5 sm:gap-2.5 p-2 sm:p-4 overflow-hidden bg-[#151B2E]">
+      <img
+        src={MODE_ONLINE_BG}
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover opacity-36"
+      />
+      <div className="absolute inset-0 bg-[#151B2E]/70 comic-halftone pointer-events-none" />
+
+      {/* Top Room Sticker Header Bar */}
+      <div className="relative z-10 flex items-center justify-between gap-2 sm:gap-3 px-2 sm:px-4 py-1 sm:py-2 rounded-xl comic-panel bg-[#151B2E] shrink-0">
+        <button
+          onClick={onLeaveRoom}
+          className="comic-skew-btn px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-[#FF3B30] text-white font-black text-[10px] sm:text-xs uppercase cursor-pointer"
+        >
+          <span>← RỜI PHÒNG</span>
+        </button>
+
+        {/* Room Code Sticker */}
+        <div className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-0.5 sm:py-1.5 rounded-lg bg-[#FFE600] border-[2px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] sm:shadow-[3px_3px_0_#0B0E18] comic-skew">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center lg:flex-col lg:items-start gap-1.5 lg:gap-0">
+              <div className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-[#0B0E18] leading-none">
+                MÃ PHÒNG
+              </div>
+              <span
+                data-testid="room-code-display"
+                className="font-comic-num text-sm sm:text-xl lg:text-2xl font-bold tracking-[0.2em] text-[#0B0E18] leading-tight"
+              >
+                {room.code}
+              </span>
+            </div>
+            <button
+              onClick={handleCopyCode}
+              className="comic-btn-sm px-2 sm:px-3 py-0.5 sm:py-1 rounded bg-[#0B0E18] text-[#FFE600] text-[9.5px] sm:text-xs font-black uppercase cursor-pointer"
+            >
+              {copied ? '✓ ĐÃ CHÉP' : 'SAO CHÉP'}
+            </button>
+          </div>
+        </div>
+
+        {/* Room Status Stamp */}
+        <div
+          className={`hidden md:block px-3.5 py-1.5 border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew text-xs font-black uppercase ${
+            p2 ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#00E5FF] text-[#0B0E18]'
+          }`}
+        >
+          <span>{p2 ? '✓ ĐỦ 2 NGƯỜI — BẤM SẴN SÀNG' : '⏳ CHỜ ĐỐI THỦ VÀO PHÒNG'}</span>
+        </div>
+      </div>
+
+      {/* Main Split: Left 7 cols (P1 vs P2 Poster + Ready) | Right 5 cols (Speech Bubble Chat) */}
+      <div className="relative z-10 flex-1 grid grid-cols-12 gap-2 sm:gap-3.5 overflow-hidden min-h-0">
+        <div className="col-span-12 min-[560px]:col-span-7 flex flex-col justify-between gap-1.5 sm:gap-3 min-h-0">
+          {/* P1 + Comic VS Starburst + P2 */}
+          <div className="relative flex-1 grid grid-cols-2 gap-2 sm:gap-4 items-stretch min-h-0">
+            <div className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[clamp(38px,min(4.8vw,10vh),108px)] h-[clamp(38px,min(4.8vw,10vh),108px)] items-center justify-center pointer-events-none">
+              <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full drop-shadow-[4px_4px_0_#0B0E18]">
+                <polygon
+                  points="50,2 62,20 84,10 80,32 98,42 82,58 94,78 72,78 64,98 48,84 28,96 28,74 6,72 18,52 4,34 26,30 22,8 42,20"
+                  fill="#FFE600"
+                  stroke="#0B0E18"
+                  strokeWidth="5"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="relative z-10 font-comic-title text-[clamp(12px,min(1.8vw,3.4vh),36px)] text-[#0B0E18] -rotate-6">
+                VS
+              </span>
+            </div>
+
+            {[
+              { slot: 'p1' as const, member: p1, isHost: true },
+              { slot: 'p2' as const, member: p2, isHost: false },
+            ].map(({ slot, member, isHost }) => (
+              <div
+                key={slot}
+                className={`relative rounded-xl sm:rounded-2xl p-[clamp(6px,1.3vh,34px)] flex flex-col items-center justify-between text-center comic-panel overflow-hidden ${
+                  isHost ? 'comic-halftone-cyan' : 'comic-halftone-magenta'
+                }`}
+              >
+                <div
+                  className="absolute top-0 left-0 right-0 h-1.5 sm:h-2.5 border-b-2 border-[#0B0E18]"
+                  style={{ backgroundColor: isHost ? '#00E5FF' : '#FF2A85' }}
+                />
+
+                {/* Role Sticker */}
+                <span
+                  className={`mt-0.5 sm:mt-1 px-[clamp(7px,1.1vw,20px)] py-[clamp(1.5px,0.4vh,8px)] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(8.5px,min(0.85vw,2.2vh),15px)] font-black uppercase shrink-0 ${
+                    isHost ? 'bg-[#00E5FF] text-[#0B0E18]' : 'bg-[#FF2A85] text-white'
+                  }`}
+                >
+                  <span>{isHost ? '★ CHỦ PHÒNG • P1' : 'KHÁCH • P2'}</span>
+                </span>
+
+                {member ? (
+                  <>
+                    <div className="relative my-0.5 w-[clamp(44px,min(7.8vw,14vh),170px)] h-[clamp(44px,min(7.8vw,14vh),170px)] rounded-xl sm:rounded-2xl overflow-hidden border-[2.5px] sm:border-[4px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] bg-[#0B0E18] shrink-0">
+                      <img
+                        src={resolveAvatarUrl(member.avatar)}
+                        alt={member.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <div className="min-w-0 max-w-full">
+                      <div className="text-[clamp(11px,min(1.4vw,2.9vh),28px)] font-black text-[#FFFDF5] uppercase tracking-tight comic-stroke-xs truncate">
+                        {member.name} {mySlot === slot && <span className="text-[0.72em] text-[#FFE600]">(BẠN)</span>}
+                      </div>
+                      <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[clamp(9px,min(0.9vw,2.2vh),16px)] font-bold text-[#0B0E18]">
+                        CẤP {member.level}
+                      </div>
+                    </div>
+
+                    <div className="mobile-hide-short w-full grid grid-cols-2 gap-1.5 sm:gap-2.5 pt-0.5">
+                      <div className="p-[clamp(4px,0.9vh,16px)] rounded-lg sm:rounded-xl bg-[#0E1322] border-2 border-[#0B0E18]">
+                        <div className="text-[clamp(8px,0.8vw,13px)] text-slate-300 font-black uppercase">TƯỚNG</div>
+                        <div className="font-comic-num text-[clamp(12px,min(1.4vw,3vh),26px)] font-bold text-[#00E5FF]">
+                          {member.unlockedChars.length}
+                        </div>
+                      </div>
+                      <div className="p-[clamp(4px,0.9vh,16px)] rounded-lg sm:rounded-xl bg-[#0E1322] border-2 border-[#0B0E18]">
+                        <div className="text-[clamp(8px,0.8vw,13px)] text-slate-300 font-black uppercase">SÀN ĐẤU</div>
+                        <div className="font-comic-num text-[clamp(12px,min(1.4vw,3vh),26px)] font-bold text-[#FFE600]">
+                          {member.unlockedArenas.length}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Ready Ink Stamp */}
+                    <div
+                      className={`px-[clamp(8px,1.4vw,28px)] py-[clamp(2px,0.5vh,10px)] border-[2px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] font-comic-title text-[clamp(9px,min(0.95vw,2.2vh),18px)] uppercase -rotate-2 shrink-0 ${
+                        member.ready ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#0E1322] text-slate-300'
+                      }`}
+                    >
+                      {member.ready ? '✓ SẴN SÀNG!' : 'CHƯA SẴN SÀNG'}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex-1 flex flex-col items-center justify-center gap-1.5 py-1">
+                    <div className="w-[clamp(42px,min(7vw,13vh),144px)] h-[clamp(42px,min(7vw,13vh),144px)] rounded-xl sm:rounded-2xl border-[3px] border-dashed border-[#FFE600] bg-[#0E1322] flex items-center justify-center font-comic-title text-[clamp(22px,3.2vw,64px)] text-[#FFE600] animate-pulse">
+                      ?
+                    </div>
+                    <div className="text-[clamp(10px,1.2vw,24px)] font-black text-[#FFFDF5] uppercase">
+                      Chờ Đối Thủ
+                    </div>
+                    <div className="text-[clamp(9.5px,0.95vw,18px)] font-semibold text-slate-300">
+                      Mã <span className="font-comic-num text-[#FFE600] font-bold">{room.code}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom Union Pool Info + Tactile Ready CTA */}
+          <div className="comic-panel rounded-xl px-2.5 sm:px-4 py-1 sm:py-2.5 bg-[#1E2742] flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+            <div className="text-[10px] sm:text-xs min-w-0">
+              <div className="font-black text-[#00E5FF] uppercase truncate">
+                Kho sàn gộp:{' '}
+                <span className="font-comic-num text-[#FFE600]">{unionTotal}</span> sàn
+              </div>
+              <div className="mobile-hide-short text-[11px] font-semibold text-slate-200 truncate">
+                {p2 ? 'Cả 2 người cùng bấm SẴN SÀNG để Chủ phòng chọn lĩnh vực.' : 'Đợi người chơi thứ 2 vào phòng.'}
+              </div>
+            </div>
+
+            <button
+              disabled={!p2 || !me}
+              onClick={() => me && onToggleReady(!me.ready)}
+              data-testid="btn-room-ready"
+              className={`comic-skew-btn px-3.5 sm:px-6 py-1 sm:py-2.5 disabled:opacity-40 font-comic-title text-[11px] sm:text-sm uppercase cursor-pointer shrink-0 ${
+                me?.ready ? 'bg-[#FFE600] text-[#0B0E18]' : 'bg-[#22C55E] text-[#0B0E18]'
+              }`}
+            >
+              <span>{me?.ready ? '✕ HỦY SẴN SÀNG' : '✓ SẴN SÀNG!'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Right 5 cols: Comic Speech-Bubble Chat Panel */}
+        <div className="col-span-12 min-[560px]:col-span-5 comic-panel rounded-xl sm:rounded-2xl bg-[#151B2E] flex flex-col overflow-hidden min-h-0">
+          <div className="px-3 py-1 sm:py-2 bg-[#FFE600] border-b-[2px] sm:border-b-[3px] border-[#0B0E18] text-center shrink-0">
+            <h3 className="font-comic-title text-[10.5px] sm:text-sm text-[#0B0E18] uppercase">
+              💬 CHAT BÀN LUẬN CHỦ ĐỀ
+            </h3>
+          </div>
+
+          <div className="flex-1 p-2 sm:p-3 overflow-y-auto custom-scroll space-y-1.5 sm:space-y-2 bg-[#0E1322] comic-halftone min-h-0">
+            {room.chat.map((m) => {
+              if (m.senderSlot === 'system') {
+                return (
+                  <div
+                    key={m.id}
+                    className="mx-auto px-2 py-0.5 sm:py-1 rounded-lg bg-[#FFE600] border-2 border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[9.5px] sm:text-[11px] font-black text-[#0B0E18] text-center"
+                  >
+                    ★ {m.text}
+                  </div>
+                );
+              }
+              const isMine = m.senderSlot === mySlot;
+              const isP1 = m.senderSlot === 'p1';
+              return (
+                <div key={m.id} className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
+                  <span
+                    className={`text-[9px] sm:text-[10px] font-black uppercase mb-0.5 px-1 ${
+                      isP1 ? 'text-[#00E5FF]' : 'text-[#FF2A85]'
+                    }`}
+                  >
+                    {m.senderName} {isP1 ? '(Chủ phòng)' : '(Khách)'}
+                  </span>
+                  <div
+                    className={`max-w-[88%] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-2xl border-[2px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[10.5px] sm:text-xs font-semibold text-[#0B0E18] break-words ${
+                      isP1
+                        ? 'bg-[#FFFDF5] border-l-[5px] border-l-[#00E5FF] rounded-tl-sm'
+                        : 'bg-[#FFFDF5] border-r-[5px] border-r-[#FF2A85] rounded-tr-sm'
+                    }`}
+                  >
+                    {m.text}
+                  </div>
+                </div>
+              );
+            })}
+            <div ref={chatEndRef} />
+          </div>
+
+          {/* Quick Topic Comic Chips — single horizontal row on mobile so Chat & Input never clip */}
+          <div className="px-2 pt-1 pb-1 flex flex-nowrap lg:flex-wrap overflow-x-auto custom-scroll gap-1 border-t-[2px] sm:border-t-[3px] border-[#0B0E18] bg-[#151B2E] shrink-0">
+            {QUICK_CHIPS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => onSendChat(chip)}
+                className="comic-btn-sm px-2 py-0.5 sm:py-1 rounded-md bg-[#1E2742] hover:bg-[#00E5FF] hover:text-[#0B0E18] text-[9px] sm:text-[10px] font-extrabold text-[#FFFDF5] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleChatSubmit} className="p-1.5 sm:p-2.5 flex items-center gap-1.5 sm:gap-2 bg-[#151B2E] shrink-0">
+            <input
+              value={chatText}
+              onChange={(e) => setChatText(e.target.value)}
+              maxLength={240}
+              placeholder="Nhập tin nhắn..."
+              data-testid="input-room-chat"
+              className="flex-1 min-w-0 px-2.5 py-1 sm:py-2 rounded-lg bg-[#FFFDF5] border-[2px] sm:border-[3px] border-[#0B0E18] outline-none text-[11px] sm:text-xs font-semibold text-[#0B0E18] placeholder:text-slate-500"
+            />
+            <button
+              type="submit"
+              data-testid="btn-send-chat"
+              className="comic-btn-sm px-2.5 sm:px-4 py-1 sm:py-2 rounded-lg bg-[#00E5FF] text-[#0B0E18] font-black text-[10.5px] sm:text-xs uppercase cursor-pointer shrink-0"
+            >
+              GỬI →
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};

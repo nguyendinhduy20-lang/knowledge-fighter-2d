@@ -1,0 +1,212 @@
+import React, { useEffect, useState } from 'react';
+import { expForNextLevel, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
+import { FIELD_MAP } from '@shared/fields';
+import type { Catalog } from '@shared/types';
+import { soundEngine } from '../engine/SoundEngine';
+
+interface ResultScreenProps {
+  catalog: Catalog;
+  summary: MatchSummary;
+  rewards: MatchRewardBreakdown;
+  onRematch: () => void;
+  onChangeArena: () => void;
+  onHome: () => void;
+}
+
+const UI_BG = '/assets/ui_pack/bg';
+
+export const ResultScreen: React.FC<ResultScreenProps> = ({
+  catalog,
+  summary,
+  rewards,
+  onRematch,
+  onChangeArena,
+  onHome,
+}) => {
+  const fieldDef = FIELD_MAP[summary.field];
+  const myChar = catalog.characters.find((c) => c.id === summary.charId);
+  const accuracy = summary.answered ? Math.round((summary.correct / summary.answered) * 100) : 0;
+  const nextExp = expForNextLevel(rewards.levelAfter);
+  const targetPct = Math.min(100, Math.round((rewards.expAfter / nextExp) * 100));
+  const [barPct, setBarPct] = useState(0);
+
+  useEffect(() => {
+    const t = setTimeout(() => setBarPct(targetPct), 180);
+    if (rewards.levelsGained.length > 0) {
+      setTimeout(() => soundEngine.playLevelUp(), 450);
+    }
+    return () => clearTimeout(t);
+  }, [targetPct, rewards.levelsGained.length]);
+
+  return (
+    <div className="relative flex-1 flex items-center justify-center px-[3%] py-[2%] overflow-hidden bg-[#151B2E]">
+      {/* Subtle UI GAME Background + Halftone + Victory Speed Lines */}
+      <img
+        src={`${UI_BG}/${summary.won ? 'bg_victory.webp' : 'bg_defeat.webp'}`}
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover opacity-28"
+      />
+      <div className="absolute inset-0 bg-[#151B2E]/68 comic-halftone pointer-events-none" />
+      {summary.won && <div className="absolute inset-0 comic-speed-lines opacity-45 pointer-events-none" />}
+
+      <div className="relative z-10 w-full h-full comic-panel-lg rounded-xl sm:rounded-2xl px-[clamp(12px,2.2vw,46px)] py-[clamp(10px,1.8vh,38px)] grid grid-cols-1 min-[540px]:grid-cols-12 gap-[clamp(10px,1.9vw,40px)] items-center overflow-hidden">
+        <div
+          className="absolute top-0 left-0 right-0 h-2 sm:h-3 border-b-[2.5px] sm:border-b-[3px] border-[#0B0E18]"
+          style={{ backgroundColor: summary.won ? '#FFE600' : '#FF3B30' }}
+        />
+
+        {/* Left: Giant Neo-Comic Victory / Defeat Title + Fighter Showcase */}
+        <div className="min-[540px]:col-span-5 h-full flex flex-col items-center justify-center text-center pt-1 min-h-0">
+          <div className="relative inline-flex items-center justify-center shrink-0">
+            <h1
+              className={`font-comic-title text-[clamp(22px,min(4.2vw,7.4vh),74px)] leading-none uppercase -skew-x-6 comic-stroke-lg anim-callout ${
+                summary.won ? 'text-[#FFE600]' : 'text-[#FF3B30]'
+              }`}
+            >
+              {summary.won ? 'CHIẾN THẮNG!' : 'THẤT BẠI!'}
+            </h1>
+            {summary.won && accuracy >= 75 && (
+              <span className="ml-2 px-2.5 py-0.5 sm:py-1 bg-[#22C55E] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] font-comic-title text-[clamp(14px,1.8vw,32px)] text-[#0B0E18] -rotate-12">
+                S
+              </span>
+            )}
+          </div>
+
+          <div className="mt-1 sm:mt-2 px-3 sm:px-4 py-0.5 sm:py-1 rounded-lg bg-[#0B0E18] border-2 border-[#FFFDF5]/40 text-[clamp(10px,min(1vw,2.4vh),18px)] font-extrabold text-[#FFFDF5] shrink-0">
+            TỶ SỐ HIỆP:{' '}
+            <span className="font-comic-num text-[#FFE600]">
+              {summary.roundsWon} – {summary.roundsLost}
+            </span>{' '}
+            • vs <span className="text-[#00E5FF]">{summary.opponentName}</span>
+          </div>
+
+          {myChar && (
+            <div className="relative my-1.5 sm:my-2.5 w-full flex-1 min-h-[76px] lg:min-h-[160px] max-h-[420px] rounded-xl bg-[#0E1322] border-[3px] sm:border-[3.5px] border-[#0B0E18] comic-halftone-yellow flex items-end justify-center p-1.5 sm:p-2.5 overflow-hidden">
+              <div
+                className="absolute bottom-2 w-[65%] h-4 sm:h-7 rounded-full border-[2.5px] sm:border-[3px] border-[#0B0E18]"
+                style={{ backgroundColor: summary.won ? '#FFE600' : '#FF3B30' }}
+              />
+              <img
+                src={`/${myChar.image}`}
+                alt={myChar.name}
+                className="relative z-10 h-[96%] object-contain object-bottom drop-shadow-[5px_5px_0_#0B0E18]"
+              />
+            </div>
+          )}
+
+          <div className="text-[clamp(13px,min(1.5vw,3.2vh),28px)] font-black text-[#FFFDF5] uppercase comic-stroke-xs shrink-0 truncate max-w-full">
+            {myChar?.name}
+          </div>
+          <div className="text-[clamp(9.5px,min(0.95vw,2.2vh),16px)] font-black uppercase shrink-0 truncate max-w-full" style={{ color: fieldDef.accent2 }}>
+            {myChar?.title} • {fieldDef.name}
+          </div>
+        </div>
+
+        {/* Right: Comic Scorecard, EXP Progress, Know Coin & Action Buttons */}
+        <div className="min-[540px]:col-span-7 h-full min-h-0 flex flex-col justify-center gap-[clamp(6px,1.15vh,22px)] overflow-y-auto custom-scroll pr-1 py-1">
+          <div className="grid grid-cols-4 gap-[clamp(5px,1vw,18px)] shrink-0">
+            {[
+              { label: 'Chính xác', value: `${accuracy}%`, sub: `${summary.correct}/${summary.answered}`, bg: '#00E5FF' },
+              { label: 'Combo max', value: `x${summary.maxCombo}`, sub: 'Liên hoàn', bg: '#FFE600' },
+              { label: 'PERFECT', value: `${summary.perfectHits}`, sub: '<30% giờ', bg: '#22C55E' },
+              { label: 'Tuyệt chiêu', value: `${summary.ultimatesUsed}`, sub: 'Bùng nổ', bg: '#FF2A85' },
+            ].map((m) => (
+              <div
+                key={m.label}
+                className="comic-panel-sm rounded-lg sm:rounded-xl px-[clamp(5px,1vw,18px)] py-[clamp(5px,0.95vh,18px)] bg-[#FFFDF5] text-[#0B0E18] text-center relative overflow-hidden"
+              >
+                <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 border-b border-[#0B0E18]" style={{ backgroundColor: m.bg }} />
+                <div className="text-[clamp(8.5px,0.85vw,15px)] font-black uppercase text-slate-700 pt-1 truncate">{m.label}</div>
+                <div className="font-comic-num text-[clamp(16px,min(2.1vw,4.6vh),38px)] font-bold text-[#0B0E18] leading-tight">
+                  {m.value}
+                </div>
+                <div className="mobile-hide-short text-[clamp(9px,0.82vw,14px)] font-extrabold text-slate-600">{m.sub}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* EXP & Level-Up Comic Progress Panel */}
+          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.4vw,26px)] py-[clamp(6px,1.1vh,22px)] bg-[#1E2742] space-y-1.5 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[clamp(10px,1vw,18px)] font-bold text-[#0B0E18]">
+                  CẤP {rewards.levelAfter}
+                </span>
+                <span className="font-comic-num text-[clamp(10.5px,1.05vw,19px)] font-bold text-[#00E5FF]">
+                  +{rewards.expGained} EXP
+                </span>
+                {rewards.levelsGained.length > 0 && (
+                  <span className="px-2.5 py-0.5 bg-[#22C55E] border-2 border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] font-comic-title text-[clamp(9px,0.85vw,14px)] text-[#0B0E18] animate-bounce">
+                    ★ LÊN CẤP! (+{rewards.levelUpKc} KC)
+                  </span>
+                )}
+              </div>
+              <span className="font-comic-num text-[clamp(10px,1vw,18px)] font-bold text-[#FFFDF5]">
+                {rewards.expAfter} / {nextExp} EXP
+              </span>
+            </div>
+            <div className="h-[clamp(10px,1.4vh,22px)] rounded-md bg-[#0B0E18] p-0.5 comic-skew overflow-hidden">
+              <div
+                className="h-full bg-[#00E5FF] transition-all duration-700 ease-out"
+                style={{ width: `${barPct}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Electric Yellow Know Coin Reward Card */}
+          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.5vw,26px)] py-[clamp(6px,1.1vh,22px)] bg-[#FFE600] text-[#0B0E18] flex items-center justify-between gap-3 comic-halftone-dark shrink-0">
+            <div className="min-w-0">
+              <div className="text-[clamp(11px,1.1vw,20px)] font-black uppercase">THƯỞNG KNOW COIN</div>
+              <div className="mobile-hide-short text-[clamp(10px,0.92vw,16px)] font-bold text-[#0B0E18]/80 truncate">
+                {summary.won ? 'Thưởng chiến thắng + thăng cấp + nhiệm vụ' : 'Nhận EXP tích lũy & thưởng nhiệm vụ (nếu có)'}
+              </div>
+            </div>
+            <div className="font-comic-title text-[clamp(20px,min(2.7vw,5.4vh),48px)] text-[#0B0E18] shrink-0">
+              +{rewards.kcGained} KC
+            </div>
+          </div>
+
+          {rewards.newlyCompletedMissions.length > 0 && (
+            <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.2vw,22px)] py-[clamp(5px,0.9vh,16px)] bg-[#22C55E] text-[#0B0E18] space-y-0.5 shrink-0">
+              <div className="text-[clamp(9.5px,0.92vw,15px)] font-black uppercase">★ NHIỆM VỤ VỪA HOÀN THÀNH</div>
+              {rewards.newlyCompletedMissions.map((m) => (
+                <div key={m.id} className="flex items-center justify-between text-[clamp(10px,0.98vw,16px)] font-bold">
+                  <span className="truncate">{m.title}</span>
+                  <span className="font-comic-num font-bold shrink-0 ml-2">
+                    +{m.kcReward} KC • +{m.expReward} EXP
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Big Tactile Neo-Comic Action Buttons */}
+          <div className="flex flex-wrap items-center gap-[clamp(8px,1.2vw,20px)] pt-0.5 shrink-0">
+            <button
+              onClick={onRematch}
+              data-testid="btn-rematch"
+              className="comic-skew-btn px-[clamp(14px,2vw,38px)] py-[clamp(6px,1vh,16px)] bg-[#FFE600] text-[#0B0E18] font-comic-title text-[clamp(11px,min(1.15vw,2.7vh),21px)] uppercase cursor-pointer"
+            >
+              <span>⚔ ĐẤU LẠI NGAY</span>
+            </button>
+            {summary.mode === 'offline' && (
+              <button
+                onClick={onChangeArena}
+                className="comic-skew-btn px-[clamp(12px,1.8vw,34px)] py-[clamp(6px,1vh,16px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),19px)] uppercase cursor-pointer"
+              >
+                <span>ĐỔI SÀN ĐẤU</span>
+              </button>
+            )}
+            <button
+              onClick={onHome}
+              data-testid="btn-result-home"
+              className="comic-skew-btn px-[clamp(12px,1.8vw,34px)] py-[clamp(6px,1vh,16px)] bg-[#FFFDF5] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),19px)] uppercase cursor-pointer"
+            >
+              <span>VỀ SẢNH CHÍNH</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

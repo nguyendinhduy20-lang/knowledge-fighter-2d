@@ -1,0 +1,576 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --ink: #0B0E18;
+    --cream: #FFFDF5;
+    --charcoal: #151B2E;
+    --charcoal-deep: #0E1322;
+    --yellow: #FFE600;
+    --magenta: #FF2A85;
+    --cyan: #00E5FF;
+    --pop-green: #22C55E;
+    --alert-red: #FF3B30;
+    --accent: #E11D48;
+    --accent-2: #FFE600;
+    --comic-ease: cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: #0B0E18;
+    color: #FFFDF5;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+@layer components {
+  /* ================================================================
+     19:9 STAGE VIEWPORT (2280 x 1080 ref, Safe Area 2040 x 1000)
+     ================================================================ */
+  .stage-viewport {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.12) 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(255, 42, 133, 0.14) 0%, transparent 48%),
+      #0B0E18;
+    overflow: hidden;
+  }
+
+  .stage-19-9 {
+    position: relative;
+    width: min(100%, calc(100dvh * 19 / 9));
+    height: min(100%, calc(100vw * 9 / 19));
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    background: #151B2E;
+    border: 4px solid #0B0E18;
+    box-shadow: 0 0 0 2px rgba(255, 230, 0, 0.3), 0 24px 72px rgba(0, 0, 0, 0.92);
+  }
+
+  /* ================================================================
+     NEO-COMIC POP TYPOGRAPHY (100% VIETNAMESE DIACRITIC SAFE)
+     ================================================================ */
+  .font-comic-title {
+    font-family: 'Bungee', 'Paytone One', 'Be Vietnam Pro', sans-serif;
+    letter-spacing: 0.03em;
+  }
+
+  .font-comic-display {
+    font-family: 'Paytone One', 'Bungee', 'Be Vietnam Pro', sans-serif;
+  }
+
+  .font-comic-num {
+    font-family: 'Chakra Petch', 'Bungee', sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-comic-ui {
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+
+  /* Crisp Ink Outlines on Text (paint-order prevents diacritics being eaten) */
+  .comic-stroke-xs {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 2px #0B0E18;
+    text-shadow: 2px 2px 0px #0B0E18;
+  }
+
+  .comic-stroke-sm {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 3px #0B0E18;
+    text-shadow: 3px 3px 0px #0B0E18;
+  }
+
+  .comic-stroke-md {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 4.5px #0B0E18;
+    text-shadow: 4px 4px 0px #0B0E18;
+  }
+
+  .comic-stroke-lg {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 6px #0B0E18;
+    text-shadow: 5px 5px 0px #0B0E18;
+  }
+
+  .comic-sticker-text {
+    filter:
+      drop-shadow(0 0 0 #FFFFFF)
+      drop-shadow(2px 0 0 #FFFFFF)
+      drop-shadow(-2px 0 0 #FFFFFF)
+      drop-shadow(0 2px 0 #FFFFFF)
+      drop-shadow(0 -2px 0 #FFFFFF)
+      drop-shadow(4px 5px 0 #0B0E18);
+  }
+
+  /* ================================================================
+     NEO-COMIC POP CONTAINERS, HARD OFFSET SHADOWS & TACTILE BUTTONS
+     ================================================================ */
+  .comic-panel {
+    background-color: #151B2E;
+    border: 4px solid #0B0E18;
+    box-shadow: 6px 6px 0px #0B0E18;
+  }
+
+  .comic-panel-lg {
+    background-color: #151B2E;
+    border: 4px solid #0B0E18;
+    box-shadow: 10px 10px 0px #0B0E18;
+  }
+
+  .comic-panel-sm {
+    background-color: #151B2E;
+    border: 3px solid #0B0E18;
+    box-shadow: 3px 3px 0px #0B0E18;
+  }
+
+  .comic-cream-card {
+    background-color: #FFFDF5;
+    color: #0B0E18;
+    border: 4px solid #0B0E18;
+    box-shadow: 6px 6px 0px #0B0E18;
+  }
+
+  .comic-sticker {
+    outline: 3px solid #FFFFFF;
+  }
+
+  /* Tactile Press Button: translates (+4px, +4px) & collapses hard shadow to 0px */
+  .comic-btn {
+    border: 3px solid #0B0E18;
+    box-shadow: 4px 4px 0px #0B0E18;
+    transition:
+      transform 130ms var(--comic-ease),
+      box-shadow 130ms var(--comic-ease),
+      filter 130ms ease;
+  }
+  .comic-btn:hover:not(:disabled) {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 5.5px 5.5px 0px #0B0E18;
+    filter: brightness(1.06);
+  }
+  .comic-btn:active:not(:disabled) {
+    transform: translate(4px, 4px);
+    box-shadow: 0px 0px 0px #0B0E18;
+  }
+
+  .comic-btn-lg {
+    border: 4px solid #0B0E18;
+    box-shadow: 6px 6px 0px #0B0E18;
+    transition:
+      transform 130ms var(--comic-ease),
+      box-shadow 130ms var(--comic-ease),
+      filter 130ms ease;
+  }
+  .comic-btn-lg:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0px #0B0E18;
+    filter: brightness(1.06);
+  }
+  .comic-btn-lg:active:not(:disabled) {
+    transform: translate(5px, 5px);
+    box-shadow: 0px 0px 0px #0B0E18;
+  }
+
+  .comic-btn-sm {
+    border: 3px solid #0B0E18;
+    box-shadow: 3px 3px 0px #0B0E18;
+    transition:
+      transform 120ms var(--comic-ease),
+      box-shadow 120ms var(--comic-ease),
+      filter 120ms ease;
+  }
+  .comic-btn-sm:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px #0B0E18;
+    filter: brightness(1.06);
+  }
+  .comic-btn-sm:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0px 0px 0px #0B0E18;
+  }
+
+  /* Dynamic -8deg Comic Skew (unskews inner content +8deg for crisp reading) */
+  .comic-skew,
+  .skew-btn {
+    transform: skewX(-8deg);
+  }
+  .comic-skew > *,
+  .skew-btn > * {
+    transform: skewX(8deg);
+  }
+
+  .comic-skew-btn {
+    border: 3.5px solid #0B0E18;
+    box-shadow: 5px 5px 0px #0B0E18;
+    transform: skewX(-8deg);
+    transition:
+      transform 130ms var(--comic-ease),
+      box-shadow 130ms var(--comic-ease),
+      filter 130ms ease;
+  }
+  .comic-skew-btn > * {
+    transform: skewX(8deg);
+  }
+  .comic-skew-btn:hover:not(:disabled) {
+    transform: skewX(-8deg) translate(-1.5px, -1.5px);
+    box-shadow: 6.5px 6.5px 0px #0B0E18;
+    filter: brightness(1.07);
+  }
+  .comic-skew-btn:active:not(:disabled) {
+    transform: skewX(-8deg) translate(4px, 4px);
+    box-shadow: 0px 0px 0px #0B0E18;
+  }
+
+  .skew-hud {
+    transform: skewX(-8deg);
+  }
+  .skew-hud-right {
+    transform: skewX(8deg);
+  }
+
+  /* ================================================================
+     BEN-DAY HALFTONE DOTS & MANGA SPEED LINES
+     ================================================================ */
+  .comic-halftone {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.5px, transparent 1.6px);
+    background-size: 9px 9px;
+  }
+
+  .comic-halftone-dark {
+    background-image: radial-gradient(rgba(11, 14, 24, 0.15) 1.6px, transparent 1.7px);
+    background-size: 8px 8px;
+  }
+
+  .comic-halftone-yellow {
+    background-image: radial-gradient(rgba(255, 230, 0, 0.22) 1.6px, transparent 1.7px);
+    background-size: 8px 8px;
+  }
+
+  .comic-halftone-cyan {
+    background-image: radial-gradient(rgba(0, 229, 255, 0.2) 1.6px, transparent 1.7px);
+    background-size: 9px 9px;
+  }
+
+  .comic-halftone-magenta {
+    background-image: radial-gradient(rgba(255, 42, 133, 0.22) 1.6px, transparent 1.7px);
+    background-size: 9px 9px;
+  }
+
+  /* Radial comic speed lines (flashes cleanly for 220ms-450ms on major triggers!) */
+  .comic-speed-lines {
+    background: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(255, 255, 255, 0.28) 0deg 2.2deg,
+      transparent 2.2deg 9.5deg
+    );
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 24%, rgba(0, 0, 0, 0.85) 68%, #000 100%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 24%, rgba(0, 0, 0, 0.85) 68%, #000 100%);
+  }
+
+  /* Legacy class bridge so existing modal/utility references adopt Neo-Comic Pop automatically */
+  .arcade-panel {
+    background-color: #151B2E;
+    border: 4px solid #0B0E18;
+    box-shadow: 10px 10px 0px #0B0E18;
+  }
+}
+
+/* ================================================================
+   COMIC SNAPPY MOTION & COMBAT FLOATING TEXT ENGINE KEYFRAMES
+   ================================================================ */
+@keyframes speedFlash {
+  0% { opacity: 0; transform: scale(1.18); }
+  22% { opacity: 0.95; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
+@keyframes calloutPop {
+  0% { opacity: 0; transform: scale(0.35) rotate(-8deg) translateY(18px); }
+  18% { opacity: 1; transform: scale(1.22) rotate(-5deg) translateY(-4px); }
+  32% { opacity: 1; transform: scale(1.0) rotate(-6deg) translateY(0); }
+  80% { opacity: 1; transform: scale(1.03) rotate(-6deg) translateY(-4px); }
+  100% { opacity: 0; transform: scale(1.12) rotate(-6deg) translateY(-20px); }
+}
+
+@keyframes perfectSlidePop {
+  0% { opacity: 0; transform: translateX(-80px) skewX(-14deg) scale(0.5); }
+  20% { opacity: 1; transform: translateX(8px) skewX(-8deg) scale(1.25); }
+  36% { opacity: 1; transform: translateX(0px) skewX(-8deg) scale(1.02); }
+  82% { opacity: 1; transform: translateX(0px) skewX(-8deg) scale(1.0); }
+  100% { opacity: 0; transform: translateX(35px) skewX(-8deg) scale(0.95); }
+}
+
+@keyframes whiffShakeDrop {
+  0% { opacity: 0; transform: translateX(0) translateY(-6px) scale(0.7); }
+  15% { opacity: 1; transform: translateX(-9px) translateY(0) scale(1.08); }
+  28% { opacity: 1; transform: translateX(9px) translateY(0) scale(1.04); }
+  40% { opacity: 1; transform: translateX(-7px) translateY(2px) scale(1.0); }
+  52% { opacity: 1; transform: translateX(6px) translateY(5px) scale(1.0); }
+  72% { opacity: 1; transform: translateX(0) translateY(14px) scale(0.96); }
+  100% { opacity: 0; transform: translateX(0) translateY(58px) rotate(6deg) scale(0.88); }
+}
+
+@keyframes cutinSweep {
+  0% { opacity: 0; transform: translateX(-100%) skewX(-8deg); }
+  14% { opacity: 1; transform: translateX(0%) skewX(-8deg); }
+  82% { opacity: 1; transform: translateX(0%) skewX(-8deg); }
+  100% { opacity: 0; transform: translateX(100%) skewX(-8deg); }
+}
+
+/* Normal Hit: short parabolic arc + pop 0.5 -> 1.18 -> 1.0 */
+@keyframes dmgNormalPop {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.5); }
+  14% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px) * 0.4), -34px) scale(1.18); }
+  28% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px) * 0.75), -45px) scale(1.0); }
+  74% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -52px) scale(1.0); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -78px) scale(0.92); }
+}
+
+/* Crit Hit: spring 0.3 -> 1.45 -> 1.05 + micro-shake +-3px */
+@keyframes dmgCritPop {
+  0% { opacity: 0; transform: translate(-50%, 14px) rotate(-10deg) scale(0.3); }
+  14% { opacity: 1; transform: translate(-50%, -32px) rotate(-10deg) scale(1.45); }
+  22% { opacity: 1; transform: translate(calc(-50% - 4px), -35px) rotate(-11deg) scale(1.15); }
+  30% { opacity: 1; transform: translate(calc(-50% + 4px), -34px) rotate(-9deg) scale(1.1); }
+  38% { opacity: 1; transform: translate(-50%, -38px) rotate(-10deg) scale(1.05); }
+  78% { opacity: 1; transform: translate(-50%, -52px) rotate(-10deg) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -84px) rotate(-10deg) scale(0.94); }
+}
+
+/* Ultimate Hit: huge punchy comic zoom */
+@keyframes dmgUltPop {
+  0% { opacity: 0; transform: translate(-50%, 24px) rotate(-6deg) scale(0.25); }
+  16% { opacity: 1; transform: translate(-50%, -30px) rotate(-6deg) scale(1.42); }
+  32% { opacity: 1; transform: translate(-50%, -38px) rotate(-6deg) scale(1.08); }
+  80% { opacity: 1; transform: translate(-50%, -54px) rotate(-6deg) scale(1.06); }
+  100% { opacity: 0; transform: translate(-50%, -88px) rotate(-6deg) scale(0.95); }
+}
+
+/* Take Damage (enemy hits me): jarring comic recoil */
+@keyframes dmgTakePop {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.55); }
+  14% { opacity: 1; transform: translate(calc(-50% - 8px), -24px) scale(1.26); }
+  26% { opacity: 1; transform: translate(calc(-50% + 8px), -32px) scale(1.12); }
+  40% { opacity: 1; transform: translate(-50%, -40px) scale(1.0); }
+  78% { opacity: 1; transform: translate(-50%, -54px) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, -84px) scale(0.92); }
+}
+
+/* Heal / Shield gentle float straight up */
+@keyframes dmgFloatUp {
+  0% { opacity: 0; transform: translate(-50%, 12px) scale(0.75); }
+  20% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+  75% { opacity: 1; transform: translate(-50%, -54px) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, -76px) scale(0.94); }
+}
+
+@keyframes hpBarLossFloat {
+  0% { opacity: 0; transform: translate(-50%, -2px) scale(0.55); }
+  16% { opacity: 1; transform: translate(-50%, 10px) scale(1.22); }
+  36% { opacity: 1; transform: translate(-50%, 16px) scale(1.0); }
+  80% { opacity: 1; transform: translate(-50%, 26px) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, 44px) scale(0.9); }
+}
+
+@keyframes comboBounce {
+  0% { transform: scale(1.38) rotate(-4deg); }
+  65% { transform: scale(0.96) rotate(-2deg); }
+  100% { transform: scale(1) rotate(-2deg); }
+}
+
+@keyframes quizWrongShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  45% { transform: translateX(7px); }
+  70% { transform: translateX(-5px); }
+  85% { transform: translateX(4px); }
+}
+
+@keyframes quizStampSlam {
+  0% { opacity: 1; transform: scale(1.65) rotate(-14deg); }
+  60% { opacity: 1; transform: scale(0.94) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-10deg); }
+}
+
+@keyframes ultComicPulse {
+  0%, 100% { box-shadow: 0 0 0 2px #FFE600, 4px 4px 0px #0B0E18; }
+  50% { box-shadow: 0 0 0 4px #FF2A85, 6px 6px 0px #0B0E18; }
+}
+
+.anim-speed-flash {
+  animation: speedFlash 420ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.anim-callout {
+  animation: calloutPop 1.05s var(--comic-ease) forwards;
+}
+
+.anim-perfect-callout {
+  animation: perfectSlidePop 1.05s var(--comic-ease) forwards;
+}
+
+.anim-whiff-callout {
+  animation: whiffShakeDrop 1.05s ease-out forwards;
+}
+
+.anim-cutin {
+  animation: cutinSweep 1.35s var(--comic-ease) forwards;
+}
+
+.anim-dmg-normal {
+  animation: dmgNormalPop 1.15s var(--comic-ease) forwards;
+}
+
+.anim-dmg-crit {
+  animation: dmgCritPop 1.3s var(--comic-ease) forwards;
+}
+
+.anim-dmg-ult {
+  animation: dmgUltPop 1.4s var(--comic-ease) forwards;
+}
+
+.anim-dmg-take {
+  animation: dmgTakePop 1.25s var(--comic-ease) forwards;
+}
+
+.anim-dmg-float-up {
+  animation: dmgFloatUp 1.15s ease-out forwards;
+}
+
+.anim-hp-delta {
+  animation: hpBarLossFloat 1.35s var(--comic-ease) forwards;
+}
+
+.anim-combo-pop {
+  animation: comboBounce 180ms var(--comic-ease);
+}
+
+.anim-quiz-wrong {
+  animation: quizWrongShake 260ms ease-in-out;
+}
+
+.anim-quiz-stamp {
+  animation: quizStampSlam 180ms var(--comic-ease) forwards;
+}
+
+.anim-ult-pulse {
+  animation: ultComicPulse 0.85s ease-in-out infinite;
+}
+
+/* Bold Comic Scrollbar + Smooth Mobile Touch Scrolling */
+.custom-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: #0B0E18;
+  border-radius: 999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #FFE600;
+  border: 2px solid #0B0E18;
+  border-radius: 999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: #00E5FF;
+}
+
+/* ================================================================
+   ANDROID & MOBILE LANDSCAPE OPTIMIZATIONS (360px–540px height)
+   ================================================================ */
+@media (hover: none) {
+  .comic-btn:hover:not(:disabled),
+  .comic-btn-lg:hover:not(:disabled),
+  .comic-btn-sm:hover:not(:disabled) {
+    transform: none;
+    filter: none;
+  }
+  .comic-skew-btn:hover:not(:disabled) {
+    transform: skewX(-8deg);
+    filter: none;
+  }
+}
+
+/* Full-bleed edge-to-edge fill on landscape phones (16:9 to 21.5:9) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .stage-19-9 {
+    width: 100%;
+    height: 100%;
+    border: none;
+    box-shadow: none;
+  }
+
+  .mobile-hide-short {
+    display: none !important;
+  }
+
+  .comic-panel {
+    border-width: 3px;
+    box-shadow: 4px 4px 0px #0B0E18;
+  }
+
+  .comic-panel-lg {
+    border-width: 3px;
+    box-shadow: 5px 5px 0px #0B0E18;
+  }
+
+  .comic-btn-lg {
+    border-width: 3px;
+    box-shadow: 4px 4px 0px #0B0E18;
+  }
+
+  .comic-cream-card {
+    border-width: 3px;
+    box-shadow: 4px 4px 0px #0B0E18;
+  }
+}
+
+/* Portrait-mode rotate reminder (only appears on mobile web if not rotated yet; Android APK locks sensorLandscape) */
+.rotate-device-overlay {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 760px) {
+  .rotate-device-overlay {
+    display: flex;
+  }
+}
+
+@keyframes phoneRotateHint {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 75% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.anim-rotate-phone {
+  animation: phoneRotateHint 2.2s ease-in-out infinite;
+}

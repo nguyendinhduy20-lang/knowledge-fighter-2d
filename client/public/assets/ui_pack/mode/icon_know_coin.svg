@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+<defs>
+  <linearGradient id="kc_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="kc_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="28%" stop-color="#F7DF8B"/>
+    <stop offset="72%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="kc_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#172038" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#0A0E19" stop-opacity="0.94"/>
+  </linearGradient>
+  <linearGradient id="kc_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#22D3EE"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="kc_crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FB7185"/>
+    <stop offset="50%" stop-color="#E11D48"/>
+    <stop offset="100%" stop-color="#D97706"/>
+  </linearGradient>
+</defs>
+  <circle cx="32" cy="32" r="28" fill="url(#kc_gold)" stroke="#FEF08A" stroke-width="3"/>
+  <circle cx="32" cy="32" r="22" fill="#D97706" fill-opacity="0.35" stroke="#92400E" stroke-width="1.5"/>
+  <line x1="46.0" y1="32.0" x2="53.0" y2="32.0" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><line x1="41.9" y1="41.9" x2="46.8" y2="46.8" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><line x1="32.0" y1="46.0" x2="32.0" y2="53.0" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><line x1="22.1" y1="41.9" x2="17.2" y2="46.8" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><line x1="18.0" y1="32.0" x2="11.0" y2="32.0" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><line x1="22.1" y1="22.1" x2="17.2" y2="17.2" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><line x1="32.0" y1="18.0" x2="32.0" y2="11.0" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><line x1="41.9" y1="22.1" x2="46.8" y2="17.2" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="32,19 42,32 32,45 22,32" fill="#FEF08A" stroke="#78350F" stroke-width="2"/>
+  <text x="32" y="37" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="14" fill="#78350F">K</text>
+</svg>

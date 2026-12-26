@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none">
+<polygon points="90,14 156,52 156,128 90,166 24,128 24,52" fill="#260B14" fill-opacity="0.88" stroke="#F43F5E" stroke-width="5"/>
+  <polygon points="90,26 144,58 144,122 90,154 36,122 36,58" fill="none" stroke="#F7DF8B" stroke-width="1.8" opacity="0.9"/>
+  <!-- Crossed Swords -->
+  <line x1="52" y1="128" x2="128" y2="52" stroke="#FEF08A" stroke-width="7" stroke-linecap="round"/>
+  <line x1="128" y1="128" x2="52" y2="52" stroke="#FDA4AF" stroke-width="7" stroke-linecap="round"/>
+  <line x1="48" y1="108" x2="72" y2="132" stroke="#D4AF37" stroke-width="5" stroke-linecap="round"/>
+  <line x1="132" y1="108" x2="108" y2="132" stroke="#D4AF37" stroke-width="5" stroke-linecap="round"/>
+  <!-- Signal arcs top -->
+  <path d="M72,42 C82,34 98,34 108,42" stroke="#F7DF8B" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="90" cy="90" r="10" fill="#F43F5E" stroke="#F7DF8B" stroke-width="3"/>
+</svg>

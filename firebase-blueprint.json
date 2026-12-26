@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "Player Profile",
+      "description": "Cloud-saved player account with level, EXP, Know Coins, unlocked characters/arenas, missions, and per-field combat statistics.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user UID matching the document ID.",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown in lobby, HUD, and PvP rooms.",
+          "maxLength": 40
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Selected avatar asset path or Google photo URL.",
+          "maxLength": 512
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current player level (>= 1)."
+        },
+        "exp": {
+          "type": "integer",
+          "description": "EXP accumulated toward the next level (>= 0)."
+        },
+        "knowCoins": {
+          "type": "integer",
+          "description": "Know Coin currency balance (>= 0)."
+        },
+        "stats": {
+          "type": "object",
+          "description": "Aggregate and per-field match accuracy and combat statistics."
+        },
+        "unlockedChars": {
+          "type": "array",
+          "description": "IDs of characters unlocked by this player."
+        },
+        "unlockedArenas": {
+          "type": "array",
+          "description": "IDs of arenas unlocked by this player."
+        },
+        "missions": {
+          "type": "object",
+          "description": "Progress and claim status for daily and achievement missions."
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Epoch ms when the profile was created."
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Epoch ms of the most recent update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "level",
+        "exp",
+        "knowCoins",
+        "stats",
+        "unlockedChars",
+        "unlockedArenas",
+        "missions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "Match Record",
+      "description": "Immutable record of a completed offline or online match owned by the player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who owns this match record.",
+          "maxLength": 128
+        },
+        "field": {
+          "type": "string",
+          "description": "Knowledge field identifier.",
+          "maxLength": 24
+        },
+        "mode": {
+          "type": "string",
+          "description": "Match mode: offline or online.",
+          "maxLength": 16
+        },
+        "won": {
+          "type": "boolean",
+          "description": "Whether the owner won the match."
+        },
+        "answered": {
+          "type": "integer",
+          "description": "Total questions answered in the match."
+        },
+        "correct": {
+          "type": "integer",
+          "description": "Total correct answers in the match."
+        },
+        "maxCombo": {
+          "type": "integer",
+          "description": "Highest consecutive correct answer streak."
+        },
+        "perfectHits": {
+          "type": "integer",
+          "description": "Count of PERFECT (<30% time) hits."
+        },
+        "ultimatesUsed": {
+          "type": "integer",
+          "description": "Count of Ultimate triggers."
+        },
+        "roundsWon": {
+          "type": "integer",
+          "description": "Rounds won by the player."
+        },
+        "roundsLost": {
+          "type": "integer",
+          "description": "Rounds lost by the player."
+        },
+        "charId": {
+          "type": "string",
+          "description": "Selected fighter ID.",
+          "maxLength": 48
+        },
+        "opponentCharId": {
+          "type": "string",
+          "description": "Opponent fighter ID.",
+          "maxLength": 48
+        },
+        "arenaId": {
+          "type": "string",
+          "description": "Arena ID.",
+          "maxLength": 48
+        },
+        "opponentName": {
+          "type": "string",
+          "description": "Opponent display name.",
+          "maxLength": 48
+        },
+        "durationSec": {
+          "type": "integer",
+          "description": "Duration of the match in seconds."
+        },
+        "expGained": {
+          "type": "integer",
+          "description": "EXP awarded from this match."
+        },
+        "kcGained": {
+          "type": "integer",
+          "description": "Know Coins awarded from this match."
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Epoch ms when the match finished."
+        }
+      },
+      "required": [
+        "ownerId",
+        "field",
+        "mode",
+        "won",
+        "answered",
+        "correct",
+        "maxCombo",
+        "charId",
+        "arenaId",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{uid}": {
+      "schema": "PlayerProfile",
+      "description": "Owner-private player profile and cloud save document."
+    },
+    "/matches/{matchId}": {
+      "schema": "MatchRecord",
+      "description": "Per-user match history records queried by ownerId."
+    }
+  }
+}

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440">
+
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DF8B"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#8C6B18"/>
+    </linearGradient>
+    <linearGradient id="goldVert" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="45%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#8C6B18"/>
+    </linearGradient>
+    <linearGradient id="darkPanel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E1629" stop-opacity="0.93"/>
+      <stop offset="100%" stop-color="#070B16" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="darkPanelSoft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#131E36" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#080D1A" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="fireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="lockedOverlay" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#050811" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="sharedSplit" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+    <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGold" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowCrimson" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+
+    <rect x="8" y="8" width="744" height="424" rx="16" fill="url(#darkPanel)" stroke="url(#goldGrad)" stroke-width="3.5"/>
+    
+    <g fill="none" stroke="#F7DF8B" stroke-width="2.5" stroke-linecap="square">
+      <path d="M 18 40 L 18 18 L 40 18 M 23 36 L 23 23 L 36 23"/>
+      <path d="M 720 18 L 742 18 L 742 40 M 724 23 L 737 23 L 737 36"/>
+      <path d="M 18 400 L 18 422 L 40 422 M 23 404 L 23 417 L 36 417"/>
+      <path d="M 720 422 L 742 422 L 742 400 M 724 417 L 737 417 L 737 404"/>
+    </g>
+    
+    <!-- Header banner -->
+    <polygon points="120,26 640,26 620,72 140,72" fill="#172038" stroke="url(#goldGrad)" stroke-width="2"/>
+    <text x="380" y="56" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="22" font-weight="900" fill="#FFF2B2" letter-spacing="1.5">MỞ KHÓA BẰNG KNOW COIN</text>
+    <!-- Preview Box -->
+    <rect x="64" y="102" width="220" height="210" rx="12" fill="#0B1325" stroke="url(#goldGrad)" stroke-width="2.2"/>
+    <polygon points="174,132 214,155 214,202 174,225 134,202 134,155" fill="#1E293B" stroke="#F7DF8B" stroke-width="2"/>
+    
+    <g transform="translate(174,178) scale(0.85)">
+      <path d="M -14 -6 L -14 -16 A 14 14 0 0 1 14 -16 L 14 -6" fill="none" stroke="url(#goldGrad)" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-20" y="-6" width="40" height="32" rx="6" fill="url(#goldVert)" stroke="#FFF2B2" stroke-width="1.8"/>
+      <circle cx="0" cy="8" r="4.5" fill="#1E1504"/>
+      <path d="M -2 10 L 2 10 L 3 19 L -3 19 Z" fill="#1E1504"/>
+    </g>
+    
+    <text x="174" y="264" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">SƠN TINH · VÕ SĨ</text>
+    <text x="174" y="288" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="13" font-weight="700" fill="#F7DF8B">CHỦ ĐỀ: VĂN HÓA VN</text>
+    <!-- Right Info & Pricing -->
+    <text x="316" y="138" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#E2E8F0">Xác nhận mở khóa vĩnh viễn nhân vật này?</text>
+    <text x="316" y="168" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#94A3B8">Nhân vật sẽ được lưu vào tài khoản Gmail của bạn</text>
+    <text x="316" y="190" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#94A3B8">và sử dụng ngay ở cả chế độ Offline &amp; Online.</text>
+    <!-- Price Box -->
+    <rect x="316" y="214" width="380" height="98" rx="10" fill="#0A1020" stroke="#334155" stroke-width="1.5"/>
+    <text x="336" y="246" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#94A3B8">CHI PHÍ MỞ KHÓA</text>
+    
+    <g>
+      <circle cx="568" cy="240" r="14" fill="url(#goldVert)" stroke="#FFF2B2" stroke-width="2"/>
+      <circle cx="568" cy="240" r="10.6" fill="#5C410B" stroke="#F7DF8B" stroke-width="1.2"/>
+      <text x="568" y="244.6" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif"
+            font-size="11" font-weight="900" fill="#FFF2B2" letter-spacing="-0.5">KC</text>
+    </g>
+    
+    <text x="590" y="247" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="22" font-weight="900" fill="#FFF2B2">350 KC</text>
+    <line x1="336" y1="264" x2="676" y2="264" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="336" y="293" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#94A3B8">SỐ DƯ SAU KHI MỞ</text>
+    <text x="676" y="294" text-anchor="end" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#34D399">1,250 → 900 KC</text>
+    <!-- Action Buttons -->
+    <polygon points="106,342 346,342 332,402 92,402" fill="#1E293B" stroke="#64748B" stroke-width="2"/>
+    <text x="219" y="380" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="19" font-weight="800" fill="#E2E8F0">HỦY BỎ</text>
+    <polygon points="384,342 668,342 654,402 370,402" fill="url(#emeraldGrad)" stroke="#FFF2B2" stroke-width="2.5"/>
+    <text x="519" y="380" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" letter-spacing="0.8">MỞ KHÓA · 350 KC</text>
+    
+</svg>

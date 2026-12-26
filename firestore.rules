@@ -1,0 +1,72 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection /players/{uid} (ID: Firebase Auth UID) ->
+//     Server-created and server-maintained (via Firebase Admin SDK) fields:
+//       uid, level, exp, knowCoins, stats, unlockedChars, unlockedArenas, missions, createdAt
+//     Owner-editable cosmetic fields (via client updateDoc):
+//       displayName: string (required, size 1..40)
+//       avatar: string (required, size <= 512, local asset path or https URL)
+//       updatedAt: int (required, epoch ms >= createdAt and <= 4102444800000)
+//   Collection /matches/{matchId} (ID: server-generated) ->
+//     Server-written immutable match history record with ownerId == player's Firebase Auth UID.
+//
+// Access Matrix:
+//   /players/{uid}:
+//     - get: owner only (request.auth.uid == uid)
+//     - list, create, delete: denied for clients (managed exclusively by backend Admin SDK)
+//     - update: owner only, strictly limited to cosmetic fields ['displayName', 'avatar', 'updatedAt']
+//               with schema, type, URL/path pattern, and size validation
+//   /matches/{matchId}:
+//     - get, list: owner only (resource.data.ownerId == request.auth.uid)
+//     - create, update, delete: denied for clients (immutable log written exclusively by backend Admin SDK)
+//   All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidAvatar(avatar) {
+      return avatar is string
+        && avatar.size() <= 512
+        && (
+          avatar == ''
+          || avatar.matches('^assets/[a-zA-Z0-9_./-]+$')
+          || avatar.matches('^https://.*')
+        );
+    }
+
+    function isValidCosmeticProfileUpdate(data) {
+      return data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 40
+        && isValidAvatar(data.avatar)
+        && data.updatedAt is int
+        && data.updatedAt >= resource.data.get('createdAt', 0)
+        && data.updatedAt <= 4102444800000;
+    }
+
+    match /players/{uid} {
+      allow get: if isOwner(uid);
+      allow list, create, delete: if false;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'avatar', 'updatedAt'])
+        && isValidCosmeticProfileUpdate(request.resource.data);
+    }
+
+    match /matches/{matchId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

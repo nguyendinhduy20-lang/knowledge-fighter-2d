@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="120" viewBox="0 0 480 120" fill="none">
+<defs>
+  <linearGradient id="co_perfect" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#6EE7B7"/>
+    <stop offset="100%" stop-color="#059669"/>
+  </linearGradient>
+</defs>
+  <polygon points="32,26 462,20 448,96 18,102" fill="#0B0F1A" fill-opacity="0.72" stroke="#6EE7B7" stroke-width="2.5"/>
+  <text x="243" y="81" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-style="italic" font-size="52" fill="#090D18" stroke="#090D18" stroke-width="12" stroke-linejoin="round">PERFECT!</text>
+  <text x="240" y="77" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-style="italic" font-size="52" fill="url(#co_perfect)" stroke="#0F172A" stroke-width="2.5">PERFECT!</text>
+</svg>

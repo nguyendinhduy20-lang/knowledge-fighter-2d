@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DF8B"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#8C6B18"/>
+    </linearGradient>
+    <linearGradient id="goldVert" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="45%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#8C6B18"/>
+    </linearGradient>
+    <linearGradient id="darkPanel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E1629" stop-opacity="0.93"/>
+      <stop offset="100%" stop-color="#070B16" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="darkPanelSoft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#131E36" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#080D1A" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="fireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="lockedOverlay" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#050811" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="sharedSplit" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+    <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGold" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowCrimson" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+
+    <rect x="6" y="6" width="348" height="188" rx="12" fill="url(#darkPanel)" stroke="#64748B" stroke-width="3" />
+    
+    <g fill="none" stroke="#8C6B18" stroke-width="2" stroke-linecap="square">
+      <path d="M 14 28 L 14 14 L 28 14 M 19 24 L 19 19 L 24 19"/>
+      <path d="M 332 14 L 346 14 L 346 28 M 336 19 L 341 19 L 341 24"/>
+      <path d="M 14 172 L 14 186 L 28 186 M 19 176 L 19 181 L 24 181"/>
+      <path d="M 332 186 L 346 186 L 346 172 M 336 181 L 341 181 L 341 176"/>
+    </g>
+    
+    <rect x="18" y="18" width="324" height="122" rx="8" fill="#1E293B" stroke="#1E293B" stroke-width="1.2"/>
+    <polygon points="18,140 18,96 120,76 230,92 342,68 342,140" fill="#0B1325" fill-opacity="0.55"/>
+    
+        <rect x="18" y="18" width="324" height="122" rx="8" fill="url(#lockedOverlay)"/>
+        
+    <g transform="translate(112,78) scale(0.78)">
+      <path d="M -14 -6 L -14 -16 A 14 14 0 0 1 14 -16 L 14 -6" fill="none" stroke="url(#goldGrad)" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-20" y="-6" width="40" height="32" rx="6" fill="url(#goldVert)" stroke="#FFF2B2" stroke-width="1.8"/>
+      <circle cx="0" cy="8" r="4.5" fill="#1E1504"/>
+      <path d="M -2 10 L 2 10 L 3 19 L -3 19 Z" fill="#1E1504"/>
+    </g>
+    
+        <polygon points="164,58 314,58 304,98 154,98" fill="url(#goldVert)" stroke="#FFF2B2" stroke-width="1.8"/>
+        <text x="234" y="85" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="20" font-weight="900" fill="#1E1504">250 KC</text>
+        <text x="180" y="172" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="16" font-weight="800" fill="#94A3B8">ĐỈNH FANSIPAN · MÂY MÙ</text>
+        
+</svg>

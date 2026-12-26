@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28" fill="none">
+<defs>
+  <linearGradient id="pw_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="pw_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="30%" stop-color="#F7DF8B"/>
+    <stop offset="70%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="pw_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#19223A" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#0B0F1A" stop-opacity="0.95"/>
+  </linearGradient>
+  <filter id="pw_glow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="4" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  <polygon points="14,2 26,14 14,26 2,14" fill="#FACC15" stroke="#FEF08A" stroke-width="2" filter="url(#pw_glow)"/>
+  <polygon points="14,7 21,14 14,21 7,14" fill="#FFFFFF" opacity="0.85"/>
+</svg>

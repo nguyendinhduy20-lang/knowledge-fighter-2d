@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="76" viewBox="0 0 240 76" fill="none">
+<defs>
+  <linearGradient id="sb_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="sb_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="30%" stop-color="#F7DF8B"/>
+    <stop offset="70%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="sb_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#19223A" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#0B0F1A" stop-opacity="0.95"/>
+  </linearGradient>
+  <filter id="sb_glow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="4" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  <polygon points="16,4 236,4 224,72 4,72" fill="url(#sb_dark)" stroke="url(#sb_gold)" stroke-width="2.5"/>
+  <text x="120" y="47" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="700" font-size="22" fill="#F8FAFC" letter-spacing="1">ĐỔI CHỦ ĐỀ</text>
+</svg>

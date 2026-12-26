@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2280" height="108" viewBox="0 0 2280 108" fill="none">
+<defs>
+  <linearGradient id="hb_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="hb_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="30%" stop-color="#F7DF8B"/>
+    <stop offset="70%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="hb_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#141C30" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#090D18" stop-opacity="0.95"/>
+  </linearGradient>
+</defs>
+  <rect x="0" y="0" width="2280" height="104" fill="#090D18" fill-opacity="0.82"/>
+  <line x1="0" y1="104" x2="2280" y2="104" stroke="url(#hb_gold_h)" stroke-width="2.5"/>
+</svg>

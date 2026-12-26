@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="680" viewBox="0 0 580 680" fill="none">
+<defs>
+  <linearGradient id="pc_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="pc_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="30%" stop-color="#F7DF8B"/>
+    <stop offset="70%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="pc_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#141C30" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#090D18" stop-opacity="0.95"/>
+  </linearGradient>
+</defs>
+  <defs>
+    <linearGradient id="pcbg_player_card_" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0A2338" stop-opacity="0.90"/>
+      <stop offset="50%" stop-color="#0C1120" stop-opacity="0.93"/>
+      <stop offset="100%" stop-color="#070A12" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+  <polygon points="28,8 572,8 552,672 8,672" fill="url(#pcbg_player_card_)" stroke="#22D3EE" stroke-width="3.2"/>
+  <polygon points="36,18 562,18 544,662 18,662" fill="none" stroke="url(#pc_gold)" stroke-width="1.6" opacity="0.88"/>
+  <g transform="translate(32,22) scale(1.0,1.0)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#pc_gold)" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M7,20 L7,7 L20,7 L20,13 L13,13 L13,16" stroke="url(#pc_gold)" stroke-width="1.6500000000000001" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-2" y="-2" width="4" height="4" fill="#F7DF8B"/>
+</g>
+  <g transform="translate(550,22) scale(-1.0,1.0)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#pc_gold)" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M7,20 L7,7 L20,7 L20,13 L13,13 L13,16" stroke="url(#pc_gold)" stroke-width="1.6500000000000001" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-2" y="-2" width="4" height="4" fill="#F7DF8B"/>
+</g>
+  <g transform="translate(22,656) scale(1.0,-1.0)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#pc_gold)" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M7,20 L7,7 L20,7 L20,13 L13,13 L13,16" stroke="url(#pc_gold)" stroke-width="1.6500000000000001" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-2" y="-2" width="4" height="4" fill="#F7DF8B"/>
+</g>
+  <g transform="translate(538,656) scale(-1.0,-1.0)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#pc_gold)" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M7,20 L7,7 L20,7 L20,13 L13,13 L13,16" stroke="url(#pc_gold)" stroke-width="1.6500000000000001" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-2" y="-2" width="4" height="4" fill="#F7DF8B"/>
+</g>
+
+  <polygon points="210,32 370,32 360,64 200,64" fill="#92400E" stroke="#F7DF8B" stroke-width="1.8"/><text x="285" y="54" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="15" fill="#F7DF8B" letter-spacing="1.4">CHỦ PHÒNG</text>
+
+  <!-- Large Octagon Gmail Avatar Slot -->
+  <g transform="translate(180, 92)">
+    <polygon points="48,6 172,6 214,48 214,172 172,214 48,214 6,172 6,48" fill="#0B1222" stroke="url(#pc_gold)" stroke-width="4"/>
+    <polygon points="54,16 166,16 204,54 204,166 166,204 54,204 16,166 16,54" fill="#22D3EE" fill-opacity="0.16" stroke="#22D3EE" stroke-width="2.5"/>
+    <circle cx="110" cy="88" r="36" fill="#22D3EE" fill-opacity="0.45"/>
+    <path d="M56,178 C66,138 154,138 164,178" fill="#22D3EE" fill-opacity="0.35"/>
+  </g>
+
+  <!-- Player Name & Level -->
+  <text x="290" y="358" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="32" fill="#FFFFFF">MINH DUY</text>
+  <polygon points="224,374 356,374 348,406 216,406" fill="#1E293B" stroke="#D4AF37" stroke-width="1.6"/>
+  <text x="286" y="396" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="16" fill="#F7DF8B">CẤP 15 · GMAIL</text>
+
+  <!-- Stats Box -->
+  <line x1="64" y1="432" x2="516" y2="432" stroke="url(#pc_gold_h)" stroke-width="1.4" opacity="0.65"/>
+  <rect x="64" y="452" width="214" height="86" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1.4"/>
+  <text x="171" y="480" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="700" font-size="13" fill="#94A3B8">TỶ LỆ THẮNG</text>
+  <text x="171" y="520" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="28" fill="#22D3EE">68%</text>
+
+  <rect x="302" y="452" width="214" height="86" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1.4"/>
+  <text x="409" y="480" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="700" font-size="13" fill="#94A3B8">SÀN ĐẤU ĐÓNG GÓP</text>
+  <text x="409" y="520" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="28" fill="#F7DF8B">7 SÀN</text>
+
+  <!-- Ready Status Banner -->
+  <polygon points="104,572 486,572 472,632 90,632" fill="#064E3B" stroke="#10B981" stroke-width="2.5"/>
+  <text x="288" y="611" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="22" fill="#A7F3D0" letter-spacing="1.6">ĐÃ SẴN SÀNG</text>
+</svg>

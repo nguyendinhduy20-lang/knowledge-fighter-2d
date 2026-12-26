@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+<defs>
+  <linearGradient id="ic_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="ic_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="30%" stop-color="#F7DF8B"/>
+    <stop offset="70%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="ic_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#19223A" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#0B0F1A" stop-opacity="0.95"/>
+  </linearGradient>
+  <filter id="ic_glow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="4" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  <polygon points="56,12 200,12 244,56 244,200 200,244 56,244 12,200 12,56" fill="url(#ic_dark)" stroke="#EF4444" stroke-width="5"/>
+  <polygon points="62,22 194,22 234,62 234,194 194,234 62,234 22,194 22,62" fill="none" stroke="url(#ic_gold)" stroke-width="2" opacity="0.8"/>
+  <path d="M82,58 L174,58 L166,128 C162,154 146,166 128,166 C110,166 94,154 90,128 Z" fill="#EF4444" fill-opacity="0.35" stroke="#F7DF8B" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M82,74 L52,74 C52,112 66,126 88,126" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round"/>
+  <path d="M174,74 L204,74 C204,112 190,126 168,126" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round"/>
+  <line x1="128" y1="166" x2="128" y2="196" stroke="#F7DF8B" stroke-width="10"/>
+  <rect x="88" y="194" width="80" height="16" rx="4" fill="#F7DF8B"/>
+  <polygon points="134,82 114,116 128,116 120,144 144,108 130,108" fill="#F7DF8B"/>
+</svg>

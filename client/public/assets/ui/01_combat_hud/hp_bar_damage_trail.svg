@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="44" viewBox="0 0 720 44" fill="none">
+<defs>
+  <linearGradient id="tr" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#FEF08A"/>
+    <stop offset="100%" stop-color="#FFFFFF"/>
+  </linearGradient>
+</defs>
+  <polygon points="18,8 710,8 702,36 10,36" fill="url(#tr)" opacity="0.92"/>
+</svg>

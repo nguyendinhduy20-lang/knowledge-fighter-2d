@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="540" viewBox="0 0 760 540" fill="none">
+<defs>
+  <linearGradient id="mc_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="mc_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="28%" stop-color="#F7DF8B"/>
+    <stop offset="72%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="mc_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#172038" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#0A0E19" stop-opacity="0.94"/>
+  </linearGradient>
+  <linearGradient id="mc_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#22D3EE"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="mc_crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FB7185"/>
+    <stop offset="50%" stop-color="#E11D48"/>
+    <stop offset="100%" stop-color="#D97706"/>
+  </linearGradient>
+</defs>
+  <defs>
+    <linearGradient id="bg_offline_normal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#082032" stop-opacity="0.90"/>
+      <stop offset="55%" stop-color="#0C1120" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#070A12" stop-opacity="0.96"/>
+    </linearGradient>
+    <radialGradient id="gl_offline_normal" cx="50%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Main Angled Arcade Card -->
+  <polygon points="34,8 752,8 726,532 8,532" fill="url(#bg_offline_normal)" stroke="#06B6D4" stroke-width="2.8"/>
+  <polygon points="34,8 752,8 726,532 8,532" fill="url(#gl_offline_normal)"/>
+  <!-- Inner Á Đông Gold Frame -->
+  <polygon points="44,18 740,18 716,522 20,522" fill="none" stroke="url(#mc_gold)" stroke-width="1.6" opacity="0.88"/>
+  <g transform="translate(38,22) scale(1.0,1.0)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#mc_gold)" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M7,20 L7,7 L20,7 L20,13 L13,13 L13,16" stroke="url(#mc_gold)" stroke-width="1.6500000000000001" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-2" y="-2" width="4" height="4" fill="#F7DF8B"/>
+</g>
+  <g transform="translate(728,22) scale(-1.0,1.0)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#mc_gold)" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M7,20 L7,7 L20,7 L20,13 L13,13 L13,16" stroke="url(#mc_gold)" stroke-width="1.6500000000000001" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-2" y="-2" width="4" height="4" fill="#F7DF8B"/>
+</g>
+  <g transform="translate(24,518) scale(1.0,-1.0)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#mc_gold)" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M7,20 L7,7 L20,7 L20,13 L13,13 L13,16" stroke="url(#mc_gold)" stroke-width="1.6500000000000001" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-2" y="-2" width="4" height="4" fill="#F7DF8B"/>
+</g>
+  <g transform="translate(712,518) scale(-1.0,-1.0)">
+  <path d="M0,26 L0,0 L26,0" stroke="url(#mc_gold)" stroke-width="2.2" stroke-linecap="square"/>
+  <path d="M7,20 L7,7 L20,7 L20,13 L13,13 L13,16" stroke="url(#mc_gold)" stroke-width="1.6500000000000001" stroke-linecap="square" opacity="0.85"/>
+  <rect x="-2" y="-2" width="4" height="4" fill="#F7DF8B"/>
+</g>
+
+  <!-- Top Mode Tag Pill -->
+  <polygon points="240,34 534,34 522,68 228,68" fill="#06B6D4" fill-opacity="0.28" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="380" y="57" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="16" fill="#F7DF8B" letter-spacing="2.2">CHẾ ĐỘ OFFLINE</text>
+
+  <!-- Center Emblem -->
+  <g transform="translate(290, 82)"><polygon points="90,14 156,52 156,128 90,166 24,128 24,52" fill="#0B192C" fill-opacity="0.88" stroke="#22D3EE" stroke-width="5"/>
+  <polygon points="90,26 144,58 144,122 90,154 36,122 36,58" fill="none" stroke="#D4AF37" stroke-width="1.8" opacity="0.85"/>
+  <!-- Stylized AI Visor / Martial Mask -->
+  <path d="M56,74 L124,74 L114,116 L90,132 L66,116 Z" fill="#06B6D4" fill-opacity="0.28" stroke="#67E8F9" stroke-width="4.5" stroke-linejoin="round"/>
+  <polygon points="66,88 86,94 68,100" fill="#22D3EE"/>
+  <polygon points="114,88 94,94 112,100" fill="#22D3EE"/>
+  <line x1="90" y1="42" x2="90" y2="66" stroke="#F7DF8B" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="90" cy="38" r="6" fill="#F7DF8B"/></g>
+
+  <!-- Title & Subtitle -->
+  <text x="380" y="304" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="34" fill="#FFFFFF" letter-spacing="0.5">ĐẤU VỚI MÁY (PvE 1vs1)</text>
+  <text x="380" y="336" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="600" font-size="18" fill="#3B82F6">Chọn 1 trong 8 lĩnh vực kiến thức · Đấu AI tự động</text>
+
+  <!-- Divider -->
+  <line x1="90" y1="358" x2="670" y2="358" stroke="url(#mc_gold_h)" stroke-width="1.5" opacity="0.7"/>
+
+  <!-- Feature bullets -->
+  <text x="108" y="392" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="500" font-size="17" fill="#E2E8F0">• Luyện tập &amp; cày EXP mọi lúc không cần mạng</text>
+  <text x="108" y="422" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="500" font-size="17" fill="#E2E8F0">• Mở sẵn 4 tướng &amp; 4 sàn đấu mỗi lĩnh vực</text>
+
+  <!-- CTA Button inside card -->
+  <polygon points="168,448 606,448 592,506 154,506" fill="#06B6D4" stroke="#F7DF8B" stroke-width="2.5"/>
+  <polygon points="172,452 600,452 592,477 164,477" fill="#FFFFFF" opacity="0.16"/>
+  <text x="380" y="486" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="22" fill="#FFFFFF" letter-spacing="1.4">VÀO ĐẤU VỚI MÁY</text>
+</svg>

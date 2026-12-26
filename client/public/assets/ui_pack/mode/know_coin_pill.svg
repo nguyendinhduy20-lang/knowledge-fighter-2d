@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="56" viewBox="0 0 260 56" fill="none">
+<defs>
+  <linearGradient id="kp_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="kp_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="28%" stop-color="#F7DF8B"/>
+    <stop offset="72%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="kp_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#172038" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#0A0E19" stop-opacity="0.94"/>
+  </linearGradient>
+  <linearGradient id="kp_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#22D3EE"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="kp_crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FB7185"/>
+    <stop offset="50%" stop-color="#E11D48"/>
+    <stop offset="100%" stop-color="#D97706"/>
+  </linearGradient>
+</defs>
+  <polygon points="14,4 256,4 246,52 4,52" fill="url(#kp_dark)" stroke="url(#kp_gold)" stroke-width="2.2"/>
+  <circle cx="36" cy="28" r="18" fill="url(#kp_gold)" stroke="#FEF08A" stroke-width="2"/>
+  <text x="36" y="34" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="17" fill="#78350F">K</text>
+  <text x="66" y="36" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="24" fill="#F7DF8B">1,350</text>
+  <text x="234" y="34" text-anchor="end" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="700" font-size="13" fill="#94A3B8">KC</text>
+</svg>

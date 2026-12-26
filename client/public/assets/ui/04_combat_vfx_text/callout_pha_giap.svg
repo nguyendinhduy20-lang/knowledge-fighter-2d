@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="120" viewBox="0 0 480 120" fill="none">
+<defs>
+  <linearGradient id="co_pha_giap" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#F5D0FE"/>
+    <stop offset="100%" stop-color="#A21CAF"/>
+  </linearGradient>
+</defs>
+  <polygon points="32,26 462,20 448,96 18,102" fill="#0B0F1A" fill-opacity="0.72" stroke="#F5D0FE" stroke-width="2.5"/>
+  <text x="243" y="81" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-style="italic" font-size="52" fill="#090D18" stroke="#090D18" stroke-width="12" stroke-linejoin="round">PHÁ GIÁP!</text>
+  <text x="240" y="77" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-style="italic" font-size="52" fill="url(#co_pha_giap)" stroke="#0F172A" stroke-width="2.5">PHÁ GIÁP!</text>
+</svg>

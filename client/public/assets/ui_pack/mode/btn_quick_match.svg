@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="110" viewBox="0 0 460 110" fill="none">
+<defs><linearGradient id="bm_btn_qu" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E11D48"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs>
+  <polygon points="22,4 456,4 438,106 4,106" fill="url(#bm_btn_qu)" stroke="#F7DF8B" stroke-width="2.8"/>
+  <polygon points="26,10 450,10 442,50 18,50" fill="#FFFFFF" opacity="0.14"/>
+  <text x="230" y="54" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="900" font-size="28" fill="#FFFFFF" letter-spacing="1.2">TÌM TRẬN NHANH</text>
+  <text x="230" y="84" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="600" font-size="16" fill="#FEF08A">Ghép cặp ngẫu nhiên 1vs1</text>
+</svg>

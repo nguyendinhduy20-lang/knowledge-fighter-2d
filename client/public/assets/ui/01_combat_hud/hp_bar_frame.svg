@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="44" viewBox="0 0 720 44" fill="none">
+<defs>
+  <linearGradient id="hp_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="hp_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="30%" stop-color="#F7DF8B"/>
+    <stop offset="70%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="hp_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#19223A" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#0B0F1A" stop-opacity="0.95"/>
+  </linearGradient>
+  <filter id="hp_glow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="4" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+  <polygon points="14,3 717,3 706,41 3,41" fill="#0A0E19" fill-opacity="0.9" stroke="url(#hp_gold_h)" stroke-width="2.5"/>
+  <polygon points="18,7 711,7 702,37 9,37" fill="#131B2E" stroke="#334155" stroke-width="1"/>
+  <!-- Segment ticks (10 segments) -->
+  <line x1="87" y1="7" x2="79" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/><line x1="156" y1="7" x2="148" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/><line x1="225" y1="7" x2="217" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/><line x1="294" y1="7" x2="286" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/><line x1="363" y1="7" x2="355" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/><line x1="432" y1="7" x2="424" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/><line x1="501" y1="7" x2="493" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/><line x1="570" y1="7" x2="562" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/><line x1="639" y1="7" x2="631" y2="37" stroke="#0B0F1A" stroke-width="2" opacity="0.55"/>
+  <!-- Á Đông endcap accent -->
+  <path d="M14,3 L34,3 L28,11 L11,11 Z" fill="#F7DF8B"/>
+  <path d="M717,3 L697,3 L694,11 L714,11 Z" fill="#D4AF37"/>
+</svg>

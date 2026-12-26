@@ -1,0 +1,115 @@
+import type { FighterState, Side, TurnResolution } from './combat';
+export type { Side };
+import type { FieldId } from './fields';
+import type { PublicQuestion } from './types';
+
+export type RoomPhase =
+  | 'waiting'       // Waiting for guest or ready-up in room lobby
+  | 'select_field'  // Host chooses knowledge field (synced live to guest)
+  | 'select_char'   // Both players pick from their own unlocked fighters
+  | 'select_arena'  // Host (or consensus) picks from UNION of both players' unlocked arenas
+  | 'countdown'     // 3-2-1-CHIẾN!
+  | 'fighting'      // Active battle
+  | 'result';       // Match result
+
+export interface RoomMember {
+  slot: Side;
+  uid: string;
+  name: string;
+  avatar: string;
+  level: number;
+  ready: boolean;
+  charId: string | null;
+  charConfirmed: boolean;
+  unlockedChars: string[];
+  unlockedArenas: string[];
+  connected: boolean;
+}
+
+export interface ChatMessage {
+  id: string;
+  senderSlot: Side | 'system';
+  senderName: string;
+  text: string;
+  ts: number;
+}
+
+export interface RoomSnapshot {
+  code: string;
+  phase: RoomPhase;
+  hostSlot: Side;
+  members: { p1: RoomMember; p2: RoomMember | null };
+  field: FieldId;
+  unionArenas: string[]; // Union of unlocked arenas in the selected field
+  arenaId: string | null;
+  chat: ChatMessage[];
+  round: number;
+  roundTimeLeft: number;
+  fighters?: { p1: FighterState; p2: FighterState };
+  /** Persisted match end payload while phase === 'result' so neither client can ever drop the result screen. */
+  lastMatchResult?: OnlineMatchEndEvent;
+}
+
+export interface OnlineQuestionEvent {
+  turn: number;
+  round: number;
+  question: PublicQuestion;
+  timeLimitMs: number;
+  serverSentAt: number;
+}
+
+export interface OnlineMatchEndEvent {
+  matchSeq: number;
+  winner: Side | 'draw';
+  reason: 'ko' | 'timeout' | 'forfeit';
+  p1: FighterState;
+  p2: FighterState;
+  durationSec: number;
+}
+
+export interface ClientToServerEvents {
+  'room:create': (
+    payload: { profile: { uid: string; name: string; avatar: string; level: number; unlockedChars: string[]; unlockedArenas: string[] } },
+    cb: (res: { ok: true; room: RoomSnapshot; slot: Side } | { ok: false; error: string }) => void,
+  ) => void;
+  'room:join': (
+    payload: { code: string; profile: { uid: string; name: string; avatar: string; level: number; unlockedChars: string[]; unlockedArenas: string[] } },
+    cb: (res: { ok: true; room: RoomSnapshot; slot: Side } | { ok: false; error: string }) => void,
+  ) => void;
+  'room:rejoin': (
+    payload: { code: string; uid: string },
+    cb: (
+      res:
+        | { ok: true; room: RoomSnapshot; slot: Side; activeQuestion?: OnlineQuestionEvent }
+        | { ok: false; error: string },
+    ) => void,
+  ) => void;
+  'room:quick_match': (
+    payload: { profile: { uid: string; name: string; avatar: string; level: number; unlockedChars: string[]; unlockedArenas: string[] } },
+    cb: (res: { ok: true; status: 'queued' | 'matched'; room?: RoomSnapshot; slot?: Side } | { ok: false; error: string }) => void,
+  ) => void;
+  'room:cancel_queue': () => void;
+  'room:leave': () => void;
+  'room:chat': (text: string) => void;
+  'room:ready': (ready: boolean) => void;
+  'room:select_field': (field: FieldId) => void;
+  'room:confirm_field': () => void;
+  'room:select_char': (payload: { charId: string; confirmed?: boolean }) => void;
+  'room:select_arena': (payload: { arenaId: string; confirmed?: boolean }) => void;
+  'room:sync_unlocks': (payload: { unlockedChars: string[]; unlockedArenas: string[] }) => void;
+  'match:answer': (payload: { turn: number; choice: number }) => void;
+  'room:rematch': () => void;
+}
+
+export interface ServerToClientEvents {
+  'room:update': (room: RoomSnapshot) => void;
+  'room:matched': (payload: { room: RoomSnapshot; slot: Side }) => void;
+  'room:chat': (msg: ChatMessage) => void;
+  'room:error': (msg: string) => void;
+  'match:countdown': (payload: { round: number; startsInMs: number }) => void;
+  'match:question': (payload: OnlineQuestionEvent) => void;
+  'match:opponent_answered': (payload: { slot: Side; remainingMs: number }) => void;
+  'match:turn_result': (payload: { turn: number; actorSide: Side; resolution: TurnResolution }) => void;
+  'match:round_tick': (payload: { roundTimeLeft: number }) => void;
+  'match:end': (payload: OnlineMatchEndEvent) => void;
+}

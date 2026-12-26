@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="664" height="96" viewBox="0 0 664 96" fill="none">
+<defs>
+  <linearGradient id="bg_hover" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#1C2947" stop-opacity="0.94"/>
+    <stop offset="100%" stop-color="#111A30" stop-opacity="0.96"/>
+  </linearGradient>
+</defs>
+  <polygon points="18,4 660,4 646,92 4,92" fill="url(#bg_hover)" stroke="#38BDF8" stroke-width="2.5"/>
+  <polygon points="22,9 654,9 642,87 10,87" fill="none" stroke="#F7DF8B" stroke-width="1" opacity="0.6"/>
+  <!-- Arcade speed stripe on left -->
+  <polygon points="18,4 30,4 16,92 4,92" fill="#38BDF8" opacity="0.85"/>
+  <!-- Right endcap accent -->
+  <path d="M640,4 L660,4 L657,22" stroke="#F7DF8B" stroke-width="2.2" fill="none"/>
+</svg>

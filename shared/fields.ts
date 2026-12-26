@@ -1,0 +1,124 @@
+/** 12 knowledge fields – each binds a 5,000-question bank, a roster of 15 fighters, 15 arenas, and a battle BGM track. */
+export type FieldId =
+  | 'school'
+  | 'vietnam'
+  | 'movie'
+  | 'music'
+  | 'food'
+  | 'sport'
+  | 'medical'
+  | 'science'
+  | 'finance'
+  | 'mythology'
+  | 'ocean'
+  | 'wildlife';
+
+export interface FieldDef {
+  id: FieldId;
+  name: string;
+  short: string;
+  accent: string;
+  accent2: string;
+  /** Original folder name on Google Drive (kept verbatim, incl. "Sciene"). */
+  driveFolder: string;
+  questionFolder: string;
+  icon: string;
+  card: string;
+  tagline: string;
+  /** music parameters for the procedural BGM fallback */
+  bgm: { bpm: number; root: number; scale: number[]; wave: OscillatorType };
+}
+
+const NEO_ICONS = 'assets/neo_comic/icons';
+const NEO_COVERS = 'assets/neo_comic/covers';
+
+export const FIELDS: FieldDef[] = [
+  {
+    id: 'school', name: 'Học đường (THPT)', short: 'Học đường', accent: '#2563EB', accent2: '#93C5FD',
+    driveFolder: 'school', questionFolder: 'Kho_Cau_Hoi_Hoc_Duong_THPT_1000_Cau',
+    icon: `${NEO_ICONS}/school.webp`, card: `${NEO_COVERS}/school.webp`,
+    tagline: 'Toán, Lý, Hóa, Văn, Sử, Địa... 10 môn THPT',
+    bgm: { bpm: 128, root: 57, scale: [0, 2, 4, 7, 9], wave: 'square' },
+  },
+  {
+    id: 'vietnam', name: 'Văn hóa Việt Nam', short: 'Văn hóa VN', accent: '#E11D48', accent2: '#FFE600',
+    driveFolder: 'Vietnam', questionFolder: 'Kho_Cau_Hoi_Van_Hoa_Viet_Nam_1000_Cau',
+    icon: `${NEO_ICONS}/vietnam.webp`, card: `${NEO_COVERS}/vietnam.webp`,
+    tagline: 'Di sản, lễ hội, ẩm thực, danh nhân',
+    bgm: { bpm: 112, root: 50, scale: [0, 2, 5, 7, 9], wave: 'triangle' },
+  },
+  {
+    id: 'movie', name: 'Điện ảnh & Sân khấu', short: 'Điện ảnh', accent: '#C026D3', accent2: '#F5D0FE',
+    driveFolder: 'Movie', questionFolder: 'Kho_Cau_Hoi_Dien_Anh_San_Khau_1000_Cau',
+    icon: `${NEO_ICONS}/movie.webp`, card: `${NEO_COVERS}/movie.webp`,
+    tagline: 'Hollywood, Oscar, anime, kịch nói',
+    bgm: { bpm: 120, root: 52, scale: [0, 3, 5, 7, 10], wave: 'sawtooth' },
+  },
+  {
+    id: 'music', name: 'Âm nhạc', short: 'Âm nhạc', accent: '#7C3AED', accent2: '#F472B6',
+    driveFolder: 'music', questionFolder: 'Kho_Cau_Hoi_Am_Nhac_1000_Cau',
+    icon: `${NEO_ICONS}/music.webp`, card: `${NEO_COVERS}/music.webp`,
+    tagline: 'Dân ca, V-pop, K-pop, cổ điển, nhạc cụ',
+    bgm: { bpm: 132, root: 53, scale: [0, 3, 5, 7, 10], wave: 'sawtooth' },
+  },
+  {
+    id: 'food', name: 'Ẩm thực & F&B', short: 'Ẩm thực', accent: '#F97316', accent2: '#FDE047',
+    driveFolder: 'food', questionFolder: 'Kho_Cau_Hoi_Am_Thuc_FB_1000_Cau',
+    icon: `${NEO_ICONS}/food.webp`, card: `${NEO_COVERS}/food.webp`,
+    tagline: 'Món Việt, ẩm thực thế giới, đồ uống',
+    bgm: { bpm: 118, root: 55, scale: [0, 2, 4, 7, 9], wave: 'triangle' },
+  },
+  {
+    id: 'sport', name: 'Thể thao', short: 'Thể thao', accent: '#EF4444', accent2: '#E2E8F0',
+    driveFolder: 'sport', questionFolder: 'Kho_Cau_Hoi_The_Thao_1000_Cau',
+    icon: `${NEO_ICONS}/sport.webp`, card: `${NEO_COVERS}/sport.webp`,
+    tagline: 'Bóng đá, Olympic, SEA Games, eSports',
+    bgm: { bpm: 140, root: 52, scale: [0, 2, 3, 7, 8], wave: 'square' },
+  },
+  {
+    id: 'medical', name: 'Y tế & Sức khỏe cộng đồng', short: 'Y tế', accent: '#10B981', accent2: '#6EE7B7',
+    driveFolder: 'medical', questionFolder: 'Kho_Cau_Hoi_Y_Te_Suc_Khoe_1000_Cau',
+    icon: `${NEO_ICONS}/medical.webp`, card: `${NEO_COVERS}/medical.webp`,
+    tagline: 'Cơ thể, dinh dưỡng, sơ cứu, phòng bệnh',
+    bgm: { bpm: 116, root: 57, scale: [0, 2, 4, 7, 11], wave: 'triangle' },
+  },
+  {
+    id: 'science', name: 'Khoa học & Công nghệ', short: 'Khoa học', accent: '#06B6D4', accent2: '#38BDF8',
+    driveFolder: 'Sciene', questionFolder: 'Kho_Cau_Hoi_Khoa_Hoc_Cong_Nghe_1000_Cau',
+    icon: `${NEO_ICONS}/science.webp`, card: `${NEO_COVERS}/science.webp`,
+    tagline: 'Vũ trụ, AI, Internet, phát minh',
+    bgm: { bpm: 126, root: 50, scale: [0, 2, 3, 7, 10], wave: 'sawtooth' },
+  },
+  {
+    id: 'finance', name: 'Kinh tế & Tài chính', short: 'Tài chính', accent: '#F59E0B', accent2: '#4ADE80',
+    driveFolder: 'Finance', questionFolder: 'Finance',
+    icon: `${NEO_ICONS}/finance.webp`, card: `${NEO_COVERS}/finance.webp`,
+    tagline: 'Chứng khoán, ngân hàng, vĩ mô, thương mại số',
+    bgm: { bpm: 130, root: 54, scale: [0, 2, 4, 7, 9], wave: 'sawtooth' },
+  },
+  {
+    id: 'mythology', name: 'Thần thoại & Truyền thuyết', short: 'Thần thoại', accent: '#6366F1', accent2: '#FDE047',
+    driveFolder: 'Mythology', questionFolder: 'Mythology',
+    icon: `${NEO_ICONS}/mythology.webp`, card: `${NEO_COVERS}/mythology.webp`,
+    tagline: 'Việt Nam, Hy Lạp, Bắc Âu, Ai Cập, Á Đông',
+    bgm: { bpm: 122, root: 48, scale: [0, 2, 3, 7, 8], wave: 'sawtooth' },
+  },
+  {
+    id: 'ocean', name: 'Hải dương học', short: 'Hải dương', accent: '#0284C7', accent2: '#67E8F9',
+    driveFolder: 'Ocean', questionFolder: 'Ocean',
+    icon: `${NEO_ICONS}/ocean.webp`, card: `${NEO_COVERS}/ocean.webp`,
+    tagline: 'Đại dương, rạn san hô, biển sâu, biển đảo VN',
+    bgm: { bpm: 124, root: 52, scale: [0, 2, 5, 7, 10], wave: 'triangle' },
+  },
+  {
+    id: 'wildlife', name: 'Thế giới Hoang dã', short: 'Hoang dã', accent: '#65A30D', accent2: '#BEF264',
+    driveFolder: 'Wildlife', questionFolder: 'Wildlife',
+    icon: `${NEO_ICONS}/wildlife.webp`, card: `${NEO_COVERS}/wildlife.webp`,
+    tagline: 'Động thực vật, rừng nguyên sinh, sinh thái, bảo tồn',
+    bgm: { bpm: 134, root: 55, scale: [0, 3, 5, 7, 10], wave: 'square' },
+  },
+];
+
+export const FIELD_MAP: Record<FieldId, FieldDef> = Object.fromEntries(FIELDS.map((f) => [f.id, f])) as Record<FieldId, FieldDef>;
+export const FIELD_IDS = FIELDS.map((f) => f.id);
+export const isFieldId = (v: unknown): v is FieldId => typeof v === 'string' && (FIELD_IDS as string[]).includes(v);

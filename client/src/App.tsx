@@ -1,0 +1,745 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { applyMatchResult, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
+import type { FieldId } from '@shared/fields';
+import type { OnlineMatchEndEvent, OnlineQuestionEvent, RoomSnapshot, Side } from '@shared/protocol';
+import type { Catalog } from '@shared/types';
+import { assetLoader } from './engine/AssetLoader';
+import { soundEngine } from './engine/SoundEngine';
+import { ProfileProvider, useProfile } from './services/ProfileContext';
+import { getOnlineSocket } from './services/OnlineClient';
+import { exitNativeAndroidApp, requestNativeFullscreen } from './services/nativeAndroid';
+import { TopBar } from './components/TopBar';
+import { ProfileModal } from './components/ProfileModal';
+import { MissionsModal } from './components/MissionsModal';
+import { HomeScreen } from './screens/HomeScreen';
+import { FieldSelectScreen } from './screens/FieldSelectScreen';
+import { CharacterSelectScreen } from './screens/CharacterSelectScreen';
+import { ArenaSelectScreen } from './screens/ArenaSelectScreen';
+import { BattleScreen } from './screens/BattleScreen';
+import { ResultScreen } from './screens/ResultScreen';
+import { OnlineLobbyScreen } from './screens/OnlineLobbyScreen';
+
+type OfflineScreen = 'home' | 'offline_field' | 'offline_char' | 'offline_arena' | 'offline_battle' | 'result';
+type Screen = OfflineScreen | 'online';
+
+const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
+  const { profile, recordMatch } = useProfile();
+
+  const [screen, setScreen] = useState<Screen>('home');
+  const [muted, setMuted] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [showMissions, setShowMissions] = useState(false);
+
+  // Offline selections
+  const [field, setField] = useState<FieldId>('vietnam');
+  const [myCharId, setMyCharId] = useState<string>(() => catalog.characters.find((c) => c.field === 'vietnam')?.id || catalog.characters[0].id);
+  const [aiCharId, setAiCharId] = useState<string>(() => catalog.characters.find((c) => c.field === 'vietnam')?.id || catalog.characters[0].id);
+  const [arenaId, setArenaId] = useState<string>(() => catalog.arenas.find((a) => a.field === 'vietnam')?.id || catalog.arenas[0].id);
+
+  // Result state
+  const [resultData, setResultData] = useState<{ summary: MatchSummary; rewards: MatchRewardBreakdown } | null>(null);
+
+  // Online state
+  const [room, setRoom] = useState<RoomSnapshot | null>(null);
+  const [mySlot, setMySlot] = useState<Side | null>(null);
+  const [queued, setQueued] = useState(false);
+  const [onlineError, setOnlineError] = useState<string | null>(null);
+  const [reconnecting, setReconnecting] = useState(false);
+  const [recoveredQuestion, setRecoveredQuestion] = useState<OnlineQuestionEvent | null>(null);
+
+  const roomRef = useRef<RoomSnapshot | null>(room);
+  roomRef.current = room;
+  const mySlotRef = useRef<Side | null>(mySlot);
+  mySlotRef.current = mySlot;
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
+  const handledOnlineMatchKeyRef = useRef<string | null>(null);
+
+  const toggleMute = () => {
+    soundEngine.unlock();
+    setMuted(soundEngine.toggleMute());
+  };
+
+  // Sync default char/arena when changing offline field
+  const selectOfflineField = (f: FieldId) => {
+    soundEngine.playClick();
+    setField(f);
+    const firstChar = catalog.characters.find((c) => c.field === f && (c.free || profile.unlockedChars.includes(c.id))) || catalog.characters.find((c) => c.field === f);
+    const firstArena = catalog.arenas.find((a) => a.field === f && (a.free || profile.unlockedArenas.includes(a.id))) || catalog.arenas.find((a) => a.field === f);
+    if (firstChar) setMyCharId(firstChar.id);
+    if (firstArena) setArenaId(firstArena.id);
+  };
+
+  const launchOfflineBattle = () => {
+    soundEngine.unlock();
+    soundEngine.playSelect();
+    // Offline rule: AI can pick any character in the chosen field randomly
+    const fieldChars = catalog.characters.filter((c) => c.field === field);
+    const others = fieldChars.filter((c) => c.id !== myCharId);
+    const pickPool = others.length ? others : fieldChars;
+    const aiPick = pickPool[Math.floor(Math.random() * pickPool.length)];
+    setAiCharId(aiPick.id);
+    setScreen('offline_battle');
+  };
+
+  const handleMatchFinished = useCallback(
+    async (summary: MatchSummary) => {
+      try {
+        const rewards = await recordMatch(summary);
+        setResultData({ summary, rewards });
+      } catch (err) {
+        console.warn('handleMatchFinished fallback:', err);
+        const { rewards } = applyMatchResult(profileRef.current, summary);
+        setResultData({ summary, rewards });
+      }
+      setScreen('result');
+    },
+    [recordMatch],
+  );
+
+  // Authoritative Online match completion handler (lives in App so BattleScreen unmounting can NEVER drop match:end!)
+  const finalizeOnlineMatch = useCallback(
+    (snap: RoomSnapshot, slot: Side, ev: OnlineMatchEndEvent) => {
+      const matchKey = `${snap.code}:${ev.matchSeq}`;
+      if (handledOnlineMatchKeyRef.current === matchKey) return;
+      handledOnlineMatchKeyRef.current = matchKey;
+
+      soundEngine.stopBGM();
+      const me = slot === 'p1' ? ev.p1 : ev.p2;
+      const opp = slot === 'p1' ? ev.p2 : ev.p1;
+      const won = ev.winner === slot;
+      soundEngine.playVictory(won);
+
+      const fallbackChar = catalog.characters.find((c) => c.field === snap.field)?.id || catalog.characters[0].id;
+      const fallbackArena = catalog.arenas.find((a) => a.field === snap.field)?.id || catalog.arenas[0].id;
+      const p1CharId = snap.members.p1.charId || ev.p1.charId || fallbackChar;
+      const p2CharId = snap.members.p2?.charId || ev.p2.charId || fallbackChar;
+
+      void handleMatchFinished({
+        field: snap.field,
+        mode: 'online',
+        won,
+        answered: me.answered,
+        correct: me.correct,
+        maxCombo: me.maxCombo,
+        perfectHits: me.perfectHits,
+        ultimatesUsed: me.ultimatesUsed,
+        roundsWon: me.roundsWon,
+        roundsLost: opp.roundsWon,
+        charId: slot === 'p1' ? p1CharId : p2CharId,
+        opponentCharId: slot === 'p1' ? p2CharId : p1CharId,
+        arenaId: snap.arenaId || fallbackArena,
+        opponentName: slot === 'p1' ? snap.members.p2?.name || 'Đối thủ' : snap.members.p1.name,
+        durationSec: ev.durationSec,
+      });
+    },
+    [catalog, handleMatchFinished],
+  );
+
+  // Stable Socket.IO lifecycle with automatic seamless room:rejoin & race-free match:end handling
+  const onlineActive = screen === 'online' || Boolean(room);
+  useEffect(() => {
+    if (!onlineActive) return;
+    const socket = getOnlineSocket();
+
+    const onUpdate = (snap: RoomSnapshot) => {
+      roomRef.current = snap;
+      setRoom(snap);
+      if (snap.phase === 'result' && snap.lastMatchResult && mySlotRef.current) {
+        finalizeOnlineMatch(snap, mySlotRef.current, snap.lastMatchResult);
+      }
+    };
+    const onMatched = ({ room: snap, slot }: { room: RoomSnapshot; slot: Side }) => {
+      setQueued(false);
+      setOnlineError(null);
+      setRecoveredQuestion(null);
+      roomRef.current = snap;
+      mySlotRef.current = slot;
+      setRoom(snap);
+      setMySlot(slot);
+      soundEngine.playSelect();
+    };
+    const onMatchEnd = (ev: OnlineMatchEndEvent) => {
+      const activeRoom = roomRef.current;
+      const activeSlot = mySlotRef.current;
+      if (activeRoom && activeSlot) {
+        finalizeOnlineMatch(activeRoom, activeSlot, ev);
+      }
+    };
+    const onChat = (msg: RoomSnapshot['chat'][number]) => {
+      setRoom((prev) => (prev ? { ...prev, chat: [...prev.chat.slice(-49), msg] } : prev));
+    };
+    const onErr = (msg: string) => setOnlineError(msg);
+
+    const onDisconnect = () => {
+      if (roomRef.current) {
+        setReconnecting(true);
+      }
+    };
+
+    const onConnect = () => {
+      const activeRoom = roomRef.current;
+      if (!activeRoom) {
+        setReconnecting(false);
+        return;
+      }
+      socket.emit('room:rejoin', { code: activeRoom.code, uid: profileRef.current.uid }, (res) => {
+        setReconnecting(false);
+        if (res.ok) {
+          roomRef.current = res.room;
+          mySlotRef.current = res.slot;
+          setRoom(res.room);
+          setMySlot(res.slot);
+          setOnlineError(null);
+          if (res.room.phase === 'result' && res.room.lastMatchResult) {
+            finalizeOnlineMatch(res.room, res.slot, res.room.lastMatchResult);
+          } else if (res.activeQuestion) {
+            setRecoveredQuestion({ ...res.activeQuestion });
+          }
+        } else {
+          setOnlineError(res.error);
+        }
+      });
+    };
+
+    socket.on('room:update', onUpdate);
+    socket.on('room:matched', onMatched);
+    socket.on('match:end', onMatchEnd);
+    socket.on('room:chat', onChat);
+    socket.on('room:error', onErr);
+    socket.on('disconnect', onDisconnect);
+    socket.on('connect', onConnect);
+
+    return () => {
+      socket.off('room:update', onUpdate);
+      socket.off('room:matched', onMatched);
+      socket.off('match:end', onMatchEnd);
+      socket.off('room:chat', onChat);
+      socket.off('room:error', onErr);
+      socket.off('disconnect', onDisconnect);
+      socket.off('connect', onConnect);
+    };
+  }, [onlineActive, finalizeOnlineMatch]);
+
+  // Safety belt: if RoomSnapshot enters phase === 'result' via any path (including Quick Match / rejoin), ensure ResultScreen opens
+  useEffect(() => {
+    if (room?.phase === 'result' && room.lastMatchResult && mySlot) {
+      finalizeOnlineMatch(room, mySlot, room.lastMatchResult);
+    }
+  }, [room, mySlot, finalizeOnlineMatch]);
+
+  const buildOnlineProfilePayload = () => ({
+    uid: profile.uid,
+    name: profile.displayName,
+    avatar: profile.avatar,
+    level: profile.level,
+    unlockedChars: profile.unlockedChars,
+    unlockedArenas: profile.unlockedArenas,
+  });
+
+  const syncOnlineUnlocks = (unlockedChars?: string[], unlockedArenas?: string[]) => {
+    if (!roomRef.current) return;
+    getOnlineSocket().emit('room:sync_unlocks', {
+      unlockedChars: unlockedChars ?? profileRef.current.unlockedChars,
+      unlockedArenas: unlockedArenas ?? profileRef.current.unlockedArenas,
+    });
+  };
+
+  // Sync unlock changes to active online room automatically
+  useEffect(() => {
+    if (!room) return;
+    getOnlineSocket().emit('room:sync_unlocks', {
+      unlockedChars: profile.unlockedChars,
+      unlockedArenas: profile.unlockedArenas,
+    });
+  }, [profile.unlockedChars, profile.unlockedArenas, room?.code]);
+
+  const leaveOnlineRoom = () => {
+    const socket = getOnlineSocket();
+    socket.emit('room:leave');
+    roomRef.current = null;
+    mySlotRef.current = null;
+    handledOnlineMatchKeyRef.current = null;
+    setRoom(null);
+    setMySlot(null);
+    setQueued(false);
+    setOnlineError(null);
+    setReconnecting(false);
+    setRecoveredQuestion(null);
+  };
+
+  // Determine whether we are currently inside full-screen Battle mode (no TopBar!)
+  const isBattleActive =
+    screen === 'offline_battle' ||
+    (screen === 'online' && room && (room.phase === 'countdown' || room.phase === 'fighting'));
+
+  // Play Lobby BGM across all non-battle screens; BattleScreen manages per-field battle BGM
+  useEffect(() => {
+    if (!isBattleActive) {
+      soundEngine.startLobbyBGM();
+    }
+  }, [isBattleActive]);
+
+  const renderOnlineStage = () => {
+    if (!room || !mySlot || room.phase === 'waiting') {
+      return (
+        <OnlineLobbyScreen
+          room={room}
+          mySlot={mySlot}
+          queued={queued}
+          error={onlineError}
+          onQuickMatch={() => {
+            soundEngine.unlock();
+            setOnlineError(null);
+            getOnlineSocket().emit('room:quick_match', { profile: buildOnlineProfilePayload() }, (res) => {
+              if (!res.ok) return setOnlineError(res.error);
+              if (res.status === 'queued') setQueued(true);
+              else if (res.room && res.slot) {
+                roomRef.current = res.room;
+                mySlotRef.current = res.slot;
+                handledOnlineMatchKeyRef.current = null;
+                setRoom(res.room);
+                setMySlot(res.slot);
+                setQueued(false);
+              }
+            });
+          }}
+          onCancelQueue={() => {
+            getOnlineSocket().emit('room:cancel_queue');
+            setQueued(false);
+          }}
+          onCreateRoom={() => {
+            soundEngine.unlock();
+            setOnlineError(null);
+            getOnlineSocket().emit('room:create', { profile: buildOnlineProfilePayload() }, (res) => {
+              if (!res.ok) return setOnlineError(res.error);
+              roomRef.current = res.room;
+              mySlotRef.current = res.slot;
+              handledOnlineMatchKeyRef.current = null;
+              setRoom(res.room);
+              setMySlot(res.slot);
+            });
+          }}
+          onJoinRoom={(code) => {
+            soundEngine.unlock();
+            setOnlineError(null);
+            getOnlineSocket().emit('room:join', { code, profile: buildOnlineProfilePayload() }, (res) => {
+              if (!res.ok) return setOnlineError(res.error);
+              roomRef.current = res.room;
+              mySlotRef.current = res.slot;
+              handledOnlineMatchKeyRef.current = null;
+              setRoom(res.room);
+              setMySlot(res.slot);
+            });
+          }}
+          onSendChat={(text) => getOnlineSocket().emit('room:chat', text)}
+          onToggleReady={(ready) => getOnlineSocket().emit('room:ready', ready)}
+          onLeaveRoom={leaveOnlineRoom}
+        />
+      );
+    }
+
+    if (room.phase === 'select_field') {
+      const isHost = mySlot === room.hostSlot;
+      return (
+        <FieldSelectScreen
+          catalog={catalog}
+          selectedField={room.field}
+          mode="online"
+          canSelect={isHost}
+          hostName={room.members.p1.name}
+          onSelect={(f) => getOnlineSocket().emit('room:select_field', f)}
+          onConfirm={() => getOnlineSocket().emit('room:confirm_field')}
+        />
+      );
+    }
+
+    if (room.phase === 'select_char') {
+      const meMember = mySlot === 'p1' ? room.members.p1 : room.members.p2;
+      const oppMember = mySlot === 'p1' ? room.members.p2 : room.members.p1;
+      const fallbackChar = catalog.characters.find((c) => c.field === room.field)?.id || catalog.characters[0].id;
+      return (
+        <CharacterSelectScreen
+          catalog={catalog}
+          field={room.field}
+          selectedCharId={meMember?.charId || fallbackChar}
+          mode="online"
+          confirmed={Boolean(meMember?.charConfirmed)}
+          opponentInfo={
+            oppMember
+              ? { name: oppMember.name, charId: oppMember.charId, confirmed: oppMember.charConfirmed }
+              : null
+          }
+          onSelect={(cid) => getOnlineSocket().emit('room:select_char', { charId: cid })}
+          onConfirm={(cid) =>
+            getOnlineSocket().emit('room:select_char', {
+              charId: cid || meMember?.charId || fallbackChar,
+              confirmed: true,
+            })
+          }
+          onUnlocked={syncOnlineUnlocks}
+        />
+      );
+    }
+
+    if (room.phase === 'select_arena') {
+      const isHost = mySlot === room.hostSlot;
+      const fallbackArena = room.unionArenas[0] || catalog.arenas.find((a) => a.field === room.field)?.id || catalog.arenas[0].id;
+      return (
+        <ArenaSelectScreen
+          catalog={catalog}
+          field={room.field}
+          selectedArenaId={room.arenaId || fallbackArena}
+          mode="online"
+          canSelect={isHost}
+          unionArenas={room.unionArenas}
+          p1UnlockedArenas={room.members.p1.unlockedArenas}
+          p2UnlockedArenas={room.members.p2?.unlockedArenas || []}
+          onSelect={(aid) => getOnlineSocket().emit('room:select_arena', { arenaId: aid, confirmed: false })}
+          onConfirm={(aid) =>
+            getOnlineSocket().emit('room:select_arena', {
+              arenaId: aid || room.arenaId || fallbackArena,
+              confirmed: true,
+            })
+          }
+          onUnlocked={syncOnlineUnlocks}
+        />
+      );
+    }
+
+    if (room.phase === 'countdown' || room.phase === 'fighting') {
+      const p1Char = catalog.characters.find((c) => c.id === room.members.p1.charId) || catalog.characters[0];
+      const p2Char = catalog.characters.find((c) => c.id === room.members.p2?.charId) || catalog.characters[1];
+      const arena = catalog.arenas.find((a) => a.id === room.arenaId) || catalog.arenas[0];
+      const oppMember = mySlot === 'p1' ? room.members.p2 : room.members.p1;
+      return (
+        <BattleScreen
+          mode="online"
+          mySlot={mySlot}
+          field={room.field}
+          arena={arena}
+          p1Char={p1Char}
+          p2Char={p2Char}
+          p1Name={room.members.p1.name}
+          p2Name={room.members.p2?.name || 'Đối thủ'}
+          muted={muted}
+          syncedFighters={room.fighters}
+          syncedRound={room.round}
+          syncedRoundTimeLeft={room.roundTimeLeft}
+          recoveredQuestion={recoveredQuestion}
+          reconnecting={reconnecting}
+          opponentDisconnected={Boolean(oppMember && !oppMember.connected)}
+          onToggleMute={toggleMute}
+          onFinish={handleMatchFinished}
+          onForfeit={() => {
+            leaveOnlineRoom();
+            setScreen('home');
+          }}
+        />
+      );
+    }
+
+    if (room.phase === 'result') {
+      return (
+        <div className="flex-1 flex flex-col items-center justify-center gap-4 bg-[#151B2E] comic-halftone p-6">
+          <div className="w-16 h-16 rounded-2xl bg-[#FFE600] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] flex items-center justify-center font-comic-title text-3xl text-[#0B0E18] animate-bounce">
+            🏆
+          </div>
+          <div className="px-6 py-2 bg-[#0B0E18] border-[3px] border-[#FFE600] comic-skew font-comic-title text-sm sm:text-base tracking-widest text-[#FFE600] uppercase">
+            <span>ĐANG TỔNG KẾT KẾT QUẢ TRẬN ĐẤU...</span>
+          </div>
+          {room.lastMatchResult && mySlot && (
+            <button
+              onClick={() => {
+                handledOnlineMatchKeyRef.current = null;
+                finalizeOnlineMatch(room, mySlot, room.lastMatchResult!);
+              }}
+              className="comic-skew-btn px-6 py-2 bg-[#00E5FF] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
+            >
+              <span>XEM BẢNG KẾT QUẢ NGAY →</span>
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  const [exitToast, setExitToast] = useState(false);
+  const lastBackRef = useRef(0);
+
+  const handleBack = useCallback(() => {
+    soundEngine.playClick();
+    if (screen === 'offline_field') setScreen('home');
+    else if (screen === 'offline_char') setScreen('offline_field');
+    else if (screen === 'offline_arena') setScreen('offline_char');
+    else if (screen === 'online') {
+      leaveOnlineRoom();
+      setScreen('home');
+    } else if (screen === 'result') {
+      if (room) leaveOnlineRoom();
+      setScreen('home');
+    }
+  }, [screen, room, leaveOnlineRoom]);
+
+  // Lock landscape on mobile web + re-assert immersive fullscreen on Android APK upon first tap
+  useEffect(() => {
+    const onFirstTouch = () => {
+      requestNativeFullscreen();
+      try {
+        const ori = window.screen?.orientation as { lock?: (mode: string) => Promise<void> } | undefined;
+        ori?.lock?.('landscape')?.catch?.(() => {});
+      } catch {
+        // ignore unsupported browsers
+      }
+    };
+    window.addEventListener('pointerdown', onFirstTouch, { passive: true });
+    return () => window.removeEventListener('pointerdown', onFirstTouch);
+  }, []);
+
+  // Android hardware / gesture Back button handler exposed to MainActivity.java
+  useEffect(() => {
+    window.__knowFightBack = () => {
+      if (showProfile) {
+        setShowProfile(false);
+        return true;
+      }
+      if (showMissions) {
+        setShowMissions(false);
+        return true;
+      }
+      if (isBattleActive) {
+        const pauseBtn = document.querySelector('button[title="Tạm dừng / Rời trận"]') as HTMLButtonElement | null;
+        if (pauseBtn) {
+          pauseBtn.click();
+          return true;
+        }
+      }
+      if (screen !== 'home') {
+        handleBack();
+        return true;
+      }
+      const now = Date.now();
+      if (now - lastBackRef.current < 2000) {
+        exitNativeAndroidApp();
+        return false;
+      }
+      lastBackRef.current = now;
+      setExitToast(true);
+      window.setTimeout(() => setExitToast(false), 1800);
+      return true;
+    };
+    return () => {
+      delete window.__knowFightBack;
+    };
+  }, [showProfile, showMissions, isBattleActive, screen, handleBack]);
+
+  const topTitle =
+    screen === 'offline_field'
+      ? 'Đấu Với Máy • Bước 1/3: Chọn Lĩnh Vực'
+      : screen === 'offline_char'
+        ? 'Đấu Với Máy • Bước 2/3: Chọn Võ Sĩ'
+        : screen === 'offline_arena'
+          ? 'Đấu Với Máy • Bước 3/3: Chọn Sàn Đấu'
+          : screen === 'online'
+            ? room
+              ? `Phòng Online ${room.code}`
+              : 'Đấu Trực Tuyến 1vs1'
+            : screen === 'result'
+              ? 'Kết Quả Trận Đấu'
+              : undefined;
+
+  return (
+    <div className="stage-viewport">
+      <div className="stage-19-9 flex flex-col">
+        {!isBattleActive && (
+          <TopBar
+            title={topTitle}
+            onBack={screen !== 'home' ? handleBack : undefined}
+            onOpenProfile={() => setShowProfile(true)}
+            onOpenMissions={() => setShowMissions(true)}
+            muted={muted}
+            onToggleMute={toggleMute}
+          />
+        )}
+
+        {!isBattleActive && screen === 'online' && reconnecting && (
+          <div className="relative z-40 px-4 py-1 bg-amber-500/20 border-b border-amber-400/70 text-center text-xs font-extrabold text-amber-200 animate-pulse">
+            🔄 Đang tự động kết nối lại phòng đấu {room?.code}...
+          </div>
+        )}
+
+        {screen === 'home' && (
+          <HomeScreen
+            catalog={catalog}
+            onStartOffline={() => {
+              soundEngine.unlock();
+              soundEngine.playSelect();
+              selectOfflineField(field);
+              setScreen('offline_field');
+            }}
+            onStartOnline={() => {
+              soundEngine.unlock();
+              soundEngine.playSelect();
+              setScreen('online');
+            }}
+            onOpenMissions={() => setShowMissions(true)}
+            onOpenProfile={() => setShowProfile(true)}
+          />
+        )}
+
+        {screen === 'offline_field' && (
+          <FieldSelectScreen
+            catalog={catalog}
+            selectedField={field}
+            mode="offline"
+            onSelect={selectOfflineField}
+            onConfirm={() => {
+              soundEngine.playSelect();
+              setScreen('offline_char');
+            }}
+          />
+        )}
+
+        {screen === 'offline_char' && (
+          <CharacterSelectScreen
+            catalog={catalog}
+            field={field}
+            selectedCharId={myCharId}
+            mode="offline"
+            onSelect={(cid) => setMyCharId(cid)}
+            onConfirm={(cid) => {
+              setMyCharId(cid);
+              soundEngine.playSelect();
+              setScreen('offline_arena');
+            }}
+          />
+        )}
+
+        {screen === 'offline_arena' && (
+          <ArenaSelectScreen
+            catalog={catalog}
+            field={field}
+            selectedArenaId={arenaId}
+            mode="offline"
+            onSelect={(aid) => setArenaId(aid)}
+            onConfirm={(aid) => {
+              setArenaId(aid);
+              launchOfflineBattle();
+            }}
+          />
+        )}
+
+        {screen === 'offline_battle' && (
+          <BattleScreen
+            mode="offline"
+            mySlot="p1"
+            field={field}
+            arena={catalog.arenas.find((a) => a.id === arenaId) || catalog.arenas[0]}
+            p1Char={catalog.characters.find((c) => c.id === myCharId) || catalog.characters[0]}
+            p2Char={catalog.characters.find((c) => c.id === aiCharId) || catalog.characters[1]}
+            p1Name={profile.displayName}
+            p2Name="AI Đấu Sĩ"
+            muted={muted}
+            onToggleMute={toggleMute}
+            onFinish={handleMatchFinished}
+            onForfeit={() => setScreen('home')}
+          />
+        )}
+
+        {screen === 'online' && renderOnlineStage()}
+
+        {screen === 'result' && resultData && (
+          <ResultScreen
+            catalog={catalog}
+            summary={resultData.summary}
+            rewards={resultData.rewards}
+            onRematch={() => {
+              soundEngine.playSelect();
+              if (resultData.summary.mode === 'online' && room) {
+                getOnlineSocket().emit('room:rematch');
+                setScreen('online');
+              } else {
+                launchOfflineBattle();
+              }
+            }}
+            onChangeArena={() => {
+              soundEngine.playClick();
+              setScreen('offline_arena');
+            }}
+            onHome={() => {
+              soundEngine.playClick();
+              if (room) leaveOnlineRoom();
+              setScreen('home');
+            }}
+          />
+        )}
+
+        {showProfile && <ProfileModal catalog={catalog} onClose={() => setShowProfile(false)} />}
+        {showMissions && <MissionsModal onClose={() => setShowMissions(false)} />}
+
+        {exitToast && (
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-xl bg-[#0B0E18] border-[3px] border-[#FFE600] shadow-[4px_4px_0_#0B0E18] text-xs font-black text-[#FFE600] uppercase">
+            Bấm Quay lại lần nữa để thoát game
+          </div>
+        )}
+      </div>
+
+      {/* Portrait Rotate Prompt (CSS-only fallback on mobile browsers; Android APK opens directly in sensorLandscape) */}
+      <div className="rotate-device-overlay fixed inset-0 z-[80] flex-col items-center justify-center gap-5 p-6 text-center bg-[#0B0E18]/96 comic-halftone">
+        <div className="w-20 h-20 rounded-2xl bg-[#FFE600] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] flex items-center justify-center anim-rotate-phone">
+          <span className="text-4xl leading-none">📱</span>
+        </div>
+        <div className="px-5 py-1.5 bg-[#00E5FF] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew">
+          <span className="font-comic-title text-lg text-[#0B0E18] uppercase">XOAY NGANG ĐIỆN THOẠI</span>
+        </div>
+        <p className="max-w-xs text-sm font-bold text-slate-200 leading-relaxed">
+          Đấu Trường Tri Thức được thiết kế tối ưu cho màn hình ngang (19:9). Hãy xoay ngang thiết bị để bắt đầu trận đấu!
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export const App: React.FC = () => {
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    assetLoader
+      .loadCatalog()
+      .then((c) => setCatalog(c))
+      .catch((e) => setLoadErr(String(e)));
+  }, []);
+
+  if (loadErr) {
+    return (
+      <div className="stage-viewport text-center p-6">
+        <div className="comic-panel-lg rounded-2xl p-6 max-w-md space-y-3 bg-[#151B2E]">
+          <h2 className="font-comic-title text-lg text-[#FF3B30] uppercase">Lỗi tải tài nguyên đấu trường</h2>
+          <p className="text-xs font-semibold text-slate-200">{loadErr}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!catalog) {
+    return (
+      <div className="stage-viewport flex-col gap-4 comic-halftone">
+        <div className="w-16 h-16 rounded-2xl bg-[#FFE600] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] flex items-center justify-center font-comic-title text-3xl text-[#0B0E18] animate-bounce">
+          ⚡
+        </div>
+        <div className="px-5 py-1.5 bg-[#0B0E18] border-[3px] border-[#FFE600] comic-skew font-comic-title text-sm tracking-widest text-[#FFE600] uppercase">
+          <span>ĐANG KHỞI ĐỘNG ĐẤU TRƯỜNG TRI THỨC...</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ProfileProvider catalog={catalog}>
+      <GameShell catalog={catalog} />
+    </ProfileProvider>
+  );
+};

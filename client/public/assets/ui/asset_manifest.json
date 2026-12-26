@@ -1,0 +1,732 @@
+{
+  "pack_name": "UI Assets - Game Đối Kháng Kiến Thức 19:9",
+  "style": "Modern Arcade Pop + Á Đông Hiện đại",
+  "reference_resolution": {
+    "width": 2280,
+    "height": 1080,
+    "aspect_ratio": "19:9"
+  },
+  "safe_area": {
+    "x": 120,
+    "y": 24,
+    "width": 2040,
+    "height": 1000
+  },
+  "total_assets": 76,
+  "theme_accents": [
+    {
+      "id": "01_hoc_duong",
+      "name": "Học đường (THPT)",
+      "primary": "#3B82F6",
+      "secondary": "#93C5FD",
+      "vibe": "Học thuật"
+    },
+    {
+      "id": "02_van_hoa_vn",
+      "name": "Văn hóa Việt Nam",
+      "primary": "#E11D48",
+      "secondary": "#F7DF8B",
+      "vibe": "Cổ điển"
+    },
+    {
+      "id": "03_dien_anh",
+      "name": "Điện ảnh & Sân khấu",
+      "primary": "#C026D3",
+      "secondary": "#F5D0FE",
+      "vibe": "Sân khấu"
+    },
+    {
+      "id": "04_am_nhac",
+      "name": "Âm nhạc",
+      "primary": "#8B5CF6",
+      "secondary": "#F472B6",
+      "vibe": "Nhịp điệu"
+    },
+    {
+      "id": "05_am_thuc",
+      "name": "Ẩm thực & F&B",
+      "primary": "#F97316",
+      "secondary": "#FDE047",
+      "vibe": "Rực rỡ"
+    },
+    {
+      "id": "06_the_thao",
+      "name": "Thể thao",
+      "primary": "#EF4444",
+      "secondary": "#E2E8F0",
+      "vibe": "Tốc độ"
+    },
+    {
+      "id": "07_y_te",
+      "name": "Y tế & Sức khỏe",
+      "primary": "#10B981",
+      "secondary": "#6EE7B7",
+      "vibe": "Cân bằng"
+    },
+    {
+      "id": "08_khoa_hoc_cn",
+      "name": "Khoa học & Công nghệ",
+      "primary": "#06B6D4",
+      "secondary": "#38BDF8",
+      "vibe": "Tương lai"
+    }
+  ],
+  "assets": [
+    {
+      "file": "01_combat_hud/avatar_frame_normal.svg",
+      "category": "01_combat_hud",
+      "width": 156,
+      "height": 156,
+      "z_index": 20,
+      "description": "Khung Avatar trạng thái bình thường"
+    },
+    {
+      "file": "01_combat_hud/avatar_frame_hit.svg",
+      "category": "01_combat_hud",
+      "width": 156,
+      "height": 156,
+      "z_index": 20,
+      "description": "Khung Avatar trạng thái dính đòn"
+    },
+    {
+      "file": "01_combat_hud/avatar_frame_ult_ready.svg",
+      "category": "01_combat_hud",
+      "width": 156,
+      "height": 156,
+      "z_index": 20,
+      "description": "Khung Avatar trạng thái đầy thanh Nộ"
+    },
+    {
+      "file": "01_combat_hud/hp_bar_frame.svg",
+      "category": "01_combat_hud",
+      "width": 720,
+      "height": 44,
+      "z_index": 20,
+      "description": "Khung thanh máu HP vát chéo 12° viền vàng đồng"
+    },
+    {
+      "file": "01_combat_hud/hp_bar_fill_p1.svg",
+      "category": "01_combat_hud",
+      "width": 720,
+      "height": 44,
+      "z_index": 21,
+      "description": "Lõi thanh máu người chơi 1 (P1)"
+    },
+    {
+      "file": "01_combat_hud/hp_bar_fill_p2.svg",
+      "category": "01_combat_hud",
+      "width": 720,
+      "height": 44,
+      "z_index": 21,
+      "description": "Lõi thanh máu đối thủ (P2)"
+    },
+    {
+      "file": "01_combat_hud/hp_bar_damage_trail.svg",
+      "category": "01_combat_hud",
+      "width": 720,
+      "height": 44,
+      "z_index": 20,
+      "description": "Lõi mất máu trễ (damage trail)"
+    },
+    {
+      "file": "01_combat_hud/ult_bar_frame.svg",
+      "category": "01_combat_hud",
+      "width": 540,
+      "height": 22,
+      "z_index": 20,
+      "description": "Khung thanh Nộ / Ultimate chia 3 nấc"
+    },
+    {
+      "file": "01_combat_hud/ult_bar_fill.svg",
+      "category": "01_combat_hud",
+      "width": 540,
+      "height": 22,
+      "z_index": 21,
+      "description": "Lõi phát sáng thanh Nộ / Ultimate"
+    },
+    {
+      "file": "01_combat_hud/timer_trong_dong.svg",
+      "category": "01_combat_hud",
+      "width": 140,
+      "height": 140,
+      "z_index": 25,
+      "description": "Đồng hồ trận đấu họa tiết mặt trời trống đồng"
+    },
+    {
+      "file": "01_combat_hud/round_pip_empty.svg",
+      "category": "01_combat_hud",
+      "width": 28,
+      "height": 28,
+      "z_index": 22,
+      "description": "Viên đếm hiệp thắng (chưa thắng)"
+    },
+    {
+      "file": "01_combat_hud/round_pip_won.svg",
+      "category": "01_combat_hud",
+      "width": 28,
+      "height": 28,
+      "z_index": 22,
+      "description": "Viên đếm hiệp thắng (đã thắng)"
+    },
+    {
+      "file": "01_combat_hud/fighter_nameplate_p1.svg",
+      "category": "01_combat_hud",
+      "width": 260,
+      "height": 36,
+      "z_index": 22,
+      "description": "Bảng tên nhân vật (P1)"
+    },
+    {
+      "file": "01_combat_hud/fighter_nameplate_p2.svg",
+      "category": "01_combat_hud",
+      "width": 260,
+      "height": 36,
+      "z_index": 22,
+      "description": "Bảng tên nhân vật (P2)"
+    },
+    {
+      "file": "02_quiz_overlay/corner_ornament_adong.svg",
+      "category": "02_quiz_overlay",
+      "width": 64,
+      "height": 64,
+      "z_index": 35,
+      "description": "Họa tiết góc Á Đông (lật 4 góc cho khung)"
+    },
+    {
+      "file": "02_quiz_overlay/question_box_frame.svg",
+      "category": "02_quiz_overlay",
+      "width": 1360,
+      "height": 156,
+      "z_index": 30,
+      "description": "Khung câu hỏi kính mờ bán trong suốt (9-slice)",
+      "nine_slice_px": {
+        "top": 36,
+        "right": 48,
+        "bottom": 36,
+        "left": 48
+      }
+    },
+    {
+      "file": "02_quiz_overlay/question_timer_bar_bg.svg",
+      "category": "02_quiz_overlay",
+      "width": 1320,
+      "height": 10,
+      "z_index": 31,
+      "description": "Nền thanh đếm ngược câu hỏi"
+    },
+    {
+      "file": "02_quiz_overlay/question_timer_bar_fill.svg",
+      "category": "02_quiz_overlay",
+      "width": 1320,
+      "height": 10,
+      "z_index": 32,
+      "description": "Lõi laser thanh đếm ngược câu hỏi"
+    },
+    {
+      "file": "02_quiz_overlay/answer_btn_normal.svg",
+      "category": "02_quiz_overlay",
+      "width": 664,
+      "height": 96,
+      "z_index": 31,
+      "description": "Nút đáp án trạng thái thường",
+      "nine_slice_px": {
+        "top": 20,
+        "right": 36,
+        "bottom": 20,
+        "left": 40
+      }
+    },
+    {
+      "file": "02_quiz_overlay/answer_btn_hover.svg",
+      "category": "02_quiz_overlay",
+      "width": 664,
+      "height": 96,
+      "z_index": 31,
+      "description": "Nút đáp án trạng thái Hover/Focus",
+      "nine_slice_px": {
+        "top": 20,
+        "right": 36,
+        "bottom": 20,
+        "left": 40
+      }
+    },
+    {
+      "file": "02_quiz_overlay/answer_btn_selected.svg",
+      "category": "02_quiz_overlay",
+      "width": 664,
+      "height": 96,
+      "z_index": 31,
+      "description": "Nút đáp án trạng thái đang chọn",
+      "nine_slice_px": {
+        "top": 20,
+        "right": 36,
+        "bottom": 20,
+        "left": 40
+      }
+    },
+    {
+      "file": "02_quiz_overlay/answer_btn_correct.svg",
+      "category": "02_quiz_overlay",
+      "width": 664,
+      "height": 96,
+      "z_index": 31,
+      "description": "Nút đáp án trạng thái đúng",
+      "nine_slice_px": {
+        "top": 20,
+        "right": 36,
+        "bottom": 20,
+        "left": 40
+      }
+    },
+    {
+      "file": "02_quiz_overlay/answer_btn_wrong.svg",
+      "category": "02_quiz_overlay",
+      "width": 664,
+      "height": 96,
+      "z_index": 31,
+      "description": "Nút đáp án trạng thái sai",
+      "nine_slice_px": {
+        "top": 20,
+        "right": 36,
+        "bottom": 20,
+        "left": 40
+      }
+    },
+    {
+      "file": "02_quiz_overlay/option_badge_A.svg",
+      "category": "02_quiz_overlay",
+      "width": 64,
+      "height": 64,
+      "z_index": 32,
+      "description": "Ô ký tự đáp án A"
+    },
+    {
+      "file": "02_quiz_overlay/option_badge_B.svg",
+      "category": "02_quiz_overlay",
+      "width": 64,
+      "height": 64,
+      "z_index": 32,
+      "description": "Ô ký tự đáp án B"
+    },
+    {
+      "file": "02_quiz_overlay/option_badge_C.svg",
+      "category": "02_quiz_overlay",
+      "width": 64,
+      "height": 64,
+      "z_index": 32,
+      "description": "Ô ký tự đáp án C"
+    },
+    {
+      "file": "02_quiz_overlay/option_badge_D.svg",
+      "category": "02_quiz_overlay",
+      "width": 64,
+      "height": 64,
+      "z_index": 32,
+      "description": "Ô ký tự đáp án D"
+    },
+    {
+      "file": "02_quiz_overlay/topic_pill_frame.svg",
+      "category": "02_quiz_overlay",
+      "width": 240,
+      "height": 44,
+      "z_index": 33,
+      "description": "Nhãn chủ đề gắn mép trên khung câu hỏi",
+      "nine_slice_px": {
+        "top": 10,
+        "right": 24,
+        "bottom": 10,
+        "left": 28
+      }
+    },
+    {
+      "file": "02_quiz_overlay/difficulty_easy.svg",
+      "category": "02_quiz_overlay",
+      "width": 120,
+      "height": 38,
+      "z_index": 33,
+      "description": "Nhãn độ khó DỄ"
+    },
+    {
+      "file": "02_quiz_overlay/difficulty_medium.svg",
+      "category": "02_quiz_overlay",
+      "width": 120,
+      "height": 38,
+      "z_index": 33,
+      "description": "Nhãn độ khó VỪA"
+    },
+    {
+      "file": "02_quiz_overlay/difficulty_hard.svg",
+      "category": "02_quiz_overlay",
+      "width": 120,
+      "height": 38,
+      "z_index": 33,
+      "description": "Nhãn độ khó KHÓ"
+    },
+    {
+      "file": "03_icons_and_cards/icon_01_hoc_duong.svg",
+      "category": "03_icons_and_cards",
+      "width": 256,
+      "height": 256,
+      "z_index": 33,
+      "description": "Icon chủ đề Học đường (THPT)"
+    },
+    {
+      "file": "03_icons_and_cards/card_01_hoc_duong.svg",
+      "category": "03_icons_and_cards",
+      "width": 440,
+      "height": 260,
+      "z_index": 15,
+      "description": "Thẻ chọn chủ đề Lobby: Học đường (THPT)"
+    },
+    {
+      "file": "03_icons_and_cards/icon_02_van_hoa_vn.svg",
+      "category": "03_icons_and_cards",
+      "width": 256,
+      "height": 256,
+      "z_index": 33,
+      "description": "Icon chủ đề Văn hóa Việt Nam"
+    },
+    {
+      "file": "03_icons_and_cards/card_02_van_hoa_vn.svg",
+      "category": "03_icons_and_cards",
+      "width": 440,
+      "height": 260,
+      "z_index": 15,
+      "description": "Thẻ chọn chủ đề Lobby: Văn hóa Việt Nam"
+    },
+    {
+      "file": "03_icons_and_cards/icon_03_dien_anh.svg",
+      "category": "03_icons_and_cards",
+      "width": 256,
+      "height": 256,
+      "z_index": 33,
+      "description": "Icon chủ đề Điện ảnh & Sân khấu"
+    },
+    {
+      "file": "03_icons_and_cards/card_03_dien_anh.svg",
+      "category": "03_icons_and_cards",
+      "width": 440,
+      "height": 260,
+      "z_index": 15,
+      "description": "Thẻ chọn chủ đề Lobby: Điện ảnh & Sân khấu"
+    },
+    {
+      "file": "03_icons_and_cards/icon_04_am_nhac.svg",
+      "category": "03_icons_and_cards",
+      "width": 256,
+      "height": 256,
+      "z_index": 33,
+      "description": "Icon chủ đề Âm nhạc"
+    },
+    {
+      "file": "03_icons_and_cards/card_04_am_nhac.svg",
+      "category": "03_icons_and_cards",
+      "width": 440,
+      "height": 260,
+      "z_index": 15,
+      "description": "Thẻ chọn chủ đề Lobby: Âm nhạc"
+    },
+    {
+      "file": "03_icons_and_cards/icon_05_am_thuc.svg",
+      "category": "03_icons_and_cards",
+      "width": 256,
+      "height": 256,
+      "z_index": 33,
+      "description": "Icon chủ đề Ẩm thực & F&B"
+    },
+    {
+      "file": "03_icons_and_cards/card_05_am_thuc.svg",
+      "category": "03_icons_and_cards",
+      "width": 440,
+      "height": 260,
+      "z_index": 15,
+      "description": "Thẻ chọn chủ đề Lobby: Ẩm thực & F&B"
+    },
+    {
+      "file": "03_icons_and_cards/icon_06_the_thao.svg",
+      "category": "03_icons_and_cards",
+      "width": 256,
+      "height": 256,
+      "z_index": 33,
+      "description": "Icon chủ đề Thể thao"
+    },
+    {
+      "file": "03_icons_and_cards/card_06_the_thao.svg",
+      "category": "03_icons_and_cards",
+      "width": 440,
+      "height": 260,
+      "z_index": 15,
+      "description": "Thẻ chọn chủ đề Lobby: Thể thao"
+    },
+    {
+      "file": "03_icons_and_cards/icon_07_y_te.svg",
+      "category": "03_icons_and_cards",
+      "width": 256,
+      "height": 256,
+      "z_index": 33,
+      "description": "Icon chủ đề Y tế & Sức khỏe"
+    },
+    {
+      "file": "03_icons_and_cards/card_07_y_te.svg",
+      "category": "03_icons_and_cards",
+      "width": 440,
+      "height": 260,
+      "z_index": 15,
+      "description": "Thẻ chọn chủ đề Lobby: Y tế & Sức khỏe"
+    },
+    {
+      "file": "03_icons_and_cards/icon_08_khoa_hoc_cn.svg",
+      "category": "03_icons_and_cards",
+      "width": 256,
+      "height": 256,
+      "z_index": 33,
+      "description": "Icon chủ đề Khoa học & Công nghệ"
+    },
+    {
+      "file": "03_icons_and_cards/card_08_khoa_hoc_cn.svg",
+      "category": "03_icons_and_cards",
+      "width": 440,
+      "height": 260,
+      "z_index": 15,
+      "description": "Thẻ chọn chủ đề Lobby: Khoa học & Công nghệ"
+    },
+    {
+      "file": "03_icons_and_cards/action_attack.svg",
+      "category": "03_icons_and_cards",
+      "width": 128,
+      "height": 128,
+      "z_index": 35,
+      "description": "Icon hành động AI: Tấn công thường"
+    },
+    {
+      "file": "03_icons_and_cards/action_crit.svg",
+      "category": "03_icons_and_cards",
+      "width": 128,
+      "height": 128,
+      "z_index": 35,
+      "description": "Icon hành động AI: Đòn chí mạng"
+    },
+    {
+      "file": "03_icons_and_cards/action_defend.svg",
+      "category": "03_icons_and_cards",
+      "width": 128,
+      "height": 128,
+      "z_index": 35,
+      "description": "Icon hành động AI: Phòng thủ / Phản đòn"
+    },
+    {
+      "file": "03_icons_and_cards/action_ultimate.svg",
+      "category": "03_icons_and_cards",
+      "width": 128,
+      "height": 128,
+      "z_index": 35,
+      "description": "Icon hành động AI: Tuyệt chiêu Nộ"
+    },
+    {
+      "file": "03_icons_and_cards/action_heal.svg",
+      "category": "03_icons_and_cards",
+      "width": 128,
+      "height": 128,
+      "z_index": 35,
+      "description": "Icon hành động AI: Hồi máu"
+    },
+    {
+      "file": "04_combat_vfx_text/text_vong_1.svg",
+      "category": "04_combat_vfx_text",
+      "width": 960,
+      "height": 260,
+      "z_index": 50,
+      "description": "Chữ thông báo mở màn VÒNG 1"
+    },
+    {
+      "file": "04_combat_vfx_text/text_chien.svg",
+      "category": "04_combat_vfx_text",
+      "width": 960,
+      "height": 260,
+      "z_index": 50,
+      "description": "Chữ thông báo bắt đầu trận CHIẾN!"
+    },
+    {
+      "file": "04_combat_vfx_text/text_ko.svg",
+      "category": "04_combat_vfx_text",
+      "width": 960,
+      "height": 260,
+      "z_index": 50,
+      "description": "Chữ kết liễu K.O!"
+    },
+    {
+      "file": "04_combat_vfx_text/text_chien_thang.svg",
+      "category": "04_combat_vfx_text",
+      "width": 960,
+      "height": 260,
+      "z_index": 50,
+      "description": "Chữ thông báo CHIẾN THẮNG"
+    },
+    {
+      "file": "04_combat_vfx_text/text_that_bai.svg",
+      "category": "04_combat_vfx_text",
+      "width": 960,
+      "height": 260,
+      "z_index": 50,
+      "description": "Chữ thông báo THẤT BẠI"
+    },
+    {
+      "file": "04_combat_vfx_text/callout_perfect.svg",
+      "category": "04_combat_vfx_text",
+      "width": 480,
+      "height": 120,
+      "z_index": 45,
+      "description": "Chữ phản hồi trả lời siêu nhanh PERFECT!"
+    },
+    {
+      "file": "04_combat_vfx_text/callout_chi_mang.svg",
+      "category": "04_combat_vfx_text",
+      "width": 480,
+      "height": 120,
+      "z_index": 45,
+      "description": "Chữ phản hồi đòn CHÍ MẠNG!"
+    },
+    {
+      "file": "04_combat_vfx_text/callout_phan_don.svg",
+      "category": "04_combat_vfx_text",
+      "width": 480,
+      "height": 120,
+      "z_index": 45,
+      "description": "Chữ phản hồi PHẢN ĐÒN!"
+    },
+    {
+      "file": "04_combat_vfx_text/callout_pha_giap.svg",
+      "category": "04_combat_vfx_text",
+      "width": 480,
+      "height": 120,
+      "z_index": 45,
+      "description": "Chữ phản hồi PHÁ GIÁP!"
+    },
+    {
+      "file": "04_combat_vfx_text/callout_truot.svg",
+      "category": "04_combat_vfx_text",
+      "width": 480,
+      "height": 120,
+      "z_index": 45,
+      "description": "Chữ phản hồi trả lời sai TRƯỢT!"
+    },
+    {
+      "file": "04_combat_vfx_text/combo_frame.svg",
+      "category": "04_combat_vfx_text",
+      "width": 320,
+      "height": 120,
+      "z_index": 42,
+      "description": "Khung hiển thị chuỗi Combo"
+    },
+    {
+      "file": "04_combat_vfx_text/cutin_ultimate_banner.svg",
+      "category": "04_combat_vfx_text",
+      "width": 2280,
+      "height": 320,
+      "z_index": 55,
+      "description": "Dải Cut-in Tuyệt chiêu quét ngang toàn màn hình"
+    },
+    {
+      "file": "04_combat_vfx_text/damage_digits_normal.svg",
+      "category": "04_combat_vfx_text",
+      "width": 832,
+      "height": 80,
+      "z_index": 46,
+      "description": "Bộ ký tự số sát thương thường (64x80/ký tự)"
+    },
+    {
+      "file": "04_combat_vfx_text/damage_digits_crit.svg",
+      "category": "04_combat_vfx_text",
+      "width": 832,
+      "height": 80,
+      "z_index": 46,
+      "description": "Bộ ký tự số sát thương chí mạng (64x80/ký tự)"
+    },
+    {
+      "file": "04_combat_vfx_text/damage_digits_heal.svg",
+      "category": "04_combat_vfx_text",
+      "width": 832,
+      "height": 80,
+      "z_index": 46,
+      "description": "Bộ ký tự số hồi máu (64x80/ký tự)"
+    },
+    {
+      "file": "05_system_ui/btn_primary_normal.svg",
+      "category": "05_system_ui",
+      "width": 360,
+      "height": 96,
+      "z_index": 40,
+      "description": "Nút chính CTA (trạng thái thường)"
+    },
+    {
+      "file": "05_system_ui/btn_primary_pressed.svg",
+      "category": "05_system_ui",
+      "width": 360,
+      "height": 96,
+      "z_index": 40,
+      "description": "Nút chính CTA (trạng thái nhấn)"
+    },
+    {
+      "file": "05_system_ui/btn_primary_disabled.svg",
+      "category": "05_system_ui",
+      "width": 360,
+      "height": 96,
+      "z_index": 40,
+      "description": "Nút chính CTA (trạng thái khóa)"
+    },
+    {
+      "file": "05_system_ui/btn_secondary_normal.svg",
+      "category": "05_system_ui",
+      "width": 240,
+      "height": 76,
+      "z_index": 40,
+      "description": "Nút phụ (Thoát / Đổi chủ đề)"
+    },
+    {
+      "file": "05_system_ui/btn_icon_pause.svg",
+      "category": "05_system_ui",
+      "width": 76,
+      "height": 76,
+      "z_index": 40,
+      "description": "Nút Tạm dừng (Pause)"
+    },
+    {
+      "file": "05_system_ui/btn_icon_audio.svg",
+      "category": "05_system_ui",
+      "width": 76,
+      "height": 76,
+      "z_index": 40,
+      "description": "Nút Âm thanh (Audio)"
+    },
+    {
+      "file": "05_system_ui/btn_icon_settings.svg",
+      "category": "05_system_ui",
+      "width": 76,
+      "height": 76,
+      "z_index": 40,
+      "description": "Nút Cài đặt (Settings)"
+    },
+    {
+      "file": "05_system_ui/modal_popup_frame.svg",
+      "category": "05_system_ui",
+      "width": 1040,
+      "height": 640,
+      "z_index": 60,
+      "description": "Khung Popup Tổng kết / Tạm dừng (9-slice)",
+      "nine_slice_px": {
+        "top": 100,
+        "right": 64,
+        "bottom": 64,
+        "left": 64
+      }
+    },
+    {
+      "file": "05_system_ui/mockup_full_19_9_composition.svg",
+      "category": "05_system_ui",
+      "width": 2280,
+      "height": 1080,
+      "z_index": 0,
+      "description": "Bố cục tổng thể 19:9 (2280x1080) ghép toàn bộ HUD + Quiz Overlay"
+    }
+  ]
+}

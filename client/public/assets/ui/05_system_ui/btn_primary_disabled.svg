@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="96" viewBox="0 0 360 96" fill="none">
+<defs>
+  <linearGradient id="pb_disabled" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#334155"/>
+    <stop offset="100%" stop-color="#1E293B"/>
+  </linearGradient>
+</defs>
+  <polygon points="20,4 356,4 340,92 4,92" fill="url(#pb_disabled)" stroke="#64748B" stroke-width="3"/>
+  <polygon points="24,10 350,10 338,44 14,44" fill="#FFFFFF" opacity="0.16"/>
+  <text x="180" y="60" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="30" fill="#94A3B8" letter-spacing="1.5">CHƠI NGAY</text>
+</svg>

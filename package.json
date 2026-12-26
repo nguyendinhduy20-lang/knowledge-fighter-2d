@@ -1,0 +1,54 @@
+{
+  "name": "knowledge-fighter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Đấu Trường Tri Thức – 2D 1vs1 knowledge fighting game (offline vs AI + online PvP)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:client": "vite",
+    "dev:server": "tsx watch server/index.ts",
+    "build": "vite build && node tools/build-server.mjs",
+    "build:android": "npm run build && npx cap sync android",
+    "cap:sync": "npx cap sync android",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/server/index.mjs",
+    "assets": "python3 tools/build_assets.py ../GAME_MOI && node tools/build_catalog.mjs",
+    "test:sim": "tsx tools/selftest.ts"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "firebase-admin": "^14.7.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/bungee": "^5.3.1",
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/paytone-one": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1",
+    "pixi.js": "^8",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "socket.io-client": "^4.8.4",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

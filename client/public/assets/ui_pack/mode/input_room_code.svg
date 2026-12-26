@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="84" viewBox="0 0 520 84" fill="none">
+<defs>
+  <linearGradient id="ip_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="ip_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="28%" stop-color="#F7DF8B"/>
+    <stop offset="72%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="ip_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#172038" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#0A0E19" stop-opacity="0.94"/>
+  </linearGradient>
+  <linearGradient id="ip_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#22D3EE"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="ip_crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FB7185"/>
+    <stop offset="50%" stop-color="#E11D48"/>
+    <stop offset="100%" stop-color="#D97706"/>
+  </linearGradient>
+</defs>
+  <polygon points="14,4 516,4 506,80 4,80" fill="#0F172A" fill-opacity="0.92" stroke="url(#ip_gold)" stroke-width="2"/>
+  <polygon points="28,12 92,12 84,72 20,72" fill="#0B1120" stroke="#38BDF8" stroke-width="2"/><polygon points="106,12 170,12 162,72 98,72" fill="#0B1120" stroke="#38BDF8" stroke-width="2"/><polygon points="184,12 248,12 240,72 176,72" fill="#0B1120" stroke="#38BDF8" stroke-width="2"/><polygon points="262,12 326,12 318,72 254,72" fill="#0B1120" stroke="#38BDF8" stroke-width="2"/><polygon points="340,12 404,12 396,72 332,72" fill="#0B1120" stroke="#38BDF8" stroke-width="2"/><polygon points="418,12 482,12 474,72 410,72" fill="#0B1120" stroke="#38BDF8" stroke-width="2"/>
+  <text x="56" y="51" text-anchor="middle" font-family="monospace" font-weight="800" font-size="26" fill="#94A3B8" opacity="0.55">V</text><text x="134" y="51" text-anchor="middle" font-family="monospace" font-weight="800" font-size="26" fill="#94A3B8" opacity="0.55">N</text><text x="212" y="51" text-anchor="middle" font-family="monospace" font-weight="800" font-size="26" fill="#94A3B8" opacity="0.55">8</text><text x="290" y="51" text-anchor="middle" font-family="monospace" font-weight="800" font-size="26" fill="#94A3B8" opacity="0.55">K</text><text x="368" y="51" text-anchor="middle" font-family="monospace" font-weight="800" font-size="26" fill="#94A3B8" opacity="0.55">2</text><text x="446" y="51" text-anchor="middle" font-family="monospace" font-weight="800" font-size="26" fill="#94A3B8" opacity="0.55">P</text>
+</svg>

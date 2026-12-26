@@ -1,0 +1,14 @@
+{
+  "appId": "com.knowfight.arena2d",
+  "appName": "Đấu Trường Tri Thức",
+  "webDir": "dist/client",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#0B0E18",
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

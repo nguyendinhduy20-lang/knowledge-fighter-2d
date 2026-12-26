@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="220" viewBox="0 0 660 220">
+
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="48%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#8C6B18"/>
+    </linearGradient>
+    <linearGradient id="goldVert" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5C0"/>
+      <stop offset="45%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#7A5B10"/>
+    </linearGradient>
+    <linearGradient id="victoryBannerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#92400E"/>
+      <stop offset="25%" stop-color="#D97706"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="75%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="defeatBannerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E1B2E"/>
+      <stop offset="30%" stop-color="#7F1D1D"/>
+      <stop offset="50%" stop-color="#991B1B"/>
+      <stop offset="70%" stop-color="#7F1D1D"/>
+      <stop offset="100%" stop-color="#1E1B2E"/>
+    </linearGradient>
+    <linearGradient id="darkPanel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E1629" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#070B16" stop-opacity="0.97"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="expNewGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="fireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="55%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="violetGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <filter id="glowGold" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+
+    <rect x="6" y="6" width="648" height="208" rx="14" fill="url(#darkPanel)" stroke="url(#goldGrad)" stroke-width="3"/>
+    
+    <g fill="none" stroke="#F7DF8B" stroke-width="2.2" stroke-linecap="square">
+      <path d="M 15 31 L 15 15 L 31 15 M 20 27 L 20 20 L 27 20"/>
+      <path d="M 629 15 L 645 15 L 645 31 M 633 20 L 640 20 L 640 27"/>
+      <path d="M 15 189 L 15 205 L 31 205 M 20 193 L 20 200 L 27 200"/>
+      <path d="M 629 205 L 645 205 L 645 189 M 633 200 L 640 200 L 640 193"/>
+    </g>
+    
+    
+    <g>
+      <circle cx="56" cy="46" r="22" fill="url(#goldVert)" stroke="#FFF2B2" stroke-width="2"/>
+      <circle cx="56" cy="46" r="16.5" fill="#5C410B" stroke="#F7DF8B" stroke-width="1.2"/>
+      <text x="56" y="53.3" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif"
+            font-size="18" font-weight="900" fill="#FFF2B2" letter-spacing="-0.5">KC</text>
+    </g>
+    
+    <text x="92" y="42" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="13" font-weight="800" fill="#94A3B8" letter-spacing="1">PHẦN THƯỞNG TRẬN ĐẤU</text>
+    <text x="92" y="66" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="22" font-weight="900" fill="#FFF2B2">THƯỞNG KNOW COIN</text>
+    <!-- Total Pill -->
+    <polygon points="462,24 632,24 618,70 448,70" fill="url(#goldVert)" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="540" y="55" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="24" font-weight="900" fill="#1E1504">+45 KC</text>
+    <!-- Breakdown Rows -->
+    <line x1="30" y1="84" x2="630" y2="84" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="34" y="112" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="15" font-weight="700" fill="#CBD5E1">Thưởng tham gia &amp; nỗ lực chiến đấu</text>
+    <text x="626" y="112" text-anchor="end" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="16" font-weight="900" fill="#FFF2B2">+20 KC</text>
+    <text x="34" y="140" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="15" font-weight="700" fill="#CBD5E1">Thưởng trả lời đúng câu hỏi</text>
+    <text x="626" y="140" text-anchor="end" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="16" font-weight="900" fill="#FFF2B2">+10 KC</text>
+    <text x="34" y="168" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="15" font-weight="700" fill="#CBD5E1">Thưởng tiến độ nhiệm vụ ngày</text>
+    <text x="626" y="168" text-anchor="end" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="16" font-weight="900" fill="#34D399">+15 KC</text>
+    <!-- New Balance Footer -->
+    <text x="626" y="196" text-anchor="end" font-family="'Be Vietnam Pro', 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="14" font-weight="800" fill="#38BDF8">TỔNG SỐ DƯ HIỆN TẠI: 1,295 KC</text>
+    
+</svg>

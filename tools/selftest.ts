@@ -1,0 +1,716 @@
+/**
+ * Comprehensive End-to-End Automated Test Suite:
+ * 1. Verifies catalog integrity (8 fields, 32 free chars, 32 free arenas, 8,000 non-duplicate questions).
+ * 2. Verifies 30-minute Know Coin economy balance (5 wins + 4 losses + 3 quick missions + Lv1->3 => >= 1,200 KC for 2 chars + 2 arenas).
+ * 3. Verifies Combat & QuizEngine rules (no duplicate questions, PERFECT <30%, Combo streak, Ultimate at 100 Rage, Miss -> Counter).
+ * 4. Starts production server & simulates TWO live Online Socket.IO clients:
+ *    - Room creation (6-char code), Join by code, Real-time Chat, Ready-up,
+ *    - Host Field Select sync, Independent Character Select (blocks locked char!),
+ *    - Online Union Arena rule (P2-unlocked arena becomes selectable for the whole room!),
+ *    - Full server-authoritative PvP combat match through K.O. & Match End!
+ * 5. Drives real headless Chrome (Playwright) through the Offline UI flow + Battle screen and asserts 0 console/page errors!
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { io, type Socket } from 'socket.io-client';
+import { chromium } from 'playwright-core';
+import {
+  applyMatchResult,
+  computeUnionArenas,
+  createDefaultProfile,
+  ECONOMY,
+  unlockItem,
+} from '../shared/economy';
+import { COMBAT_CONFIG, createFighterState, resolveTurn } from '../shared/combat';
+import { FIELD_IDS } from '../shared/fields';
+import { QuizEngine } from '../shared/quiz';
+import type { ClientToServerEvents, RoomSnapshot, ServerToClientEvents } from '../shared/protocol';
+import type { Catalog, Question } from '../shared/types';
+
+type TSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
+
+const ROOT = path.resolve(process.cwd());
+const PORT = 18080;
+const BASE_URL = `http://localhost:${PORT}`;
+
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function testCatalogAndEconomy(): Promise<Catalog> {
+  console.log('\n[1/5] Verifying Assets Catalog (12 Fields), 60,000 Questions & 30-Min Economy Balance...');
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/public/data/assets_catalog.json'), 'utf8')) as Catalog;
+
+  assert.equal(FIELD_IDS.length, 12, 'Must have 12 knowledge fields');
+  assert.equal(catalog.characters.length, 180, `Must have exact 180 fighters (12x15), got ${catalog.characters.length}`);
+  assert.equal(catalog.arenas.length, 174, `Must have exact 174 arenas, got ${catalog.arenas.length}`);
+  assert.equal(COMBAT_CONFIG.MAX_HP, 2000, 'Total HP must be doubled to 2000');
+  assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.easy, 16500, 'Easy time must be +50% (16.5s)');
+  assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.medium, 19500, 'Medium time must be +50% (19.5s)');
+  assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.hard, 22500, 'Hard time must be +50% (22.5s)');
+  for (const oldName of ['Minh Khôi', 'Ngọc Hà', 'BS. Minh Anh', 'Tiến Linh', 'Chú Mario']) {
+    assert.ok(!catalog.characters.some((c) => c.name === oldName), `Personal name "${oldName}" must be removed`);
+  }
+  for (const c of catalog.characters) {
+    assert.equal(c.moveset?.length, 4, `Fighter ${c.id} (${c.name}) must have 4 moves`);
+    assert.ok(c.skill && !c.skill.includes('None'), `Fighter ${c.id} missing valid skill name: ${c.skill}`);
+    assert.ok(c.ultimate && !c.ultimate.includes('None'), `Fighter ${c.id} missing valid ultimate name: ${c.ultimate}`);
+    for (const mv of c.moveset!) {
+      assert.ok(mv && mv.trim().length >= 3 && !mv.includes('None'), `Fighter ${c.id} has invalid move: "${mv}"`);
+    }
+    assert.ok(c.skills?.passive.name && c.skills?.tactical.name, `Fighter ${c.id} must have passive & tactical skills`);
+    assert.equal(c.vfx.length, 2, `Fighter ${c.id} must have 2 visually matched VFX entries`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'client/public', c.image)), `Missing char sprite: ${c.image}`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'client/public', c.avatar)), `Missing char avatar: ${c.avatar}`);
+    for (const vf of c.vfx) {
+      assert.ok(fs.existsSync(path.join(ROOT, 'client/public', vf)), `Missing VFX file for ${c.id}: ${vf}`);
+    }
+  }
+  for (const a of catalog.arenas) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'client/public', a.image)), `Missing arena image: ${a.image}`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'client/public', a.thumb)), `Missing arena thumb: ${a.thumb}`);
+  }
+  const freeChars = catalog.characters.filter((c) => c.free);
+  const freeArenas = catalog.arenas.filter((a) => a.free);
+  assert.equal(freeChars.length, 48, `Expected 48 free characters (4 per field), got ${freeChars.length}`);
+  assert.equal(freeArenas.length, 48, `Expected 48 free arenas (4 per field), got ${freeArenas.length}`);
+
+  let totalQuestions = 0;
+  for (const f of FIELD_IDS) {
+    assert.equal(freeChars.filter((c) => c.field === f).length, 4, `Field ${f} must have 4 free chars`);
+    assert.equal(freeArenas.filter((a) => a.field === f).length, 4, `Field ${f} must have 4 free arenas`);
+    assert.ok(fs.existsSync(path.join(ROOT, `client/public/assets/neo_comic/covers/${f}.webp`)), `Missing cover for ${f}`);
+    assert.ok(fs.existsSync(path.join(ROOT, `client/public/assets/neo_comic/icons/${f}.webp`)), `Missing icon for ${f}`);
+    const qs = JSON.parse(fs.readFileSync(path.join(ROOT, `client/public/data/questions/${f}.json`), 'utf8')) as Question[];
+    assert.equal(qs.length, 5000, `Field ${f} must have 5,000 questions, got ${qs.length}`);
+    totalQuestions += qs.length;
+
+    const fieldIds = new Set<string>();
+    for (const q of qs) {
+      assert.ok(q.id && !fieldIds.has(q.id), `Duplicate or missing question id in ${f}: ${q.id}`);
+      fieldIds.add(q.id);
+      assert.equal(q.options?.length, 4, `Question ${q.id} must have 4 options`);
+      assert.ok(q.correct_index >= 0 && q.correct_index <= 3, `Invalid correct_index in ${q.id}`);
+      assert.ok(['easy', 'medium', 'hard'].includes(q.difficulty), `Invalid difficulty in ${q.id}`);
+      const uniqOpts = new Set(q.options.map((o) => o.trim().toLowerCase()));
+      assert.equal(uniqOpts.size, 4, `Duplicate or empty options in ${q.id}`);
+    }
+
+    // Verify lazy QuizEngine never repeats questions within a match
+    const engine = new QuizEngine(qs, 42);
+    const seen = new Set<string>();
+    for (let i = 0; i < 80; i++) {
+      const q = engine.next((i % 3) + 1);
+      assert.ok(q, 'Question must be drawn');
+      assert.ok(!seen.has(q.id), `Duplicate question drawn: ${q.id}`);
+      seen.add(q.id);
+    }
+  }
+  assert.equal(totalQuestions, 60000, `Expected 60,000 total questions, got ${totalQuestions}`);
+  console.log('   -> All 60,000 questions (12 fields x 5,000), 180 chars, 174 arenas, 12 icons/covers validated ✓');
+
+  // Simulate 30 minutes of play: 5 wins + 4 losses (~9 matches, >= 25 correct, combo x5)
+  let prof = createDefaultProfile('test-uid', 'Tester', '', '', catalog, false);
+  for (let i = 0; i < 9; i++) {
+    const won = i < 5;
+    const out = applyMatchResult(prof, {
+      field: 'vietnam',
+      mode: 'offline',
+      won,
+      answered: 6,
+      correct: won ? 5 : 2,
+      maxCombo: i === 0 ? 5 : won ? 4 : 1,
+      perfectHits: won ? 1 : 0,
+      ultimatesUsed: won ? 1 : 0,
+      roundsWon: won ? 2 : 0,
+      roundsLost: won ? 0 : 2,
+      charId: 'vietnam:c01',
+      opponentCharId: 'vietnam:c02',
+      arenaId: 'vietnam:a01',
+      opponentName: 'AI',
+      durationSec: 170,
+    });
+    prof = out.profile;
+  }
+
+  console.log(`   -> After 9 matches (5W/4L): Level=${prof.level}, EXP=${prof.exp}, KC=${prof.knowCoins}`);
+  assert.ok(prof.level >= 3, `Expected Level >= 3 after ~30 min, got ${prof.level}`);
+  assert.ok(prof.knowCoins >= 1200, `Expected >= 1,200 KC to buy 2 chars + 2 arenas, got ${prof.knowCoins}`);
+
+  // Unlock 2 locked chars (350 each) + 2 locked arenas (250 each) = 1,200 KC
+  const lockedChars = catalog.characters.filter((c) => !c.free).slice(0, 2);
+  const lockedArenas = catalog.arenas.filter((a) => !a.free).slice(0, 2);
+  for (const c of lockedChars) {
+    const r = unlockItem(prof, 'char', c.id, catalog);
+    assert.ok(r.ok && r.price === ECONOMY.CHAR_PRICE, `Should unlock char ${c.id} for 350 KC`);
+    prof = r.profile;
+  }
+  for (const a of lockedArenas) {
+    const r = unlockItem(prof, 'arena', a.id, catalog);
+    assert.ok(r.ok && r.price === ECONOMY.ARENA_PRICE, `Should unlock arena ${a.id} for 250 KC`);
+    prof = r.profile;
+  }
+  console.log(`   -> Purchased 2 chars + 2 arenas (1,200 KC). Remaining KC=${prof.knowCoins} ✓`);
+
+  // Verify Online Union Arena helper
+  const p1Only = 'vietnam:a06';
+  const p2Only = 'vietnam:a09';
+  const union = computeUnionArenas([p1Only], [p2Only], 'vietnam', catalog);
+  assert.ok(union.includes(p1Only) && union.includes(p2Only), 'Union must include arenas unlocked by EITHER player');
+  assert.ok(!union.includes('vietnam:a12'), 'Union must NOT include arenas unlocked by neither player');
+
+  // Verify all 13 studio MP3 BGM tracks (Lobby + 12 fields) exist and are non-empty
+  for (const track of ['lobby', ...FIELD_IDS]) {
+    const mp3Path = path.join(ROOT, `client/public/assets/music/${track}.mp3`);
+    assert.ok(fs.existsSync(mp3Path), `Missing BGM track: ${mp3Path}`);
+    const size = fs.statSync(mp3Path).size;
+    assert.ok(size > 500_000, `BGM track ${track}.mp3 is unexpectedly small (${size} bytes)`);
+  }
+  console.log(`   -> All ${FIELD_IDS.length + 1} studio MP3 BGM tracks (lobby + ${FIELD_IDS.length} fields) verified ✓`);
+
+  // Verify Combat Turn Resolution (PERFECT crit, Ultimate trigger, Miss -> Counter)
+  let f1 = createFighterState('p1', 'vietnam:c01');
+  let f2 = createFighterState('p2', 'vietnam:c02');
+  const stats = { atk: 85, def: 80, spd: 82, iq: 84 };
+  const perfTurn = resolveTurn({
+    p1: f1, p2: f2, p1Stats: stats, p2Stats: stats,
+    difficulty: 'hard', timeLimitMs: 15000, correctIndex: 2,
+    p1Ans: { choice: 2, elapsedMs: 2000 }, // < 30% -> PERFECT!
+    p2Ans: { choice: 0, elapsedMs: 6000 },
+    mode: 'offline',
+  });
+  assert.ok(perfTurn.events[0].callouts.includes('PERFECT'), 'Fast answer (<30%) must trigger PERFECT');
+  assert.ok(perfTurn.events[0].guardBroken, 'PERFECT must break guard');
+
+  const missTurn = resolveTurn({
+    p1: perfTurn.p1, p2: perfTurn.p2, p1Stats: stats, p2Stats: stats,
+    difficulty: 'medium', timeLimitMs: 13000, correctIndex: 1,
+    p1Ans: { choice: 3, elapsedMs: 4000 }, // wrong
+    p2Ans: { choice: 1, elapsedMs: 5000 },
+    mode: 'offline',
+  });
+  assert.equal(missTurn.p1.combo, 0, 'Wrong answer must reset combo to 0');
+  assert.ok(missTurn.events.some((e) => e.callouts.includes('TRUOT')), 'Must emit TRUOT callout');
+  assert.ok(missTurn.events.some((e) => e.callouts.includes('PHAN_DON')), 'AI must counter-attack with PHAN_DON');
+
+  // Force Rage = 90 -> next correct triggers Ultimate!
+  f1 = { ...perfTurn.p1, rage: 90 };
+  const ultTurn = resolveTurn({
+    p1: f1, p2: perfTurn.p2, p1Stats: stats, p2Stats: stats,
+    difficulty: 'medium', timeLimitMs: 13000, correctIndex: 0,
+    p1Ans: { choice: 0, elapsedMs: 5000 },
+    p2Ans: { choice: 2, elapsedMs: 6000 },
+    mode: 'offline',
+  });
+  assert.equal(ultTurn.events[0].kind, 'ultimate', 'Full 100 Rage must auto-trigger Ultimate');
+  assert.equal(ultTurn.p1.rage, 0, 'Ultimate must consume Rage back to 0');
+  console.log('   -> Combat rules (PERFECT, Miss->Counter, Auto-Ultimate, Union Arenas) ✓');
+  return catalog;
+}
+
+async function waitForServer(url: string) {
+  for (let i = 0; i < 40; i++) {
+    try {
+      const r = await fetch(`${url}/api/health`);
+      if (r.ok) return await r.json();
+    } catch {
+      // retry
+    }
+    await sleep(250);
+  }
+  throw new Error('Server did not start in time');
+}
+
+async function testOnlineTwoClients(catalog: Catalog) {
+  console.log('\n[2/4] Simulating Two Real Online PvP Socket.IO Clients...');
+  const questions = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'client/public/data/questions/science.json'), 'utf8'),
+  ) as Question[];
+  const answerById = new Map(questions.map((q) => [q.id, q.correct_index]));
+
+  const c1: TSocket = io(BASE_URL, { transports: ['websocket'] });
+  const c2: TSocket = io(BASE_URL, { transports: ['websocket'] });
+  await Promise.all([
+    new Promise<void>((res) => c1.once('connect', res)),
+    new Promise<void>((res) => c2.once('connect', res)),
+  ]);
+
+  const freeChars = catalog.characters.filter((c) => c.free).map((c) => c.id);
+  const freeArenas = catalog.arenas.filter((a) => a.free).map((a) => a.id);
+
+  // P2 owns a special locked science arena (`science:a10`) that P1 does NOT own!
+  const p2ExclusiveArena = 'science:a10';
+  const p1Profile = { uid: 'p1-uid', name: 'Chủ Phòng A', avatar: '', level: 4, unlockedChars: freeChars, unlockedArenas: freeArenas };
+  const p2Profile = { uid: 'p2-uid', name: 'Khách B', avatar: '', level: 3, unlockedChars: freeChars, unlockedArenas: [...freeArenas, p2ExclusiveArena] };
+
+  // 1. P1 creates 6-char private room
+  const created = await new Promise<{ ok: true; room: RoomSnapshot } | { ok: false; error: string }>((res) =>
+    c1.emit('room:create', { profile: p1Profile }, res),
+  );
+  assert.ok(created.ok, 'P1 room create failed');
+  const code = created.room.code;
+  assert.equal(code.length, 6, `Room code must be 6 chars, got ${code}`);
+  console.log(`   -> P1 created room ${code}`);
+
+  // 2. P2 joins by code
+  const joined = await new Promise<{ ok: true; room: RoomSnapshot } | { ok: false; error: string }>((res) =>
+    c2.emit('room:join', { code, profile: p2Profile }, res),
+  );
+  assert.ok(joined.ok, 'P2 join failed');
+
+  // 3. Real-time chat exchange
+  const chatReceived = new Promise<string>((res) => {
+    c2.on('room:chat', (m) => {
+      if (m.senderSlot === 'p1') res(m.text);
+    });
+  });
+  c1.emit('room:chat', 'Đấu chủ đề Khoa học nha!');
+  assert.equal(await chatReceived, 'Đấu chủ đề Khoa học nha!', 'Chat message must arrive live');
+  console.log('   -> Real-time room chat verified ✓');
+
+  let latestRoom: RoomSnapshot = joined.room;
+  c1.on('room:update', (r) => { latestRoom = r; });
+
+  // 4. Both Ready -> enters select_field
+  c1.emit('room:ready', true);
+  c2.emit('room:ready', true);
+  await sleep(150);
+  assert.equal(latestRoom.phase, 'select_field', 'Should enter select_field when both ready');
+
+  // 5. Host picks 'science' & confirms -> enters select_char with Union Arenas containing P2's exclusive arena!
+  c1.emit('room:select_field', 'science');
+  await sleep(100);
+  c1.emit('room:confirm_field');
+  await sleep(150);
+  assert.equal(latestRoom.phase, 'select_char', 'Should enter select_char');
+  assert.ok(
+    latestRoom.unionArenas.includes(p2ExclusiveArena),
+    `Online Union Arena rule failed: room unionArenas must include P2's unlocked ${p2ExclusiveArena}`,
+  );
+  console.log(`   -> Online Union Arenas includes P2's exclusive arena (${p2ExclusiveArena}) ✓`);
+
+  // 6. Verify P1 cannot pick a locked character BEFORE unlocking, THEN unlocks it mid-room via room:sync_unlocks and immediately selects & confirms it!
+  const lockedErr = new Promise<string>((res) => c1.once('room:error', res));
+  c1.emit('room:select_char', { charId: 'science:c10', confirmed: true });
+  assert.ok((await lockedErr).includes('chưa mở khóa'), 'Server must reject locked character pick before unlock');
+
+  // Simulate P1 unlocking `science:c10` inside Online Character Select (sync_unlocks -> select_char)
+  c1.emit('room:sync_unlocks', {
+    unlockedChars: [...freeChars, 'science:c10'],
+    unlockedArenas: freeArenas,
+  });
+  c1.emit('room:select_char', { charId: 'science:c10', confirmed: true });
+  c2.emit('room:select_char', { charId: 'science:c02', confirmed: true });
+  await sleep(150);
+  assert.equal(latestRoom.phase, 'select_arena', 'Should enter select_arena after mid-room char unlock & confirm');
+  assert.equal(latestRoom.members.p1.charId, 'science:c10', 'P1 must keep newly unlocked character in Online room');
+  console.log('   -> Mid-room Online character unlock (room:sync_unlocks -> room:select_char) verified ✓');
+
+  // 6b. Simulate Guest (P2) unlocking a brand-new locked arena (`science:a11`) mid-select_arena and contributing it to unionArenas!
+  const p2MidUnlockArena = 'science:a11';
+  assert.ok(!latestRoom.unionArenas.includes(p2MidUnlockArena), 'science:a11 should initially be locked');
+  c2.emit('room:sync_unlocks', {
+    unlockedChars: freeChars,
+    unlockedArenas: [...freeArenas, p2ExclusiveArena, p2MidUnlockArena],
+  });
+  await sleep(150);
+  assert.ok(
+    latestRoom.unionArenas.includes(p2MidUnlockArena),
+    `Guest mid-room arena unlock failed: room.unionArenas must immediately include ${p2MidUnlockArena}`,
+  );
+  console.log(`   -> Mid-room Online Guest arena unlock (${p2MidUnlockArena}) synced into unionArenas ✓`);
+
+  // 7. Host selects P2's newly unlocked arena (`science:a11`) and starts the match!
+  let activeP1: TSocket = c1;
+  let reconnectedOnce = false;
+  const matchDone = new Promise<{ winner: string; p1Hp: number; p2Hp: number }>((res) => {
+    c2.once('match:end', (ev) => res({ winner: ev.winner, p1Hp: ev.p1.hp, p2Hp: ev.p2.hp }));
+  });
+
+  // Verify opponent's quiz answers are completely hidden from the other player
+  let sawHiddenOpponentTurn = false;
+  c2.on('match:turn_result', (ev) => {
+    if (ev.actorSide === 'p1') {
+      assert.equal(ev.resolution.correctIndex, -1, 'Opponent must NOT see P1 correctIndex');
+      assert.equal(ev.resolution.explanation, undefined, 'Opponent must NOT see P1 explanation');
+      sawHiddenOpponentTurn = true;
+    }
+  });
+
+  const attachP1QuestionHandler = (sock: TSocket) => {
+    sock.on('match:question', (ev) => {
+      // On turn 1, simulate a Cloud Run WebSocket timeout drop + fresh client reconnect & room:rejoin!
+      if (!reconnectedOnce && ev.turn === 1) {
+        reconnectedOnce = true;
+        sock.disconnect();
+        setTimeout(async () => {
+          const c1Re: TSocket = io(BASE_URL, { transports: ['websocket'] });
+          await new Promise<void>((res) => c1Re.once('connect', res));
+          activeP1 = c1Re;
+          attachP1QuestionHandler(c1Re);
+          const rejoinRes = await new Promise<
+            | { ok: true; room: RoomSnapshot; slot: 'p1' | 'p2'; activeQuestion?: { turn: number; question: { id: string } } }
+            | { ok: false; error: string }
+          >((res) => c1Re.emit('room:rejoin', { code, uid: p1Profile.uid }, res));
+          assert.ok(rejoinRes.ok, 'Mid-battle room:rejoin must succeed');
+          assert.equal(rejoinRes.slot, 'p1', 'Rejoined slot must remain p1');
+          assert.ok(rejoinRes.activeQuestion, 'Rejoin must recover the active private question');
+          const ans = answerById.get(rejoinRes.activeQuestion.question.id) ?? 0;
+          c1Re.emit('match:answer', { turn: rejoinRes.activeQuestion.turn, choice: ans });
+        }, 250);
+        return;
+      }
+      const ans = answerById.get(ev.question.id) ?? 0;
+      setTimeout(() => sock.emit('match:answer', { turn: ev.turn, choice: ans }), 80);
+    });
+  };
+  attachP1QuestionHandler(c1);
+
+  c2.on('match:question', (ev) => {
+    const ans = answerById.get(ev.question.id) ?? 0;
+    setTimeout(() => c2.emit('match:answer', { turn: ev.turn, choice: (ans + 1) % 4 }), 300);
+  });
+
+  c1.emit('room:select_arena', { arenaId: p2MidUnlockArena, confirmed: true });
+  const end = await matchDone;
+  assert.ok(reconnectedOnce, 'Must have executed mid-battle reconnect test');
+  assert.equal(end.winner, 'p1', 'P1 answering correctly every turn (even across reconnect!) must win');
+  assert.ok(sawHiddenOpponentTurn, 'Must verify opponent quiz privacy in online mode');
+  console.log(`   -> Complete 2-client Online PvP match (on Guest's mid-room unlocked ${p2MidUnlockArena}!) with reconnect finished (winner=${end.winner}) ✓`);
+
+  activeP1.disconnect();
+  c1.disconnect();
+  c2.disconnect();
+}
+
+async function testQuickMatchAndConcurrency(catalog: Catalog) {
+  console.log('\n[3/5] Testing Quick Match ResultScreen Delivery (BOTH Players) + 60-Player Concurrent Stress...');
+  const questions = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'client/public/data/questions/vietnam.json'), 'utf8'),
+  ) as Question[];
+  const answerById = new Map(questions.map((q) => [q.id, q.correct_index]));
+  const freeChars = catalog.characters.filter((c) => c.free).map((c) => c.id);
+  const freeArenas = catalog.arenas.filter((a) => a.free).map((a) => a.id);
+
+  const q1: TSocket = io(BASE_URL, { transports: ['websocket'] });
+  const q2: TSocket = io(BASE_URL, { transports: ['websocket'] });
+  await Promise.all([
+    new Promise<void>((res) => q1.once('connect', res)),
+    new Promise<void>((res) => q2.once('connect', res)),
+  ]);
+
+  const p1Prof = { uid: 'qm-p1', name: 'Nhanh 1', avatar: '', level: 2, unlockedChars: freeChars, unlockedArenas: freeArenas };
+  const p2Prof = { uid: 'qm-p2', name: 'Nhanh 2', avatar: '', level: 2, unlockedChars: freeChars, unlockedArenas: freeArenas };
+
+  const p1Matched = new Promise<{ room: RoomSnapshot; slot: 'p1' | 'p2' }>((res) => q1.once('room:matched', res));
+  const q1Ack = await new Promise<{ ok: true; status: string } | { ok: false; error: string }>((res) =>
+    q1.emit('room:quick_match', { profile: p1Prof }, res),
+  );
+  assert.ok(q1Ack.ok && q1Ack.status === 'queued', 'First Quick Match player must queue');
+
+  const q2Ack = await new Promise<{ ok: true; status: string; room?: RoomSnapshot; slot?: 'p1' | 'p2' } | { ok: false; error: string }>((res) =>
+    q2.emit('room:quick_match', { profile: p2Prof }, res),
+  );
+  assert.ok(q2Ack.ok && q2Ack.status === 'matched' && q2Ack.room, 'Second Quick Match player must match immediately');
+  const m1 = await p1Matched;
+  assert.equal(m1.slot, 'p1');
+  assert.equal(q2Ack.slot, 'p2');
+  assert.equal(m1.room.code, q2Ack.room.code);
+
+  // Track exact event order & lastMatchResult receipt for BOTH Quick Match players!
+  const p1Events: string[] = [];
+  const p2Events: string[] = [];
+  let p1LastResult: RoomSnapshot['lastMatchResult'];
+  let p2LastResult: RoomSnapshot['lastMatchResult'];
+
+  const bothEnded = Promise.all([
+    new Promise<number>((res) =>
+      q1.once('match:end', (ev) => {
+        p1Events.push('match:end');
+        res(ev.matchSeq);
+      }),
+    ),
+    new Promise<number>((res) =>
+      q2.once('match:end', (ev) => {
+        p2Events.push('match:end');
+        res(ev.matchSeq);
+      }),
+    ),
+  ]);
+
+  q1.on('room:update', (r) => {
+    if (r.phase === 'result') {
+      p1Events.push('room:result');
+      p1LastResult = r.lastMatchResult;
+    }
+  });
+  q2.on('room:update', (r) => {
+    if (r.phase === 'result') {
+      p2Events.push('room:result');
+      p2LastResult = r.lastMatchResult;
+    }
+  });
+
+  q1.on('match:question', (ev) => {
+    const ans = answerById.get(ev.question.id) ?? 0;
+    setTimeout(() => q1.emit('match:answer', { turn: ev.turn, choice: ans }), 70);
+  });
+  q2.on('match:question', (ev) => {
+    const ans = answerById.get(ev.question.id) ?? 0;
+    setTimeout(() => q2.emit('match:answer', { turn: ev.turn, choice: (ans + 1) % 4 }), 250);
+  });
+
+  // Ready -> Confirm Field -> Confirm Chars -> Start Battle
+  q1.emit('room:ready', true);
+  q2.emit('room:ready', true);
+  await sleep(120);
+  q1.emit('room:confirm_field');
+  await sleep(120);
+  q1.emit('room:select_char', { charId: 'vietnam:c01', confirmed: true });
+  q2.emit('room:select_char', { charId: 'vietnam:c02', confirmed: true });
+  await sleep(120);
+  q1.emit('room:select_arena', { arenaId: 'vietnam:a01', confirmed: true });
+
+  const [seq1, seq2] = await bothEnded;
+  await sleep(150);
+  assert.equal(seq1, 1, 'P1 must receive match:end with matchSeq=1');
+  assert.equal(seq2, 1, 'P2 must receive match:end with matchSeq=1');
+  assert.equal(p1Events[0], 'match:end', `P1 must receive match:end before room:result, got ${p1Events.join(' -> ')}`);
+  assert.equal(p2Events[0], 'match:end', `P2 must receive match:end before room:result, got ${p2Events.join(' -> ')}`);
+  assert.ok(p1LastResult && p1LastResult.winner === 'p1', 'P1 room:update must persist lastMatchResult');
+  assert.ok(p2LastResult && p2LastResult.winner === 'p1', 'P2 room:update must persist lastMatchResult');
+  console.log('   -> Quick Match BOTH P1 & P2 received match:end BEFORE room:result + persistent lastMatchResult ✓');
+
+  q1.disconnect();
+  q2.disconnect();
+
+  // High-concurrency stress check: 60 simultaneous Quick Match players (30 parallel rooms!)
+  const sockets: TSocket[] = [];
+  for (let i = 0; i < 60; i++) {
+    sockets.push(io(BASE_URL, { transports: ['websocket'] }));
+  }
+  await Promise.all(sockets.map((s) => new Promise<void>((res) => s.once('connect', res))));
+  await Promise.all(
+    sockets.map(
+      (s, i) =>
+        new Promise<void>((res, rej) => {
+          s.emit(
+            'room:quick_match',
+            {
+              profile: {
+                uid: `load-${i}`,
+                name: `Đấu Sĩ ${i}`,
+                avatar: '',
+                level: 1,
+                unlockedChars: freeChars,
+                unlockedArenas: freeArenas,
+              },
+            },
+            (ack) => (ack.ok ? res() : rej(new Error(ack.error))),
+          );
+        }),
+    ),
+  );
+  const h = (await (await fetch(`${BASE_URL}/api/health`)).json()) as {
+    catalog: { characters: number; arenas: number; questions: number };
+    online: { activeRooms: number; connectedSockets: number };
+    memoryRssMb: number;
+  };
+  assert.equal(h.catalog.characters, 180, 'Server health must report 180 characters');
+  assert.equal(h.catalog.arenas, 174, 'Server health must report 174 arenas');
+  assert.equal(h.catalog.questions, 60000, 'Server health must report 60,000 questions');
+  assert.ok(h.online.activeRooms >= 30, `Expected >= 30 simultaneous rooms from 60 Quick Match players, got ${h.online.activeRooms}`);
+  assert.ok(h.memoryRssMb < 420, `Server RSS memory (${h.memoryRssMb} MB) must stay safely below 512 MiB limit`);
+  console.log(
+    `   -> 60 concurrent Quick Match players paired into ${h.online.activeRooms} simultaneous rooms (RSS=${h.memoryRssMb} MB) ✓`,
+  );
+  for (const s of sockets) s.disconnect();
+  await sleep(150);
+}
+
+async function testBrowserE2E() {
+  console.log('\n[4/5] Running Real Headless Chrome E2E (12 Fields + Offline Mythology + Online Finance Quick Match + Gzip + 0 Console Errors)...');
+
+  // Verify Express serves all new & existing studio MP3 music tracks cleanly over HTTP
+  for (const track of ['lobby', 'vietnam', 'science', 'finance', 'mythology', 'ocean', 'wildlife']) {
+    const resp = await fetch(`${BASE_URL}/assets/music/${track}.mp3`, { method: 'HEAD' });
+    assert.equal(resp.status, 200, `Expected HTTP 200 for /assets/music/${track}.mp3, got ${resp.status}`);
+  }
+  // Verify pre-compressed gzip serving AND streaming gunzip fallback on new 5,000-question JSONs
+  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife']) {
+    const qResp = await fetch(`${BASE_URL}/data/questions/${nf}.json?v=4`, {
+      headers: { 'Accept-Encoding': 'gzip' },
+    });
+    assert.equal(qResp.status, 200, `Expected HTTP 200 for /data/questions/${nf}.json?v=4`);
+    assert.equal(qResp.headers.get('content-encoding'), 'gzip', `${nf}.json must be served gzip-compressed`);
+    const qList = (await qResp.json()) as Question[];
+    assert.equal(qList.length, 5000, `Gzip-decoded ${nf}.json must contain 5,000 questions`);
+  }
+  const plainResp = await fetch(`${BASE_URL}/data/questions/ocean.json?v=4`, {
+    headers: { 'Accept-Encoding': 'identity' },
+  });
+  assert.equal(plainResp.status, 200, 'Expected HTTP 200 for non-gzip gunzip fallback');
+  assert.equal(((await plainResp.json()) as Question[]).length, 5000, 'Gunzip fallback must decode all 5,000 ocean questions');
+  console.log('   -> Express serves all 13 MP3 tracks + pre-compressed gzip & fallback 5,000-question JSONs (HTTP 200) ✓');
+
+  const browser = await chromium.launch({
+    executablePath: '/usr/bin/google-chrome',
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader'],
+  });
+  const page = await browser.newPage({ viewport: { width: 1520, height: 720 } }); // exact 19:9!
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(`p1 console.error: ${msg.text()}`);
+  });
+  page.on('pageerror', (err) => errors.push(`p1 pageerror: ${err.message}`));
+
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 15000 });
+  await page.screenshot({ path: '/tmp/e2e_01_home.png' });
+
+  // Enter Offline -> Verify all 4 new field cards render -> Select Mythology -> Confirm Field -> Confirm Char -> Start Battle
+  await page.click('[data-testid="btn-mode-offline"]');
+  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife']) {
+    await page.waitForSelector(`[data-testid="field-card-${nf}"]`);
+  }
+  await page.click('[data-testid="field-card-mythology"]');
+  await page.screenshot({ path: '/tmp/e2e_02_fields.png' });
+  await page.click('[data-testid="btn-confirm-field"]');
+
+  await page.waitForSelector('[data-testid="char-card-mythology:c01"]');
+  await page.waitForSelector('[data-testid="btn-confirm-char"]');
+  await page.screenshot({ path: '/tmp/e2e_03_chars.png' });
+  await page.click('[data-testid="btn-confirm-char"]');
+
+  await page.waitForSelector('[data-testid="arena-card-mythology:a01"]');
+  await page.waitForSelector('[data-testid="btn-start-battle"]');
+  await page.screenshot({ path: '/tmp/e2e_04_arenas.png' });
+  await page.click('[data-testid="btn-start-battle"]');
+
+  // Wait for 1-2-3-CHIẾN countdown + first question to appear!
+  await page.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
+  await sleep(300);
+  await page.screenshot({ path: '/tmp/e2e_05_battle_quiz.png' });
+
+  // Measure real FPS in browser over 600ms
+  const fps = await page.evaluate<number>(`
+    new Promise((resolve) => {
+      let frames = 0;
+      const start = performance.now();
+      function tick() {
+        frames++;
+        const dt = performance.now() - start;
+        if (dt >= 600) resolve(Math.round((frames * 1000) / dt));
+        else requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })
+  `);
+  console.log(`   -> Browser WebGL battle canvas active on Mythology (software-GL headless FPS=${fps})`);
+
+  // Click answer A and capture mid-impact Action Showcase
+  await page.click('[data-testid="answer-btn-0"]');
+  await sleep(220);
+  await page.screenshot({ path: '/tmp/e2e_06_battle_showcase.png' });
+  await sleep(360);
+  await page.screenshot({ path: '/tmp/e2e_06b_battle_strike.png' });
+
+  // 2-Tab Quick Match UI Walkthrough on Finance: pair via Quick Match -> verify Online Char & Arena Unlock UI -> battle -> verify ResultScreen renders cleanly!
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.click('[data-testid="btn-mode-online"]');
+  await page.waitForSelector('[data-testid="btn-quick-match"]');
+  await page.click('[data-testid="btn-quick-match"]');
+
+  const guestCtx = await browser.newContext({ viewport: { width: 1520, height: 720 } });
+  const page2 = await guestCtx.newPage();
+  page2.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(`p2 console.error: ${msg.text()}`);
+  });
+  page2.on('pageerror', (err) => errors.push(`p2 pageerror: ${err.message}`));
+
+  await page2.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page2.click('[data-testid="btn-mode-online"]');
+  await page2.waitForSelector('[data-testid="btn-quick-match"]');
+  await page2.click('[data-testid="btn-quick-match"]');
+
+  // Both tabs matched into the same Quick Match room!
+  await page.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
+  await page2.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
+  await page.screenshot({ path: '/tmp/e2e_07_online_room.png' });
+
+  // Both Ready -> Host picks new Finance field -> Online Character Select
+  await page.click('[data-testid="btn-room-ready"]');
+  await page2.click('[data-testid="btn-room-ready"]');
+  await page.waitForSelector('[data-testid="field-card-finance"]');
+  await page.click('[data-testid="field-card-finance"]');
+  await sleep(120);
+  await page.click('[data-testid="btn-confirm-field"]');
+
+  // Online Character Select: BOTH P1 and P2 click a locked fighter (`finance:c05`) and see Unlock CTA!
+  await page.waitForSelector('[data-testid="char-card-finance:c05"]');
+  await page2.waitForSelector('[data-testid="char-card-finance:c05"]');
+  await page.click('[data-testid="char-card-finance:c05"]');
+  await page.waitForSelector('[data-testid="btn-unlock-char"]');
+  await page2.click('[data-testid="char-card-finance:c05"]');
+  await page2.waitForSelector('[data-testid="btn-unlock-char"]');
+
+  // Switch back to free fighters and confirm both -> Online Arena Select
+  await page.click('[data-testid="char-card-finance:c01"]');
+  await page.click('[data-testid="btn-confirm-char"]');
+  await page2.click('[data-testid="char-card-finance:c02"]');
+  await page2.click('[data-testid="btn-confirm-char"]');
+
+  // Online Arena Select: BOTH Host (P1) and Guest (P2) click a locked arena (`finance:a05`) and see Unlock CTA!
+  await page.waitForSelector('[data-testid="arena-card-finance:a05"]');
+  await page2.waitForSelector('[data-testid="arena-card-finance:a05"]');
+  await page.click('[data-testid="arena-card-finance:a05"]');
+  await page.waitForSelector('[data-testid="btn-unlock-arena"]');
+  await page2.click('[data-testid="arena-card-finance:a05"]');
+  await page2.waitForSelector('[data-testid="btn-unlock-arena"]');
+
+  // Host picks free Finance arena and starts Quick Match battle -> both enter battle -> P2 forfeits -> P1 MUST see ResultScreen (`btn-rematch`)!
+  await page.click('[data-testid="arena-card-finance:a01"]');
+  await page.click('[data-testid="btn-start-battle"]');
+  await page.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
+  await page2.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
+  // P2 leaves mid-match -> triggers finishMatch(forfeit) on server -> P1 MUST transition cleanly to ResultScreen!
+  await page2.click('button[title="Tạm dừng / Rời trận"]');
+  await page2.click('button:has-text("RỜI TRẬN VỀ SẢNH")');
+  await page.waitForSelector('[data-testid="btn-rematch"]', { timeout: 10000 });
+  await page.screenshot({ path: '/tmp/e2e_10_quickmatch_result.png' });
+  console.log('   -> 2-tab Quick Match battle (Finance) + Online Unlocks + ResultScreen UI verified ✓');
+
+  await guestCtx.close();
+  await browser.close();
+  assert.equal(errors.length, 0, `Browser had console/page errors:\n${errors.join('\n')}`);
+  console.log('   -> Browser E2E passed with 0 console errors ✓');
+}
+
+async function main() {
+  const catalog = await testCatalogAndEconomy();
+
+  const srv = spawn('node', ['dist/server/index.mjs'], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(PORT) },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  srv.stderr.on('data', (d) => process.stderr.write(d));
+
+  try {
+    const health = await waitForServer(BASE_URL);
+    console.log(`\nServer healthy:`, health);
+    await testOnlineTwoClients(catalog);
+    await testQuickMatchAndConcurrency(catalog);
+    await testBrowserE2E();
+    console.log('\n[5/5] ALL TESTS PASSED 100%! ✓');
+  } finally {
+    srv.kill('SIGTERM');
+  }
+}
+
+main().catch((err) => {
+  console.error('\nSELFTEST FAILED:', err);
+  process.exit(1);
+});

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="84" viewBox="0 0 440 84" fill="none">
+<defs>
+  <linearGradient id="pf_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#F7DF8B"/>
+    <stop offset="50%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="pf_gold_h" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#8C6B18"/>
+    <stop offset="28%" stop-color="#F7DF8B"/>
+    <stop offset="72%" stop-color="#D4AF37"/>
+    <stop offset="100%" stop-color="#8C6B18"/>
+  </linearGradient>
+  <linearGradient id="pf_dark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#172038" stop-opacity="0.90"/>
+    <stop offset="100%" stop-color="#0A0E19" stop-opacity="0.94"/>
+  </linearGradient>
+  <linearGradient id="pf_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#22D3EE"/>
+    <stop offset="100%" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="pf_crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FB7185"/>
+    <stop offset="50%" stop-color="#E11D48"/>
+    <stop offset="100%" stop-color="#D97706"/>
+  </linearGradient>
+</defs>
+  <polygon points="18,4 436,4 422,80 4,80" fill="url(#pf_dark)" stroke="url(#pf_gold)" stroke-width="2.2"/>
+  <!-- Octagon Avatar Slot -->
+  <polygon points="34,12 70,12 82,24 82,60 70,72 34,72 22,60 22,24" fill="#0B1222" stroke="#38BDF8" stroke-width="2.5"/>
+  <circle cx="52" cy="36" r="11" fill="#38BDF8" opacity="0.6"/>
+  <path d="M35,62 C38,50 66,50 69,62" fill="#38BDF8" opacity="0.45"/>
+  <!-- Level Badge -->
+  <polygon points="94,14 156,14 150,38 88,38" fill="#D97706" stroke="#F7DF8B" stroke-width="1.5"/>
+  <text x="122" y="31" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="15" fill="#FFFFFF">LV. 12</text>
+  <text x="166" y="33" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="20" fill="#F8FAFC">CHIẾN BINH</text>
+  <!-- EXP Bar Track -->
+  <rect x="94" y="48" width="220" height="10" rx="5" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+  <rect x="94" y="48" width="146" height="10" rx="5" fill="url(#pf_cyan)"/>
+  <text x="324" y="57" font-family="'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif" font-weight="700" font-size="13" fill="#94A3B8">EXP 66%</text>
+</svg>
