@@ -19,12 +19,14 @@ import { chromium } from 'playwright-core';
 import {
   applyMatchResult,
   claimAllRewards,
+  claimReward,
   computeUnionArenas,
   createDefaultProfile,
   ECONOMY,
   equipTitle,
   expForNextLevel,
   levelUpKcReward,
+  normalizeProfile,
   pickDailyMissionIds,
   unlockItem,
 } from '../shared/economy';
@@ -43,6 +45,20 @@ const BASE_URL = `http://localhost:${PORT}`;
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+/** Recursively asserts zero `undefined` values anywhere so Firestore Admin writes never throw HTTP 500. */
+function assertNoUndefined(val: unknown, label: string, p = ''): void {
+  if (val === undefined) {
+    assert.fail(`${label}: found undefined at "${p || '<root>'}"`);
+  }
+  if (Array.isArray(val)) {
+    val.forEach((item, idx) => assertNoUndefined(item, label, `${p}[${idx}]`));
+  } else if (val && typeof val === 'object') {
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      assertNoUndefined(v, label, p ? `${p}.${k}` : k);
+    }
+  }
 }
 
 async function testCatalogAndEconomy(): Promise<Catalog> {
@@ -162,8 +178,24 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     assert.ok(offlineOk >= 2, `Daily pool must include >= 2 offline missions, got ${offlineOk}`);
   }
 
-  // Simulate 30 minutes of play: 5 wins + 4 losses + manual claimAllRewards()
+  // Simulate 30 minutes of play: 5 wins + 4 losses + manual claimReward() & claimAllRewards()
   let prof = createDefaultProfile('test-uid', 'Tester', '', '', catalog, false);
+  assertNoUndefined(prof, 'createDefaultProfile');
+  // Regression test: normalizeProfile must never re-inject unlockedAt: undefined on locked titles
+  prof = normalizeProfile(
+    {
+      ...prof,
+      progression: {
+        ...prof.progression,
+        titles: {
+          ...prof.progression.titles,
+          TITLE_THEME_01_T1: { unlocked: false, rewardClaimed: false, unlockedAt: undefined },
+        },
+      },
+    },
+    catalog,
+  );
+  assertNoUndefined(prof, 'normalizeProfile (with legacy undefined unlockedAt)');
   for (let i = 0; i < 9; i++) {
     const won = i < 5;
     const out = applyMatchResult(prof, {
@@ -196,6 +228,7 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     });
     assert.equal(out.rewards.validForProgression, true, 'Natural KO match must count for progression');
     prof = out.profile;
+    assertNoUndefined(prof, `applyMatchResult[${i}]`);
   }
 
   // Verify secret titles unlocked cleanly from the match conditions above!
@@ -206,19 +239,31 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
   // Equip unlocked title succeeds; locked title fails
   const eqOk = equipTitle(prof, 'TITLE_SEC_01');
   assert.equal(eqOk.ok, true, 'Should equip unlocked title');
-  if (eqOk.ok) prof = eqOk.profile;
+  if (eqOk.ok) {
+    prof = eqOk.profile;
+    assertNoUndefined(prof, 'equipTitle');
+  }
   assert.equal(prof.equippedTitleId, 'TITLE_SEC_01');
   const eqBad = equipTitle(prof, 'TITLE_SEC_04');
   assert.equal(eqBad.ok, false, 'Must reject equipping locked title');
 
-  // Claim all earned daily/chest/onboarding/achievement/title rewards via 1-tap NHẬN TẤT CẢ
+  // Claim a single reward first via claimReward() and verify Firestore-safe output
+  const singleClaim = claimReward(prof, { kind: 'title', id: 'TITLE_SEC_01' }, catalog);
+  assert.equal(singleClaim.ok, true, 'claimReward(title) must succeed');
+  if (singleClaim.ok) {
+    prof = singleClaim.profile;
+    assertNoUndefined(prof, 'claimReward');
+  }
+
+  // Claim all remaining earned daily/chest/onboarding/achievement/title rewards via 1-tap NHẬN TẤT CẢ
   const claimedAll = claimAllRewards(prof, catalog);
   assert.equal(claimedAll.ok, true, 'claimAllRewards must succeed');
   if (claimedAll.ok) {
     assert.ok(claimedAll.claimedCount > 0, 'claimAllRewards must claim ready rewards');
     prof = claimedAll.profile;
+    assertNoUndefined(prof, 'claimAllRewards');
     console.log(
-      `   -> After 9 matches (5W/4L) + NHẬN TẤT CẢ (${claimedAll.claimedCount} rewards): Level=${prof.level}, EXP=${prof.exp}, KC=${prof.knowCoins}`,
+      `   -> After 9 matches (5W/4L) + single claim + NHẬN TẤT CẢ (${claimedAll.claimedCount} rewards): Level=${prof.level}, EXP=${prof.exp}, KC=${prof.knowCoins}`,
     );
   }
   assert.ok(prof.level >= 3, `Expected Level >= 3 after ~30 min, got ${prof.level}`);

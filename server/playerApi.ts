@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { Express, Request, Response } from 'express';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirestore, type DocumentSnapshot, type Firestore } from 'firebase-admin/firestore';
 import {
   applyMatchResult,
   claimAllRewards,
@@ -39,8 +39,24 @@ function loadFirebaseConfig(): FirebaseAppletConfig | null {
   return null;
 }
 
+function stripUndefinedDeep<T>(value: T): T {
+  if (value === null || value === undefined) return value;
+  if (Array.isArray(value)) {
+    return value.filter((item) => item !== undefined).map((item) => stripUndefinedDeep(item)) as unknown as T;
+  }
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v === undefined) continue;
+      out[k] = stripUndefinedDeep(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
 function toFirestorePlayerDoc(p: UserProfile) {
-  return {
+  return stripUndefinedDeep({
     uid: p.uid,
     displayName: p.displayName.slice(0, 40) || 'Võ Sĩ Tri Thức',
     avatar: p.avatar.slice(0, 512),
@@ -55,7 +71,7 @@ function toFirestorePlayerDoc(p: UserProfile) {
     progression: p.progression,
     createdAt: p.createdAt,
     updatedAt: Date.now(),
-  };
+  });
 }
 
 function sanitizeMatchSummary(raw: unknown): MatchSummary | null {
@@ -176,6 +192,11 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
       adminDb = cfg.firestoreDatabaseId
         ? getFirestore(adminApp, cfg.firestoreDatabaseId)
         : getFirestore(adminApp);
+      try {
+        adminDb.settings({ ignoreUndefinedProperties: true });
+      } catch {
+        // ignore if Firestore settings were already initialized in this process
+      }
     } catch (err) {
       console.warn('Firebase Admin initialization note:', err);
     }
@@ -202,6 +223,26 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
       res.status(401).json({ error: 'Phiên đăng nhập Google đã hết hạn hoặc không hợp lệ.' });
       return null;
     }
+  };
+
+  const loadOrCreateProfileFromSnap = (
+    snap: DocumentSnapshot,
+    decoded: DecodedIdToken,
+  ): UserProfile => {
+    const uid = decoded.uid;
+    return snap.exists
+      ? normalizeProfile(
+          { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
+          store.catalog,
+        )
+      : createDefaultProfile(
+          uid,
+          String(decoded.name || 'Võ Sĩ Tri Thức').slice(0, 32),
+          decoded.email || '',
+          String(decoded.picture || store.catalog.characters[0]?.avatar || ''),
+          store.catalog,
+          false,
+        );
   };
 
   /** Initialize / load player profile on Gmail sign-in, refreshing 00:00 VN periods and login day. */
@@ -244,13 +285,16 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
             current = applied.profile;
             newlyUnlockedTitleIds.push(...applied.rewards.newlyUnlockedTitleIds);
             const mRef = adminDb!.collection('matches').doc();
-            tx.set(mRef, {
-              ...clean,
-              ownerId: uid,
-              expGained: applied.rewards.expGained,
-              kcGained: applied.rewards.kcGained,
-              createdAt: Date.now(),
-            });
+            tx.set(
+              mRef,
+              stripUndefinedDeep({
+                ...clean,
+                ownerId: uid,
+                expGained: applied.rewards.expGained,
+                kcGained: applied.rewards.kcGained,
+                createdAt: Date.now(),
+              }),
+            );
           }
           tx.set(playerRef, toFirestorePlayerDoc(current));
         }
@@ -280,31 +324,22 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     try {
       const out = await adminDb.runTransaction(async (tx) => {
         const snap = await tx.get(playerRef);
-        const base = snap.exists
-          ? normalizeProfile(
-              { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
-              store.catalog,
-            )
-          : createDefaultProfile(
-              uid,
-              String(decoded.name || 'Võ Sĩ Tri Thức').slice(0, 32),
-              decoded.email || '',
-              String(decoded.picture || store.catalog.characters[0]?.avatar || ''),
-              store.catalog,
-              false,
-            );
+        const base = loadOrCreateProfileFromSnap(snap, decoded);
 
         const applied = applyMatchResult(base, summary, store.catalog);
         tx.set(playerRef, toFirestorePlayerDoc(applied.profile));
 
         const matchRef = adminDb!.collection('matches').doc();
-        tx.set(matchRef, {
-          ...summary,
-          ownerId: uid,
-          expGained: applied.rewards.expGained,
-          kcGained: applied.rewards.kcGained,
-          createdAt: Date.now(),
-        });
+        tx.set(
+          matchRef,
+          stripUndefinedDeep({
+            ...summary,
+            ownerId: uid,
+            expGained: applied.rewards.expGained,
+            kcGained: applied.rewards.kcGained,
+            createdAt: Date.now(),
+          }),
+        );
 
         return applied;
       });
@@ -333,11 +368,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     try {
       const result = await adminDb.runTransaction(async (tx) => {
         const snap = await tx.get(playerRef);
-        if (!snap.exists) return { ok: false as const, error: 'Không tìm thấy hồ sơ người chơi.' };
-        const current = normalizeProfile(
-          { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
-          store.catalog,
-        );
+        const current = loadOrCreateProfileFromSnap(snap, decoded);
         const claimed = claimReward(current, target, store.catalog);
         if (!claimed.ok) return claimed;
         tx.set(playerRef, toFirestorePlayerDoc(claimed.profile));
@@ -366,11 +397,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     try {
       const result = await adminDb.runTransaction(async (tx) => {
         const snap = await tx.get(playerRef);
-        if (!snap.exists) return { ok: false as const, error: 'Không tìm thấy hồ sơ người chơi.' };
-        const current = normalizeProfile(
-          { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
-          store.catalog,
-        );
+        const current = loadOrCreateProfileFromSnap(snap, decoded);
         const claimed = claimAllRewards(current, store.catalog);
         if (!claimed.ok) return claimed;
         tx.set(playerRef, toFirestorePlayerDoc(claimed.profile));
@@ -406,11 +433,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     try {
       const result = await adminDb.runTransaction(async (tx) => {
         const snap = await tx.get(playerRef);
-        if (!snap.exists) return { ok: false as const, error: 'Không tìm thấy hồ sơ người chơi.' };
-        const current = normalizeProfile(
-          { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
-          store.catalog,
-        );
+        const current = loadOrCreateProfileFromSnap(snap, decoded);
         const equipped = equipTitle(current, titleId);
         if (!equipped.ok) return equipped;
         tx.set(playerRef, toFirestorePlayerDoc(equipped.profile));
@@ -446,13 +469,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     try {
       const result = await adminDb.runTransaction(async (tx) => {
         const snap = await tx.get(playerRef);
-        if (!snap.exists) {
-          return { ok: false as const, error: 'Không tìm thấy hồ sơ người chơi.' };
-        }
-        const current = normalizeProfile(
-          { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
-          store.catalog,
-        );
+        const current = loadOrCreateProfileFromSnap(snap, decoded);
         const unlocked = unlockItem(current, kind, itemId, store.catalog);
         if (!unlocked.ok) return unlocked;
         tx.set(playerRef, toFirestorePlayerDoc(unlocked.profile));

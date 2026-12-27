@@ -540,7 +540,9 @@ export function normalizeProfile(raw: Partial<UserProfile>, catalog: Catalog, no
         mergedTitles[t.id] = {
           unlocked: Boolean(st.unlocked),
           rewardClaimed: Boolean(st.rewardClaimed),
-          unlockedAt: typeof st.unlockedAt === 'number' ? st.unlockedAt : undefined,
+          ...(typeof st.unlockedAt === 'number' && Number.isFinite(st.unlockedAt)
+            ? { unlockedAt: st.unlockedAt }
+            : {}),
         };
       }
     }

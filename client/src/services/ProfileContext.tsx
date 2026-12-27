@@ -125,17 +125,25 @@ interface ProfileContextValue {
 const ProfileContext = createContext<ProfileContextValue | null>(null);
 
 async function authedPost<T>(url: string, user: User, body: unknown, forceRefresh = false): Promise<T> {
-  const token = await user.getIdToken(forceRefresh);
   const fullUrl = url.startsWith('http') ? url : `${getApiBaseUrl()}${url}`;
-  const res = await fetch(fullUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
+  const runOnce = async (refresh: boolean) => {
+    const token = await user.getIdToken(refresh);
+    const res = await fetch(fullUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { res, data };
+  };
+
+  let { res, data } = await runOnce(forceRefresh);
+  if (res.status === 401 && !forceRefresh) {
+    ({ res, data } = await runOnce(true));
+  }
   if (!res.ok) {
     throw new Error(data?.error || `HTTP ${res.status}`);
   }
