@@ -482,6 +482,37 @@
   animation: ultComicPulse 0.85s ease-in-out infinite;
 }
 
+/* Level 0-degree Pre-Battle VS Matchup Banner Animations (zero crooked tilt!) */
+@keyframes vsPlateLeft {
+  0% { opacity: 0; transform: translateX(-44px) scale(0.96); }
+  70% { opacity: 1; transform: translateX(4px) scale(1.01); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes vsPlateRight {
+  0% { opacity: 0; transform: translateX(44px) scale(0.96); }
+  70% { opacity: 1; transform: translateX(-4px) scale(1.01); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes vsEmblemPop {
+  0% { opacity: 0; transform: scale(0.4); }
+  65% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.anim-vs-left {
+  animation: vsPlateLeft 380ms var(--comic-ease) forwards;
+}
+
+.anim-vs-right {
+  animation: vsPlateRight 380ms var(--comic-ease) forwards;
+}
+
+.anim-vs-emblem {
+  animation: vsEmblemPop 360ms var(--comic-ease) forwards;
+}
+
 /* Bold Comic Scrollbar + Smooth Mobile Touch Scrolling */
 .custom-scroll {
   -webkit-overflow-scrolling: touch;

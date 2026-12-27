@@ -76,8 +76,16 @@ if (fs.existsSync(distClient)) {
   app.use(
     '/assets',
     express.static(path.join(distClient, 'assets'), {
-      maxAge: '7d',
-      immutable: true,
+      etag: true,
+      lastModified: true,
+      setHeaders: (res, filePath) => {
+        // Only Vite content-hashed bundles/fonts are truly immutable; unhashed artwork/audio must revalidate
+        if (/-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+        }
+      },
     }),
   );
 

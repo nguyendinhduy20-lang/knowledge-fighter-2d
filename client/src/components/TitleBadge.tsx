@@ -4,6 +4,7 @@ import { MISSIONS_CONFIG, TITLE_MAP } from '@shared/missionsConfig';
 interface TitleBadgeProps {
   titleId: string | null | undefined;
   size?: 'xs' | 'sm' | 'md';
+  upright?: boolean;
   className?: string;
 }
 
@@ -11,7 +12,7 @@ interface TitleBadgeProps {
  * Persona 5 / Neo-Comic Pop player Title badge rendered right below player names
  * across Profile, Online Lobby, VS Clash / Battle HUD, and Result Screen.
  */
-export const TitleBadge: React.FC<TitleBadgeProps> = ({ titleId, size = 'sm', className = '' }) => {
+export const TitleBadge: React.FC<TitleBadgeProps> = ({ titleId, size = 'sm', upright = false, className = '' }) => {
   if (!titleId) return null;
   const def = TITLE_MAP[titleId];
   if (!def) return null;
@@ -32,7 +33,7 @@ export const TitleBadge: React.FC<TitleBadgeProps> = ({ titleId, size = 'sm', cl
     <span
       data-testid={`equipped-title-${def.id}`}
       title={`${def.name} (${style.label})`}
-      className={`inline-flex items-center font-black uppercase tracking-wide comic-skew select-none leading-none whitespace-nowrap max-w-full ${sizeClass} ${
+      className={`inline-flex items-center font-black uppercase tracking-wide ${upright ? 'rounded-md' : 'comic-skew'} select-none leading-none whitespace-nowrap max-w-full ${sizeClass} ${
         isEpic ? 'comic-halftone' : ''
       } ${className}`}
       style={{

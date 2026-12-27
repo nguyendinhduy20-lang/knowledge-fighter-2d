@@ -9,114 +9,116 @@ interface LoadingThemeSlide {
   tip: string;
 }
 
+const ASSET_VER = 'v=7';
+
 const LOADING_THEMES: LoadingThemeSlide[] = [
   {
     slug: '01_hoc_duong',
     name: 'HỌC ĐƯỜNG (THPT)',
     accent: '#3B82F6',
-    image: '/assets/update2/loading/themes/loading_01_hoc_duong_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_01_hoc_duong_19x9.webp?${ASSET_VER}`,
     tip: 'Trả lời đúng dưới 30% thời gian để kích hoạt đòn PERFECT ×1.5 sát thương!',
   },
   {
     slug: '02_van_hoa_viet_nam',
     name: 'VĂN HÓA VIỆT NAM',
     accent: '#E11D48',
-    image: '/assets/update2/loading/themes/loading_02_van_hoa_viet_nam_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_02_van_hoa_viet_nam_19x9.webp?${ASSET_VER}`,
     tip: 'Giữ chuỗi Combo trả lời đúng liên tiếp để nạp đầy 100% thanh Nộ và tung Tuyệt Chiêu!',
   },
   {
     slug: '03_dien_anh',
     name: 'ĐIỆN ẢNH & SÂN KHẤU',
     accent: '#C026D3',
-    image: '/assets/update2/loading/themes/loading_03_dien_anh_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_03_dien_anh_19x9.webp?${ASSET_VER}`,
     tip: '12 lĩnh vực tri thức với hơn 60.000 câu hỏi trắc nghiệm không trùng lặp trong trận!',
   },
   {
     slug: '04_am_nhac',
     name: 'ÂM NHẠC',
     accent: '#8B5CF6',
-    image: '/assets/update2/loading/themes/loading_04_am_nhac_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_04_am_nhac_19x9.webp?${ASSET_VER}`,
     tip: 'Mỗi lĩnh vực đều có bản nhạc chiến đấu và 15 võ sĩ với bộ chiêu thức riêng biệt!',
   },
   {
     slug: '05_am_thuc',
     name: 'ẨM THỰC & F&B',
     accent: '#F97316',
-    image: '/assets/update2/loading/themes/loading_05_am_thuc_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_05_am_thuc_19x9.webp?${ASSET_VER}`,
     tip: 'Tích lũy Know Coin từ chiến thắng, lên cấp và nhiệm vụ để mở khóa toàn bộ 180 võ sĩ!',
   },
   {
     slug: '06_the_thao',
     name: 'THỂ THAO',
     accent: '#EF4444',
-    image: '/assets/update2/loading/themes/loading_06_the_thao_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_06_the_thao_19x9.webp?${ASSET_VER}`,
     tip: 'Đấu Online PvP 1vs1 tự động gộp chung toàn bộ sàn đấu đã mở khóa của cả 2 người chơi!',
   },
   {
     slug: '07_y_te',
     name: 'Y TẾ & SỨC KHỎE',
     accent: '#10B981',
-    image: '/assets/update2/loading/themes/loading_07_y_te_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_07_y_te_19x9.webp?${ASSET_VER}`,
     tip: 'Câu hỏi càng khó thì đòn đánh tung ra càng mạnh và cộng thêm nhiều điểm Nộ!',
   },
   {
     slug: '08_khoa_hoc',
     name: 'KHOA HỌC & CÔNG NGHỆ',
     accent: '#06B6D4',
-    image: '/assets/update2/loading/themes/loading_08_khoa_hoc_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_08_khoa_hoc_19x9.webp?${ASSET_VER}`,
     tip: 'Đăng nhập Gmail để đồng bộ Cấp độ, Know Coin, Tướng và Sàn đấu xuyên suốt mọi thiết bị!',
   },
   {
     slug: '09_hai_duong_hoc',
     name: 'HẢI DƯƠNG HỌC',
     accent: '#0EA5E9',
-    image: '/assets/update2/loading/themes/loading_09_hai_duong_hoc_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_09_hai_duong_hoc_19x9.webp?${ASSET_VER}`,
     tip: 'Chế độ Offline hoạt động 100% không cần mạng với trọn bộ 60.000 câu hỏi tích hợp sẵn!',
   },
   {
     slug: '10_the_gioi_hoang_da',
     name: 'THẾ GIỚI HOANG DÃ',
     accent: '#22C55E',
-    image: '/assets/update2/loading/themes/loading_10_the_gioi_hoang_da_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_10_the_gioi_hoang_da_19x9.webp?${ASSET_VER}`,
     tip: 'Trả lời sai hoặc hết giờ sẽ làm đứt chuỗi Combo và tạo sơ hở để đối thủ Phản Đòn!',
   },
   {
     slug: '11_than_thoai',
     name: 'THẦN THOẠI & TRUYỀN THUYẾT',
     accent: '#A855F7',
-    image: '/assets/update2/loading/themes/loading_11_than_thoai_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_11_than_thoai_19x9.webp?${ASSET_VER}`,
     tip: 'Tài khoản mới được tặng sẵn 48 võ sĩ và 48 sàn đấu miễn phí trên cả 12 lĩnh vực!',
   },
   {
     slug: '12_tai_chinh',
     name: 'KINH TẾ & TÀI CHÍNH',
     accent: '#F59E0B',
-    image: '/assets/update2/loading/themes/loading_12_tai_chinh_19x9.webp',
+    image: `/assets/update2/loading/themes/loading_12_tai_chinh_19x9.webp?${ASSET_VER}`,
     tip: 'Trong phòng chờ Online, bạn có thể chat trực tiếp để thống nhất chủ đề và mở khóa tướng ngay lập tức!',
   },
 ];
 
 // Assets preloaded silently during the 10-15s startup loading sequence so Main Menu appears instantaneously
 const PRELOAD_MENU_URLS = [
-  '/assets/update2/menu/main_menu_bg_19x9.webp',
-  '/assets/update2/menu/logo_dau_truong_tri_thuc.webp',
-  '/assets/update2/menu/ui_kit/btn_vao_tro_choi_normal.webp',
-  '/assets/update2/menu/ui_kit/btn_vao_tro_choi_pressed.webp',
-  '/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_normal.webp',
-  '/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_pressed.webp',
-  '/assets/update2/menu/ui_kit/btn_che_do_khach_normal.webp',
-  '/assets/update2/menu/ui_kit/btn_che_do_khach_pressed.webp',
-  '/assets/update2/menu/ui_kit/audio_panel_bg.webp',
-  '/assets/update2/menu/ui_kit/icon_nhac_nen_on.webp',
-  '/assets/update2/menu/ui_kit/icon_nhac_nen_off.webp',
-  '/assets/update2/menu/ui_kit/icon_hieu_ung_on.webp',
-  '/assets/update2/menu/ui_kit/icon_hieu_ung_off.webp',
-  '/assets/update2/menu/ui_kit/slider_nhac_nen_empty.webp',
-  '/assets/update2/menu/ui_kit/slider_nhac_nen_full.webp',
-  '/assets/update2/menu/ui_kit/slider_hieu_ung_empty.webp',
-  '/assets/update2/menu/ui_kit/slider_hieu_ung_full.webp',
-  '/assets/update2/menu/ui_kit/footer_notice_bar_bg.webp',
-  '/assets/update2/menu/ui_kit/footer_notice_bar_with_text.webp',
+  `/assets/update2/menu/main_menu_bg_19x9.webp?${ASSET_VER}`,
+  `/assets/update2/menu/logo_dau_truong_tri_thuc.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/btn_vao_tro_choi_normal.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/btn_vao_tro_choi_pressed.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_normal.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_pressed.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/btn_che_do_khach_normal.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/btn_che_do_khach_pressed.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/audio_panel_bg.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/icon_nhac_nen_on.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/icon_nhac_nen_off.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/icon_hieu_ung_on.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/icon_hieu_ung_off.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/slider_nhac_nen_empty.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/slider_nhac_nen_full.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/slider_hieu_ung_empty.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/slider_hieu_ung_full.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/footer_notice_bar_bg.webp?${ASSET_VER}`,
+  `/assets/update2/menu/ui_kit/footer_notice_bar_with_text.webp?${ASSET_VER}`,
 ];
 
 const LOADING_DURATION_MS = 12_500; // 12.5s (within requested 10-15s startup loading window)
@@ -222,16 +224,15 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
       className={`stage-viewport transition-opacity duration-350 ${fadingOut ? 'opacity-0' : 'opacity-100'}`}
     >
       <div className="stage-19-9 relative overflow-hidden bg-[#0B0E18]">
-        {/* Crossfading 19:9 Theme Showcase Artworks */}
+        {/* Crossfading 19:9 Theme Showcase Artworks (1:1 crisp native scaling, zero blur zoom) */}
         {slides.map((slide, idx) => (
           <img
             key={slide.slug}
             src={slide.image}
             alt={slide.name}
-            className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out"
+            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out"
             style={{
               opacity: idx === slideIndex ? 1 : 0,
-              transform: idx === slideIndex ? 'scale(1.035)' : 'scale(1.0)',
             }}
           />
         ))}
@@ -294,8 +295,8 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
                   <img
                     src={
                       reached
-                        ? '/assets/update2/loading/ui/icon_milestone_active_256.webp'
-                        : '/assets/update2/loading/ui/icon_milestone_inactive_256.webp'
+                        ? `/assets/update2/loading/ui/icon_milestone_active_256.webp?${ASSET_VER}`
+                        : `/assets/update2/loading/ui/icon_milestone_inactive_256.webp?${ASSET_VER}`
                     }
                     alt={`Mốc ${idx + 1}`}
                     className={`w-full h-full object-contain ${
@@ -308,14 +309,14 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
 
             {/* Empty Steel Frame Base */}
             <img
-              src="/assets/update2/loading/ui/bar_frame_empty_1600x400.webp"
+              src={`/assets/update2/loading/ui/bar_frame_empty_1600x400.webp?${ASSET_VER}`}
               alt=""
               className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
             />
 
             {/* Cyan -> Gold Energy Fill clipped accurately to inner_fill_rect_px */}
             <img
-              src="/assets/update2/loading/ui/bar_fill_full_1600x400.webp"
+              src={`/assets/update2/loading/ui/bar_fill_full_1600x400.webp?${ASSET_VER}`}
               alt=""
               className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
               style={{
@@ -335,7 +336,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
               }}
             >
               <img
-                src="/assets/update2/loading/ui/icon_runner_256.webp"
+                src={`/assets/update2/loading/ui/icon_runner_256.webp?${ASSET_VER}`}
                 alt=""
                 className="w-full h-full object-contain drop-shadow-[0_0_14px_rgba(255,230,0,0.9)] animate-pulse"
               />

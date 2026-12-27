@@ -16,7 +16,7 @@ import type { ArenaDef, CharacterDef, PublicQuestion, Question } from '@shared/t
 import type { MatchSummary } from '@shared/economy';
 import { ArenaCanvas } from '../engine/ArenaCanvas';
 import { CombatAIController } from '../engine/CombatAI';
-import { assetLoader } from '../engine/AssetLoader';
+import { assetLoader, resolveAvatarUrl } from '../engine/AssetLoader';
 import { soundEngine } from '../engine/SoundEngine';
 import { CombatHUD, type HudHpDelta } from '../components/CombatHUD';
 import { QuizOverlay } from '../components/QuizOverlay';
@@ -729,44 +729,67 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         speedLinesKey={speedLinesKey}
       />
 
-      {/* VS Matchup Nameplate Banner during Round 1 Intro Countdown (shows equipped Titles prominently) */}
+      {/* Pre-Battle VS Matchup Card during Round 1 Intro Countdown (100% upright 0° tilt, symmetrical Neo-Comic style) */}
       {round === 1 && (countdownLabel === 'HIỆP 1' || countdownLabel === '3' || countdownLabel === '2') && (
         <div
           data-testid="vs-matchup-banner"
-          className="absolute inset-x-[4%] bottom-[7%] z-40 pointer-events-none flex items-center justify-center gap-3 sm:gap-5 anim-callout"
+          className="absolute bottom-[5%] left-1/2 -translate-x-1/2 z-40 pointer-events-none w-[min(88%,820px)] flex items-center justify-center gap-2 sm:gap-3.5"
         >
-          <div className="flex-1 max-w-[42%] rounded-xl px-3 sm:px-4 py-2 bg-[#0B0E18]/92 border-[3px] border-[#00E5FF] shadow-[5px_5px_0_#0B0E18] flex flex-col items-start min-w-0">
-            <span className="text-[clamp(11px,1.25vw,20px)] font-black text-[#FFFDF5] uppercase truncate max-w-full">
-              {p1Name}
-            </span>
-            {p1TitleId ? (
-              <div className="mt-1">
-                <TitleBadge titleId={p1TitleId} size="sm" />
-              </div>
-            ) : (
-              <span className="text-[clamp(9px,0.9vw,13px)] font-bold text-[#00E5FF] truncate max-w-full">
+          {/* Left Player Plate (Electric Cyan — 100% Level & Horizontal) */}
+          <div className="anim-vs-left relative flex-1 min-w-0 rounded-xl overflow-hidden bg-[#0B0E18]/94 border-[3px] border-[#00E5FF] shadow-[4px_4px_0_#0B0E18] px-2.5 sm:px-3.5 py-2 flex items-center gap-2.5 sm:gap-3">
+            <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#00E5FF] via-[#67E8F9] to-transparent" />
+            <div className="shrink-0 w-[clamp(36px,4.6vw,58px)] h-[clamp(36px,4.6vw,58px)] rounded-lg overflow-hidden border-[2.5px] border-[#00E5FF] bg-[#151B2E] shadow-[2px_2px_0_#0B0E18]">
+              <img
+                src={resolveAvatarUrl(p1Char.avatar)}
+                alt={p1Char.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="flex flex-col items-start min-w-0 flex-1">
+              <span className="text-[clamp(11px,1.25vw,19px)] font-black text-[#FFFDF5] uppercase truncate max-w-full leading-tight">
+                {p1Name}
+              </span>
+              <span className="text-[clamp(9px,0.9vw,13px)] font-bold text-[#00E5FF] truncate max-w-full leading-snug">
                 {p1Char.name}
               </span>
-            )}
+              {p1TitleId && (
+                <div className="mt-1 max-w-full">
+                  <TitleBadge titleId={p1TitleId} size="xs" upright />
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="shrink-0 w-[clamp(44px,5vw,76px)] h-[clamp(44px,5vw,76px)] rounded-full bg-[#FFE600] border-[3.5px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] flex items-center justify-center -rotate-6">
-            <span className="font-comic-title text-[clamp(16px,2vw,30px)] text-[#0B0E18]">VS</span>
-          </div>
-
-          <div className="flex-1 max-w-[42%] rounded-xl px-3 sm:px-4 py-2 bg-[#0B0E18]/92 border-[3px] border-[#FF2A85] shadow-[5px_5px_0_#0B0E18] flex flex-col items-end text-right min-w-0">
-            <span className="text-[clamp(11px,1.25vw,20px)] font-black text-[#FFFDF5] uppercase truncate max-w-full">
-              {p2Name}
+          {/* Center Upright Golden VS Emblem (0° straight, crisp comic border) */}
+          <div className="anim-vs-emblem shrink-0 w-[clamp(44px,4.8vw,68px)] h-[clamp(44px,4.8vw,68px)] rounded-full bg-gradient-to-b from-[#FFF04D] via-[#FFE600] to-[#FF9500] border-[3.5px] border-[#0B0E18] ring-2 ring-[#FFFDF5] shadow-[4px_4px_0_#0B0E18] flex items-center justify-center">
+            <span className="font-comic-title text-[clamp(15px,1.85vw,26px)] leading-none text-[#0B0E18] tracking-tight">
+              VS
             </span>
-            {p2TitleId ? (
-              <div className="mt-1">
-                <TitleBadge titleId={p2TitleId} size="sm" />
-              </div>
-            ) : (
-              <span className="text-[clamp(9px,0.9vw,13px)] font-bold text-[#FF2A85] truncate max-w-full">
+          </div>
+
+          {/* Right Opponent Plate (Hot Magenta — Mirror Symmetrical, 100% Level) */}
+          <div className="anim-vs-right relative flex-1 min-w-0 rounded-xl overflow-hidden bg-[#0B0E18]/94 border-[3px] border-[#FF2A85] shadow-[4px_4px_0_#0B0E18] px-2.5 sm:px-3.5 py-2 flex items-center justify-end gap-2.5 sm:gap-3">
+            <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-[#FF2A85] via-[#FB7185] to-transparent" />
+            <div className="flex flex-col items-end text-right min-w-0 flex-1">
+              <span className="text-[clamp(11px,1.25vw,19px)] font-black text-[#FFFDF5] uppercase truncate max-w-full leading-tight">
+                {p2Name}
+              </span>
+              <span className="text-[clamp(9px,0.9vw,13px)] font-bold text-[#FF2A85] truncate max-w-full leading-snug">
                 {p2Char.name}
               </span>
-            )}
+              {p2TitleId && (
+                <div className="mt-1 max-w-full">
+                  <TitleBadge titleId={p2TitleId} size="xs" upright />
+                </div>
+              )}
+            </div>
+            <div className="shrink-0 w-[clamp(36px,4.6vw,58px)] h-[clamp(36px,4.6vw,58px)] rounded-lg overflow-hidden border-[2.5px] border-[#FF2A85] bg-[#151B2E] shadow-[2px_2px_0_#0B0E18]">
+              <img
+                src={resolveAvatarUrl(p2Char.avatar)}
+                alt={p2Char.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
         </div>
       )}

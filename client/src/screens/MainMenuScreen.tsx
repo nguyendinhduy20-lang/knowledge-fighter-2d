@@ -240,9 +240,9 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
 
   return (
     <div data-testid="main-menu-screen" className="relative w-full h-full overflow-hidden bg-[#0B0E18] select-none">
-      {/* Official 19:9 Main Menu Background (Cyan vs Orange 6-Fighter Clash) */}
+      {/* Official 19:9 Main Menu Background (Cyan vs Orange 6-Fighter Clash — Watermark-Free HD) */}
       <img
-        src="/assets/update2/menu/main_menu_bg_19x9.webp"
+        src="/assets/update2/menu/main_menu_bg_19x9.webp?v=7"
         alt="Đấu Trường Tri Thức"
         draggable={false}
         className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
@@ -279,7 +279,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         }}
       >
         <img
-          src="/assets/update2/menu/logo_dau_truong_tri_thuc.webp"
+          src="/assets/update2/menu/logo_dau_truong_tri_thuc.webp?v=7"
           alt="Đấu Trường Tri Thức"
           draggable={false}
           className="w-full h-full object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.65)] animate-[floatLogo_3.6s_ease-in-out_infinite]"
@@ -288,8 +288,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
 
       {/* Primary CTA: VÀO TRÒ CHƠI — anchored at x=760, y=516, w=760, h=196 */}
       <SpriteButton
-        normalSrc="/assets/update2/menu/ui_kit/btn_vao_tro_choi_normal.webp"
-        pressedSrc="/assets/update2/menu/ui_kit/btn_vao_tro_choi_pressed.webp"
+        normalSrc="/assets/update2/menu/ui_kit/btn_vao_tro_choi_normal.webp?v=7"
+        pressedSrc="/assets/update2/menu/ui_kit/btn_vao_tro_choi_pressed.webp?v=7"
         alt="Vào trò chơi"
         testId="btn-enter-game"
         onClick={handleEnter}
@@ -303,8 +303,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
 
       {/* Secondary Left: ĐĂNG NHẬP GMAIL — anchored at x=662, y=730, w=472, h=114 */}
       <SpriteButton
-        normalSrc="/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_normal.webp"
-        pressedSrc="/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_pressed.webp"
+        normalSrc="/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_normal.webp?v=7"
+        pressedSrc="/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_pressed.webp?v=7"
         alt="Đăng nhập Gmail"
         testId="btn-menu-gmail"
         disabled={syncing}
@@ -330,8 +330,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
 
       {/* Secondary Right: CHẾ ĐỘ KHÁCH — anchored at x=1146, y=730, w=472, h=114 */}
       <SpriteButton
-        normalSrc="/assets/update2/menu/ui_kit/btn_che_do_khach_normal.webp"
-        pressedSrc="/assets/update2/menu/ui_kit/btn_che_do_khach_pressed.webp"
+        normalSrc="/assets/update2/menu/ui_kit/btn_che_do_khach_normal.webp?v=7"
+        pressedSrc="/assets/update2/menu/ui_kit/btn_che_do_khach_pressed.webp?v=7"
         alt="Chế độ khách"
         testId="btn-menu-guest"
         onClick={handleGuestClick}
@@ -354,7 +354,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         }}
       >
         <img
-          src="/assets/update2/menu/ui_kit/audio_panel_bg.webp"
+          src="/assets/update2/menu/ui_kit/audio_panel_bg.webp?v=7"
           alt=""
           draggable={false}
           className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
@@ -372,8 +372,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
             <img
               src={
                 bgmMuted
-                  ? '/assets/update2/menu/ui_kit/icon_nhac_nen_off.webp'
-                  : '/assets/update2/menu/ui_kit/icon_nhac_nen_on.webp'
+                  ? '/assets/update2/menu/ui_kit/icon_nhac_nen_off.webp?v=7'
+                  : '/assets/update2/menu/ui_kit/icon_nhac_nen_on.webp?v=7'
               }
               alt="Nhạc nền"
               draggable={false}
@@ -384,8 +384,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
             NHẠC NỀN
           </span>
           <SegmentedAudioSlider
-            emptySrc="/assets/update2/menu/ui_kit/slider_nhac_nen_empty.webp"
-            fullSrc="/assets/update2/menu/ui_kit/slider_nhac_nen_full.webp"
+            emptySrc="/assets/update2/menu/ui_kit/slider_nhac_nen_empty.webp?v=7"
+            fullSrc="/assets/update2/menu/ui_kit/slider_nhac_nen_full.webp?v=7"
             value={bgmMuted ? 0 : bgmVol}
             label="Âm lượng nhạc nền"
             testId="slider-menu-bgm"
@@ -405,8 +405,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
             <img
               src={
                 sfxMuted
-                  ? '/assets/update2/menu/ui_kit/icon_hieu_ung_off.webp'
-                  : '/assets/update2/menu/ui_kit/icon_hieu_ung_on.webp'
+                  ? '/assets/update2/menu/ui_kit/icon_hieu_ung_off.webp?v=7'
+                  : '/assets/update2/menu/ui_kit/icon_hieu_ung_on.webp?v=7'
               }
               alt="Hiệu ứng"
               draggable={false}
@@ -417,8 +417,8 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
             HIỆU ỨNG
           </span>
           <SegmentedAudioSlider
-            emptySrc="/assets/update2/menu/ui_kit/slider_hieu_ung_empty.webp"
-            fullSrc="/assets/update2/menu/ui_kit/slider_hieu_ung_full.webp"
+            emptySrc="/assets/update2/menu/ui_kit/slider_hieu_ung_empty.webp?v=7"
+            fullSrc="/assets/update2/menu/ui_kit/slider_hieu_ung_full.webp?v=7"
             value={sfxMuted ? 0 : sfxVol}
             label="Âm lượng hiệu ứng"
             testId="slider-menu-sfx"
@@ -439,7 +439,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
       >
         {isGuest ? (
           <img
-            src="/assets/update2/menu/ui_kit/footer_notice_bar_with_text.webp"
+            src="/assets/update2/menu/ui_kit/footer_notice_bar_with_text.webp?v=7"
             alt="Khuyến khích đăng nhập tài khoản để lưu dữ liệu nhân vật và sân đấu"
             draggable={false}
             className="w-full h-full object-contain"
@@ -447,7 +447,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         ) : (
           <div className="relative w-full h-full flex items-center justify-center">
             <img
-              src="/assets/update2/menu/ui_kit/footer_notice_bar_bg.webp"
+              src="/assets/update2/menu/ui_kit/footer_notice_bar_bg.webp?v=7"
               alt=""
               draggable={false}
               className="absolute inset-0 w-full h-full object-fill"
