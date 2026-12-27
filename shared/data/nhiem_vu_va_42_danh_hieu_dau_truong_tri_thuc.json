@@ -1,0 +1,1661 @@
+{
+  "schema_version": "1.0.0",
+  "game_title": "Đấu Trường Tri Thức",
+  "currency": {
+    "id": "KC",
+    "name": "Know Coin",
+    "hero_unlock_cost_kc": 350
+  },
+  "leveling": {
+    "max_level": 50,
+    "levels": [
+      {
+        "level": 1,
+        "exp_to_next": 280,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 2,
+        "exp_to_next": 360,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 3,
+        "exp_to_next": 440,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 4,
+        "exp_to_next": 520,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 5,
+        "exp_to_next": 600,
+        "reward_kc": 150,
+        "is_milestone": true
+      },
+      {
+        "level": 6,
+        "exp_to_next": 680,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 7,
+        "exp_to_next": 760,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 8,
+        "exp_to_next": 840,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 9,
+        "exp_to_next": 920,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 10,
+        "exp_to_next": 1000,
+        "reward_kc": 150,
+        "is_milestone": true
+      },
+      {
+        "level": 11,
+        "exp_to_next": 1150,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 12,
+        "exp_to_next": 1300,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 13,
+        "exp_to_next": 1450,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 14,
+        "exp_to_next": 1600,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 15,
+        "exp_to_next": 1750,
+        "reward_kc": 150,
+        "is_milestone": true
+      },
+      {
+        "level": 16,
+        "exp_to_next": 1900,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 17,
+        "exp_to_next": 2050,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 18,
+        "exp_to_next": 2200,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 19,
+        "exp_to_next": 2350,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 20,
+        "exp_to_next": 2500,
+        "reward_kc": 150,
+        "is_milestone": true
+      },
+      {
+        "level": 21,
+        "exp_to_next": 2650,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 22,
+        "exp_to_next": 2800,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 23,
+        "exp_to_next": 2950,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 24,
+        "exp_to_next": 3100,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 25,
+        "exp_to_next": 3250,
+        "reward_kc": 150,
+        "is_milestone": true
+      },
+      {
+        "level": 26,
+        "exp_to_next": 3400,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 27,
+        "exp_to_next": 3550,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 28,
+        "exp_to_next": 3700,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 29,
+        "exp_to_next": 3850,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 30,
+        "exp_to_next": 4000,
+        "reward_kc": 150,
+        "is_milestone": true
+      },
+      {
+        "level": 31,
+        "exp_to_next": 4250,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 32,
+        "exp_to_next": 4500,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 33,
+        "exp_to_next": 4750,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 34,
+        "exp_to_next": 5000,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 35,
+        "exp_to_next": 5250,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 36,
+        "exp_to_next": 5500,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 37,
+        "exp_to_next": 5750,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 38,
+        "exp_to_next": 6000,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 39,
+        "exp_to_next": 6250,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 40,
+        "exp_to_next": 6500,
+        "reward_kc": 150,
+        "is_milestone": true
+      },
+      {
+        "level": 41,
+        "exp_to_next": 6750,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 42,
+        "exp_to_next": 7000,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 43,
+        "exp_to_next": 7250,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 44,
+        "exp_to_next": 7500,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 45,
+        "exp_to_next": 7750,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 46,
+        "exp_to_next": 8000,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 47,
+        "exp_to_next": 8250,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 48,
+        "exp_to_next": 8500,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 49,
+        "exp_to_next": 8750,
+        "reward_kc": 50,
+        "is_milestone": false
+      },
+      {
+        "level": 50,
+        "exp_to_next": 0,
+        "reward_kc": 150,
+        "is_milestone": true
+      }
+    ]
+  },
+  "rarity_styles": {
+    "common": {
+      "label": "Thường",
+      "bg_hex": "#1B2434",
+      "border_hex": "#94A3B8",
+      "text_hex": "#F8FAFC"
+    },
+    "rare": {
+      "label": "Hiếm",
+      "bg_hex": "#0E2942",
+      "border_hex": "#00D4FF",
+      "text_hex": "#E0F7FF"
+    },
+    "epic": {
+      "label": "Sử Thi",
+      "bg_hex": "#2D1446",
+      "border_hex": "#C026D3",
+      "text_hex": "#F5D0FE"
+    },
+    "legendary": {
+      "label": "Huyền Thoại",
+      "bg_hex": "#2E150A",
+      "border_hex": "#FFD000",
+      "text_hex": "#FEF08A"
+    }
+  },
+  "rules": {
+    "daily_reset_time": "00:00",
+    "daily_active_pool_size": 6,
+    "daily_min_offline_missions": 2,
+    "weekly_reset_day": "Monday",
+    "max_equipped_titles": 1,
+    "valid_match_min_turns_for_forfeit": 3,
+    "online_private_room_same_opponent_daily_cap": 2,
+    "sfx_hooks": {
+      "claim_mission": "00_ui_he_thong/sfx_rew_04_nhan_nhiem_vu.ogg",
+      "claim_kc": "00_ui_he_thong/sfx_rew_01_nhan_know_coin.ogg",
+      "level_up": "00_ui_he_thong/sfx_rew_03_len_cap_level_up.ogg",
+      "unlock_title": "00_ui_he_thong/sfx_rew_02_mo_khoa_tuong_moi.ogg"
+    }
+  },
+  "missions": {
+    "daily_pool": [
+      {
+        "id": "DAY_01",
+        "name": "Khởi Động Võ Đài",
+        "mode": "any",
+        "metric": "matches_completed",
+        "target": 1,
+        "activity_points": 20,
+        "rewards": {
+          "exp": 60,
+          "kc": 20
+        }
+      },
+      {
+        "id": "DAY_02",
+        "name": "Bộ Óc Nhạy Bén",
+        "mode": "any",
+        "metric": "correct_answers",
+        "target": 10,
+        "activity_points": 20,
+        "rewards": {
+          "exp": 80,
+          "kc": 25
+        }
+      },
+      {
+        "id": "DAY_03",
+        "name": "Phản Xạ Siêu Tốc",
+        "mode": "any",
+        "metric": "perfect_answers",
+        "target": 3,
+        "activity_points": 20,
+        "rewards": {
+          "exp": 90,
+          "kc": 30
+        }
+      },
+      {
+        "id": "DAY_04",
+        "name": "Liên Hoàn Tri Thức",
+        "mode": "any",
+        "metric": "combo_x3_triggers",
+        "target": 2,
+        "activity_points": 20,
+        "rewards": {
+          "exp": 90,
+          "kc": 30
+        }
+      },
+      {
+        "id": "DAY_05",
+        "name": "Tung Chiêu Dứt Điểm",
+        "mode": "any",
+        "metric": "ultimates_cast",
+        "target": 2,
+        "activity_points": 20,
+        "rewards": {
+          "exp": 80,
+          "kc": 25
+        }
+      },
+      {
+        "id": "DAY_06",
+        "name": "Chiến Thắng Đầu Ngày",
+        "mode": "any",
+        "metric": "wins",
+        "target": 2,
+        "activity_points": 25,
+        "rewards": {
+          "exp": 100,
+          "kc": 35
+        }
+      },
+      {
+        "id": "DAY_07",
+        "name": "Giao Lưu Trực Tuyến",
+        "mode": "online",
+        "metric": "online_matches_completed",
+        "target": 1,
+        "activity_points": 25,
+        "rewards": {
+          "exp": 110,
+          "kc": 40
+        }
+      },
+      {
+        "id": "DAY_08",
+        "name": "Đổi Gió Chủ Đề",
+        "mode": "any",
+        "metric": "distinct_themes_played",
+        "target": 2,
+        "activity_points": 15,
+        "rewards": {
+          "exp": 70,
+          "kc": 20
+        }
+      },
+      {
+        "id": "DAY_09",
+        "name": "Phòng Thủ Vững Chắc",
+        "mode": "any",
+        "metric": "defense_or_heal_triggers",
+        "target": 3,
+        "activity_points": 15,
+        "rewards": {
+          "exp": 70,
+          "kc": 20
+        }
+      },
+      {
+        "id": "DAY_10",
+        "name": "Đòn Đánh Chí Mạng",
+        "mode": "any",
+        "metric": "critical_hits",
+        "target": 3,
+        "activity_points": 20,
+        "rewards": {
+          "exp": 85,
+          "kc": 25
+        }
+      }
+    ],
+    "daily_activity_chests": [
+      {
+        "id": "CHEST_40",
+        "required_points": 40,
+        "rewards": {
+          "exp": 80,
+          "kc": 30
+        }
+      },
+      {
+        "id": "CHEST_70",
+        "required_points": 70,
+        "rewards": {
+          "exp": 120,
+          "kc": 45
+        }
+      },
+      {
+        "id": "CHEST_100",
+        "required_points": 100,
+        "rewards": {
+          "exp": 200,
+          "kc": 75
+        }
+      }
+    ],
+    "weekly": [
+      {
+        "id": "WK_01",
+        "name": "Bách Khoa Toàn Thư",
+        "metric": "correct_answers",
+        "target": 80,
+        "rewards": {
+          "exp": 250,
+          "kc": 70
+        }
+      },
+      {
+        "id": "WK_02",
+        "name": "Du Hành 12 Miền Kiến Thức",
+        "metric": "distinct_themes_won",
+        "target": 5,
+        "rewards": {
+          "exp": 300,
+          "kc": 85
+        }
+      },
+      {
+        "id": "WK_03",
+        "name": "Cao Thủ Tốc Độ",
+        "metric": "perfect_answers",
+        "target": 20,
+        "rewards": {
+          "exp": 280,
+          "kc": 80
+        }
+      },
+      {
+        "id": "WK_04",
+        "name": "Chuỗi Thắng Ấn Tượng",
+        "metric": "win_streak",
+        "target": 3,
+        "rewards": {
+          "exp": 300,
+          "kc": 85
+        }
+      },
+      {
+        "id": "WK_05",
+        "name": "Chinh Chiến Online",
+        "metric": "online_matches_completed",
+        "target": 5,
+        "rewards": {
+          "exp": 320,
+          "kc": 90
+        }
+      },
+      {
+        "id": "WK_06",
+        "name": "Bản Lĩnh Võ Sĩ Online",
+        "metric": "online_wins",
+        "target": 3,
+        "rewards": {
+          "exp": 380,
+          "kc": 110
+        }
+      },
+      {
+        "id": "WK_07",
+        "name": "Bùng Nổ Nộ Khí",
+        "metric": "ultimates_cast",
+        "target": 15,
+        "rewards": {
+          "exp": 240,
+          "kc": 65
+        }
+      },
+      {
+        "id": "WK_08",
+        "name": "Điểm Danh Chăm Chỉ",
+        "metric": "daily_chest_100_claimed",
+        "target": 4,
+        "rewards": {
+          "exp": 450,
+          "kc": 130
+        }
+      }
+    ],
+    "onboarding_7_days": [
+      {
+        "id": "NEW_01",
+        "day": 1,
+        "name": "Bước Chân Vào Võ Đài",
+        "metric": "offline_win_and_gmail_linked",
+        "target": 1,
+        "rewards": {
+          "exp": 250,
+          "kc": 120,
+          "title_id": "TITLE_COL_01"
+        }
+      },
+      {
+        "id": "NEW_02",
+        "day": 2,
+        "name": "Thử Sức Tri Thức",
+        "metric": "correct_answers",
+        "target": 15,
+        "rewards": {
+          "exp": 300,
+          "kc": 140
+        }
+      },
+      {
+        "id": "NEW_03",
+        "day": 3,
+        "name": "Chiêu Mộ Đồng Hành",
+        "metric": "fighters_unlocked",
+        "target": 1,
+        "rewards": {
+          "exp": 350,
+          "kc": 160
+        }
+      },
+      {
+        "id": "NEW_04",
+        "day": 4,
+        "name": "Nhịp Đánh Chuẩn Xác",
+        "metric": "perfect_5_and_ult_3",
+        "target": 1,
+        "rewards": {
+          "exp": 350,
+          "kc": 160
+        }
+      },
+      {
+        "id": "NEW_05",
+        "day": 5,
+        "name": "Khám Phá Đa Lĩnh Vực",
+        "metric": "distinct_themes_played",
+        "target": 4,
+        "rewards": {
+          "exp": 400,
+          "kc": 180
+        }
+      },
+      {
+        "id": "NEW_06",
+        "day": 6,
+        "name": "Lên Sàn Đối Kháng",
+        "metric": "online_matches_completed",
+        "target": 2,
+        "rewards": {
+          "exp": 400,
+          "kc": 190
+        }
+      },
+      {
+        "id": "NEW_07",
+        "day": 7,
+        "name": "Tốt Nghiệp Học Viện",
+        "metric": "total_wins",
+        "target": 15,
+        "rewards": {
+          "exp": 450,
+          "kc": 200,
+          "title_id": "TITLE_COL_02"
+        }
+      }
+    ],
+    "permanent_achievements": [
+      {
+        "id": "ACH_01",
+        "category": "chien_thang",
+        "name": "Nhà Vô Địch Đấu Trường",
+        "metric": "total_wins",
+        "tiers": [
+          {
+            "tier": "dong",
+            "target": 10,
+            "rewards": {
+              "exp": 150,
+              "kc": 60
+            }
+          },
+          {
+            "tier": "bac",
+            "target": 50,
+            "rewards": {
+              "exp": 400,
+              "kc": 150
+            }
+          },
+          {
+            "tier": "vang",
+            "target": 200,
+            "rewards": {
+              "exp": 1000,
+              "kc": 350
+            }
+          }
+        ]
+      },
+      {
+        "id": "ACH_02",
+        "category": "tri_thuc",
+        "name": "Kho Tàng Kiến Thức",
+        "metric": "total_correct_answers",
+        "tiers": [
+          {
+            "tier": "dong",
+            "target": 100,
+            "rewards": {
+              "exp": 150,
+              "kc": 60
+            }
+          },
+          {
+            "tier": "bac",
+            "target": 500,
+            "rewards": {
+              "exp": 450,
+              "kc": 160
+            }
+          },
+          {
+            "tier": "vang",
+            "target": 2000,
+            "rewards": {
+              "exp": 1200,
+              "kc": 400
+            }
+          }
+        ]
+      },
+      {
+        "id": "ACH_03",
+        "category": "toc_do",
+        "name": "Phản Xạ Ánh Sáng",
+        "metric": "total_perfect_answers",
+        "tiers": [
+          {
+            "tier": "dong",
+            "target": 25,
+            "rewards": {
+              "exp": 180,
+              "kc": 70
+            }
+          },
+          {
+            "tier": "bac",
+            "target": 150,
+            "rewards": {
+              "exp": 450,
+              "kc": 170
+            }
+          },
+          {
+            "tier": "vang",
+            "target": 500,
+            "rewards": {
+              "exp": 1100,
+              "kc": 380
+            }
+          }
+        ]
+      },
+      {
+        "id": "ACH_04",
+        "category": "chuoi_dung",
+        "name": "Mạch Tư Duy Bất Tận",
+        "metric": "max_combo_streak",
+        "tiers": [
+          {
+            "tier": "dong",
+            "target": 5,
+            "rewards": {
+              "exp": 160,
+              "kc": 65
+            }
+          },
+          {
+            "tier": "bac",
+            "target": 10,
+            "rewards": {
+              "exp": 420,
+              "kc": 160
+            }
+          },
+          {
+            "tier": "vang",
+            "target": 20,
+            "rewards": {
+              "exp": 1000,
+              "kc": 360
+            }
+          }
+        ]
+      },
+      {
+        "id": "ACH_05",
+        "category": "online_pvp",
+        "name": "Đấu Sĩ Mạng",
+        "metric": "total_online_wins",
+        "tiers": [
+          {
+            "tier": "dong",
+            "target": 5,
+            "rewards": {
+              "exp": 200,
+              "kc": 80
+            }
+          },
+          {
+            "tier": "bac",
+            "target": 30,
+            "rewards": {
+              "exp": 550,
+              "kc": 200
+            }
+          },
+          {
+            "tier": "vang",
+            "target": 100,
+            "rewards": {
+              "exp": 1500,
+              "kc": 450
+            }
+          }
+        ]
+      },
+      {
+        "id": "ACH_06",
+        "category": "suu_tam",
+        "name": "Đại Sưu Tập Gia",
+        "metric": "owned_fighters",
+        "tiers": [
+          {
+            "tier": "dong",
+            "target": 40,
+            "rewards": {
+              "exp": 250,
+              "kc": 100
+            }
+          },
+          {
+            "tier": "bac",
+            "target": 90,
+            "rewards": {
+              "exp": 600,
+              "kc": 220
+            }
+          },
+          {
+            "tier": "vang",
+            "target": 180,
+            "rewards": {
+              "exp": 2000,
+              "kc": 600
+            }
+          }
+        ]
+      },
+      {
+        "id": "ACH_07",
+        "category": "da_linh_vuc",
+        "name": "Thông Hiểu Mười Hai Miền",
+        "metric": "distinct_themes_won",
+        "tiers": [
+          {
+            "tier": "dong",
+            "target": 4,
+            "rewards": {
+              "exp": 180,
+              "kc": 70
+            }
+          },
+          {
+            "tier": "bac",
+            "target": 8,
+            "rewards": {
+              "exp": 450,
+              "kc": 170
+            }
+          },
+          {
+            "tier": "vang",
+            "target": 12,
+            "rewards": {
+              "exp": 1200,
+              "kc": 400
+            }
+          }
+        ]
+      },
+      {
+        "id": "ACH_08",
+        "category": "tuyet_chieu",
+        "name": "Bậc Thầy Nộ Khí",
+        "metric": "total_ultimates_cast",
+        "tiers": [
+          {
+            "tier": "dong",
+            "target": 20,
+            "rewards": {
+              "exp": 150,
+              "kc": 60
+            }
+          },
+          {
+            "tier": "bac",
+            "target": 100,
+            "rewards": {
+              "exp": 380,
+              "kc": 140
+            }
+          },
+          {
+            "tier": "vang",
+            "target": 350,
+            "rewards": {
+              "exp": 950,
+              "kc": 320
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "titles": [
+    {
+      "id": "TITLE_THEME_01_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "01_hoc_duong",
+      "name": "Học Sinh Gương Mẫu",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Học Đường (THPT).",
+      "condition": {
+        "theme_id": "01_hoc_duong",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_01_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "01_hoc_duong",
+      "name": "Thủ Khoa Học Đường",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Học Đường (THPT).",
+      "condition": {
+        "theme_id": "01_hoc_duong",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_02_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "02_van_hoa_viet_nam",
+      "name": "Người Giữ Hồn Việt",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Văn Hóa Việt Nam.",
+      "condition": {
+        "theme_id": "02_van_hoa_viet_nam",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_02_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "02_van_hoa_viet_nam",
+      "name": "Hào Kiệt Đất Việt",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Văn Hóa Việt Nam.",
+      "condition": {
+        "theme_id": "02_van_hoa_viet_nam",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_03_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "03_dien_anh",
+      "name": "Tín Đồ Màn Bạc",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Điện Ảnh & Sân Khấu.",
+      "condition": {
+        "theme_id": "03_dien_anh",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_03_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "03_dien_anh",
+      "name": "Đạo Diễn Bạc Tỷ",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Điện Ảnh & Sân Khấu.",
+      "condition": {
+        "theme_id": "03_dien_anh",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_04_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "04_am_nhac",
+      "name": "Cảm Âm Nhạy Bén",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Âm Nhạc.",
+      "condition": {
+        "theme_id": "04_am_nhac",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_04_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "04_am_nhac",
+      "name": "Nhạc Trưởng Đỉnh Cao",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Âm Nhạc.",
+      "condition": {
+        "theme_id": "04_am_nhac",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_05_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "05_am_thuc",
+      "name": "Thực Khách Sành Điệu",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Ẩm Thực & F&B.",
+      "condition": {
+        "theme_id": "05_am_thuc",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_05_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "05_am_thuc",
+      "name": "Vua Đầu Bếp Đường Phố",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Ẩm Thực & F&B.",
+      "condition": {
+        "theme_id": "05_am_thuc",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_06_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "06_the_thao",
+      "name": "Vận Động Viên Năng Động",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Thể Thao.",
+      "condition": {
+        "theme_id": "06_the_thao",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_06_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "06_the_thao",
+      "name": "Huyền Thoại Sân Cỏ",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Thể Thao.",
+      "condition": {
+        "theme_id": "06_the_thao",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_07_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "07_y_te",
+      "name": "Người Gác Sức Khỏe",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Y Tế & Sức Khỏe.",
+      "condition": {
+        "theme_id": "07_y_te",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_07_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "07_y_te",
+      "name": "Lương Y Bách Khoa",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Y Tế & Sức Khỏe.",
+      "condition": {
+        "theme_id": "07_y_te",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_08_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "08_khoa_hoc",
+      "name": "Kỹ Sư Tương Lai",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Khoa Học & Công Nghệ.",
+      "condition": {
+        "theme_id": "08_khoa_hoc",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_08_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "08_khoa_hoc",
+      "name": "Bộ Óc Lượng Tử",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Khoa Học & Công Nghệ.",
+      "condition": {
+        "theme_id": "08_khoa_hoc",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_09_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "09_hai_duong_hoc",
+      "name": "Thợ Lặn Khám Phá",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Hải Dương Học.",
+      "condition": {
+        "theme_id": "09_hai_duong_hoc",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_09_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "09_hai_duong_hoc",
+      "name": "Chúa Tể Đại Dương",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Hải Dương Học.",
+      "condition": {
+        "theme_id": "09_hai_duong_hoc",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_10_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "10_the_gioi_hoang_da",
+      "name": "Kiểm Lâm Quả Cảm",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Thế Giới Hoang Dã.",
+      "condition": {
+        "theme_id": "10_the_gioi_hoang_da",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_10_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "10_the_gioi_hoang_da",
+      "name": "Vua Rừng Xanh",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Thế Giới Hoang Dã.",
+      "condition": {
+        "theme_id": "10_the_gioi_hoang_da",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_11_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "11_than_thoai",
+      "name": "Kẻ Đọc Cổ Sử",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Thần Thoại & Truyền Thuyết.",
+      "condition": {
+        "theme_id": "11_than_thoai",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_11_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "11_than_thoai",
+      "name": "Chiến Thần Thần Thoại",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Thần Thoại & Truyền Thuyết.",
+      "condition": {
+        "theme_id": "11_than_thoai",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_THEME_12_T1",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "12_tai_chinh",
+      "name": "Nhà Đầu Tư Nhạy Bén",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Kinh Tế & Tài Chính Toàn Cầu.",
+      "condition": {
+        "theme_id": "12_tai_chinh",
+        "correct_answers": 50,
+        "wins": 10
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_THEME_12_T2",
+      "branch": "chuyen_gia_chu_de",
+      "theme_id": "12_tai_chinh",
+      "name": "Cá Mập Phố Wall",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Kinh Tế & Tài Chính Toàn Cầu.",
+      "condition": {
+        "theme_id": "12_tai_chinh",
+        "correct_answers": 250,
+        "min_accuracy": 0.75,
+        "wins": 40
+      },
+      "rewards": {
+        "exp": 600,
+        "kc": 220
+      }
+    },
+    {
+      "id": "TITLE_SKILL_01",
+      "branch": "ky_nang_phan_xa",
+      "name": "Tia Chớp Tri Thức",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Đạt 5 lần trả lời siêu tốc PERFECT! trong cùng 1 trận đấu.",
+      "condition": {
+        "metric": "perfect_in_single_match",
+        "target": 5
+      },
+      "rewards": {
+        "exp": 200,
+        "kc": 80
+      }
+    },
+    {
+      "id": "TITLE_SKILL_02",
+      "branch": "ky_nang_phan_xa",
+      "name": "Bách Phát Bách Trúng",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Thắng 1 trận với tỷ lệ trả lời đúng 100% (tối thiểu 8 câu).",
+      "condition": {
+        "metric": "win_perfect_accuracy_min_questions",
+        "min_questions": 8,
+        "accuracy": 1.0
+      },
+      "rewards": {
+        "exp": 400,
+        "kc": 150
+      }
+    },
+    {
+      "id": "TITLE_SKILL_03",
+      "branch": "ky_nang_phan_xa",
+      "name": "Bất Khả Xâm Phạm",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Thắng 1 trận với 100% máu còn lại (không nhận sát thương).",
+      "condition": {
+        "metric": "flawless_victory_hp_pct",
+        "target": 1.0
+      },
+      "rewards": {
+        "exp": 450,
+        "kc": 160
+      }
+    },
+    {
+      "id": "TITLE_SKILL_04",
+      "branch": "ky_nang_phan_xa",
+      "name": "Phản Đòn Thần Sầu",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Kích hoạt thành công tổng cộng 30 lần PHẢN ĐÒN!.",
+      "condition": {
+        "metric": "total_counters",
+        "target": 30
+      },
+      "rewards": {
+        "exp": 250,
+        "kc": 90
+      }
+    },
+    {
+      "id": "TITLE_SKILL_05",
+      "branch": "ky_nang_phan_xa",
+      "name": "Mạch Tư Duy Vô Cực",
+      "rarity": "legendary",
+      "is_secret": false,
+      "description": "Đạt chuỗi trả lời đúng COMBO x20 không đứt đoạn.",
+      "condition": {
+        "metric": "max_combo_streak",
+        "target": 20
+      },
+      "rewards": {
+        "exp": 800,
+        "kc": 300
+      }
+    },
+    {
+      "id": "TITLE_SKILL_06",
+      "branch": "ky_nang_phan_xa",
+      "name": "Kẻ Hủy Diệt Giáp",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Kích hoạt PHÁ GIÁP! tổng cộng 25 lần.",
+      "condition": {
+        "metric": "total_armor_breaks",
+        "target": 25
+      },
+      "rewards": {
+        "exp": 220,
+        "kc": 85
+      }
+    },
+    {
+      "id": "TITLE_PVP_01",
+      "branch": "dau_truong_online",
+      "name": "Kẻ Thách Đấu",
+      "rarity": "common",
+      "is_secret": false,
+      "description": "Thắng trận Đấu Online PvP 1vs1 đầu tiên.",
+      "condition": {
+        "metric": "online_wins",
+        "target": 1
+      },
+      "rewards": {
+        "exp": 120,
+        "kc": 50
+      }
+    },
+    {
+      "id": "TITLE_PVP_02",
+      "branch": "dau_truong_online",
+      "name": "Chuỗi Bất Bại",
+      "rarity": "epic",
+      "is_secret": false,
+      "description": "Thắng liên tiếp 5 trận Đấu Online PvP 1vs1.",
+      "condition": {
+        "metric": "online_win_streak",
+        "target": 5
+      },
+      "rewards": {
+        "exp": 500,
+        "kc": 180
+      }
+    },
+    {
+      "id": "TITLE_PVP_03",
+      "branch": "dau_truong_online",
+      "name": "Độc Cô Cầu Bại",
+      "rarity": "legendary",
+      "is_secret": false,
+      "description": "Thắng liên tiếp 10 trận Đấu Online PvP 1vs1.",
+      "condition": {
+        "metric": "online_win_streak",
+        "target": 10
+      },
+      "rewards": {
+        "exp": 1000,
+        "kc": 350
+      }
+    },
+    {
+      "id": "TITLE_PVP_04",
+      "branch": "dau_truong_online",
+      "name": "Chí Tôn Đấu Trường",
+      "rarity": "legendary",
+      "is_secret": false,
+      "description": "Đạt tổng cộng 100 trận thắng Đấu Online PvP 1vs1.",
+      "condition": {
+        "metric": "online_wins",
+        "target": 100
+      },
+      "rewards": {
+        "exp": 1200,
+        "kc": 450
+      }
+    },
+    {
+      "id": "TITLE_COL_01",
+      "branch": "suu_tap_gan_bo",
+      "name": "Tân Binh Võ Đài",
+      "rarity": "common",
+      "is_secret": false,
+      "description": "Hoàn thành Ngày 1 Hành trình Tân thủ 7 ngày.",
+      "condition": {
+        "metric": "onboarding_day_completed",
+        "target": 1
+      },
+      "rewards": {
+        "exp": 100,
+        "kc": 40
+      }
+    },
+    {
+      "id": "TITLE_COL_02",
+      "branch": "suu_tap_gan_bo",
+      "name": "Tinh Anh Khởi Hành",
+      "rarity": "rare",
+      "is_secret": false,
+      "description": "Hoàn thành trọn bộ 7 ngày Hành trình Tân thủ.",
+      "condition": {
+        "metric": "onboarding_day_completed",
+        "target": 7
+      },
+      "rewards": {
+        "exp": 300,
+        "kc": 120
+      }
+    },
+    {
+      "id": "TITLE_COL_03",
+      "branch": "suu_tap_gan_bo",
+      "name": "Đại Sư Mười Hai Miền",
+      "rarity": "legendary",
+      "is_secret": false,
+      "description": "Mở khóa đủ 12 Danh hiệu Bậc 2 của 12 chủ đề kiến thức.",
+      "condition": {
+        "metric": "theme_tier2_titles_unlocked",
+        "target": 12
+      },
+      "rewards": {
+        "exp": 2000,
+        "kc": 700
+      }
+    },
+    {
+      "id": "TITLE_COL_04",
+      "branch": "suu_tap_gan_bo",
+      "name": "Vua Sưu Tập 180 Tướng",
+      "rarity": "legendary",
+      "is_secret": false,
+      "description": "Sở hữu trọn bộ 180 nhân vật trong Đấu Trường Tri Thức.",
+      "condition": {
+        "metric": "owned_fighters",
+        "target": 180
+      },
+      "rewards": {
+        "exp": 2500,
+        "kc": 1000
+      }
+    },
+    {
+      "id": "TITLE_SEC_01",
+      "branch": "danh_hieu_an",
+      "name": "Lật Kèo Nghẹt Thở",
+      "rarity": "epic",
+      "is_secret": true,
+      "description": "Thắng ngược khi lượng máu từng tụt xuống dưới 10%.",
+      "condition": {
+        "metric": "comeback_win_below_hp_pct",
+        "threshold": 0.1
+      },
+      "rewards": {
+        "exp": 350,
+        "kc": 140
+      }
+    },
+    {
+      "id": "TITLE_SEC_02",
+      "branch": "danh_hieu_an",
+      "name": "Cân Não Giây Cuối",
+      "rarity": "rare",
+      "is_secret": true,
+      "description": "Trả lời đúng câu quyết định K.O! khi đồng hồ còn dưới 1,0 giây.",
+      "condition": {
+        "metric": "ko_answer_under_seconds",
+        "threshold": 1.0
+      },
+      "rewards": {
+        "exp": 250,
+        "kc": 100
+      }
+    },
+    {
+      "id": "TITLE_SEC_03",
+      "branch": "danh_hieu_an",
+      "name": "Học Tài Thi Phận",
+      "rarity": "common",
+      "is_secret": true,
+      "description": "Trả lời sai 3 câu liên tiếp nhưng cuối cùng vẫn thắng trận.",
+      "condition": {
+        "metric": "win_after_wrong_streak",
+        "target": 3
+      },
+      "rewards": {
+        "exp": 150,
+        "kc": 60
+      }
+    },
+    {
+      "id": "TITLE_SEC_04",
+      "branch": "danh_hieu_an",
+      "name": "Tỷ Phú Tri Thức",
+      "rarity": "epic",
+      "is_secret": true,
+      "description": "Tích trữ cùng lúc trên 5.000 Know Coin (KC) trong tài khoản.",
+      "condition": {
+        "metric": "kc_balance_reached",
+        "target": 5000
+      },
+      "rewards": {
+        "exp": 400,
+        "kc": 150
+      }
+    }
+  ]
+}

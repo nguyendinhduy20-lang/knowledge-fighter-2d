@@ -18,11 +18,17 @@ import { io, type Socket } from 'socket.io-client';
 import { chromium } from 'playwright-core';
 import {
   applyMatchResult,
+  claimAllRewards,
   computeUnionArenas,
   createDefaultProfile,
   ECONOMY,
+  equipTitle,
+  expForNextLevel,
+  levelUpKcReward,
+  pickDailyMissionIds,
   unlockItem,
 } from '../shared/economy';
+import { MISSIONS_CONFIG } from '../shared/missionsConfig';
 import { COMBAT_CONFIG, createFighterState, resolveTurn } from '../shared/combat';
 import { FIELD_IDS } from '../shared/fields';
 import { QuizEngine } from '../shared/quiz';
@@ -40,7 +46,7 @@ function sleep(ms: number) {
 }
 
 async function testCatalogAndEconomy(): Promise<Catalog> {
-  console.log('\n[1/5] Verifying Assets Catalog (12 Fields), 60,000 Questions & 30-Min Economy Balance...');
+  console.log('\n[1/5] Verifying Assets Catalog (12 Fields), 60,000 Questions, Missions, 42 Titles & 50-Level Economy...');
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/public/data/assets_catalog.json'), 'utf8')) as Catalog;
 
   assert.equal(FIELD_IDS.length, 12, 'Must have 12 knowledge fields');
@@ -111,7 +117,52 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
   assert.equal(totalQuestions, 60000, `Expected 60,000 total questions, got ${totalQuestions}`);
   console.log('   -> All 60,000 questions (12 fields x 5,000), 180 chars, 174 arenas, 12 icons/covers validated ✓');
 
-  // Simulate 30 minutes of play: 5 wins + 4 losses (~9 matches, >= 25 correct, combo x5)
+  // Verify Missions & 42 Titles JSON config + all 42 WebP UI kit assets
+  assert.equal(ECONOMY.MAX_LEVEL, 50, 'Max level must be 50');
+  assert.equal(MISSIONS_CONFIG.leveling.levels.length, 50, 'Leveling table must have 50 levels');
+  assert.equal(expForNextLevel(1), 280, 'Lv1 -> Lv2 must require 280 EXP per JSON');
+  assert.equal(expForNextLevel(50), 0, 'Lv50 must have 0 exp_to_next');
+  assert.equal(levelUpKcReward(2), 50, 'Normal level-up must grant +50 KC');
+  assert.equal(levelUpKcReward(5), 150, 'Milestone level 5 must grant +150 KC');
+  assert.equal(MISSIONS_CONFIG.titles.length, 42, 'Must load all 42 titles');
+  assert.equal(MISSIONS_CONFIG.titles.filter((t) => t.is_secret).length, 4, 'Must have 4 secret titles');
+  assert.equal(MISSIONS_CONFIG.missions.daily_pool.length, 10, 'Daily pool must have 10 missions');
+  assert.equal(MISSIONS_CONFIG.missions.daily_activity_chests.length, 3, 'Must have 3 daily activity chests (40/70/100)');
+  assert.equal(MISSIONS_CONFIG.missions.weekly.length, 8, 'Weekly list must have 8 missions');
+  assert.equal(MISSIONS_CONFIG.missions.onboarding_7_days.length, 7, 'Onboarding must have 7 days');
+  assert.equal(MISSIONS_CONFIG.missions.permanent_achievements.length, 8, 'Must have 8 permanent achievements');
+
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'shared/data/manifest_nhiem_vu_danh_hieu.json'), 'utf8'),
+  ) as {
+    backgrounds: Record<string, { file: string }>;
+    assets: Record<string, [number, number]>;
+  };
+  const missionPngRelPaths = [
+    ...Object.values(manifest.backgrounds).map((b) => b.file),
+    ...Object.keys(manifest.assets),
+  ];
+  let missionAssetCount = 0;
+  for (const rel of missionPngRelPaths) {
+    if (!rel.endsWith('.png')) continue;
+    const webpPath = path.join(ROOT, 'client/public/assets/missions', rel.replace(/\.png$/, '.webp'));
+    assert.ok(fs.existsSync(webpPath), `Missing mission UI WebP asset: ${webpPath}`);
+    missionAssetCount++;
+  }
+  assert.equal(missionAssetCount, 42, `Expected 42 mission UI WebP assets, got ${missionAssetCount}`);
+
+  // Verify daily picker always selects 6 missions with >= 2 offline-completable across 30 days
+  for (let d = 1; d <= 30; d++) {
+    const picked = pickDailyMissionIds(`2026-12-${String(d).padStart(2, '0')}`, `uid-${d}`);
+    assert.equal(picked.length, 6, 'Daily active pool must be 6');
+    const offlineOk = picked.filter((id) => {
+      const m = MISSIONS_CONFIG.missions.daily_pool.find((x) => x.id === id);
+      return m && m.mode !== 'online';
+    }).length;
+    assert.ok(offlineOk >= 2, `Daily pool must include >= 2 offline missions, got ${offlineOk}`);
+  }
+
+  // Simulate 30 minutes of play: 5 wins + 4 losses + manual claimAllRewards()
   let prof = createDefaultProfile('test-uid', 'Tester', '', '', catalog, false);
   for (let i = 0; i < 9; i++) {
     const won = i < 5;
@@ -122,7 +173,7 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
       answered: 6,
       correct: won ? 5 : 2,
       maxCombo: i === 0 ? 5 : won ? 4 : 1,
-      perfectHits: won ? 1 : 0,
+      perfectHits: won ? 2 : 0,
       ultimatesUsed: won ? 1 : 0,
       roundsWon: won ? 2 : 0,
       roundsLost: won ? 0 : 2,
@@ -131,13 +182,124 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
       arenaId: 'vietnam:a01',
       opponentName: 'AI',
       durationSec: 170,
+      endReason: 'ko',
+      totalMatchTurns: 12,
+      criticalHits: won ? 2 : 0,
+      counterHits: won ? 1 : 0,
+      armorBreaks: won ? 2 : 0,
+      defenseOrHealTriggers: 2,
+      comboX3Triggers: won ? 1 : 0,
+      minHpPct: i === 0 ? 0.08 : 0.45,
+      finalHpPct: won ? 0.5 : 0,
+      koUnder1Sec: i === 0,
+      maxWrongStreak: i === 1 ? 3 : 1,
     });
+    assert.equal(out.rewards.validForProgression, true, 'Natural KO match must count for progression');
     prof = out.profile;
   }
 
-  console.log(`   -> After 9 matches (5W/4L): Level=${prof.level}, EXP=${prof.exp}, KC=${prof.knowCoins}`);
+  // Verify secret titles unlocked cleanly from the match conditions above!
+  assert.equal(prof.progression.titles['TITLE_SEC_01']?.unlocked, true, 'Comeback <10% HP must unlock TITLE_SEC_01');
+  assert.equal(prof.progression.titles['TITLE_SEC_02']?.unlocked, true, 'KO <1s must unlock TITLE_SEC_02');
+  assert.equal(prof.progression.titles['TITLE_SEC_03']?.unlocked, true, 'Win after 3 wrong streak must unlock TITLE_SEC_03');
+
+  // Equip unlocked title succeeds; locked title fails
+  const eqOk = equipTitle(prof, 'TITLE_SEC_01');
+  assert.equal(eqOk.ok, true, 'Should equip unlocked title');
+  if (eqOk.ok) prof = eqOk.profile;
+  assert.equal(prof.equippedTitleId, 'TITLE_SEC_01');
+  const eqBad = equipTitle(prof, 'TITLE_SEC_04');
+  assert.equal(eqBad.ok, false, 'Must reject equipping locked title');
+
+  // Claim all earned daily/chest/onboarding/achievement/title rewards via 1-tap NHẬN TẤT CẢ
+  const claimedAll = claimAllRewards(prof, catalog);
+  assert.equal(claimedAll.ok, true, 'claimAllRewards must succeed');
+  if (claimedAll.ok) {
+    assert.ok(claimedAll.claimedCount > 0, 'claimAllRewards must claim ready rewards');
+    prof = claimedAll.profile;
+    console.log(
+      `   -> After 9 matches (5W/4L) + NHẬN TẤT CẢ (${claimedAll.claimedCount} rewards): Level=${prof.level}, EXP=${prof.exp}, KC=${prof.knowCoins}`,
+    );
+  }
   assert.ok(prof.level >= 3, `Expected Level >= 3 after ~30 min, got ${prof.level}`);
   assert.ok(prof.knowCoins >= 1200, `Expected >= 1,200 KC to buy 2 chars + 2 arenas, got ${prof.knowCoins}`);
+
+  // Anti-cheat 1: Early self-forfeit & <3 turn opponent forfeit must NOT advance stats/missions
+  const beforeMatches = prof.stats.totalMatches;
+  const earlySelfForfeit = applyMatchResult(prof, {
+    field: 'science',
+    mode: 'online',
+    won: false,
+    answered: 1,
+    correct: 1,
+    maxCombo: 1,
+    perfectHits: 1,
+    ultimatesUsed: 0,
+    roundsWon: 0,
+    roundsLost: 2,
+    charId: 'science:c01',
+    opponentCharId: 'science:c02',
+    arenaId: 'science:a01',
+    opponentName: 'Opp',
+    durationSec: 15,
+    endReason: 'forfeit',
+    selfForfeit: true,
+    totalMatchTurns: 2,
+  });
+  assert.equal(earlySelfForfeit.rewards.validForProgression, false, 'Early self-forfeit must be rejected');
+  assert.equal(earlySelfForfeit.profile.stats.totalMatches, beforeMatches, 'Early forfeit must not increment totalMatches');
+
+  const earlyOppForfeit = applyMatchResult(prof, {
+    field: 'science',
+    mode: 'online',
+    won: true,
+    answered: 1,
+    correct: 1,
+    maxCombo: 1,
+    perfectHits: 0,
+    ultimatesUsed: 0,
+    roundsWon: 2,
+    roundsLost: 0,
+    charId: 'science:c01',
+    opponentCharId: 'science:c02',
+    arenaId: 'science:a01',
+    opponentName: 'Opp',
+    durationSec: 12,
+    endReason: 'forfeit',
+    selfForfeit: false,
+    totalMatchTurns: 2,
+  });
+  assert.equal(earlyOppForfeit.rewards.validForProgression, false, 'Opponent forfeit with <3 turns must be rejected');
+
+  // Anti-cheat 2: Private room same-opponent daily cap of 2 wins/day for online wins & streak
+  let pRoomProf = createDefaultProfile('room-cap-uid', 'CapTester', '', '', catalog, false);
+  for (let k = 0; k < 3; k++) {
+    const out = applyMatchResult(pRoomProf, {
+      field: 'vietnam',
+      mode: 'online',
+      won: true,
+      answered: 6,
+      correct: 5,
+      maxCombo: 4,
+      perfectHits: 1,
+      ultimatesUsed: 0,
+      roundsWon: 2,
+      roundsLost: 0,
+      charId: 'vietnam:c01',
+      opponentCharId: 'vietnam:c02',
+      arenaId: 'vietnam:a01',
+      opponentName: 'SameFriend',
+      opponentUid: 'friend-same-uid',
+      isPrivateRoom: true,
+      durationSec: 120,
+      endReason: 'ko',
+      totalMatchTurns: 10,
+    });
+    pRoomProf = out.profile;
+  }
+  assert.equal(pRoomProf.stats.onlineWins, 2, 'Private room same opponent must cap onlineWins at 2/day');
+  assert.equal(pRoomProf.stats.bestOnlineWinStreak, 2, 'Private room same opponent must cap bestOnlineWinStreak at 2/day');
+  console.log('   -> 50-Level table, 42 Titles, 42 WebP mission UI assets, manual claim & anti-cheat verified ✓');
 
   // Unlock 2 locked chars (350 each) + 2 locked arenas (250 each) = 1,200 KC
   const lockedChars = catalog.characters.filter((c) => !c.free).slice(0, 2);
@@ -553,7 +715,25 @@ async function testBrowserE2E() {
   });
   assert.equal(plainResp.status, 200, 'Expected HTTP 200 for non-gzip gunzip fallback');
   assert.equal(((await plainResp.json()) as Question[]).length, 5000, 'Gunzip fallback must decode all 5,000 ocean questions');
-  console.log('   -> Express serves all 13 MP3 tracks + pre-compressed gzip & fallback 5,000-question JSONs (HTTP 200) ✓');
+
+  // Verify Express serves ALL 42 mission UI kit WebP sprites cleanly (HTTP 200)
+  const missionManifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'shared/data/manifest_nhiem_vu_danh_hieu.json'), 'utf8'),
+  ) as {
+    backgrounds: Record<string, { file: string }>;
+    assets: Record<string, [number, number]>;
+  };
+  const missionUrls = [
+    ...Object.values(missionManifest.backgrounds).map((b) => b.file),
+    ...Object.keys(missionManifest.assets),
+  ];
+  for (const rel of missionUrls) {
+    if (!rel.endsWith('.png')) continue;
+    const urlPath = `/assets/missions/${rel.replace(/\.png$/, '.webp')}`;
+    const r = await fetch(`${BASE_URL}${urlPath}`, { method: 'HEAD' });
+    assert.equal(r.status, 200, `Expected HTTP 200 for ${urlPath}, got ${r.status}`);
+  }
+  console.log('   -> Express serves all 13 MP3 tracks + 42 mission WebP assets + pre-compressed gzip 5,000-question JSONs (HTTP 200) ✓');
 
   const browser = await chromium.launch({
     executablePath: '/usr/bin/google-chrome',
@@ -577,6 +757,44 @@ async function testBrowserE2E() {
   await page.click('[data-testid="btn-enter-game"]');
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 10000 });
   await page.screenshot({ path: '/tmp/e2e_01_home.png' });
+
+  // Verify Red Dot Badge on TopBar Missions button (new guest starts with 48 free fighters -> ACH_06 Đồng ready!)
+  await page.waitForSelector('[data-testid="missions-red-dot"]', { timeout: 5000 });
+  await page.click('[data-testid="btn-open-missions"]');
+  await page.waitForSelector('[data-testid="missions-screen"]', { timeout: 5000 });
+  await sleep(220);
+  await page.screenshot({ path: '/tmp/e2e_01b_missions_daily.png' });
+
+  // Verify 3 activity chests (40/70/100) and all 42 titles render, with 4 secret titles masked as "???"
+  for (const pts of [40, 70, 100]) {
+    await page.waitForSelector(`[data-testid="activity-chest-${pts}"]`);
+  }
+  const titleCardCount = await page.locator('[data-testid^="title-card-"]').count();
+  assert.equal(titleCardCount, 42, `MissionsScreen must render all 42 title cards, got ${titleCardCount}`);
+  for (const sid of ['TITLE_SEC_01', 'TITLE_SEC_02', 'TITLE_SEC_03', 'TITLE_SEC_04']) {
+    const descText = await page.locator(`[data-testid="title-desc-${sid}"]`).innerText();
+    assert.ok(descText.includes('???'), `Locked secret title ${sid} must mask condition with "???", got "${descText}"`);
+  }
+
+  // Switch across all 4 vertical mission tabs cleanly
+  for (const tab of ['weekly', 'onboarding', 'achievements', 'daily']) {
+    await page.click(`[data-testid="missions-tab-${tab}"]`);
+    await sleep(100);
+  }
+  await page.screenshot({ path: '/tmp/e2e_01c_missions_tabs.png' });
+
+  // Click NHẬN TẤT CẢ to claim ACH_06 Đồng (+180 EXP, +120 KC) and verify KC updates!
+  const kcBeforeText = await page.locator('[data-testid="missions-kc-display"]').innerText();
+  await page.click('[data-testid="btn-claim-all"]');
+  await sleep(250);
+  const kcAfterText = await page.locator('[data-testid="missions-kc-display"]').innerText();
+  assert.notEqual(kcBeforeText, kcAfterText, `NHẬN TẤT CẢ must increment KC (${kcBeforeText} -> ${kcAfterText})`);
+  await page.screenshot({ path: '/tmp/e2e_01d_missions_claimed.png' });
+
+  // Return to HomeScreen
+  await page.click('[data-testid="btn-missions-back"]');
+  await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 5000 });
+  console.log(`   -> 19:9 MissionsScreen (4 tabs, 3 chests, 42 titles, 4 secret ???, NHẬN TẤT CẢ ${kcBeforeText} -> ${kcAfterText}) verified ✓`);
 
   // Enter Offline -> Verify all 4 new field cards render -> Select Mythology -> Confirm Field -> Confirm Char -> Start Battle
   await page.click('[data-testid="btn-mode-offline"]');

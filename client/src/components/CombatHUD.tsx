@@ -3,6 +3,7 @@ import type { FighterState, Side } from '@shared/combat';
 import type { CharacterDef } from '@shared/types';
 import { COMBAT_CONFIG } from '@shared/combat';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
+import { TitleBadge } from './TitleBadge';
 
 export interface HudHpDelta {
   id: number;
@@ -20,6 +21,8 @@ interface CombatHUDProps {
   p2Char: CharacterDef;
   p1Name: string;
   p2Name: string;
+  p1TitleId?: string | null;
+  p2TitleId?: string | null;
   p1Hit: boolean;
   p2Hit: boolean;
   hpDeltas: HudHpDelta[];
@@ -37,9 +40,10 @@ const FighterHudSide: React.FC<{
   fighter: FighterState;
   char: CharacterDef;
   playerName: string;
+  titleId?: string | null;
   isHit: boolean;
   deltas: HudHpDelta[];
-}> = ({ side, fighter, char, playerName, isHit, deltas }) => {
+}> = ({ side, fighter, char, playerName, titleId, isHit, deltas }) => {
   const isLeft = side === 'p1';
   const hpPct = Math.max(0, Math.min(100, (fighter.hp / fighter.maxHp) * 100));
   const ragePct = Math.max(0, Math.min(100, (fighter.rage / COMBAT_CONFIG.MAX_RAGE) * 100));
@@ -76,14 +80,15 @@ const FighterHudSide: React.FC<{
         </div>
       </div>
 
-      {/* Nameplate, Round Stars, Skewed HP Bar + Delayed White Bar, and Rage Bar */}
+      {/* Nameplate, Equipped Title, Round Stars, Skewed HP Bar + Delayed White Bar, and Rage Bar */}
       <div className={`flex-1 min-w-0 pt-0.5 flex flex-col gap-0.5 sm:gap-1 ${isLeft ? 'items-start' : 'items-end'}`}>
-        {/* Name + Fighter Nickname + Comic Round Pips */}
+        {/* Name + Equipped Title + Fighter Nickname + Comic Round Pips */}
         <div className={`w-full flex items-center justify-between gap-1.5 sm:gap-2 px-0.5 sm:px-1 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}>
-          <div className={`flex items-baseline gap-1 sm:gap-1.5 min-w-0 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}>
+          <div className={`flex items-center gap-1 sm:gap-1.5 min-w-0 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}>
             <span className="text-[clamp(10px,min(1.2vw,2.7vh),17px)] font-black text-[#FFFDF5] uppercase comic-stroke-xs truncate">
               {playerName}
             </span>
+            {titleId && <TitleBadge titleId={titleId} size="xs" className="hidden md:inline-flex" />}
             <span className="text-[clamp(9px,min(0.88vw,2.2vh),13px)] font-black text-[#FFE600] comic-stroke-xs uppercase truncate hidden sm:inline">
               • {char.name}
             </span>
@@ -222,6 +227,8 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
   p2Char,
   p1Name,
   p2Name,
+  p1TitleId,
+  p2TitleId,
   p1Hit,
   p2Hit,
   hpDeltas,
@@ -242,6 +249,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
           fighter={p1}
           char={p1Char}
           playerName={p1Name}
+          titleId={p1TitleId}
           isHit={p1Hit}
           deltas={hpDeltas.filter((d) => d.side === 'p1')}
         />
@@ -276,6 +284,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
           fighter={p2}
           char={p2Char}
           playerName={p2Name}
+          titleId={p2TitleId}
           isHit={p2Hit}
           deltas={hpDeltas.filter((d) => d.side === 'p2')}
         />

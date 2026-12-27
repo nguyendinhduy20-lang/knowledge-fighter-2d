@@ -7,9 +7,14 @@ import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import {
   applyMatchResult,
+  claimAllRewards,
+  claimReward,
   createDefaultProfile,
+  equipTitle,
   normalizeProfile,
+  refreshProfilePeriods,
   unlockItem,
+  type ClaimTarget,
   type MatchSummary,
   type UserProfile,
 } from '../shared/economy';
@@ -39,13 +44,15 @@ function toFirestorePlayerDoc(p: UserProfile) {
     uid: p.uid,
     displayName: p.displayName.slice(0, 40) || 'Võ Sĩ Tri Thức',
     avatar: p.avatar.slice(0, 512),
-    level: Math.max(1, Math.min(999, Math.round(p.level))),
+    level: Math.max(1, Math.min(50, Math.round(p.level))),
     exp: Math.max(0, Math.round(p.exp)),
     knowCoins: Math.max(0, Math.round(p.knowCoins)),
+    equippedTitleId: p.equippedTitleId || null,
     stats: p.stats,
     unlockedChars: Array.from(new Set(p.unlockedChars)).slice(0, 300),
     unlockedArenas: Array.from(new Set(p.unlockedArenas)).slice(0, 300),
-    missions: p.missions,
+    missions: p.missions || {},
+    progression: p.progression,
     createdAt: p.createdAt,
     updatedAt: Date.now(),
   };
@@ -73,6 +80,38 @@ function sanitizeMatchSummary(raw: unknown): MatchSummary | null {
   const opponentName = String(r.opponentName || 'Đối thủ').trim().slice(0, 48) || 'Đối thủ';
   if (!charId || !opponentCharId || !arenaId) return null;
 
+  const endReason = r.endReason === 'ko' || r.endReason === 'timeout' || r.endReason === 'forfeit' ? r.endReason : undefined;
+  const selfForfeit = typeof r.selfForfeit === 'boolean' ? r.selfForfeit : undefined;
+  const totalMatchTurns =
+    typeof r.totalMatchTurns === 'number' ? Math.max(0, Math.min(300, Math.round(r.totalMatchTurns))) : undefined;
+  const isPrivateRoom = typeof r.isPrivateRoom === 'boolean' ? r.isPrivateRoom : undefined;
+  const opponentUid = typeof r.opponentUid === 'string' ? r.opponentUid.slice(0, 64) : undefined;
+  const criticalHits =
+    typeof r.criticalHits === 'number' ? Math.max(0, Math.min(correct, Math.round(r.criticalHits))) : undefined;
+  const counterHits =
+    typeof r.counterHits === 'number' ? Math.max(0, Math.min(150, Math.round(r.counterHits))) : undefined;
+  const armorBreaks =
+    typeof r.armorBreaks === 'number' ? Math.max(0, Math.min(150, Math.round(r.armorBreaks))) : undefined;
+  const defenseOrHealTriggers =
+    typeof r.defenseOrHealTriggers === 'number'
+      ? Math.max(0, Math.min(40, Math.round(r.defenseOrHealTriggers)))
+      : undefined;
+  const comboX3Triggers =
+    typeof r.comboX3Triggers === 'number'
+      ? Math.max(0, Math.min(Math.floor(correct / 3), Math.round(r.comboX3Triggers)))
+      : undefined;
+  const minHpPct =
+    typeof r.minHpPct === 'number' && Number.isFinite(r.minHpPct)
+      ? Math.max(0, Math.min(1, r.minHpPct))
+      : undefined;
+  const finalHpPct =
+    typeof r.finalHpPct === 'number' && Number.isFinite(r.finalHpPct)
+      ? Math.max(0, Math.min(1, r.finalHpPct))
+      : undefined;
+  const koUnder1Sec = typeof r.koUnder1Sec === 'boolean' ? r.koUnder1Sec : undefined;
+  const maxWrongStreak =
+    typeof r.maxWrongStreak === 'number' ? Math.max(0, Math.min(answered, Math.round(r.maxWrongStreak))) : undefined;
+
   return {
     field: r.field,
     mode: r.mode,
@@ -89,7 +128,40 @@ function sanitizeMatchSummary(raw: unknown): MatchSummary | null {
     arenaId,
     opponentName,
     durationSec,
+    ...(endReason ? { endReason } : {}),
+    ...(selfForfeit !== undefined ? { selfForfeit } : {}),
+    ...(totalMatchTurns !== undefined ? { totalMatchTurns } : {}),
+    ...(isPrivateRoom !== undefined ? { isPrivateRoom } : {}),
+    ...(opponentUid ? { opponentUid } : {}),
+    ...(criticalHits !== undefined ? { criticalHits } : {}),
+    ...(counterHits !== undefined ? { counterHits } : {}),
+    ...(armorBreaks !== undefined ? { armorBreaks } : {}),
+    ...(defenseOrHealTriggers !== undefined ? { defenseOrHealTriggers } : {}),
+    ...(comboX3Triggers !== undefined ? { comboX3Triggers } : {}),
+    ...(minHpPct !== undefined ? { minHpPct } : {}),
+    ...(finalHpPct !== undefined ? { finalHpPct } : {}),
+    ...(koUnder1Sec !== undefined ? { koUnder1Sec } : {}),
+    ...(maxWrongStreak !== undefined ? { maxWrongStreak } : {}),
   };
+}
+
+function sanitizeClaimTarget(raw: unknown): ClaimTarget | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const kind = r.kind;
+  const id = typeof r.id === 'string' ? r.id.trim().slice(0, 64) : '';
+  if (!id) return null;
+  if (
+    kind === 'daily' ||
+    kind === 'chest' ||
+    kind === 'weekly' ||
+    kind === 'onboarding' ||
+    kind === 'achievement' ||
+    kind === 'title'
+  ) {
+    return { kind, id };
+  }
+  return null;
 }
 
 export function registerPlayerApi(app: Express, store: ServerDataStore) {
@@ -132,7 +204,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     }
   };
 
-  /** Initialize / load player profile on Gmail sign-in, safely applying up to 3 Guest-session matches if provided. */
+  /** Initialize / load player profile on Gmail sign-in, refreshing 00:00 VN periods and login day. */
   app.post('/api/player/bootstrap', async (req, res) => {
     const decoded = await verifyCaller(req, res);
     if (!decoded || !adminDb) return;
@@ -142,14 +214,20 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     const rawGuestMatches = Array.isArray(req.body?.guestMatches) ? req.body.guestMatches.slice(0, 3) : [];
 
     try {
-      const profile = await adminDb.runTransaction(async (tx) => {
+      const result = await adminDb.runTransaction(async (tx) => {
         const snap = await tx.get(playerRef);
         let current: UserProfile;
+        let newlyUnlockedTitleIds: string[] = [];
+
         if (snap.exists) {
-          current = normalizeProfile(
+          const loaded = normalizeProfile(
             { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
             store.catalog,
           );
+          const refreshed = refreshProfilePeriods(loaded, store.catalog);
+          current = refreshed.profile;
+          newlyUnlockedTitleIds = refreshed.newlyUnlockedTitleIds;
+          tx.set(playerRef, toFirestorePlayerDoc(current));
         } else {
           current = createDefaultProfile(
             uid,
@@ -159,12 +237,12 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
             store.catalog,
             false,
           );
-          // Only apply guest matches when bootstrapping a brand-new cloud profile
           for (const rawM of rawGuestMatches) {
             const clean = sanitizeMatchSummary(rawM);
             if (!clean) continue;
-            const applied = applyMatchResult(current, clean);
+            const applied = applyMatchResult(current, clean, store.catalog);
             current = applied.profile;
+            newlyUnlockedTitleIds.push(...applied.rewards.newlyUnlockedTitleIds);
             const mRef = adminDb!.collection('matches').doc();
             tx.set(mRef, {
               ...clean,
@@ -176,16 +254,16 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
           }
           tx.set(playerRef, toFirestorePlayerDoc(current));
         }
-        return current;
+        return { profile: current, newlyUnlockedTitleIds: Array.from(new Set(newlyUnlockedTitleIds)) };
       });
-      res.json({ ok: true, profile });
+      res.json({ ok: true, profile: result.profile, newlyUnlockedTitleIds: result.newlyUnlockedTitleIds });
     } catch (err) {
       console.error('bootstrap error:', err);
       res.status(500).json({ error: 'Không thể khởi tạo hồ sơ đám mây.' });
     }
   });
 
-  /** Server-authoritative match reward calculation, mission credit, and immutable match log write. */
+  /** Server-authoritative match reward calculation, mission/title progress credit, and immutable match log write. */
   app.post('/api/player/match-result', async (req, res) => {
     const decoded = await verifyCaller(req, res);
     if (!decoded || !adminDb) return;
@@ -216,7 +294,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
               false,
             );
 
-        const applied = applyMatchResult(base, summary);
+        const applied = applyMatchResult(base, summary, store.catalog);
         tx.set(playerRef, toFirestorePlayerDoc(applied.profile));
 
         const matchRef = adminDb!.collection('matches').doc();
@@ -235,6 +313,118 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     } catch (err) {
       console.error('match-result error:', err);
       res.status(500).json({ error: 'Không thể lưu kết quả trận đấu.' });
+    }
+  });
+
+  /** Server-authoritative single mission / activity chest / achievement / title reward claim. */
+  app.post('/api/player/claim', async (req, res) => {
+    const decoded = await verifyCaller(req, res);
+    if (!decoded || !adminDb) return;
+
+    const target = sanitizeClaimTarget(req.body?.target);
+    if (!target) {
+      res.status(400).json({ ok: false, error: 'Yêu cầu nhận thưởng không hợp lệ.' });
+      return;
+    }
+
+    const uid = decoded.uid;
+    const playerRef = adminDb.collection('players').doc(uid);
+
+    try {
+      const result = await adminDb.runTransaction(async (tx) => {
+        const snap = await tx.get(playerRef);
+        if (!snap.exists) return { ok: false as const, error: 'Không tìm thấy hồ sơ người chơi.' };
+        const current = normalizeProfile(
+          { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
+          store.catalog,
+        );
+        const claimed = claimReward(current, target, store.catalog);
+        if (!claimed.ok) return claimed;
+        tx.set(playerRef, toFirestorePlayerDoc(claimed.profile));
+        return claimed;
+      });
+
+      if (!result.ok) {
+        res.status(400).json(result);
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error('claim error:', err);
+      res.status(500).json({ ok: false, error: 'Không thể nhận phần thưởng.' });
+    }
+  });
+
+  /** Server-authoritative 1-tap NHẬN TẤT CẢ across all 4 mission groups, activity chests, and unlocked titles. */
+  app.post('/api/player/claim-all', async (req, res) => {
+    const decoded = await verifyCaller(req, res);
+    if (!decoded || !adminDb) return;
+
+    const uid = decoded.uid;
+    const playerRef = adminDb.collection('players').doc(uid);
+
+    try {
+      const result = await adminDb.runTransaction(async (tx) => {
+        const snap = await tx.get(playerRef);
+        if (!snap.exists) return { ok: false as const, error: 'Không tìm thấy hồ sơ người chơi.' };
+        const current = normalizeProfile(
+          { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
+          store.catalog,
+        );
+        const claimed = claimAllRewards(current, store.catalog);
+        if (!claimed.ok) return claimed;
+        tx.set(playerRef, toFirestorePlayerDoc(claimed.profile));
+        return claimed;
+      });
+
+      if (!result.ok) {
+        res.status(400).json(result);
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error('claim-all error:', err);
+      res.status(500).json({ ok: false, error: 'Không thể nhận tất cả phần thưởng.' });
+    }
+  });
+
+  /** Server-authoritative title equip (max 1 unlocked title at a time). */
+  app.post('/api/player/equip-title', async (req, res) => {
+    const decoded = await verifyCaller(req, res);
+    if (!decoded || !adminDb) return;
+
+    const rawId = req.body?.titleId;
+    const titleId = rawId === null || rawId === '' ? null : typeof rawId === 'string' ? rawId.trim().slice(0, 64) : undefined;
+    if (titleId === undefined) {
+      res.status(400).json({ ok: false, error: 'Mã danh hiệu không hợp lệ.' });
+      return;
+    }
+
+    const uid = decoded.uid;
+    const playerRef = adminDb.collection('players').doc(uid);
+
+    try {
+      const result = await adminDb.runTransaction(async (tx) => {
+        const snap = await tx.get(playerRef);
+        if (!snap.exists) return { ok: false as const, error: 'Không tìm thấy hồ sơ người chơi.' };
+        const current = normalizeProfile(
+          { ...(snap.data() as Partial<UserProfile>), uid, email: decoded.email || '', isGuest: false },
+          store.catalog,
+        );
+        const equipped = equipTitle(current, titleId);
+        if (!equipped.ok) return equipped;
+        tx.set(playerRef, toFirestorePlayerDoc(equipped.profile));
+        return equipped;
+      });
+
+      if (!result.ok) {
+        res.status(400).json(result);
+        return;
+      }
+      res.json({ ok: true, profile: result.profile });
+    } catch (err) {
+      console.error('equip-title error:', err);
+      res.status(500).json({ ok: false, error: 'Không thể trang bị danh hiệu.' });
     }
   });
 
@@ -273,7 +463,12 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
         res.status(400).json(result);
         return;
       }
-      res.json({ ok: true, profile: result.profile, price: result.price });
+      res.json({
+        ok: true,
+        profile: result.profile,
+        price: result.price,
+        newlyUnlockedTitleIds: result.newlyUnlockedTitleIds,
+      });
     } catch (err) {
       console.error('unlock error:', err);
       res.status(500).json({ ok: false, error: 'Không thể xử lý mở khóa vật phẩm.' });

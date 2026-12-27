@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { expForNextLevel, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
+import { ECONOMY, expForNextLevel, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
 import { FIELD_MAP } from '@shared/fields';
+import { TITLE_MAP } from '@shared/missionsConfig';
 import type { Catalog } from '@shared/types';
 import { soundEngine } from '../engine/SoundEngine';
+import { useProfile } from '../services/ProfileContext';
+import { TitleBadge } from '../components/TitleBadge';
 
 interface ResultScreenProps {
   catalog: Catalog;
@@ -11,6 +14,7 @@ interface ResultScreenProps {
   onRematch: () => void;
   onChangeArena: () => void;
   onHome: () => void;
+  onOpenMissions?: () => void;
 }
 
 const UI_BG = '/assets/ui_pack/bg';
@@ -22,13 +26,20 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   onRematch,
   onChangeArena,
   onHome,
+  onOpenMissions,
 }) => {
+  const { profile, claimableSummary } = useProfile();
   const fieldDef = FIELD_MAP[summary.field];
   const myChar = catalog.characters.find((c) => c.id === summary.charId);
   const accuracy = summary.answered ? Math.round((summary.correct / summary.answered) * 100) : 0;
   const nextExp = expForNextLevel(rewards.levelAfter);
-  const targetPct = Math.min(100, Math.round((rewards.expAfter / nextExp) * 100));
+  const isMaxLv = rewards.levelAfter >= ECONOMY.MAX_LEVEL || nextExp <= 0;
+  const targetPct = isMaxLv ? 100 : Math.min(100, Math.round((rewards.expAfter / nextExp) * 100));
   const [barPct, setBarPct] = useState(0);
+
+  const unlockedTitleDefs = (rewards.newlyUnlockedTitleIds || [])
+    .map((id) => TITLE_MAP[id])
+    .filter(Boolean);
 
   useEffect(() => {
     const timers: number[] = [];
@@ -39,13 +50,10 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
     if (rewards.levelsGained.length > 0) {
       timers.push(window.setTimeout(() => soundEngine.playLevelUp(), 520));
     }
-    if (rewards.newlyCompletedMissions.length > 0) {
-      timers.push(window.setTimeout(() => soundEngine.playMissionClaim(), rewards.levelsGained.length > 0 ? 920 : 560));
-    }
     return () => {
       for (const id of timers) clearTimeout(id);
     };
-  }, [targetPct, rewards.kcGained, rewards.levelsGained.length, rewards.newlyCompletedMissions.length]);
+  }, [targetPct, rewards.kcGained, rewards.levelsGained.length]);
 
   return (
     <div className="relative flex-1 flex items-center justify-center px-[3%] py-[2%] overflow-hidden bg-[#151B2E]">
@@ -64,7 +72,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           style={{ backgroundColor: summary.won ? '#FFE600' : '#FF3B30' }}
         />
 
-        {/* Left: Giant Neo-Comic Victory / Defeat Title + Fighter Showcase */}
+        {/* Left: Giant Neo-Comic Victory / Defeat Title + Fighter Showcase + Player Title */}
         <div className="min-[540px]:col-span-5 h-full flex flex-col items-center justify-center text-center pt-1 min-h-0">
           <div className="relative inline-flex items-center justify-center shrink-0">
             <h1
@@ -81,7 +89,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
             )}
           </div>
 
-          <div className="mt-1 sm:mt-2 px-3 sm:px-4 py-0.5 sm:py-1 rounded-lg bg-[#0B0E18] border-2 border-[#FFFDF5]/40 text-[clamp(10px,min(1vw,2.4vh),18px)] font-extrabold text-[#FFFDF5] shrink-0">
+          <div className="mt-1 sm:mt-1.5 px-3 sm:px-4 py-0.5 sm:py-1 rounded-lg bg-[#0B0E18] border-2 border-[#FFFDF5]/40 text-[clamp(10px,min(1vw,2.4vh),18px)] font-extrabold text-[#FFFDF5] shrink-0">
             TỶ SỐ HIỆP:{' '}
             <span className="font-comic-num text-[#FFE600]">
               {summary.roundsWon} – {summary.roundsLost}
@@ -90,7 +98,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           </div>
 
           {myChar && (
-            <div className="relative my-1.5 sm:my-2.5 w-full flex-1 min-h-[76px] lg:min-h-[160px] max-h-[420px] rounded-xl bg-[#0E1322] border-[3px] sm:border-[3.5px] border-[#0B0E18] comic-halftone-yellow flex items-end justify-center p-1.5 sm:p-2.5 overflow-hidden">
+            <div className="relative my-1.5 sm:my-2 w-full flex-1 min-h-[70px] lg:min-h-[150px] max-h-[380px] rounded-xl bg-[#0E1322] border-[3px] sm:border-[3.5px] border-[#0B0E18] comic-halftone-yellow flex items-end justify-center p-1.5 sm:p-2.5 overflow-hidden">
               <div
                 className="absolute bottom-2 w-[65%] h-4 sm:h-7 rounded-full border-[2.5px] sm:border-[3px] border-[#0B0E18]"
                 style={{ backgroundColor: summary.won ? '#FFE600' : '#FF3B30' }}
@@ -103,16 +111,24 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
             </div>
           )}
 
-          <div className="text-[clamp(13px,min(1.5vw,3.2vh),28px)] font-black text-[#FFFDF5] uppercase comic-stroke-xs shrink-0 truncate max-w-full">
-            {myChar?.name}
-          </div>
-          <div className="text-[clamp(9.5px,min(0.95vw,2.2vh),16px)] font-black uppercase shrink-0 truncate max-w-full" style={{ color: fieldDef.accent2 }}>
-            {myChar?.title} • {fieldDef.name}
+          <div className="flex flex-col items-center gap-0.5 shrink-0 max-w-full">
+            <div className="text-[clamp(12px,min(1.4vw,3vh),24px)] font-black text-[#FFFDF5] uppercase comic-stroke-xs truncate max-w-full">
+              {profile.displayName}{' '}
+              <span className="text-[#FFE600] text-[0.82em]">• {myChar?.name}</span>
+            </div>
+            {profile.equippedTitleId && (
+              <div className="mt-0.5">
+                <TitleBadge titleId={profile.equippedTitleId} size="sm" />
+              </div>
+            )}
+            <div className="text-[clamp(9px,min(0.9vw,2vh),15px)] font-black uppercase truncate max-w-full" style={{ color: fieldDef.accent2 }}>
+              {myChar?.title} • {fieldDef.name}
+            </div>
           </div>
         </div>
 
         {/* Right: Comic Scorecard, EXP Progress, Know Coin & Action Buttons */}
-        <div className="min-[540px]:col-span-7 h-full min-h-0 flex flex-col justify-center gap-[clamp(6px,1.15vh,22px)] overflow-y-auto custom-scroll pr-1 py-1">
+        <div className="min-[540px]:col-span-7 h-full min-h-0 flex flex-col justify-center gap-[clamp(6px,1.15vh,20px)] overflow-y-auto custom-scroll pr-1 py-1">
           <div className="grid grid-cols-4 gap-[clamp(5px,1vw,18px)] shrink-0">
             {[
               { label: 'Chính xác', value: `${accuracy}%`, sub: `${summary.correct}/${summary.answered}`, bg: '#00E5FF' },
@@ -135,7 +151,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           </div>
 
           {/* EXP & Level-Up Comic Progress Panel */}
-          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.4vw,26px)] py-[clamp(6px,1.1vh,22px)] bg-[#1E2742] space-y-1.5 shrink-0">
+          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.4vw,26px)] py-[clamp(6px,1.1vh,20px)] bg-[#1E2742] space-y-1.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[clamp(10px,1vw,18px)] font-bold text-[#0B0E18]">
@@ -151,10 +167,10 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 )}
               </div>
               <span className="font-comic-num text-[clamp(10px,1vw,18px)] font-bold text-[#FFFDF5]">
-                {rewards.expAfter} / {nextExp} EXP
+                {isMaxLv ? 'MAX CẤP 50' : `${rewards.expAfter} / ${nextExp} EXP`}
               </span>
             </div>
-            <div className="h-[clamp(10px,1.4vh,22px)] rounded-md bg-[#0B0E18] p-0.5 comic-skew overflow-hidden">
+            <div className="h-[clamp(10px,1.4vh,20px)] rounded-md bg-[#0B0E18] p-0.5 comic-skew overflow-hidden">
               <div
                 className="h-full bg-[#00E5FF] transition-all duration-700 ease-out"
                 style={{ width: `${barPct}%` }}
@@ -163,11 +179,15 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           </div>
 
           {/* Electric Yellow Know Coin Reward Card */}
-          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.5vw,26px)] py-[clamp(6px,1.1vh,22px)] bg-[#FFE600] text-[#0B0E18] flex items-center justify-between gap-3 comic-halftone-dark shrink-0">
+          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.5vw,26px)] py-[clamp(6px,1.1vh,20px)] bg-[#FFE600] text-[#0B0E18] flex items-center justify-between gap-3 comic-halftone-dark shrink-0">
             <div className="min-w-0">
-              <div className="text-[clamp(11px,1.1vw,20px)] font-black uppercase">THƯỞNG KNOW COIN</div>
+              <div className="text-[clamp(11px,1.1vw,20px)] font-black uppercase">THƯỞNG TRẬN ĐẤU</div>
               <div className="mobile-hide-short text-[clamp(10px,0.92vw,16px)] font-bold text-[#0B0E18]/80 truncate">
-                {summary.won ? 'Thưởng chiến thắng + thăng cấp + nhiệm vụ' : 'Nhận EXP tích lũy & thưởng nhiệm vụ (nếu có)'}
+                {!rewards.validForProgression
+                  ? 'Trận thoát sớm (< 3 lượt) không tính tiến độ nhiệm vụ'
+                  : summary.won
+                    ? 'Thưởng chiến thắng + thăng cấp (quà nhiệm vụ nhận tại Bảng Nhiệm Vụ)'
+                    : 'Nhận EXP tích lũy & cập nhật tiến độ nhiệm vụ / danh hiệu'}
               </div>
             </div>
             <div className="font-comic-title text-[clamp(20px,min(2.7vw,5.4vh),48px)] text-[#0B0E18] shrink-0">
@@ -175,14 +195,38 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
             </div>
           </div>
 
-          {rewards.newlyCompletedMissions.length > 0 && (
-            <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.2vw,22px)] py-[clamp(5px,0.9vh,16px)] bg-[#22C55E] text-[#0B0E18] space-y-0.5 shrink-0">
-              <div className="text-[clamp(9.5px,0.92vw,15px)] font-black uppercase">★ NHIỆM VỤ VỪA HOÀN THÀNH</div>
-              {rewards.newlyCompletedMissions.map((m) => (
-                <div key={m.id} className="flex items-center justify-between text-[clamp(10px,0.98vw,16px)] font-bold">
-                  <span className="truncate">{m.title}</span>
+          {(rewards.newlyCompletedMissions.length > 0 || unlockedTitleDefs.length > 0) && (
+            <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.2vw,22px)] py-[clamp(5px,0.9vh,15px)] bg-[#22C55E] text-[#0B0E18] space-y-1 shrink-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[clamp(9.5px,0.92vw,15px)] font-black uppercase">
+                  ★ HOÀN THÀNH MỚI — SẴN SÀNG NHẬN THƯỞNG!
+                </span>
+                {onOpenMissions && (
+                  <button
+                    onClick={() => {
+                      soundEngine.playSelect();
+                      onOpenMissions();
+                    }}
+                    data-testid="btn-result-claim-missions"
+                    className="comic-btn-sm px-2.5 py-0.5 rounded bg-[#FFE600] text-[#0B0E18] font-black text-[clamp(9px,0.85vw,13px)] uppercase cursor-pointer shrink-0"
+                  >
+                    VÀO NHẬN QUÀ ({claimableSummary.total}) →
+                  </button>
+                )}
+              </div>
+              {rewards.newlyCompletedMissions.slice(0, 3).map((m) => (
+                <div key={m.id} className="flex items-center justify-between text-[clamp(10px,0.95vw,15px)] font-bold">
+                  <span className="truncate">• {m.title}</span>
                   <span className="font-comic-num font-bold shrink-0 ml-2">
                     +{m.kcReward} KC • +{m.expReward} EXP
+                  </span>
+                </div>
+              ))}
+              {unlockedTitleDefs.slice(0, 2).map((t) => (
+                <div key={t.id} className="flex items-center justify-between text-[clamp(10px,0.95vw,15px)] font-black">
+                  <span className="truncate">🏆 Danh hiệu mới: {t.name}</span>
+                  <span className="font-comic-num font-bold shrink-0 ml-2">
+                    +{t.rewards.kc} KC • +{t.rewards.exp} EXP
                   </span>
                 </div>
               ))}
@@ -190,26 +234,37 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           )}
 
           {/* Big Tactile Neo-Comic Action Buttons */}
-          <div className="flex flex-wrap items-center gap-[clamp(8px,1.2vw,20px)] pt-0.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-[clamp(8px,1.2vw,18px)] pt-0.5 shrink-0">
             <button
               onClick={onRematch}
               data-testid="btn-rematch"
-              className="comic-skew-btn px-[clamp(14px,2vw,38px)] py-[clamp(6px,1vh,16px)] bg-[#FFE600] text-[#0B0E18] font-comic-title text-[clamp(11px,min(1.15vw,2.7vh),21px)] uppercase cursor-pointer"
+              className="comic-skew-btn px-[clamp(14px,2vw,36px)] py-[clamp(6px,1vh,15px)] bg-[#FFE600] text-[#0B0E18] font-comic-title text-[clamp(11px,min(1.15vw,2.7vh),20px)] uppercase cursor-pointer"
             >
               <span>⚔ ĐẤU LẠI NGAY</span>
             </button>
             {summary.mode === 'offline' && (
               <button
                 onClick={onChangeArena}
-                className="comic-skew-btn px-[clamp(12px,1.8vw,34px)] py-[clamp(6px,1vh,16px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),19px)] uppercase cursor-pointer"
+                className="comic-skew-btn px-[clamp(12px,1.8vw,32px)] py-[clamp(6px,1vh,15px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),18px)] uppercase cursor-pointer"
               >
                 <span>ĐỔI SÀN ĐẤU</span>
+              </button>
+            )}
+            {onOpenMissions && claimableSummary.total > 0 && rewards.newlyCompletedMissions.length === 0 && unlockedTitleDefs.length === 0 && (
+              <button
+                onClick={() => {
+                  soundEngine.playPopupOpen();
+                  onOpenMissions();
+                }}
+                className="comic-skew-btn relative px-[clamp(12px,1.6vw,28px)] py-[clamp(6px,1vh,15px)] bg-[#FF8800] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),18px)] uppercase cursor-pointer"
+              >
+                <span>★ NHẬN QUÀ ({claimableSummary.total})</span>
               </button>
             )}
             <button
               onClick={onHome}
               data-testid="btn-result-home"
-              className="comic-skew-btn px-[clamp(12px,1.8vw,34px)] py-[clamp(6px,1vh,16px)] bg-[#FFFDF5] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),19px)] uppercase cursor-pointer"
+              className="comic-skew-btn px-[clamp(12px,1.8vw,32px)] py-[clamp(6px,1vh,15px)] bg-[#FFFDF5] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),18px)] uppercase cursor-pointer"
             >
               <span>VỀ SẢNH CHÍNH</span>
             </button>
@@ -219,3 +274,4 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
     </div>
   );
 };
+

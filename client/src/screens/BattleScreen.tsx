@@ -28,6 +28,7 @@ import {
 } from '../components/CombatCallouts';
 import { getOnlineSocket } from '../services/OnlineClient';
 import { AudioSettingsControl } from '../components/AudioSettingsControl';
+import { TitleBadge } from '../components/TitleBadge';
 
 interface BattleScreenProps {
   mode: 'offline' | 'online';
@@ -38,6 +39,8 @@ interface BattleScreenProps {
   p2Char: CharacterDef;
   p1Name: string;
   p2Name: string;
+  p1TitleId?: string | null;
+  p2TitleId?: string | null;
   muted: boolean;
   syncedFighters?: { p1: FighterState; p2: FighterState };
   syncedRound?: number;
@@ -59,6 +62,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   p2Char,
   p1Name,
   p2Name,
+  p1TitleId,
+  p2TitleId,
   muted,
   syncedFighters,
   syncedRound,
@@ -112,6 +117,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   const fxIdRef = useRef(1);
   const matchStartRef = useRef(Date.now());
   const finishedRef = useRef(false);
+  const neutralGuardCountRef = useRef(0);
   const quizRef = useRef<QuizEngine | null>(null);
   const activeFullQRef = useRef<Question | null>(null);
   const qStartRef = useRef(0);
@@ -167,7 +173,13 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   );
 
   const emitFinishSummary = useCallback(
-    (winner: Side | 'draw', finalP1: FighterState, finalP2: FighterState, durationSec?: number) => {
+    (
+      winner: Side | 'draw',
+      finalP1: FighterState,
+      finalP2: FighterState,
+      durationSec?: number,
+      endReason: 'ko' | 'timeout' = 'ko',
+    ) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
       soundEngine.stopBGM();
@@ -191,6 +203,17 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         arenaId: arena.id,
         opponentName: mySlot === 'p1' ? p2Name : p1Name,
         durationSec: durationSec ?? Math.max(1, Math.round((Date.now() - matchStartRef.current) / 1000)),
+        endReason,
+        totalMatchTurns: finalP1.answered + finalP2.answered,
+        criticalHits: me.critHits ?? 0,
+        counterHits: me.counterHits ?? 0,
+        armorBreaks: me.armorBreaks ?? 0,
+        defenseOrHealTriggers: (me.defenseOrHealTriggers ?? 0) + neutralGuardCountRef.current,
+        comboX3Triggers: me.comboX3Triggers ?? 0,
+        minHpPct: typeof me.minHpPct === 'number' ? me.minHpPct : undefined,
+        finalHpPct: me.maxHp > 0 ? Math.max(0, Math.min(1, me.hp / me.maxHp)) : 0,
+        koUnder1Sec: Boolean(me.koUnder1Sec),
+        maxWrongStreak: me.maxWrongStreak ?? 0,
       });
     },
     [arena.id, field, mode, mySlot, onFinish, p1Char.id, p1Name, p2Char.id, p2Name],
@@ -351,6 +374,9 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       const now = Date.now();
       if (now - lastNeutralBlockMsRef.current < 2400) return;
       lastNeutralBlockMsRef.current = now;
+      if (neutralGuardCountRef.current < 6) {
+        neutralGuardCountRef.current += 1;
+      }
       soundEngine.playBlock(0.28);
     };
     return () => {
@@ -396,7 +422,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       const out = resolveTimeoutRound(p1Ref.current, p2Ref.current);
       setP1(out.p1);
       setP2(out.p2);
-      emitFinishSummary(out.matchWinner ?? (out.p1.hp >= out.p2.hp ? 'p1' : 'p2'), out.p1, out.p2);
+      emitFinishSummary(out.matchWinner ?? (out.p1.hp >= out.p2.hp ? 'p1' : 'p2'), out.p1, out.p2, undefined, 'timeout');
       return;
     }
     const limit = COMBAT_CONFIG.QUESTION_TIME_MS[q.difficulty] ?? 19500;
@@ -504,7 +530,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           setP1(out.p1);
           setP2(out.p2);
           if (out.matchWinner) {
-            schedule(() => emitFinishSummaryRef.current(out.matchWinner!, out.p1, out.p2), 900);
+            schedule(() => emitFinishSummaryRef.current(out.matchWinner!, out.p1, out.p2, undefined, 'timeout'), 900);
           } else {
             const nextR = roundRef.current + 1;
             roundRef.current = nextR;
@@ -650,6 +676,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         p2Char={p2Char}
         p1Name={p1Name}
         p2Name={p2Name}
+        p1TitleId={p1TitleId}
+        p2TitleId={p2TitleId}
         p1Hit={p1Hit}
         p2Hit={p2Hit}
         hpDeltas={hpDeltas}
@@ -700,6 +728,48 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         countdownLabel={countdownLabel}
         speedLinesKey={speedLinesKey}
       />
+
+      {/* VS Matchup Nameplate Banner during Round 1 Intro Countdown (shows equipped Titles prominently) */}
+      {round === 1 && (countdownLabel === 'HIỆP 1' || countdownLabel === '3' || countdownLabel === '2') && (
+        <div
+          data-testid="vs-matchup-banner"
+          className="absolute inset-x-[4%] bottom-[7%] z-40 pointer-events-none flex items-center justify-center gap-3 sm:gap-5 anim-callout"
+        >
+          <div className="flex-1 max-w-[42%] rounded-xl px-3 sm:px-4 py-2 bg-[#0B0E18]/92 border-[3px] border-[#00E5FF] shadow-[5px_5px_0_#0B0E18] flex flex-col items-start min-w-0">
+            <span className="text-[clamp(11px,1.25vw,20px)] font-black text-[#FFFDF5] uppercase truncate max-w-full">
+              {p1Name}
+            </span>
+            {p1TitleId ? (
+              <div className="mt-1">
+                <TitleBadge titleId={p1TitleId} size="sm" />
+              </div>
+            ) : (
+              <span className="text-[clamp(9px,0.9vw,13px)] font-bold text-[#00E5FF] truncate max-w-full">
+                {p1Char.name}
+              </span>
+            )}
+          </div>
+
+          <div className="shrink-0 w-[clamp(44px,5vw,76px)] h-[clamp(44px,5vw,76px)] rounded-full bg-[#FFE600] border-[3.5px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] flex items-center justify-center -rotate-6">
+            <span className="font-comic-title text-[clamp(16px,2vw,30px)] text-[#0B0E18]">VS</span>
+          </div>
+
+          <div className="flex-1 max-w-[42%] rounded-xl px-3 sm:px-4 py-2 bg-[#0B0E18]/92 border-[3px] border-[#FF2A85] shadow-[5px_5px_0_#0B0E18] flex flex-col items-end text-right min-w-0">
+            <span className="text-[clamp(11px,1.25vw,20px)] font-black text-[#FFFDF5] uppercase truncate max-w-full">
+              {p2Name}
+            </span>
+            {p2TitleId ? (
+              <div className="mt-1">
+                <TitleBadge titleId={p2TitleId} size="sm" />
+              </div>
+            ) : (
+              <span className="text-[clamp(9px,0.9vw,13px)] font-bold text-[#FF2A85] truncate max-w-full">
+                {p2Char.name}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Offline Load Error Recovery Modal */}
       {offlineLoadError && (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { expForNextLevel, MISSIONS, getMetricValue } from '@shared/economy';
+import { ECONOMY, expForNextLevel } from '@shared/economy';
 import { useProfile } from '../services/ProfileContext';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { soundEngine } from '../engine/SoundEngine';
@@ -21,14 +21,11 @@ export const TopBar: React.FC<TopBarProps> = ({
   muted,
   onToggleMute,
 }) => {
-  const { profile, isGuest, syncing, signInWithGoogle } = useProfile();
+  const { profile, isGuest, syncing, signInWithGoogle, claimableSummary } = useProfile();
   const nextExp = expForNextLevel(profile.level);
-  const expPct = Math.min(100, Math.round((profile.exp / nextExp) * 100));
-
-  const readyMissions = MISSIONS.filter((m) => {
-    const ms = profile.missions[m.id];
-    return !ms?.claimed && getMetricValue(profile, m.metric) >= m.target;
-  }).length;
+  const isMaxLv = profile.level >= ECONOMY.MAX_LEVEL || nextExp <= 0;
+  const expPct = isMaxLv ? 100 : Math.min(100, Math.round((profile.exp / nextExp) * 100));
+  const readyCount = claimableSummary.total;
 
   return (
     <header className="relative z-20 flex items-center justify-between gap-1.5 sm:gap-2.5 px-2 sm:px-5 py-[clamp(3px,0.8vh,8px)] bg-[#151B2E] comic-halftone border-b-[3px] sm:border-b-[4px] border-[#0B0E18] shrink-0">
@@ -46,6 +43,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Neo-Comic Pop Profile Card */}
         <button
           onClick={onOpenProfile}
+          data-testid="btn-open-profile"
           className="comic-btn-sm group flex items-center gap-1.5 sm:gap-2.5 pr-2 sm:pr-3.5 pl-1 sm:pl-1.5 py-0.5 sm:py-1 rounded-lg bg-[#1E2742] hover:bg-[#263254] cursor-pointer min-w-0 overflow-hidden shrink"
         >
           <div className="w-[clamp(26px,5.8vh,36px)] h-[clamp(26px,5.8vh,36px)] rounded-md overflow-hidden border-[2px] sm:border-[3px] border-[#0B0E18] bg-[#0B0E18] shrink-0">
@@ -72,7 +70,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 />
               </div>
               <span className="hidden min-[800px]:inline font-comic-num text-[9px] sm:text-[10px] font-bold text-[#00E5FF] leading-none">
-                EXP {expPct}%
+                {isMaxLv ? 'MAX' : `EXP ${expPct}%`}
               </span>
             </div>
           </div>
@@ -101,18 +99,30 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Missions Button */}
+        {/* Missions & 42 Titles Button with Official Red Dot Badge */}
         <button
           onClick={onOpenMissions}
+          data-testid="btn-open-missions"
           className="comic-skew-btn relative px-2 sm:px-3.5 py-1 sm:py-1.5 bg-[#FFE600] text-[#0B0E18] text-[10px] sm:text-xs font-black uppercase cursor-pointer"
-          title="Nhiệm vụ"
+          title="Nhiệm vụ & Danh hiệu"
         >
           <span className="inline-flex items-center gap-1">
             <span>★ NHIỆM VỤ</span>
           </span>
-          {readyMissions > 0 && (
-            <span className="absolute -top-2 -right-2 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#FF3B30] border-2 border-[#0B0E18] font-comic-num text-[9px] sm:text-[10px] font-bold text-white flex items-center justify-center">
-              {readyMissions}
+          {readyCount > 0 && (
+            <span
+              data-testid="missions-red-dot"
+              className="absolute -top-2 -right-2 w-5 h-5 sm:w-5.5 sm:h-5.5 flex items-center justify-center pointer-events-none"
+            >
+              <img
+                src="/assets/missions/icons/icon_red_dot_badge.webp"
+                alt="Quà chưa nhận"
+                draggable={false}
+                className="absolute inset-0 w-full h-full object-contain animate-pulse"
+              />
+              <span className="relative z-10 font-comic-num text-[9px] sm:text-[10px] font-black text-white leading-none">
+                {readyCount > 9 ? '9+' : readyCount}
+              </span>
             </span>
           )}
         </button>

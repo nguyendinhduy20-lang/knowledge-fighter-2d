@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import { expForNextLevel } from '@shared/economy';
+import { ECONOMY, expForNextLevel } from '@shared/economy';
 import { FIELDS } from '@shared/fields';
+import { MISSIONS_CONFIG } from '@shared/missionsConfig';
 import type { Catalog } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { soundEngine } from '../engine/SoundEngine';
 import { AudioSettingsControl } from './AudioSettingsControl';
+import { TitleBadge } from './TitleBadge';
 
 interface ProfileModalProps {
   catalog: Catalog;
   onClose: () => void;
+  onOpenMissions?: () => void;
 }
 
-export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose }) => {
+export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, onOpenMissions }) => {
   const {
     profile,
     isGuest,
@@ -37,6 +40,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose }) 
     ? Math.round((profile.stats.totalCorrect / profile.stats.totalAnswered) * 100)
     : 0;
   const nextExp = expForNextLevel(profile.level);
+  const isMaxLv = profile.level >= ECONOMY.MAX_LEVEL || nextExp <= 0;
+  const unlockedTitlesCount = MISSIONS_CONFIG.titles.filter(
+    (t) => profile.progression.titles[t.id]?.unlocked,
+  ).length;
 
   const handleSave = async () => {
     soundEngine.playSelect();
@@ -123,20 +130,47 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose }) 
         <div className="relative z-10 p-5 overflow-y-auto custom-scroll grid grid-cols-1 md:grid-cols-12 gap-4 comic-halftone">
           {/* Left: Identity & Avatar Picker */}
           <div className="md:col-span-5 flex flex-col gap-3.5">
-            <div className="comic-panel-sm rounded-xl p-3 bg-[#FFFDF5] text-[#0B0E18] flex items-center gap-3">
-              <img
-                src={resolveAvatarUrl(avatar)}
-                alt={name}
-                className="w-16 h-16 rounded-xl object-cover border-[3px] border-[#0B0E18] bg-[#0B0E18] shrink-0"
-              />
-              <div className="flex-1 min-w-0">
-                <label className="text-[10px] font-black uppercase tracking-wider text-slate-600">Tên hiển thị</label>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  maxLength={32}
-                  className="mt-0.5 w-full px-2.5 py-1.5 rounded-lg bg-white border-[2.5px] border-[#0B0E18] outline-none text-sm font-black text-[#0B0E18]"
+            <div className="comic-panel-sm rounded-xl p-3 bg-[#FFFDF5] text-[#0B0E18] flex flex-col gap-2">
+              <div className="flex items-center gap-3">
+                <img
+                  src={resolveAvatarUrl(avatar)}
+                  alt={name}
+                  className="w-16 h-16 rounded-xl object-cover border-[3px] border-[#0B0E18] bg-[#0B0E18] shrink-0"
                 />
+                <div className="flex-1 min-w-0">
+                  <label className="text-[10px] font-black uppercase tracking-wider text-slate-600">Tên hiển thị</label>
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={32}
+                    className="mt-0.5 w-full px-2.5 py-1.5 rounded-lg bg-white border-[2.5px] border-[#0B0E18] outline-none text-sm font-black text-[#0B0E18]"
+                  />
+                </div>
+              </div>
+
+              {/* Equipped Title right below player name */}
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-300">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-[10px] font-black uppercase text-slate-600 shrink-0">Danh hiệu:</span>
+                  {profile.equippedTitleId ? (
+                    <TitleBadge titleId={profile.equippedTitleId} size="sm" />
+                  ) : (
+                    <span className="text-[11px] font-bold text-slate-500 italic">Chưa trang bị</span>
+                  )}
+                </div>
+                {onOpenMissions && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playSelect();
+                      onClose();
+                      onOpenMissions();
+                    }}
+                    className="px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] text-[10px] font-black text-[#0B0E18] uppercase cursor-pointer shrink-0 hover:brightness-105"
+                  >
+                    ★ ĐỔI ({unlockedTitlesCount}/42)
+                  </button>
+                )}
               </div>
             </div>
 
@@ -179,15 +213,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose }) 
             {/* Level & Collection Progress */}
             <div className="comic-panel-sm rounded-xl p-3.5 bg-[#1E2742] space-y-2">
               <div className="flex justify-between text-xs font-black">
-                <span className="text-[#FFE600] uppercase">CẤP ĐỘ {profile.level}</span>
+                <span className="text-[#FFE600] uppercase">CẤP ĐỘ {profile.level} / {ECONOMY.MAX_LEVEL}</span>
                 <span className="font-comic-num text-[#00E5FF]">
-                  {profile.exp} / {nextExp} EXP
+                  {isMaxLv ? 'MAX LEVEL' : `${profile.exp} / ${nextExp} EXP`}
                 </span>
               </div>
               <div className="h-2.5 rounded-sm bg-[#0B0E18] p-[1.5px] overflow-hidden comic-skew">
                 <div
                   className="h-full bg-[#00E5FF]"
-                  style={{ width: `${Math.min(100, Math.round((profile.exp / nextExp) * 100))}%` }}
+                  style={{ width: isMaxLv ? '100%' : `${Math.min(100, Math.round((profile.exp / nextExp) * 100))}%` }}
                 />
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1 text-xs">

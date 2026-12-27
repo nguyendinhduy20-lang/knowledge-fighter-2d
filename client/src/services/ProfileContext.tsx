@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   collection,
@@ -12,9 +12,17 @@ import {
 } from 'firebase/firestore';
 import {
   applyMatchResult,
+  claimAllRewards,
+  claimReward,
   createDefaultProfile,
+  equipTitle as equipTitleLocal,
+  getClaimableSummary,
   normalizeProfile,
+  refreshProfilePeriods,
   unlockItem,
+  type ClaimableSummary,
+  type ClaimRewardResult,
+  type ClaimTarget,
   type MatchRewardBreakdown,
   type MatchSummary,
   type UserProfile,
@@ -79,6 +87,13 @@ export interface StoredMatchRecord extends MatchSummary {
   createdAt: number;
 }
 
+export interface LevelUpNotice {
+  id: number;
+  levelAfter: number;
+  levelUpKc: number;
+  levelsGained: number[];
+}
+
 interface ProfileContextValue {
   profile: UserProfile;
   user: User | null;
@@ -88,6 +103,11 @@ interface ProfileContextValue {
   authError: { message: string; showStandaloneLink: boolean } | null;
   clearAuthError: () => void;
   recentMatches: StoredMatchRecord[];
+  claimableSummary: ClaimableSummary;
+  pendingTitleToasts: string[];
+  dismissTitleToast: (titleId: string) => void;
+  levelUpNotice: LevelUpNotice | null;
+  dismissLevelUpNotice: () => void;
   signInWithGoogle: () => Promise<boolean>;
   signOut: () => Promise<void>;
   recordMatch: (summary: MatchSummary) => Promise<MatchRewardBreakdown>;
@@ -95,6 +115,9 @@ interface ProfileContextValue {
     kind: 'char' | 'arena',
     itemId: string,
   ) => Promise<{ ok: true; price: number; profile: UserProfile } | { ok: false; error: string }>;
+  claimSingleReward: (target: ClaimTarget) => Promise<ClaimRewardResult | { ok: false; error: string }>;
+  claimAllMissionRewards: () => Promise<ClaimRewardResult | { ok: false; error: string }>;
+  equipTitle: (titleId: string | null) => Promise<{ ok: true; profile: UserProfile } | { ok: false; error: string }>;
   updateDisplayProfile: (name: string, avatar: string) => Promise<void>;
   standaloneUrl: string;
 }
@@ -126,18 +149,60 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
   const [authError, setAuthError] = useState<{ message: string; showStandaloneLink: boolean } | null>(null);
   const [recentMatches, setRecentMatches] = useState<StoredMatchRecord[]>([]);
   const [profile, setProfile] = useState<UserProfile>(() => loadSavedGuestProfile(catalog));
+  const [pendingTitleToasts, setPendingTitleToasts] = useState<string[]>([]);
+  const [levelUpNotice, setLevelUpNotice] = useState<LevelUpNotice | null>(null);
 
   const profileRef = useRef(profile);
   profileRef.current = profile;
   const guestSummariesRef = useRef<MatchSummary[]>([]);
   const prevAuthUidRef = useRef<string | null>(null);
+  const levelNoticeSeqRef = useRef(1);
 
-  // Persist Guest progress locally so Android APK & browser sessions keep EXP, KC, and unlocks offline
+  const enqueueTitleUnlocks = useCallback((ids?: string[]) => {
+    if (!ids || ids.length === 0) return;
+    soundEngine.playUnlockItem();
+    setPendingTitleToasts((prev) => Array.from(new Set([...prev, ...ids])));
+  }, []);
+
+  const dismissTitleToast = useCallback((titleId: string) => {
+    setPendingTitleToasts((prev) => prev.filter((id) => id !== titleId));
+  }, []);
+
+  const triggerLevelUpBanner = useCallback((levelAfter: number, levelUpKc: number, levelsGained: number[]) => {
+    if (!levelsGained.length) return;
+    soundEngine.playLevelUp();
+    setLevelUpNotice({
+      id: levelNoticeSeqRef.current++,
+      levelAfter,
+      levelUpKc,
+      levelsGained,
+    });
+  }, []);
+
+  // Persist Guest progress locally so Android APK & browser sessions keep EXP, KC, missions, and 42 titles offline
   useEffect(() => {
     if (!user && profile.isGuest) {
       persistGuestProfile(profile);
     }
   }, [profile, user]);
+
+  // Automatic midnight 00:00 VN daily / Monday weekly reset ticker
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const cur = profileRef.current;
+      const refreshed = refreshProfilePeriods(cur, catalog);
+      if (
+        refreshed.profile.progression.daily.dateKey !== cur.progression.daily.dateKey ||
+        refreshed.profile.progression.weekly.weekKey !== cur.progression.weekly.weekKey ||
+        refreshed.newlyUnlockedTitleIds.length > 0
+      ) {
+        profileRef.current = refreshed.profile;
+        setProfile(refreshed.profile);
+        enqueueTitleUnlocks(refreshed.newlyUnlockedTitleIds);
+      }
+    }, 60_000);
+    return () => clearInterval(id);
+  }, [catalog, enqueueTitleUnlocks]);
 
   // Strictly gate all Firestore subscriptions behind onAuthStateChanged
   useEffect(() => {
@@ -165,29 +230,34 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
       setAuthError(null);
       setSyncing(true);
       try {
-        // Server-authoritative bootstrap via Firebase Admin SDK (verifies ID token)
-        const boot = await authedPost<{ ok: true; profile: UserProfile }>('/api/player/bootstrap', fbUser, {
-          guestMatches: guestSummariesRef.current.slice(0, 3),
-        });
-        guestSummariesRef.current = [];
-        setProfile(
-          normalizeProfile({ ...boot.profile, uid: fbUser.uid, email: fbUser.email || '', isGuest: false }, catalog),
+        const boot = await authedPost<{ ok: true; profile: UserProfile; newlyUnlockedTitleIds?: string[] }>(
+          '/api/player/bootstrap',
+          fbUser,
+          { guestMatches: guestSummariesRef.current.slice(0, 3) },
         );
+        guestSummariesRef.current = [];
+        const synced = normalizeProfile(
+          { ...boot.profile, uid: fbUser.uid, email: fbUser.email || '', isGuest: false },
+          catalog,
+        );
+        profileRef.current = synced;
+        setProfile(synced);
         if (isNewLogin) {
           soundEngine.playLoginSuccess();
         }
+        enqueueTitleUnlocks(boot.newlyUnlockedTitleIds);
 
         const playerRef = doc(db, 'players', fbUser.uid);
         unsubProfile = onSnapshot(
           playerRef,
           (docSnap) => {
             if (!docSnap.exists()) return;
-            setProfile(
-              normalizeProfile(
-                { ...(docSnap.data() as Partial<UserProfile>), uid: fbUser.uid, email: fbUser.email || '', isGuest: false },
-                catalog,
-              ),
+            const next = normalizeProfile(
+              { ...(docSnap.data() as Partial<UserProfile>), uid: fbUser.uid, email: fbUser.email || '', isGuest: false },
+              catalog,
             );
+            profileRef.current = next;
+            setProfile(next);
           },
           (err) => handleFirestoreError(err, OperationType.GET, `players/${fbUser.uid}`),
         );
@@ -220,7 +290,7 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
       unsubProfile?.();
       unsubMatches?.();
     };
-  }, [catalog]);
+  }, [catalog, enqueueTitleUnlocks]);
 
   // Receive deep-link Google OAuth callback (`com.knowfight.arena2d://auth?code=...`) inside Android APK
   useEffect(() => {
@@ -237,7 +307,6 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
         setSyncing(false);
         setAuthError({ message: res.message, showStandaloneLink: false });
       }
-      // On success, onAuthStateChanged fires automatically and clears syncing
     };
 
     window.__knowFightAuthCallback = (payload: NativeAuthPayload) => {
@@ -271,16 +340,16 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
     await signOutGoogle();
     guestSummariesRef.current = [];
     setRecentMatches([]);
-    setProfile(
-      createDefaultProfile(
-        `guest-${Math.random().toString(36).slice(2, 8)}`,
-        'Khách Võ Sĩ',
-        '',
-        catalog.characters[0]?.avatar || '',
-        catalog,
-        true,
-      ),
+    const fresh = createDefaultProfile(
+      `guest-${Math.random().toString(36).slice(2, 8)}`,
+      'Khách Võ Sĩ',
+      '',
+      catalog.characters[0]?.avatar || '',
+      catalog,
+      true,
     );
+    profileRef.current = fresh;
+    setProfile(fresh);
   }, [catalog]);
 
   const recordMatch = useCallback(
@@ -299,9 +368,9 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
           );
           profileRef.current = next;
           setProfile(next);
+          enqueueTitleUnlocks(res.rewards.newlyUnlockedTitleIds);
           return res.rewards;
         } catch (firstErr) {
-          // Retry once with a force-refreshed Firebase ID token in case the token expired mid-match
           try {
             const res = await authedPost<{ ok: true; profile: UserProfile; rewards: MatchRewardBreakdown }>(
               '/api/player/match-result',
@@ -315,22 +384,25 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
             );
             profileRef.current = next;
             setProfile(next);
+            enqueueTitleUnlocks(res.rewards.newlyUnlockedTitleIds);
             return res.rewards;
           } catch (retryErr) {
             console.warn('Cloud match-result save failed; falling back to local calculation:', firstErr, retryErr);
-            const { profile: updated, rewards } = applyMatchResult(profileRef.current, summary);
+            const { profile: updated, rewards } = applyMatchResult(profileRef.current, summary, catalog);
             profileRef.current = updated;
             setProfile(updated);
+            enqueueTitleUnlocks(rewards.newlyUnlockedTitleIds);
             return rewards;
           }
         }
       }
 
-      // Guest mode (in-session preview until user signs in with Google to save to cloud)
+      // Guest mode (persisted offline in localStorage; queued for Gmail cloud link)
       guestSummariesRef.current.push(summary);
-      const { profile: updated, rewards } = applyMatchResult(profileRef.current, summary);
+      const { profile: updated, rewards } = applyMatchResult(profileRef.current, summary, catalog);
       profileRef.current = updated;
       setProfile(updated);
+      enqueueTitleUnlocks(rewards.newlyUnlockedTitleIds);
       setRecentMatches((prev) =>
         [
           {
@@ -346,7 +418,7 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
       );
       return rewards;
     },
-    [catalog],
+    [catalog, enqueueTitleUnlocks],
   );
 
   const buyItem = useCallback(
@@ -354,17 +426,19 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
       const fbUser = auth.currentUser;
       if (fbUser) {
         try {
-          const res = await authedPost<{ ok: true; profile: UserProfile; price: number }>(
-            '/api/player/unlock',
-            fbUser,
-            { kind, itemId },
-          );
+          const res = await authedPost<{
+            ok: true;
+            profile: UserProfile;
+            price: number;
+            newlyUnlockedTitleIds?: string[];
+          }>('/api/player/unlock', fbUser, { kind, itemId });
           const nextProfile = normalizeProfile(
             { ...res.profile, uid: fbUser.uid, email: fbUser.email || '', isGuest: false },
             catalog,
           );
           profileRef.current = nextProfile;
           setProfile(nextProfile);
+          enqueueTitleUnlocks(res.newlyUnlockedTitleIds);
           return { ok: true as const, price: res.price, profile: nextProfile };
         } catch (err) {
           return { ok: false as const, error: err instanceof Error ? err.message : 'Không thể mở khóa.' };
@@ -375,7 +449,108 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
       if (!res.ok) return res;
       profileRef.current = res.profile;
       setProfile(res.profile);
+      enqueueTitleUnlocks(res.newlyUnlockedTitleIds);
       return { ok: true as const, price: res.price, profile: res.profile };
+    },
+    [catalog, enqueueTitleUnlocks],
+  );
+
+  const applyClaimEffects = useCallback(
+    (res: ClaimRewardResult) => {
+      soundEngine.playMissionClaim();
+      if (res.kcGained > 0) {
+        window.setTimeout(() => soundEngine.playCoin(), 140);
+      }
+      if (res.levelsGained.length > 0) {
+        window.setTimeout(() => triggerLevelUpBanner(res.levelAfter, res.levelUpKc, res.levelsGained), 260);
+      }
+      if (res.newlyUnlockedTitleIds.length > 0) {
+        window.setTimeout(() => enqueueTitleUnlocks(res.newlyUnlockedTitleIds), 320);
+      }
+    },
+    [enqueueTitleUnlocks, triggerLevelUpBanner],
+  );
+
+  const claimSingleReward = useCallback(
+    async (target: ClaimTarget): Promise<ClaimRewardResult | { ok: false; error: string }> => {
+      const fbUser = auth.currentUser;
+      if (fbUser) {
+        try {
+          const res = await authedPost<ClaimRewardResult>('/api/player/claim', fbUser, { target });
+          const next = normalizeProfile(
+            { ...res.profile, uid: fbUser.uid, email: fbUser.email || '', isGuest: false },
+            catalog,
+          );
+          profileRef.current = next;
+          setProfile(next);
+          applyClaimEffects({ ...res, profile: next });
+          return { ...res, profile: next };
+        } catch (err) {
+          return { ok: false, error: err instanceof Error ? err.message : 'Không thể nhận thưởng.' };
+        }
+      }
+
+      const res = claimReward(profileRef.current, target, catalog);
+      if (!res.ok) return res;
+      profileRef.current = res.profile;
+      setProfile(res.profile);
+      applyClaimEffects(res);
+      return res;
+    },
+    [catalog, applyClaimEffects],
+  );
+
+  const claimAllMissionRewards = useCallback(async (): Promise<ClaimRewardResult | { ok: false; error: string }> => {
+    const fbUser = auth.currentUser;
+    if (fbUser) {
+      try {
+        const res = await authedPost<ClaimRewardResult>('/api/player/claim-all', fbUser, {});
+        const next = normalizeProfile(
+          { ...res.profile, uid: fbUser.uid, email: fbUser.email || '', isGuest: false },
+          catalog,
+        );
+        profileRef.current = next;
+        setProfile(next);
+        applyClaimEffects({ ...res, profile: next });
+        return { ...res, profile: next };
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : 'Không thể nhận tất cả phần thưởng.' };
+      }
+    }
+
+    const res = claimAllRewards(profileRef.current, catalog);
+    if (!res.ok) return res;
+    profileRef.current = res.profile;
+    setProfile(res.profile);
+    applyClaimEffects(res);
+    return res;
+  }, [catalog, applyClaimEffects]);
+
+  const equipTitle = useCallback(
+    async (titleId: string | null): Promise<{ ok: true; profile: UserProfile } | { ok: false; error: string }> => {
+      const fbUser = auth.currentUser;
+      if (fbUser) {
+        try {
+          const res = await authedPost<{ ok: true; profile: UserProfile }>('/api/player/equip-title', fbUser, {
+            titleId,
+          });
+          const next = normalizeProfile(
+            { ...res.profile, uid: fbUser.uid, email: fbUser.email || '', isGuest: false },
+            catalog,
+          );
+          profileRef.current = next;
+          setProfile(next);
+          return { ok: true, profile: next };
+        } catch (err) {
+          return { ok: false, error: err instanceof Error ? err.message : 'Không thể trang bị danh hiệu.' };
+        }
+      }
+
+      const res = equipTitleLocal(profileRef.current, titleId);
+      if (!res.ok) return res;
+      profileRef.current = res.profile;
+      setProfile(res.profile);
+      return res;
     },
     [catalog],
   );
@@ -400,6 +575,8 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
     }
   }, []);
 
+  const claimableSummary = useMemo(() => getClaimableSummary(profile), [profile]);
+
   return (
     <ProfileContext.Provider
       value={{
@@ -411,10 +588,18 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
         authError,
         clearAuthError: () => setAuthError(null),
         recentMatches,
+        claimableSummary,
+        pendingTitleToasts,
+        dismissTitleToast,
+        levelUpNotice,
+        dismissLevelUpNotice: () => setLevelUpNotice(null),
         signInWithGoogle,
         signOut,
         recordMatch,
         buyItem,
+        claimSingleReward,
+        claimAllMissionRewards,
+        equipTitle,
         updateDisplayProfile,
         standaloneUrl: getStandaloneBrowserUrl(),
       }}

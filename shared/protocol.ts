@@ -18,6 +18,7 @@ export interface RoomMember {
   name: string;
   avatar: string;
   level: number;
+  equippedTitleId?: string | null;
   ready: boolean;
   charId: string | null;
   charConfirmed: boolean;
@@ -38,6 +39,7 @@ export interface RoomSnapshot {
   code: string;
   phase: RoomPhase;
   hostSlot: Side;
+  isPrivateRoom?: boolean;
   members: { p1: RoomMember; p2: RoomMember | null };
   field: FieldId;
   unionArenas: string[]; // Union of unlocked arenas in the selected field
@@ -65,15 +67,27 @@ export interface OnlineMatchEndEvent {
   p1: FighterState;
   p2: FighterState;
   durationSec: number;
+  isPrivateRoom?: boolean;
+  totalMatchTurns?: number;
+}
+
+export interface OnlineProfilePayload {
+  uid: string;
+  name: string;
+  avatar: string;
+  level: number;
+  equippedTitleId?: string | null;
+  unlockedChars: string[];
+  unlockedArenas: string[];
 }
 
 export interface ClientToServerEvents {
   'room:create': (
-    payload: { profile: { uid: string; name: string; avatar: string; level: number; unlockedChars: string[]; unlockedArenas: string[] } },
+    payload: { profile: OnlineProfilePayload },
     cb: (res: { ok: true; room: RoomSnapshot; slot: Side } | { ok: false; error: string }) => void,
   ) => void;
   'room:join': (
-    payload: { code: string; profile: { uid: string; name: string; avatar: string; level: number; unlockedChars: string[]; unlockedArenas: string[] } },
+    payload: { code: string; profile: OnlineProfilePayload },
     cb: (res: { ok: true; room: RoomSnapshot; slot: Side } | { ok: false; error: string }) => void,
   ) => void;
   'room:rejoin': (
@@ -85,7 +99,7 @@ export interface ClientToServerEvents {
     ) => void,
   ) => void;
   'room:quick_match': (
-    payload: { profile: { uid: string; name: string; avatar: string; level: number; unlockedChars: string[]; unlockedArenas: string[] } },
+    payload: { profile: OnlineProfilePayload },
     cb: (res: { ok: true; status: 'queued' | 'matched'; room?: RoomSnapshot; slot?: Side } | { ok: false; error: string }) => void,
   ) => void;
   'room:cancel_queue': () => void;
@@ -96,7 +110,7 @@ export interface ClientToServerEvents {
   'room:confirm_field': () => void;
   'room:select_char': (payload: { charId: string; confirmed?: boolean }) => void;
   'room:select_arena': (payload: { arenaId: string; confirmed?: boolean }) => void;
-  'room:sync_unlocks': (payload: { unlockedChars: string[]; unlockedArenas: string[] }) => void;
+  'room:sync_unlocks': (payload: { unlockedChars: string[]; unlockedArenas: string[]; equippedTitleId?: string | null }) => void;
   'match:answer': (payload: { turn: number; choice: number }) => void;
   'room:rematch': () => void;
 }

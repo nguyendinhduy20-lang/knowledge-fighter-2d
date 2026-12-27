@@ -1,0 +1,234 @@
+{
+  "screen": "Nhiệm Vụ & Danh Hiệu — Đấu Trường Tri Thức",
+  "style": "Persona 5 / Heavy-Ink Diagonal Comic",
+  "backgrounds": {
+    "19:9": {
+      "file": "backgrounds/missions_bg_19x9_2280x1080.png",
+      "size": [
+        2280,
+        1080
+      ]
+    },
+    "16:9": {
+      "file": "backgrounds/missions_bg_16x9_1920x1080.png",
+      "size": [
+        1920,
+        1080
+      ]
+    }
+  },
+  "assets": {
+    "ui_kit/title_banner_nhiem_vu_danh_hieu.png": [
+      960,
+      154
+    ],
+    "ui_kit/btn_quay_lai_normal.png": [
+      250,
+      76
+    ],
+    "ui_kit/btn_quay_lai_pressed.png": [
+      250,
+      76
+    ],
+    "ui_kit/pill_level_bg.png": [
+      182,
+      76
+    ],
+    "ui_kit/pill_kc_bg.png": [
+      248,
+      76
+    ],
+    "ui_kit/btn_settings_normal.png": [
+      96,
+      76
+    ],
+    "ui_kit/btn_settings_pressed.png": [
+      96,
+      76
+    ],
+    "ui_kit/tab_sidebar_active.png": [
+      330,
+      96
+    ],
+    "ui_kit/tab_sidebar_inactive.png": [
+      330,
+      96
+    ],
+    "ui_kit/panel_missions_frame.png": [
+      1180,
+      742
+    ],
+    "ui_kit/activity_bar_empty.png": [
+      720,
+      44
+    ],
+    "ui_kit/activity_bar_full.png": [
+      720,
+      44
+    ],
+    "ui_kit/btn_nhan_tat_ca_normal.png": [
+      276,
+      86
+    ],
+    "ui_kit/btn_nhan_tat_ca_pressed.png": [
+      276,
+      86
+    ],
+    "ui_kit/mission_card_bg_ready.png": [
+      1080,
+      146
+    ],
+    "ui_kit/mission_card_bg_progress.png": [
+      1080,
+      146
+    ],
+    "ui_kit/mission_progress_empty.png": [
+      536,
+      36
+    ],
+    "ui_kit/mission_progress_fill_gold.png": [
+      536,
+      36
+    ],
+    "ui_kit/mission_progress_fill_cyan.png": [
+      536,
+      36
+    ],
+    "ui_kit/btn_nhan_normal.png": [
+      222,
+      84
+    ],
+    "ui_kit/btn_nhan_pressed.png": [
+      222,
+      84
+    ],
+    "ui_kit/btn_di_lam_normal.png": [
+      222,
+      84
+    ],
+    "ui_kit/btn_di_lam_pressed.png": [
+      222,
+      84
+    ],
+    "ui_kit/btn_da_nhan_disabled.png": [
+      222,
+      84
+    ],
+    "icons/chest_closed.png": [
+      112,
+      112
+    ],
+    "icons/chest_ready_glow.png": [
+      112,
+      112
+    ],
+    "icons/chest_opened.png": [
+      112,
+      112
+    ],
+    "icons/icon_exp_badge.png": [
+      64,
+      64
+    ],
+    "icons/icon_kc_coin.png": [
+      64,
+      64
+    ],
+    "icons/icon_red_dot_badge.png": [
+      32,
+      32
+    ],
+    "title_cards/panel_titles_frame.png": [
+      496,
+      742
+    ],
+    "title_cards/title_card_common.png": [
+      410,
+      168
+    ],
+    "title_cards/title_card_rare.png": [
+      410,
+      168
+    ],
+    "title_cards/title_card_epic.png": [
+      410,
+      168
+    ],
+    "title_cards/title_card_legendary.png": [
+      410,
+      168
+    ],
+    "title_cards/title_card_locked_overlay.png": [
+      410,
+      168
+    ],
+    "title_cards/badge_dang_dung.png": [
+      156,
+      50
+    ],
+    "title_cards/btn_trang_bi_normal.png": [
+      156,
+      52
+    ],
+    "title_cards/btn_trang_bi_pressed.png": [
+      156,
+      52
+    ],
+    "title_cards/toast_unlock_title_bg.png": [
+      820,
+      106
+    ]
+  },
+  "anchors_19x9_2280x1080": {
+    "btn_quay_lai": [
+      28,
+      22,
+      250,
+      76
+    ],
+    "title_banner": [
+      660,
+      12,
+      960,
+      154
+    ],
+    "panel_missions": [
+      386,
+      192,
+      1180,
+      742
+    ],
+    "panel_titles": [
+      1584,
+      192,
+      496,
+      742
+    ]
+  },
+  "anchors_16x9_1920x1080": {
+    "btn_quay_lai": [
+      23,
+      18,
+      214,
+      65
+    ],
+    "title_banner": [
+      550,
+      10,
+      821,
+      132
+    ],
+    "panel_missions": [
+      330,
+      164,
+      1009,
+      634
+    ],
+    "panel_titles": [
+      1354,
+      164,
+      424,
+      634
+    ]
+  }
+}

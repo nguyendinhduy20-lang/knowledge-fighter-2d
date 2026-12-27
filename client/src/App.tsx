@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { applyMatchResult, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
 import type { FieldId } from '@shared/fields';
+import type { QuickNavDestination } from '@shared/missionsConfig';
 import type { OnlineMatchEndEvent, OnlineQuestionEvent, RoomSnapshot, Side } from '@shared/protocol';
 import type { Catalog } from '@shared/types';
 import { assetLoader } from './engine/AssetLoader';
@@ -10,7 +11,8 @@ import { getOnlineSocket } from './services/OnlineClient';
 import { exitNativeAndroidApp, requestNativeFullscreen } from './services/nativeAndroid';
 import { TopBar } from './components/TopBar';
 import { ProfileModal } from './components/ProfileModal';
-import { MissionsModal } from './components/MissionsModal';
+import { TitleUnlockToast } from './components/TitleUnlockToast';
+import { MissionsScreen } from './screens/MissionsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { FieldSelectScreen } from './screens/FieldSelectScreen';
 import { CharacterSelectScreen } from './screens/CharacterSelectScreen';
@@ -117,6 +119,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
       const fallbackArena = catalog.arenas.find((a) => a.field === snap.field)?.id || catalog.arenas[0].id;
       const p1CharId = snap.members.p1.charId || ev.p1.charId || fallbackChar;
       const p2CharId = snap.members.p2?.charId || ev.p2.charId || fallbackChar;
+      const oppMember = slot === 'p1' ? snap.members.p2 : snap.members.p1;
 
       void handleMatchFinished({
         field: snap.field,
@@ -132,8 +135,22 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
         charId: slot === 'p1' ? p1CharId : p2CharId,
         opponentCharId: slot === 'p1' ? p2CharId : p1CharId,
         arenaId: snap.arenaId || fallbackArena,
-        opponentName: slot === 'p1' ? snap.members.p2?.name || 'Đối thủ' : snap.members.p1.name,
+        opponentName: oppMember?.name || 'Đối thủ',
         durationSec: ev.durationSec,
+        endReason: ev.reason,
+        selfForfeit: ev.reason === 'forfeit' && !won,
+        totalMatchTurns: ev.totalMatchTurns ?? (ev.p1.answered + ev.p2.answered),
+        isPrivateRoom: ev.isPrivateRoom ?? snap.isPrivateRoom ?? false,
+        opponentUid: oppMember?.uid,
+        criticalHits: me.critHits ?? 0,
+        counterHits: me.counterHits ?? 0,
+        armorBreaks: me.armorBreaks ?? 0,
+        defenseOrHealTriggers: me.defenseOrHealTriggers ?? 0,
+        comboX3Triggers: me.comboX3Triggers ?? 0,
+        minHpPct: typeof me.minHpPct === 'number' ? me.minHpPct : undefined,
+        finalHpPct: me.maxHp > 0 ? Math.max(0, Math.min(1, me.hp / me.maxHp)) : 0,
+        koUnder1Sec: Boolean(me.koUnder1Sec),
+        maxWrongStreak: me.maxWrongStreak ?? 0,
       });
     },
     [catalog, handleMatchFinished],
@@ -240,6 +257,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
     name: profile.displayName,
     avatar: profile.avatar,
     level: profile.level,
+    equippedTitleId: profile.equippedTitleId,
     unlockedChars: profile.unlockedChars,
     unlockedArenas: profile.unlockedArenas,
   });
@@ -249,17 +267,19 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
     getOnlineSocket().emit('room:sync_unlocks', {
       unlockedChars: unlockedChars ?? profileRef.current.unlockedChars,
       unlockedArenas: unlockedArenas ?? profileRef.current.unlockedArenas,
+      equippedTitleId: profileRef.current.equippedTitleId,
     });
   };
 
-  // Sync unlock changes to active online room automatically
+  // Sync unlock & equipped title changes to active online room automatically
   useEffect(() => {
     if (!room) return;
     getOnlineSocket().emit('room:sync_unlocks', {
       unlockedChars: profile.unlockedChars,
       unlockedArenas: profile.unlockedArenas,
+      equippedTitleId: profile.equippedTitleId,
     });
-  }, [profile.unlockedChars, profile.unlockedArenas, room?.code]);
+  }, [profile.unlockedChars, profile.unlockedArenas, profile.equippedTitleId, room?.code]);
 
   const leaveOnlineRoom = () => {
     const socket = getOnlineSocket();
@@ -429,6 +449,8 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
           p2Char={p2Char}
           p1Name={room.members.p1.name}
           p2Name={room.members.p2?.name || 'Đối thủ'}
+          p1TitleId={room.members.p1.equippedTitleId}
+          p2TitleId={room.members.p2?.equippedTitleId}
           muted={muted}
           syncedFighters={room.fighters}
           syncedRound={room.round}
@@ -471,6 +493,19 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
     }
 
     return null;
+  };
+
+  const handleQuickMissionNav = (dest: QuickNavDestination) => {
+    setShowMissions(false);
+    if (dest === 'online') {
+      setScreen('online');
+    } else if (dest === 'char_shop') {
+      selectOfflineField(field);
+      setScreen('offline_char');
+    } else {
+      selectOfflineField(field);
+      setScreen('offline_field');
+    }
   };
 
   const [exitToast, setExitToast] = useState(false);
@@ -563,7 +598,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
   return (
     <div className="stage-viewport">
       <div className="stage-19-9 flex flex-col">
-        {!isBattleActive && screen !== 'main_menu' && (
+        {!isBattleActive && screen !== 'main_menu' && !showMissions && (
           <TopBar
             title={topTitle}
             onBack={handleBack}
@@ -580,7 +615,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
           />
         )}
 
-        {!isBattleActive && screen === 'online' && reconnecting && (
+        {!isBattleActive && screen === 'online' && reconnecting && !showMissions && (
           <div className="relative z-40 px-4 py-1 bg-amber-500/20 border-b border-amber-400/70 text-center text-xs font-extrabold text-amber-200 animate-pulse">
             🔄 Đang tự động kết nối lại phòng đấu {room?.code}...
           </div>
@@ -670,6 +705,8 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
             p2Char={catalog.characters.find((c) => c.id === aiCharId) || catalog.characters[1]}
             p1Name={profile.displayName}
             p2Name="AI Đấu Sĩ"
+            p1TitleId={profile.equippedTitleId}
+            p2TitleId={null}
             muted={muted}
             onToggleMute={toggleMute}
             onFinish={handleMatchFinished}
@@ -702,11 +739,34 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
               if (room) leaveOnlineRoom();
               setScreen('home');
             }}
+            onOpenMissions={() => {
+              soundEngine.playPopupOpen();
+              setShowMissions(true);
+            }}
           />
         )}
 
-        {showProfile && <ProfileModal catalog={catalog} onClose={() => setShowProfile(false)} />}
-        {showMissions && <MissionsModal onClose={() => setShowMissions(false)} />}
+        {showProfile && (
+          <ProfileModal
+            catalog={catalog}
+            onClose={() => setShowProfile(false)}
+            onOpenMissions={() => {
+              setShowProfile(false);
+              setShowMissions(true);
+            }}
+          />
+        )}
+
+        {showMissions && (
+          <div className="absolute inset-0 z-50 flex flex-col">
+            <MissionsScreen
+              onBack={() => setShowMissions(false)}
+              onQuickNavigate={handleQuickMissionNav}
+            />
+          </div>
+        )}
+
+        <TitleUnlockToast />
 
         {exitToast && (
           <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-xl bg-[#0B0E18] border-[3px] border-[#FFE600] shadow-[4px_4px_0_#0B0E18] text-xs font-black text-[#FFE600] uppercase">

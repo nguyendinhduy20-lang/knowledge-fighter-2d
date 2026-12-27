@@ -49,6 +49,7 @@ interface RoomInternal {
   code: string;
   phase: RoomPhase;
   hostSlot: Side;
+  isPrivateRoom: boolean;
   members: { p1: MemberInternal; p2: MemberInternal | null };
   field: FieldId;
   unionArenas: string[];
@@ -79,6 +80,7 @@ interface MemberPayload {
   name: string;
   avatar: string;
   level: number;
+  equippedTitleId?: string | null;
   unlockedChars: string[];
   unlockedArenas: string[];
 }
@@ -155,6 +157,7 @@ export class OnlineRoomManager {
           code,
           phase: 'waiting',
           hostSlot: 'p1',
+          isPrivateRoom: true,
           members: { p1, p2: null },
           field,
           unionArenas: computeUnionArenas(p1.unlockedArenas, [], field, this.store.catalog),
@@ -274,6 +277,7 @@ export class OnlineRoomManager {
           code,
           phase: 'waiting',
           hostSlot: 'p1',
+          isPrivateRoom: false,
           members: { p1, p2 },
           field,
           unionArenas: computeUnionArenas(p1.unlockedArenas, p2.unlockedArenas, field, this.store.catalog),
@@ -414,7 +418,7 @@ export class OnlineRoomManager {
       }
     });
 
-    socket.on('room:sync_unlocks', ({ unlockedChars, unlockedArenas }) => {
+    socket.on('room:sync_unlocks', ({ unlockedChars, unlockedArenas, equippedTitleId }) => {
       const ctx = this.getContext(socket.id);
       if (!ctx) return;
       const prevUnion = new Set(ctx.room.unionArenas);
@@ -424,6 +428,9 @@ export class OnlineRoomManager {
       ctx.member.unlockedArenas = Array.isArray(unlockedArenas)
         ? Array.from(new Set(unlockedArenas.filter((id): id is string => typeof id === 'string')))
         : [];
+      if (equippedTitleId !== undefined) {
+        ctx.member.equippedTitleId = typeof equippedTitleId === 'string' ? equippedTitleId.slice(0, 64) : null;
+      }
       ctx.room.unionArenas = computeUnionArenas(
         ctx.room.members.p1.unlockedArenas,
         ctx.room.members.p2?.unlockedArenas ?? [],
@@ -662,6 +669,8 @@ export class OnlineRoomManager {
           p1: room.fighters.p1,
           p2: room.fighters.p2,
           durationSec,
+          isPrivateRoom: room.isPrivateRoom,
+          totalMatchTurns: (room.fighters.p1.answered || 0) + (room.fighters.p2.answered || 0),
         }
       : undefined;
 
@@ -821,7 +830,8 @@ export class OnlineRoomManager {
       uid: String(p.uid || socketId).slice(0, 64),
       name: String(p.name || 'Võ Sĩ').trim().slice(0, 32) || 'Võ Sĩ',
       avatar: String(p.avatar || '').slice(0, 512),
-      level: Math.max(1, Math.min(999, Number(p.level) || 1)),
+      level: Math.max(1, Math.min(50, Number(p.level) || 1)),
+      equippedTitleId: typeof p.equippedTitleId === 'string' ? p.equippedTitleId.slice(0, 64) : null,
       ready: false,
       charId: null,
       charConfirmed: false,
@@ -851,6 +861,7 @@ export class OnlineRoomManager {
       code: room.code,
       phase: room.phase,
       hostSlot: room.hostSlot,
+      isPrivateRoom: room.isPrivateRoom,
       members: { p1: strip(room.members.p1), p2: room.members.p2 ? strip(room.members.p2) : null },
       field: room.field,
       unionArenas: room.unionArenas,

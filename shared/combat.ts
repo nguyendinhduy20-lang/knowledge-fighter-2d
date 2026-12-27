@@ -52,6 +52,16 @@ export interface FighterState {
   correct: number;
   perfectHits: number;
   ultimatesUsed: number;
+  // Passive telemetry counters for Missions & 42 Titles (zero effect on combat math)
+  critHits?: number;
+  counterHits?: number;
+  armorBreaks?: number;
+  comboX3Triggers?: number;
+  defenseOrHealTriggers?: number;
+  minHpPct?: number;
+  wrongStreak?: number;
+  maxWrongStreak?: number;
+  koUnder1Sec?: boolean;
 }
 
 export interface CombatEvent {
@@ -98,15 +108,26 @@ export function createFighterState(side: Side, charId: string): FighterState {
     correct: 0,
     perfectHits: 0,
     ultimatesUsed: 0,
+    critHits: 0,
+    counterHits: 0,
+    armorBreaks: 0,
+    comboX3Triggers: 0,
+    defenseOrHealTriggers: 0,
+    minHpPct: 1,
+    wrongStreak: 0,
+    maxWrongStreak: 0,
+    koUnder1Sec: false,
   };
 }
 
 export function resetForNextRound(f: FighterState): FighterState {
+  const healed = f.hp < f.maxHp ? 1 : 0;
   return {
     ...f,
     hp: f.maxHp,
     combo: 0,
     rage: Math.min(80, Math.round(f.rage * 0.35)),
+    defenseOrHealTriggers: (f.defenseOrHealTriggers ?? 0) + healed,
   };
 }
 
@@ -139,6 +160,10 @@ function createAttackApplier(
       atk.correct += 1;
       atk.combo += 1;
       atk.maxCombo = Math.max(atk.maxCombo, atk.combo);
+      atk.wrongStreak = 0;
+      if (atk.combo > 0 && atk.combo % 3 === 0) {
+        atk.comboX3Triggers = (atk.comboX3Triggers ?? 0) + 1;
+      }
       if (isPerfect) atk.perfectHits += 1;
     }
 
@@ -160,6 +185,8 @@ function createAttackApplier(
 
     const damage = Math.max(45, Math.round(base * comboMult * statScale(atkStats, defStats) * damageMult));
     def.hp = Math.max(0, def.hp - damage);
+    const hpRatioNow = def.maxHp > 0 ? def.hp / def.maxHp : 0;
+    def.minHpPct = Math.min(def.minHpPct ?? 1, hpRatioNow);
     def.rage = Math.min(
       COMBAT_CONFIG.MAX_RAGE - 1,
       def.rage + Math.round(damage * COMBAT_CONFIG.RAGE_GAIN.takenDamageRatio),
@@ -188,6 +215,17 @@ function createAttackApplier(
             : difficulty === 'medium'
               ? 'medium'
               : 'light';
+
+    // Passive telemetry counters (zero impact on gameplay math)
+    if (kind === 'crit' || (triggerUlt && isPerfect)) {
+      atk.critHits = (atk.critHits ?? 0) + 1;
+    }
+    if (kind === 'counter') {
+      atk.counterHits = (atk.counterHits ?? 0) + 1;
+    }
+    if (isPerfect || triggerUlt) {
+      atk.armorBreaks = (atk.armorBreaks ?? 0) + 1;
+    }
 
     events.push({
       attacker: atkSide,
@@ -253,6 +291,7 @@ export function resolveSingleActorTurn(params: {
   const isCorrect = params.answer.choice !== null && params.answer.choice === params.correctIndex;
   const ratio = Math.max(0, Math.min(1, params.answer.elapsedMs / Math.max(1, params.timeLimitMs)));
   const isPerfect = isCorrect && ratio < COMBAT_CONFIG.PERFECT_RATIO;
+  const remainingMs = Math.max(0, params.timeLimitMs - params.answer.elapsedMs);
 
   const applyAttack = createAttackApplier(p1, p2, params.p1Stats, params.p2Stats, params.difficulty, events);
 
@@ -260,6 +299,8 @@ export function resolveSingleActorTurn(params: {
     applyAttack(params.actorSide, isPerfect, false, 1.0, true);
   } else {
     actor.combo = 0;
+    actor.wrongStreak = (actor.wrongStreak ?? 0) + 1;
+    actor.maxWrongStreak = Math.max(actor.maxWrongStreak ?? 0, actor.wrongStreak);
     events.push({
       attacker: params.actorSide,
       defender: oppSide,
@@ -278,6 +319,9 @@ export function resolveSingleActorTurn(params: {
   }
 
   const { roundWinner, matchWinner } = finalizeWinners(p1, p2);
+  if (isCorrect && remainingMs < 1000 && roundWinner === params.actorSide) {
+    actor.koUnder1Sec = true;
+  }
   const hasUlt = events.some((e) => e.kind === 'ultimate');
 
   return {
@@ -321,7 +365,8 @@ export function resolveTurn(params: {
     const isCorrect = ans.choice !== null && ans.choice === params.correctIndex;
     const ratio = Math.max(0, Math.min(1, ans.elapsedMs / Math.max(1, params.timeLimitMs)));
     const isPerfect = isCorrect && ratio < COMBAT_CONFIG.PERFECT_RATIO;
-    return { isCorrect, isPerfect, ratio };
+    const remainingMs = Math.max(0, params.timeLimitMs - ans.elapsedMs);
+    return { isCorrect, isPerfect, ratio, remainingMs };
   };
 
   const r1 = evalAns(params.p1Ans);
@@ -335,6 +380,8 @@ export function resolveTurn(params: {
   const applyWhiff = (side: Side) => {
     const f = side === 'p1' ? p1 : p2;
     f.combo = 0;
+    f.wrongStreak = (f.wrongStreak ?? 0) + 1;
+    f.maxWrongStreak = Math.max(f.maxWrongStreak ?? 0, f.wrongStreak);
     events.push({
       attacker: side,
       defender: side === 'p1' ? 'p2' : 'p1',
@@ -353,6 +400,10 @@ export function resolveTurn(params: {
   if (params.mode === 'offline') {
     if (r1.isCorrect) {
       applyAttack('p1', r1.isPerfect, false, 1.0, true);
+      // Passive counter stat for Offline players (confirmed A1): player answered right while AI missed (zero combat damage change)
+      if (!r2.isCorrect) {
+        p1.counterHits = (p1.counterHits ?? 0) + 1;
+      }
       if (!r1.isPerfect && r1.ratio > 0.68 && p2.hp > 0 && r2.isCorrect) {
         applyAttack('p2', false, true, 0.55, false);
       }
@@ -385,6 +436,12 @@ export function resolveTurn(params: {
   }
 
   const { roundWinner, matchWinner } = finalizeWinners(p1, p2);
+  if (r1.isCorrect && r1.remainingMs < 1000 && roundWinner === 'p1') {
+    p1.koUnder1Sec = true;
+  }
+  if (r2.isCorrect && r2.remainingMs < 1000 && roundWinner === 'p2') {
+    p2.koUnder1Sec = true;
+  }
   const hasUlt = events.some((e) => e.kind === 'ultimate');
   return {
     events,

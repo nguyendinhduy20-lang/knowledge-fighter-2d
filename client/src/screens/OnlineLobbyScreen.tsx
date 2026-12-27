@@ -3,6 +3,7 @@ import type { RoomSnapshot, Side } from '@shared/protocol';
 import { useProfile } from '../services/ProfileContext';
 import { soundEngine } from '../engine/SoundEngine';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
+import { TitleBadge } from '../components/TitleBadge';
 
 interface OnlineLobbyScreenProps {
   room: RoomSnapshot | null;
@@ -358,10 +359,13 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                       />
                     </div>
 
-                    <div className="min-w-0 max-w-full">
-                      <div className="text-[clamp(11px,min(1.4vw,2.9vh),28px)] font-black text-[#FFFDF5] uppercase tracking-tight comic-stroke-xs truncate">
+                    <div className="min-w-0 max-w-full flex flex-col items-center gap-0.5">
+                      <div className="text-[clamp(11px,min(1.4vw,2.9vh),28px)] font-black text-[#FFFDF5] uppercase tracking-tight comic-stroke-xs truncate max-w-full">
                         {member.name} {mySlot === slot && <span className="text-[0.72em] text-[#FFE600]">(BẠN)</span>}
                       </div>
+                      {member.equippedTitleId && (
+                        <TitleBadge titleId={member.equippedTitleId} size="xs" />
+                      )}
                       <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[clamp(9px,min(0.9vw,2.2vh),16px)] font-bold text-[#0B0E18]">
                         CẤP {member.level}
                       </div>
