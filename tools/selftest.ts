@@ -566,8 +566,16 @@ async function testBrowserE2E() {
   });
   page.on('pageerror', (err) => errors.push(`p1 pageerror: ${err.message}`));
 
-  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 15000 });
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-testid="loading-screen"]', { timeout: 10000 });
+  await sleep(3200);
+  await page.screenshot({ path: '/tmp/e2e_00_loading.png' });
+  // Wait for 12.5s loading sequence to finish and reveal MainMenuScreen automatically
+  await page.waitForSelector('[data-testid="main-menu-screen"]', { timeout: 18000 });
+  await sleep(250);
+  await page.screenshot({ path: '/tmp/e2e_00b_main_menu.png' });
+  await page.click('[data-testid="btn-enter-game"]');
+  await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 10000 });
   await page.screenshot({ path: '/tmp/e2e_01_home.png' });
 
   // Enter Offline -> Verify all 4 new field cards render -> Select Mythology -> Confirm Field -> Confirm Char -> Start Battle
@@ -618,7 +626,10 @@ async function testBrowserE2E() {
   await page.screenshot({ path: '/tmp/e2e_06b_battle_strike.png' });
 
   // 2-Tab Quick Match UI Walkthrough on Finance: pair via Quick Match -> verify Online Char & Arena Unlock UI -> battle -> verify ResultScreen renders cleanly!
-  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 10000 });
+  await page.click('[data-testid="btn-enter-game"]');
+  await page.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 10000 });
   await page.click('[data-testid="btn-mode-online"]');
   await page.waitForSelector('[data-testid="btn-quick-match"]');
   await page.click('[data-testid="btn-quick-match"]');
@@ -630,7 +641,10 @@ async function testBrowserE2E() {
   });
   page2.on('pageerror', (err) => errors.push(`p2 pageerror: ${err.message}`));
 
-  await page2.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page2.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
+  await page2.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 10000 });
+  await page2.click('[data-testid="btn-enter-game"]');
+  await page2.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 10000 });
   await page2.click('[data-testid="btn-mode-online"]');
   await page2.waitForSelector('[data-testid="btn-quick-match"]');
   await page2.click('[data-testid="btn-quick-match"]');

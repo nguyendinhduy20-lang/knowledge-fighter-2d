@@ -574,3 +574,8 @@
 .anim-rotate-phone {
   animation: phoneRotateHint 2.2s ease-in-out infinite;
 }
+
+@keyframes floatLogo {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-6px) scale(1.015); }
+}

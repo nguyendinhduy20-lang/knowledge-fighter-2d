@@ -18,16 +18,18 @@ import { ArenaSelectScreen } from './screens/ArenaSelectScreen';
 import { BattleScreen } from './screens/BattleScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { OnlineLobbyScreen } from './screens/OnlineLobbyScreen';
+import { LoadingScreen } from './screens/LoadingScreen';
+import { MainMenuScreen } from './screens/MainMenuScreen';
 import { MobileAuthBridge } from './components/MobileAuthBridge';
 
-type OfflineScreen = 'home' | 'offline_field' | 'offline_char' | 'offline_arena' | 'offline_battle' | 'result';
+type OfflineScreen = 'main_menu' | 'home' | 'offline_field' | 'offline_char' | 'offline_arena' | 'offline_battle' | 'result';
 type Screen = OfflineScreen | 'online';
 
 const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
   const { profile, recordMatch } = useProfile();
 
-  const [screen, setScreen] = useState<Screen>('home');
-  const [muted, setMuted] = useState(false);
+  const [screen, setScreen] = useState<Screen>('main_menu');
+  const [muted, setMuted] = useState(() => soundEngine.isMuted());
   const [showProfile, setShowProfile] = useState(false);
   const [showMissions, setShowMissions] = useState(false);
 
@@ -472,7 +474,8 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
 
   const handleBack = useCallback(() => {
     soundEngine.playClick();
-    if (screen === 'offline_field') setScreen('home');
+    if (screen === 'home') setScreen('main_menu');
+    else if (screen === 'offline_field') setScreen('home');
     else if (screen === 'offline_char') setScreen('offline_field');
     else if (screen === 'offline_arena') setScreen('offline_char');
     else if (screen === 'online') {
@@ -517,7 +520,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
           return true;
         }
       }
-      if (screen !== 'home') {
+      if (screen !== 'main_menu') {
         handleBack();
         return true;
       }
@@ -554,10 +557,10 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
   return (
     <div className="stage-viewport">
       <div className="stage-19-9 flex flex-col">
-        {!isBattleActive && (
+        {!isBattleActive && screen !== 'main_menu' && (
           <TopBar
             title={topTitle}
-            onBack={screen !== 'home' ? handleBack : undefined}
+            onBack={handleBack}
             onOpenProfile={() => setShowProfile(true)}
             onOpenMissions={() => setShowMissions(true)}
             muted={muted}
@@ -569,6 +572,13 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
           <div className="relative z-40 px-4 py-1 bg-amber-500/20 border-b border-amber-400/70 text-center text-xs font-extrabold text-amber-200 animate-pulse">
             🔄 Đang tự động kết nối lại phòng đấu {room?.code}...
           </div>
+        )}
+
+        {screen === 'main_menu' && (
+          <MainMenuScreen
+            onEnterGame={() => setScreen('home')}
+            onSyncMutedState={(m) => setMuted(m)}
+          />
         )}
 
         {screen === 'home' && (
@@ -704,11 +714,13 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
 };
 
 export const App: React.FC = () => {
-  const isMobileAuthBridge =
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mobile_auth') === '1';
+  const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const isMobileAuthBridge = searchParams?.get('mobile_auth') === '1';
+  const skipLoading = searchParams?.get('skip_loading') === '1';
 
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
+  const [loadingComplete, setLoadingComplete] = useState(skipLoading);
 
   useEffect(() => {
     if (isMobileAuthBridge) return;
@@ -717,6 +729,10 @@ export const App: React.FC = () => {
       .then((c) => setCatalog(c))
       .catch((e) => setLoadErr(String(e)));
   }, [isMobileAuthBridge]);
+
+  const handleLoadingDone = useCallback(() => {
+    setLoadingComplete(true);
+  }, []);
 
   if (isMobileAuthBridge) {
     return <MobileAuthBridge />;
@@ -733,17 +749,8 @@ export const App: React.FC = () => {
     );
   }
 
-  if (!catalog) {
-    return (
-      <div className="stage-viewport flex-col gap-4 comic-halftone">
-        <div className="w-16 h-16 rounded-2xl bg-[#FFE600] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] flex items-center justify-center font-comic-title text-3xl text-[#0B0E18] animate-bounce">
-          ⚡
-        </div>
-        <div className="px-5 py-1.5 bg-[#0B0E18] border-[3px] border-[#FFE600] comic-skew font-comic-title text-sm tracking-widest text-[#FFE600] uppercase">
-          <span>ĐANG KHỞI ĐỘNG ĐẤU TRƯỜNG TRI THỨC...</span>
-        </div>
-      </div>
-    );
+  if (!loadingComplete || !catalog) {
+    return <LoadingScreen catalogReady={catalog !== null} onComplete={handleLoadingDone} />;
   }
 
   return (

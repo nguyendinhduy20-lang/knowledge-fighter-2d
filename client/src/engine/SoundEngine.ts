@@ -37,6 +37,9 @@ class SoundEngineImpl {
   private bgmGain: GainNode | null = null;
   private muted = false;
   private bgmMuted = false;
+  private sfxMuted = false;
+  private bgmLevel = 0.85;
+  private sfxLevel = 0.9;
 
   // Real MP3 BGM playback state
   private audioCache = new Map<BGMTrackKey, HTMLAudioElement>();
@@ -53,6 +56,66 @@ class SoundEngineImpl {
   private bgmTimer: number | null = null;
   private bgmStep = 0;
   private proceduralField: FieldId | null = null;
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = window.localStorage.getItem('kf_audio_settings_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<{
+            bgmLevel: number;
+            sfxLevel: number;
+            bgmMuted: boolean;
+            sfxMuted: boolean;
+          }>;
+          if (typeof parsed.bgmLevel === 'number') this.bgmLevel = Math.max(0, Math.min(1, parsed.bgmLevel));
+          if (typeof parsed.sfxLevel === 'number') this.sfxLevel = Math.max(0, Math.min(1, parsed.sfxLevel));
+          if (typeof parsed.bgmMuted === 'boolean') this.bgmMuted = parsed.bgmMuted;
+          if (typeof parsed.sfxMuted === 'boolean') this.sfxMuted = parsed.sfxMuted;
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }
+
+  private persistAudioSettings() {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        'kf_audio_settings_v1',
+        JSON.stringify({
+          bgmLevel: this.bgmLevel,
+          sfxLevel: this.sfxLevel,
+          bgmMuted: this.bgmMuted,
+          sfxMuted: this.sfxMuted,
+        }),
+      );
+    } catch {
+      // ignore
+    }
+  }
+
+  private applyGainLevels() {
+    if (this.sfxGain) {
+      this.sfxGain.gain.value = this.muted || this.sfxMuted ? 0 : 0.45 * this.sfxLevel;
+    }
+    if (this.bgmGain) {
+      this.bgmGain.gain.value = this.muted || this.bgmMuted ? 0 : 0.16 * this.bgmLevel;
+    }
+    if (this.activeAudio) {
+      const shouldMute = this.muted || this.bgmMuted || this.bgmLevel <= 0.001;
+      this.activeAudio.muted = shouldMute;
+      if (!shouldMute && this.activeTrack) {
+        if (this.activeAudio.paused && this.desiredTrack) {
+          this.tryPlayCurrentTrack();
+        } else {
+          this.cancelFade();
+          this.activeAudio.volume = this.targetVolume(this.activeTrack);
+        }
+      }
+    }
+  }
 
   private ensureGestureListener() {
     if (this.gestureHooked || typeof window === 'undefined') return;
@@ -78,8 +141,8 @@ class SoundEngineImpl {
       this.ctx = new AudioCtx();
       this.sfxGain = this.ctx.createGain();
       this.bgmGain = this.ctx.createGain();
-      this.sfxGain.gain.value = this.muted ? 0 : 0.42;
-      this.bgmGain.gain.value = this.muted || this.bgmMuted ? 0 : 0.14;
+      this.sfxGain.gain.value = this.muted || this.sfxMuted ? 0 : 0.45 * this.sfxLevel;
+      this.bgmGain.gain.value = this.muted || this.bgmMuted ? 0 : 0.16 * this.bgmLevel;
       this.sfxGain.connect(this.ctx.destination);
       this.bgmGain.connect(this.ctx.destination);
     }
@@ -91,7 +154,7 @@ class SoundEngineImpl {
 
   private targetVolume(track: BGMTrackKey): number {
     const base = track === 'lobby' ? LOBBY_BGM_VOL : BATTLE_BGM_VOL;
-    return Math.max(0, Math.min(1, base * this.duckFactor));
+    return Math.max(0, Math.min(1, base * this.bgmLevel * this.duckFactor));
   }
 
   private cancelFade() {
@@ -240,16 +303,73 @@ class SoundEngineImpl {
     return this.activeTrack;
   }
 
+  getBgmVolume(): number {
+    return this.bgmMuted ? 0 : this.bgmLevel;
+  }
+
+  getSfxVolume(): number {
+    return this.sfxMuted ? 0 : this.sfxLevel;
+  }
+
+  isBgmMuted(): boolean {
+    return this.muted || this.bgmMuted || this.bgmLevel <= 0.001;
+  }
+
+  isSfxMuted(): boolean {
+    return this.muted || this.sfxMuted || this.sfxLevel <= 0.001;
+  }
+
+  setBgmVolume(level: number) {
+    const clamped = Math.max(0, Math.min(1, level));
+    this.bgmLevel = clamped;
+    this.bgmMuted = clamped <= 0.001;
+    if (clamped > 0.001 && this.muted && !this.sfxMuted) {
+      this.muted = false;
+    }
+    this.persistAudioSettings();
+    this.applyGainLevels();
+  }
+
+  setSfxVolume(level: number) {
+    const clamped = Math.max(0, Math.min(1, level));
+    this.sfxLevel = clamped;
+    this.sfxMuted = clamped <= 0.001;
+    if (clamped > 0.001 && this.muted && !this.bgmMuted) {
+      this.muted = false;
+    }
+    this.persistAudioSettings();
+    this.applyGainLevels();
+  }
+
+  toggleBgmMute(): boolean {
+    this.bgmMuted = !this.bgmMuted;
+    if (!this.bgmMuted && this.bgmLevel <= 0.05) {
+      this.bgmLevel = 0.85;
+    }
+    if (!this.bgmMuted && this.muted) {
+      this.muted = false;
+    }
+    this.persistAudioSettings();
+    this.applyGainLevels();
+    return this.bgmMuted;
+  }
+
+  toggleSfxMute(): boolean {
+    this.sfxMuted = !this.sfxMuted;
+    if (!this.sfxMuted && this.sfxLevel <= 0.05) {
+      this.sfxLevel = 0.9;
+    }
+    if (!this.sfxMuted && this.muted) {
+      this.muted = false;
+    }
+    this.persistAudioSettings();
+    this.applyGainLevels();
+    return this.sfxMuted;
+  }
+
   toggleMute(): boolean {
     this.muted = !this.muted;
-    if (this.sfxGain) this.sfxGain.gain.value = this.muted ? 0 : 0.42;
-    if (this.bgmGain) this.bgmGain.gain.value = this.muted || this.bgmMuted ? 0 : 0.14;
-    if (this.activeAudio) {
-      this.activeAudio.muted = this.muted || this.bgmMuted;
-      if (!this.muted && !this.bgmMuted && this.desiredTrack && this.activeAudio.paused) {
-        this.tryPlayCurrentTrack();
-      }
-    }
+    this.applyGainLevels();
     return this.muted;
   }
 
