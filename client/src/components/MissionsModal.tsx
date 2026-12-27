@@ -1,6 +1,7 @@
 import React from 'react';
 import { getMetricValue, MISSIONS } from '@shared/economy';
 import { useProfile } from '../services/ProfileContext';
+import { soundEngine } from '../engine/SoundEngine';
 
 export const MissionsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { profile } = useProfile();
@@ -25,7 +26,10 @@ export const MissionsModal: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             </p>
           </div>
           <button
-            onClick={onClose}
+            onClick={() => {
+              soundEngine.playBack();
+              onClose();
+            }}
             className="comic-btn-sm w-9 h-9 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-sm cursor-pointer"
           >
             ✕

@@ -45,6 +45,21 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   const [chatText, setChatText] = useState('');
   const [copied, setCopied] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const hadP2Ref = useRef(Boolean(room?.members.p2));
+
+  useEffect(() => {
+    const hasP2 = Boolean(room?.members.p2);
+    if (hasP2 && !hadP2Ref.current) {
+      soundEngine.playMatchFound();
+    }
+    hadP2Ref.current = hasP2;
+  }, [room?.members.p2]);
+
+  useEffect(() => {
+    if (error) {
+      soundEngine.playLocked();
+    }
+  }, [error]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -61,6 +76,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   const handleChatSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!chatText.trim()) return;
+    soundEngine.playClick();
     onSendChat(chatText.trim());
     setChatText('');
   };
@@ -120,7 +136,10 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                     ĐANG TÌM ĐỐI THỦ 1VS1...
                   </div>
                   <button
-                    onClick={onCancelQueue}
+                    onClick={() => {
+                      soundEngine.playBack();
+                      onCancelQueue();
+                    }}
                     className="comic-btn-sm w-full py-[clamp(5px,0.8vh,13px)] rounded-lg bg-[#FFFDF5] text-[clamp(10.5px,1vw,16px)] font-black text-[#0B0E18] uppercase cursor-pointer"
                   >
                     HỦY TÌM TRẬN
@@ -128,7 +147,10 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                 </div>
               ) : (
                 <button
-                  onClick={onQuickMatch}
+                  onClick={() => {
+                    soundEngine.playSelect();
+                    onQuickMatch();
+                  }}
                   data-testid="btn-quick-match"
                   className="comic-skew-btn w-full py-[clamp(7px,1.3vh,20px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
                 >
@@ -152,7 +174,10 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                 </p>
               </div>
               <button
-                onClick={onCreateRoom}
+                onClick={() => {
+                  soundEngine.playSelect();
+                  onCreateRoom();
+                }}
                 data-testid="btn-create-room"
                 className="comic-skew-btn w-full py-[clamp(7px,1.3vh,20px)] bg-[#FFE600] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
               >
@@ -177,7 +202,12 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (joinCode.trim().length >= 4) onJoinRoom(joinCode.trim().toUpperCase());
+                  if (joinCode.trim().length >= 4) {
+                    soundEngine.playSelect();
+                    onJoinRoom(joinCode.trim().toUpperCase());
+                  } else {
+                    soundEngine.playLocked();
+                  }
                 }}
                 className="space-y-[clamp(5px,0.9vh,14px)]"
               >
@@ -232,7 +262,10 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
       {/* Top Room Sticker Header Bar */}
       <div className="relative z-10 flex items-center justify-between gap-2 sm:gap-3 px-2 sm:px-4 py-1 sm:py-2 rounded-xl comic-panel bg-[#151B2E] shrink-0">
         <button
-          onClick={onLeaveRoom}
+          onClick={() => {
+            soundEngine.playBack();
+            onLeaveRoom();
+          }}
           className="comic-skew-btn px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-[#FF3B30] text-white font-black text-[10px] sm:text-xs uppercase cursor-pointer"
         >
           <span>← RỜI PHÒNG</span>
@@ -389,7 +422,12 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
 
             <button
               disabled={!p2 || !me}
-              onClick={() => me && onToggleReady(!me.ready)}
+              onClick={() => {
+                if (!me) return;
+                if (me.ready) soundEngine.playBack();
+                else soundEngine.playSelect();
+                onToggleReady(!me.ready);
+              }}
               data-testid="btn-room-ready"
               className={`comic-skew-btn px-3.5 sm:px-6 py-1 sm:py-2.5 disabled:opacity-40 font-comic-title text-[11px] sm:text-sm uppercase cursor-pointer shrink-0 ${
                 me?.ready ? 'bg-[#FFE600] text-[#0B0E18]' : 'bg-[#22C55E] text-[#0B0E18]'
@@ -452,7 +490,10 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
               <button
                 key={chip}
                 type="button"
-                onClick={() => onSendChat(chip)}
+                onClick={() => {
+                  soundEngine.playClick();
+                  onSendChat(chip);
+                }}
                 className="comic-btn-sm px-2 py-0.5 sm:py-1 rounded-md bg-[#1E2742] hover:bg-[#00E5FF] hover:text-[#0B0E18] text-[9px] sm:text-[10px] font-extrabold text-[#FFFDF5] cursor-pointer whitespace-nowrap shrink-0"
               >
                 {chip}

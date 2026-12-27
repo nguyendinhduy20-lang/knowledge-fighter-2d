@@ -36,6 +36,7 @@ import {
   isNativeAndroid,
   type NativeAuthPayload,
 } from './nativeAndroid';
+import { soundEngine } from '../engine/SoundEngine';
 
 const GUEST_STORAGE_KEY = 'kf_guest_profile_v1';
 
@@ -129,6 +130,7 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
   const profileRef = useRef(profile);
   profileRef.current = profile;
   const guestSummariesRef = useRef<MatchSummary[]>([]);
+  const prevAuthUidRef = useRef<string | null>(null);
 
   // Persist Guest progress locally so Android APK & browser sessions keep EXP, KC, and unlocks offline
   useEffect(() => {
@@ -151,10 +153,14 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
       setUser(fbUser);
 
       if (!fbUser) {
+        prevAuthUidRef.current = null;
         setRecentMatches([]);
         setAuthReady(true);
         return;
       }
+
+      const isNewLogin = prevAuthUidRef.current !== fbUser.uid;
+      prevAuthUidRef.current = fbUser.uid;
 
       setAuthError(null);
       setSyncing(true);
@@ -167,6 +173,9 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
         setProfile(
           normalizeProfile({ ...boot.profile, uid: fbUser.uid, email: fbUser.email || '', isGuest: false }, catalog),
         );
+        if (isNewLogin) {
+          soundEngine.playLoginSuccess();
+        }
 
         const playerRef = doc(db, 'players', fbUser.uid);
         unsubProfile = onSnapshot(

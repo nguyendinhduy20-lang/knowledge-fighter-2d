@@ -164,6 +164,15 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
   const [bgmMuted, setBgmMuted] = useState(() => soundEngine.isBgmMuted());
   const [sfxMuted, setSfxMuted] = useState(() => soundEngine.isSfxMuted());
 
+  React.useEffect(() => {
+    return soundEngine.subscribeAudioSettings(() => {
+      setBgmVol(soundEngine.getBgmVolume());
+      setSfxVol(soundEngine.getSfxVolume());
+      setBgmMuted(soundEngine.isBgmMuted());
+      setSfxMuted(soundEngine.isSfxMuted());
+    });
+  }, []);
+
   const syncMasterMute = () => {
     onSyncMutedState?.(soundEngine.isMuted());
   };
@@ -171,8 +180,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
   const handleToggleBgm = () => {
     soundEngine.unlock();
     soundEngine.toggleBgmMute();
-    setBgmMuted(soundEngine.isBgmMuted());
-    setBgmVol(soundEngine.getBgmVolume());
+    soundEngine.playClick();
     if (!soundEngine.isBgmMuted()) {
       soundEngine.startLobbyBGM();
     }
@@ -181,19 +189,15 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
 
   const handleToggleSfx = () => {
     soundEngine.unlock();
-    soundEngine.toggleSfxMute();
-    const mutedNow = soundEngine.isSfxMuted();
-    setSfxMuted(mutedNow);
-    setSfxVol(soundEngine.getSfxVolume());
-    if (!mutedNow) soundEngine.playClick();
+    const mutedNow = soundEngine.toggleSfxMute();
+    if (!mutedNow) soundEngine.playSelect();
     syncMasterMute();
   };
 
   const handleBgmSlider = (val: number) => {
     soundEngine.unlock();
     soundEngine.setBgmVolume(val);
-    setBgmVol(soundEngine.getBgmVolume());
-    setBgmMuted(soundEngine.isBgmMuted());
+    soundEngine.playSliderTick();
     if (val > 0) soundEngine.startLobbyBGM();
     syncMasterMute();
   };
@@ -201,15 +205,13 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
   const handleSfxSlider = (val: number) => {
     soundEngine.unlock();
     soundEngine.setSfxVolume(val);
-    setSfxVol(soundEngine.getSfxVolume());
-    setSfxMuted(soundEngine.isSfxMuted());
-    if (val > 0) soundEngine.playClick();
+    if (val > 0) soundEngine.playSliderTick();
     syncMasterMute();
   };
 
   const handleEnter = () => {
     soundEngine.unlock();
-    soundEngine.playSelect();
+    soundEngine.playMainCta();
     soundEngine.startLobbyBGM();
     onEnterGame();
   };
@@ -228,7 +230,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
 
   const handleGuestClick = async () => {
     soundEngine.unlock();
-    soundEngine.playSelect();
+    soundEngine.playClick();
     if (!isGuest) {
       await signOut();
     }

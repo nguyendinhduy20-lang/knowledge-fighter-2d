@@ -27,6 +27,7 @@ import {
   type DamagePopup,
 } from '../components/CombatCallouts';
 import { getOnlineSocket } from '../services/OnlineClient';
+import { AudioSettingsControl } from '../components/AudioSettingsControl';
 
 interface BattleScreenProps {
   mode: 'offline' | 'online';
@@ -196,13 +197,16 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   );
 
   /**
-   * Play combat visuals, SFX, floating arena damage numbers, and HUD Total HP loss text.
+   * Play combat visuals, 3-Tier Studio SFX, floating arena damage numbers, and HUD Total HP loss text.
    * When `isMyQuizTurn` is true (offline or my own online turn), triggers quiz reveal & Action Showcase slide-away.
    * When `isMyQuizTurn` is false (opponent's hidden online turn), updates combat live WITHOUT disturbing my quiz!
    */
   const playResolution = useCallback(
     (res: TurnResolution, isMyQuizTurn: boolean) => {
       if (isMyQuizTurn) {
+        const myChoice = mySlot === 'p1' ? res.p1Choice : res.p2Choice;
+        const myCorrect = res.correctIndex >= 0 && myChoice !== null && myChoice === res.correctIndex;
+        soundEngine.playQuizResult(myCorrect);
         setCorrectIndex(res.correctIndex >= 0 ? res.correctIndex : null);
         setExplanation(res.explanation);
         schedule(() => {
@@ -238,7 +242,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           }
 
           controller.triggerCombatEvent(ev, isKoHit);
-          soundEngine.playHit(ev.kind);
+          // 3-Tier Combat Audio: Tier 3 Ultimate -> Tier 2 (1 of 18 materials) -> Tier 1 Impact
+          soundEngine.playCombatAttack(ev, atkChar, moveName, field, isKoHit);
 
           if (ev.damage > 0) {
             pushDamageEffects(ev.defender, ev.damage, ev.kind === 'crit', ev.kind === 'ultimate', moveName);
@@ -254,27 +259,46 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           if (ev.callouts.length > 0 && (isMyQuizTurn || ev.attacker !== mySlot)) {
             const main = ev.callouts[0];
             if (main !== 'ULTIMATE') pushCallout(main);
+            if (ev.callouts.includes('PERFECT')) {
+              schedule(() => soundEngine.playPerfect(), 90);
+            }
             if (ev.callouts.includes('PHA_GIAP')) {
               schedule(() => pushCallout('PHA_GIAP'), 260);
             }
           }
 
+          if (ev.comboAfter >= 2 && ev.kind !== 'whiff' && (isMyQuizTurn || ev.attacker !== mySlot)) {
+            schedule(() => soundEngine.playCombo(ev.comboAfter), 180);
+          }
+
           if (isKoHit) {
-            schedule(() => {
-              soundEngine.playKO();
-              pushCallout('KO');
-            }, 260);
+            schedule(
+              () => {
+                // Ultimate KO already layers Tier-1 core_ko cleanly at +460ms inside playTier3Ultimate
+                if (ev.kind !== 'ultimate') {
+                  soundEngine.playKO();
+                }
+                pushCallout('KO');
+              },
+              ev.kind === 'ultimate' ? 460 : 260,
+            );
           }
         }, delay);
       });
 
       schedule(() => {
+        const rageHitFull =
+          (p1Ref.current.rage < 99 && res.p1.rage >= 99) ||
+          (p2Ref.current.rage < 99 && res.p2.rage >= 99);
+        if (rageHitFull) {
+          soundEngine.playRageFull();
+        }
         setP1(res.p1);
         setP2(res.p2);
         controller.setRage(res.p1.rage, res.p2.rage);
       }, isMyQuizTurn ? 320 : 110);
     },
-    [controller, fieldDef.accent, mySlot, p1Char, p2Char, pushCallout, pushDamageEffects, schedule],
+    [controller, field, fieldDef.accent, mySlot, p1Char, p2Char, pushCallout, pushDamageEffects, schedule],
   );
 
   const runCountdownSequence = useCallback(
@@ -283,6 +307,9 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       setQuestion(null);
       controller.resetRound();
       controller.setRage(p1Ref.current.rage, p2Ref.current.rage);
+      if (roundNumber > 1) {
+        soundEngine.playHeal(0.22);
+      }
 
       const steps: [string, number, boolean][] = [
         [`HIỆP ${roundNumber}`, 0, false],
@@ -316,8 +343,25 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     };
   }, [field, clearAllTimers]);
 
-  // Smooth 60fps quiz laser countdown bar
+  // Passive neutral parry / guard SFX hook (subtle ambiance during AI neutral sparring)
+  const lastNeutralBlockMsRef = useRef(0);
   useEffect(() => {
+    controller.onNeutralGuard = () => {
+      if (pausedRef.current || finishedRef.current) return;
+      const now = Date.now();
+      if (now - lastNeutralBlockMsRef.current < 2400) return;
+      lastNeutralBlockMsRef.current = now;
+      soundEngine.playBlock(0.28);
+    };
+    return () => {
+      controller.onNeutralGuard = undefined;
+    };
+  }, [controller]);
+
+  // Smooth 60fps quiz laser countdown bar + urgent 3-second countdown tick SFX
+  const urgentTickSecRef = useRef<number | null>(null);
+  useEffect(() => {
+    urgentTickSecRef.current = null;
     if (!question || showcaseMode) return;
     let raf = 0;
     const step = () => {
@@ -327,6 +371,13 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       } else {
         const left = Math.max(0, qDeadlineRef.current - Date.now());
         setTimeRemainingMs(left);
+        if (selectedIndex === null && left > 0 && left <= 3000) {
+          const secLeft = Math.ceil(left / 1000);
+          if (secLeft !== urgentTickSecRef.current && secLeft >= 1 && secLeft <= 3) {
+            urgentTickSecRef.current = secLeft;
+            soundEngine.playUrgentTick();
+          }
+        }
         if (left <= 0 && mode === 'offline' && selectedIndex === null) {
           handleOfflineAnswerRef.current(null);
           return;
@@ -608,7 +659,10 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         accentColor2={fieldDef.accent2}
         muted={muted}
         onToggleMute={onToggleMute}
-        onPause={() => setPaused(true)}
+        onPause={() => {
+          soundEngine.playPopupOpen();
+          setPaused(true);
+        }}
       />
 
       {/* Seamless Online Reconnection Status Pill (non-blocking Neo-Comic Pop) */}
@@ -658,6 +712,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
             <div className="flex flex-col gap-2.5">
               <button
                 onClick={() => {
+                  soundEngine.playSelect();
                   setCountdownLabel('HIỆP 1');
                   setOfflineLoadError(null);
                   setOfflineRetry((r) => r + 1);
@@ -668,6 +723,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
               </button>
               <button
                 onClick={() => {
+                  soundEngine.playBack();
                   soundEngine.stopBGM();
                   onForfeit();
                 }}
@@ -680,27 +736,34 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         </div>
       )}
 
-      {/* Pause / Forfeit Neo-Comic Modal */}
+      {/* Pause / Settings / Forfeit Neo-Comic Modal */}
       {paused && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/82 p-4">
-          <div className="comic-panel-lg rounded-2xl p-6 max-w-sm w-full text-center space-y-4 bg-[#151B2E]">
+          <div className="comic-panel-lg rounded-2xl p-5 max-w-md w-full text-center space-y-3.5 bg-[#151B2E]">
             <h3 className="font-comic-title text-xl text-[#FFE600] comic-stroke-sm uppercase">
-              {mode === 'offline' ? 'TẠM DỪNG TRẬN ĐẤU' : 'RỜI TRẬN ONLINE?'}
+              {mode === 'offline' ? 'TẠM DỪNG & CÀI ĐẶT' : 'CÀI ĐẶT & RỜI TRẬN?'}
             </h3>
             <p className="text-xs font-semibold text-slate-200">
               {mode === 'offline'
-                ? 'Bạn có thể tiếp tục trận đấu hoặc quay về sảnh chính.'
+                ? 'Điều chỉnh âm lượng hoặc tiếp tục trận đấu của bạn.'
                 : 'Trận đấu Online vẫn đang tiếp diễn. Rời trận sẽ tính thua cuộc.'}
             </p>
+            <div className="text-left">
+              <AudioSettingsControl compact />
+            </div>
             <div className="flex flex-col gap-2.5">
               <button
-                onClick={() => setPaused(false)}
+                onClick={() => {
+                  soundEngine.playBack();
+                  setPaused(false);
+                }}
                 className="comic-skew-btn w-full py-2.5 bg-[#FFE600] text-[#0B0E18] font-black text-sm uppercase cursor-pointer"
               >
                 <span>TIẾP TỤC CHIẾN ĐẤU</span>
               </button>
               <button
                 onClick={() => {
+                  soundEngine.playBack();
                   soundEngine.stopBGM();
                   onForfeit();
                 }}

@@ -96,7 +96,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* LEFT PANEL: OFFLINE PvE */}
           <button
             onClick={onStartOffline}
-            onMouseEnter={() => soundEngine.playClick()}
+            onMouseEnter={() => soundEngine.playRosterHover()}
             data-testid="btn-mode-offline"
             className="comic-btn-lg group relative rounded-2xl overflow-hidden text-left bg-[#00E5FF] p-[clamp(4px,0.55vw,11px)] cursor-pointer flex flex-col focus:outline-none min-h-0"
           >
@@ -155,7 +155,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* RIGHT PANEL: ONLINE PvP */}
           <button
             onClick={onStartOnline}
-            onMouseEnter={() => soundEngine.playClick()}
+            onMouseEnter={() => soundEngine.playRosterHover()}
             data-testid="btn-mode-online"
             className="comic-btn-lg group relative rounded-2xl overflow-hidden text-left bg-[#FF2A85] p-[clamp(4px,0.55vw,11px)] cursor-pointer flex flex-col focus:outline-none min-h-0"
           >

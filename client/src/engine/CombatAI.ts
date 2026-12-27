@@ -133,6 +133,7 @@ export class CombatAIController {
   private accentHex = 0x38bdf8;
   private p1Vfx: string[] = [];
   private p2Vfx: string[] = [];
+  public onNeutralGuard?: () => void;
 
   constructor() {
     this.p1 = this.createVisual('p1', 730);
@@ -458,6 +459,7 @@ export class CombatAIController {
       this.p2.guardGlow = 1;
       const cx = (this.p1.x + this.p2.x) / 2;
       this.spawnSparks(cx, GROUND_Y - 215, 7, 0xfef08a);
+      this.onNeutralGuard?.();
     } else if (roll < 0.84) {
       // Backstep spacing reset
       this.setNeutralState(this.p1, 'retreat', 0.42, -260);

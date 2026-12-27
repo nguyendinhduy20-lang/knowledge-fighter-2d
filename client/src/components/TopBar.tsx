@@ -2,6 +2,7 @@ import React from 'react';
 import { expForNextLevel, MISSIONS, getMetricValue } from '@shared/economy';
 import { useProfile } from '../services/ProfileContext';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
+import { soundEngine } from '../engine/SoundEngine';
 
 interface TopBarProps {
   title?: string;
@@ -128,7 +129,10 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Google Cloud Save Button */}
         {isGuest ? (
           <button
-            onClick={() => signInWithGoogle()}
+            onClick={() => {
+              soundEngine.playClick();
+              void signInWithGoogle();
+            }}
             disabled={syncing}
             className="comic-skew-btn px-2 sm:px-3.5 py-1 sm:py-1.5 bg-[#FFFDF5] text-[#0B0E18] text-[10px] sm:text-xs font-black uppercase cursor-pointer disabled:opacity-60"
             title="Đăng nhập Gmail lưu đám mây"

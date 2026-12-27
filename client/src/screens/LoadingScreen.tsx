@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { soundEngine } from '../engine/SoundEngine';
 
 interface LoadingThemeSlide {
   slug: string;
@@ -158,8 +159,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
   const [progress, setProgress] = useState(0); // 0..1
   const [fadingOut, setFadingOut] = useState(false);
 
-  // Preload the 4 selected loading slides + all Main Menu assets in the background
+  // Preload the 4 selected loading slides, all Main Menu assets, and all 42 studio SFX buffers into RAM
   useEffect(() => {
+    void soundEngine.preloadAllSfx();
     const urls = [...slides.map((s) => s.image), ...PRELOAD_MENU_URLS];
     for (const url of urls) {
       const img = new Image();
@@ -191,6 +193,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
       if (raw >= 1 && catalogReady && !finished) {
         finished = true;
         setProgress(1);
+        soundEngine.playLoadingComplete();
         window.setTimeout(() => {
           setFadingOut(true);
           window.setTimeout(() => onComplete(), 340);

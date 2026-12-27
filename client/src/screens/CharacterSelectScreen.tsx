@@ -62,12 +62,17 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
   const unlockedCount = chars.filter(isUnlocked).length;
 
   const handleUnlock = async (c: CharacterDef) => {
+    if (profile.knowCoins < c.price) {
+      soundEngine.playLocked();
+      setNotice(`Không đủ Know Coin! Cần thêm ${c.price - profile.knowCoins} KC để mở khóa ${c.name}.`);
+      return;
+    }
     setBusyId(c.id);
     setNotice(null);
     const res = await buyItem('char', c.id);
     setBusyId(null);
     if (res.ok) {
-      soundEngine.playCoin();
+      soundEngine.playUnlockItem();
       // Sync fresh unlock list to Online room FIRST before emitting room:select_char
       onUnlocked?.(res.profile.unlockedChars, res.profile.unlockedArenas);
       setPreviewCharId(c.id);
@@ -80,6 +85,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
           : `Đã mở khóa & chọn ${c.name} (-${res.price} KC)!`,
       );
     } else {
+      soundEngine.playLocked();
       setNotice(res.error);
     }
   };
@@ -237,8 +243,13 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
               return (
                 <button
                   key={c.id}
+                  onMouseEnter={() => soundEngine.playRosterHover()}
                   onClick={() => {
-                    soundEngine.playClick();
+                    if (!owned && profile.knowCoins < c.price) {
+                      soundEngine.playLocked();
+                    } else {
+                      soundEngine.playClick();
+                    }
                     setNotice(null);
                     setPreviewCharId(c.id);
                     if (owned && !confirmed) {
@@ -319,10 +330,12 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
             {preview && !previewUnlocked ? (
               <>
                 <button
-                  disabled={busyId === preview.id || profile.knowCoins < preview.price}
+                  disabled={busyId === preview.id}
                   onClick={() => handleUnlock(preview)}
                   data-testid="btn-unlock-char"
-                  className="comic-skew-btn px-6 py-2.5 bg-[#FFE600] disabled:opacity-55 disabled:cursor-not-allowed text-[#0B0E18] font-black text-xs sm:text-sm uppercase cursor-pointer"
+                  className={`comic-skew-btn px-6 py-2.5 bg-[#FFE600] disabled:opacity-55 disabled:cursor-not-allowed text-[#0B0E18] font-black text-xs sm:text-sm uppercase cursor-pointer ${
+                    profile.knowCoins < preview.price ? 'opacity-65' : ''
+                  }`}
                 >
                   <span>
                     {busyId === preview.id
@@ -335,7 +348,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                 {selectedCharId && selectedCharId !== preview.id && (
                   <button
                     onClick={() => {
-                      soundEngine.playClick();
+                      soundEngine.playBack();
                       setPreviewCharId(selectedCharId);
                     }}
                     className="comic-skew-btn px-4 py-2.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
@@ -356,7 +369,11 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                 </button>
                 <button
                   disabled={confirmed || !previewUnlocked || !preview}
-                  onClick={() => preview && onConfirm(preview.id)}
+                  onClick={() => {
+                    if (!preview) return;
+                    soundEngine.playCharLock();
+                    onConfirm(preview.id);
+                  }}
                   data-testid="btn-confirm-char"
                   className="comic-skew-btn px-7 py-2 bg-[#22C55E] disabled:opacity-55 text-[#0B0E18] font-black text-sm sm:text-base uppercase cursor-pointer"
                 >

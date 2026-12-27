@@ -72,12 +72,17 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
   const isOwnedPersonally = (a: ArenaDef) => a.free || profile.unlockedArenas.includes(a.id);
 
   const handleUnlock = async (a: ArenaDef) => {
+    if (profile.knowCoins < a.price) {
+      soundEngine.playLocked();
+      setNotice(`Không đủ Know Coin! Cần thêm ${a.price - profile.knowCoins} KC để mở khóa sàn đấu ${a.name}.`);
+      return;
+    }
     setBusyId(a.id);
     setNotice(null);
     const res = await buyItem('arena', a.id);
     setBusyId(null);
     if (res.ok) {
-      soundEngine.playCoin();
+      soundEngine.playUnlockItem();
       // Sync fresh unlock list to Online room FIRST so server recomputes unionArenas before room:select_arena
       onUnlocked?.(res.profile.unlockedChars, res.profile.unlockedArenas);
       setPreviewArenaId(a.id);
@@ -88,6 +93,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
           : `Đã mở khóa sàn đấu ${a.name} (-${res.price} KC)!`,
       );
     } else {
+      soundEngine.playLocked();
       setNotice(res.error);
     }
   };
@@ -180,10 +186,12 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               {!isOwnedPersonally(preview) && (
                 <button
-                  disabled={busyId === preview.id || profile.knowCoins < preview.price}
+                  disabled={busyId === preview.id}
                   onClick={() => handleUnlock(preview)}
                   data-testid="btn-unlock-arena"
-                  className="comic-skew-btn px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FFE600] disabled:opacity-55 disabled:cursor-not-allowed text-[#0B0E18] font-black text-[10.5px] sm:text-xs uppercase cursor-pointer"
+                  className={`comic-skew-btn px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FFE600] disabled:opacity-55 disabled:cursor-not-allowed text-[#0B0E18] font-black text-[10.5px] sm:text-xs uppercase cursor-pointer ${
+                    profile.knowCoins < preview.price ? 'opacity-65' : ''
+                  }`}
                 >
                   <span>
                     {busyId === preview.id
@@ -202,7 +210,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                   {!previewPlayable && selectedArenaId && selectedArenaId !== preview.id && (
                     <button
                       onClick={() => {
-                        soundEngine.playClick();
+                        soundEngine.playBack();
                         setPreviewArenaId(selectedArenaId);
                       }}
                       className="comic-skew-btn px-3 py-1.5 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-[10.5px] sm:text-xs uppercase cursor-pointer"
@@ -219,7 +227,10 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                   </button>
                   <button
                     disabled={!previewPlayable}
-                    onClick={() => onConfirm(preview.id)}
+                    onClick={() => {
+                      soundEngine.playSelect();
+                      onConfirm(preview.id);
+                    }}
                     data-testid="btn-start-battle"
                     className="comic-skew-btn px-4 sm:px-7 py-1.5 sm:py-2.5 bg-[#FFE600] disabled:opacity-45 text-[#0B0E18] font-comic-title text-xs sm:text-base uppercase cursor-pointer"
                   >
@@ -262,8 +273,13 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
           return (
             <button
               key={a.id}
+              onMouseEnter={() => soundEngine.playRosterHover()}
               onClick={() => {
-                soundEngine.playClick();
+                if (!playable && profile.knowCoins < a.price) {
+                  soundEngine.playLocked();
+                } else {
+                  soundEngine.playClick();
+                }
                 setNotice(null);
                 setPreviewArenaId(a.id);
                 if (canSelect && playable) onSelect(a.id);

@@ -88,8 +88,18 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
             <button
               key={f.id}
               disabled={!canSelect}
-              onClick={() => canSelect && onSelect(f.id)}
-              onDoubleClick={() => canSelect && (onSelect(f.id), onConfirm())}
+              onMouseEnter={() => canSelect && soundEngine.playRosterHover()}
+              onClick={() => {
+                if (!canSelect) return;
+                soundEngine.playClick();
+                onSelect(f.id);
+              }}
+              onDoubleClick={() => {
+                if (!canSelect) return;
+                soundEngine.playSelect();
+                onSelect(f.id);
+                onConfirm();
+              }}
               data-testid={`field-card-${f.id}`}
               className={`comic-btn group relative rounded-xl sm:rounded-2xl overflow-hidden text-left flex flex-col justify-between p-2 sm:p-2.5 bg-[#151B2E] min-h-[102px] sm:min-h-[116px] lg:min-h-0 ${
                 isSelected ? 'comic-sticker -translate-y-0.5' : ''
@@ -192,7 +202,10 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
               <span>🎲 CHỦ ĐỀ NGẪU NHIÊN</span>
             </button>
             <button
-              onClick={onConfirm}
+              onClick={() => {
+                soundEngine.playSelect();
+                onConfirm();
+              }}
               data-testid="btn-confirm-field"
               className="comic-skew-btn px-5 sm:px-7 py-1.5 sm:py-2.5 bg-[#FFE600] text-[#0B0E18] font-black text-xs sm:text-base uppercase cursor-pointer"
             >

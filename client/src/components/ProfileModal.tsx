@@ -4,6 +4,8 @@ import { FIELDS } from '@shared/fields';
 import type { Catalog } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
+import { soundEngine } from '../engine/SoundEngine';
+import { AudioSettingsControl } from './AudioSettingsControl';
 
 interface ProfileModalProps {
   catalog: Catalog;
@@ -37,11 +39,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose }) 
   const nextExp = expForNextLevel(profile.level);
 
   const handleSave = async () => {
+    soundEngine.playSelect();
     setSaving(true);
     await updateDisplayProfile(name, avatar);
     setSaving(false);
     setSavedMsg(true);
     setTimeout(() => setSavedMsg(false), 1800);
+  };
+
+  const handleClose = () => {
+    soundEngine.playBack();
+    onClose();
   };
 
   return (
@@ -68,21 +76,27 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose }) 
           <div className="flex items-center gap-2">
             {isGuest ? (
               <button
-                onClick={() => signInWithGoogle()}
+                onClick={() => {
+                  soundEngine.playClick();
+                  void signInWithGoogle();
+                }}
                 className="comic-btn-sm px-4 py-1.5 rounded-lg bg-[#FFE600] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
               >
                 ĐỒNG BỘ GMAIL
               </button>
             ) : (
               <button
-                onClick={() => signOut()}
+                onClick={() => {
+                  soundEngine.playBack();
+                  void signOut();
+                }}
                 className="comic-btn-sm px-3 py-1.5 rounded-lg bg-[#FF3B30] text-white font-black text-xs uppercase cursor-pointer"
               >
                 ĐĂNG XUẤT
               </button>
             )}
             <button
-              onClick={onClose}
+              onClick={handleClose}
               className="comic-btn-sm w-9 h-9 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-sm cursor-pointer"
             >
               ✕
@@ -136,7 +150,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose }) 
                   return (
                     <button
                       key={c.id}
-                      onClick={() => setAvatar(c.avatar)}
+                      onMouseEnter={() => soundEngine.playRosterHover()}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setAvatar(c.avatar);
+                      }}
                       className={`rounded-lg overflow-hidden border-[2.5px] transition cursor-pointer ${
                         active ? 'border-[#FFE600] comic-sticker scale-105' : 'border-[#0B0E18]'
                       }`}
@@ -155,6 +173,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose }) 
             >
               <span>{saving ? 'ĐANG LƯU...' : savedMsg ? '✓ ĐÃ CẬP NHẬT HỒ SƠ!' : 'LƯU THAY ĐỔI HỒ SƠ'}</span>
             </button>
+
+            <AudioSettingsControl compact />
 
             {/* Level & Collection Progress */}
             <div className="comic-panel-sm rounded-xl p-3.5 bg-[#1E2742] space-y-2">

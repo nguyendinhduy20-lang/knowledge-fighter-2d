@@ -31,12 +31,21 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   const [barPct, setBarPct] = useState(0);
 
   useEffect(() => {
-    const t = setTimeout(() => setBarPct(targetPct), 180);
-    if (rewards.levelsGained.length > 0) {
-      setTimeout(() => soundEngine.playLevelUp(), 450);
+    const timers: number[] = [];
+    timers.push(window.setTimeout(() => setBarPct(targetPct), 180));
+    if (rewards.kcGained > 0) {
+      timers.push(window.setTimeout(() => soundEngine.playCoin(), 280));
     }
-    return () => clearTimeout(t);
-  }, [targetPct, rewards.levelsGained.length]);
+    if (rewards.levelsGained.length > 0) {
+      timers.push(window.setTimeout(() => soundEngine.playLevelUp(), 520));
+    }
+    if (rewards.newlyCompletedMissions.length > 0) {
+      timers.push(window.setTimeout(() => soundEngine.playMissionClaim(), rewards.levelsGained.length > 0 ? 920 : 560));
+    }
+    return () => {
+      for (const id of timers) clearTimeout(id);
+    };
+  }, [targetPct, rewards.kcGained, rewards.levelsGained.length, rewards.newlyCompletedMissions.length]);
 
   return (
     <div className="relative flex-1 flex items-center justify-center px-[3%] py-[2%] overflow-hidden bg-[#151B2E]">

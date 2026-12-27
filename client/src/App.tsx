@@ -75,7 +75,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
 
   const launchOfflineBattle = () => {
     soundEngine.unlock();
-    soundEngine.playSelect();
+    soundEngine.playVersusReveal();
     // Offline rule: AI can pick any character in the chosen field randomly
     const fieldChars = catalog.characters.filter((c) => c.field === field);
     const others = fieldChars.filter((c) => c.id !== myCharId);
@@ -146,8 +146,12 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
     const socket = getOnlineSocket();
 
     const onUpdate = (snap: RoomSnapshot) => {
+      const prevPhase = roomRef.current?.phase;
       roomRef.current = snap;
       setRoom(snap);
+      if (prevPhase !== 'countdown' && snap.phase === 'countdown') {
+        soundEngine.playVersusReveal();
+      }
       if (snap.phase === 'result' && snap.lastMatchResult && mySlotRef.current) {
         finalizeOnlineMatch(snap, mySlotRef.current, snap.lastMatchResult);
       }
@@ -160,7 +164,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
       mySlotRef.current = slot;
       setRoom(snap);
       setMySlot(slot);
-      soundEngine.playSelect();
+      soundEngine.playMatchFound();
     };
     const onMatchEnd = (ev: OnlineMatchEndEvent) => {
       const activeRoom = roomRef.current;
@@ -473,7 +477,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
   const lastBackRef = useRef(0);
 
   const handleBack = useCallback(() => {
-    soundEngine.playClick();
+    soundEngine.playBack();
     if (screen === 'home') setScreen('main_menu');
     else if (screen === 'offline_field') setScreen('home');
     else if (screen === 'offline_char') setScreen('offline_field');
@@ -506,10 +510,12 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
   useEffect(() => {
     window.__knowFightBack = () => {
       if (showProfile) {
+        soundEngine.playBack();
         setShowProfile(false);
         return true;
       }
       if (showMissions) {
+        soundEngine.playBack();
         setShowMissions(false);
         return true;
       }
@@ -561,8 +567,14 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
           <TopBar
             title={topTitle}
             onBack={handleBack}
-            onOpenProfile={() => setShowProfile(true)}
-            onOpenMissions={() => setShowMissions(true)}
+            onOpenProfile={() => {
+              soundEngine.playPopupOpen();
+              setShowProfile(true);
+            }}
+            onOpenMissions={() => {
+              soundEngine.playPopupOpen();
+              setShowMissions(true);
+            }}
             muted={muted}
             onToggleMute={toggleMute}
           />
@@ -595,8 +607,14 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
               soundEngine.playSelect();
               setScreen('online');
             }}
-            onOpenMissions={() => setShowMissions(true)}
-            onOpenProfile={() => setShowProfile(true)}
+            onOpenMissions={() => {
+              soundEngine.playPopupOpen();
+              setShowMissions(true);
+            }}
+            onOpenProfile={() => {
+              soundEngine.playPopupOpen();
+              setShowProfile(true);
+            }}
           />
         )}
 
@@ -680,7 +698,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
               setScreen('offline_arena');
             }}
             onHome={() => {
-              soundEngine.playClick();
+              soundEngine.playBack();
               if (room) leaveOnlineRoom();
               setScreen('home');
             }}
@@ -724,6 +742,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (isMobileAuthBridge) return;
+    void soundEngine.preloadAllSfx();
     assetLoader
       .loadCatalog()
       .then((c) => setCatalog(c))
