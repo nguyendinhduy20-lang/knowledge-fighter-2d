@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { soundEngine } from '../engine/SoundEngine';
+import { SharpCanvasImage } from '../components/SharpCanvasImage';
 
 interface LoadingThemeSlide {
   slug: string;
@@ -9,7 +10,7 @@ interface LoadingThemeSlide {
   tip: string;
 }
 
-const ASSET_VER = 'v=7';
+const ASSET_VER = 'v=8';
 
 const LOADING_THEMES: LoadingThemeSlide[] = [
   {
@@ -31,7 +32,7 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     name: 'ĐIỆN ẢNH & SÂN KHẤU',
     accent: '#C026D3',
     image: `/assets/update2/loading/themes/loading_03_dien_anh_19x9.webp?${ASSET_VER}`,
-    tip: '12 lĩnh vực tri thức với hơn 60.000 câu hỏi trắc nghiệm không trùng lặp trong trận!',
+    tip: '15 lĩnh vực tri thức với hơn 70.000 câu hỏi trắc nghiệm & Toán tự sinh vô hạn!',
   },
   {
     slug: '04_am_nhac',
@@ -45,7 +46,7 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     name: 'ẨM THỰC & F&B',
     accent: '#F97316',
     image: `/assets/update2/loading/themes/loading_05_am_thuc_19x9.webp?${ASSET_VER}`,
-    tip: 'Tích lũy Know Coin từ chiến thắng, lên cấp và nhiệm vụ để mở khóa toàn bộ 180 võ sĩ!',
+    tip: 'Tích lũy Know Coin từ chiến thắng, lên cấp và nhiệm vụ để mở khóa toàn bộ 225 võ sĩ!',
   },
   {
     slug: '06_the_thao',
@@ -73,7 +74,7 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     name: 'HẢI DƯƠNG HỌC',
     accent: '#0EA5E9',
     image: `/assets/update2/loading/themes/loading_09_hai_duong_hoc_19x9.webp?${ASSET_VER}`,
-    tip: 'Chế độ Offline hoạt động 100% không cần mạng với trọn bộ 60.000 câu hỏi tích hợp sẵn!',
+    tip: 'Chế độ Offline hoạt động 100% không cần mạng với trọn bộ 70.000+ câu hỏi tích hợp sẵn!',
   },
   {
     slug: '10_the_gioi_hoang_da',
@@ -87,7 +88,7 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     name: 'THẦN THOẠI & TRUYỀN THUYẾT',
     accent: '#A855F7',
     image: `/assets/update2/loading/themes/loading_11_than_thoai_19x9.webp?${ASSET_VER}`,
-    tip: 'Tài khoản mới được tặng sẵn 48 võ sĩ và 48 sàn đấu miễn phí trên cả 12 lĩnh vực!',
+    tip: 'Tài khoản mới được tặng sẵn 60 võ sĩ và 60 sàn đấu miễn phí trên cả 15 lĩnh vực!',
   },
   {
     slug: '12_tai_chinh',
@@ -102,6 +103,20 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     accent: '#00B8D4',
     image: `/assets/update2/loading/themes/loading_13_toan_hoc_19x9.webp?${ASSET_VER}`,
     tip: 'Chủ đề Toán Học tự động sinh vô hạn phép tính nhẩm + − × ÷, biểu thức hỗn hợp và tìm X!',
+  },
+  {
+    slug: '14_lich_su_the_gioi',
+    name: 'LỊCH SỬ THẾ GIỚI',
+    accent: '#D97706',
+    image: `/assets/update2/loading/themes/loading_14_lich_su_the_gioi_19x9.webp?${ASSET_VER}`,
+    tip: 'Khám phá 15 vị tướng huyền thoại lịch sử từ Ai Cập cổ đại, Sparta, Viking đến Thời đại Vũ trụ!',
+  },
+  {
+    slug: '15_dia_ly_ky_quan',
+    name: 'ĐỊA LÝ & KỲ QUAN THẾ GIỚI',
+    accent: '#0D9488',
+    image: `/assets/update2/loading/themes/loading_15_dia_ly_ky_quan_19x9.webp?${ASSET_VER}`,
+    tip: 'Chinh phục 5.000 câu hỏi Địa lý & Kỳ quan trên 15 đấu trường từ Vịnh Hạ Long đến Đỉnh Phú Sĩ!',
   },
 ];
 
@@ -135,16 +150,16 @@ const BAR_FILL_LEFT_PCT = (82 / 1600) * 100; // 5.125%
 const BAR_FILL_WIDTH_PCT = (1371 / 1600) * 100; // 85.6875%
 
 const MILESTONES = [
-  { threshold: 0.22, leftPct: 16, label: '60.000+ CÂU & TOÁN TỰ SINH' },
-  { threshold: 0.48, leftPct: 40, label: '195 VÕ SĨ TRI THỨC' },
-  { threshold: 0.74, leftPct: 64, label: '189 SÀN ĐẤU 19:9' },
+  { threshold: 0.22, leftPct: 16, label: '70.000+ CÂU & TOÁN TỰ SINH' },
+  { threshold: 0.48, leftPct: 40, label: '225 VÕ SĨ TRI THỨC' },
+  { threshold: 0.74, leftPct: 64, label: '219 SÀN ĐẤU 19:9' },
   { threshold: 0.98, leftPct: 88, label: 'SẴN SÀNG CHIẾN ĐẤU' },
 ];
 
 function getStatusMessage(pct: number): string {
-  if (pct < 24) return 'Đang khởi tạo Đấu Trường Tri Thức & nạp dữ liệu 13 lĩnh vực...';
-  if (pct < 50) return 'Đang triệu hồi 195 võ sĩ đa phong cách & hệ thống hiệu ứng chiến đấu...';
-  if (pct < 76) return 'Đang đồng bộ kho 60.000+ câu hỏi, bộ sinh Toán vô hạn & 189 sàn đấu 19:9...';
+  if (pct < 24) return 'Đang khởi tạo Đấu Trường Tri Thức & nạp dữ liệu 15 lĩnh vực...';
+  if (pct < 50) return 'Đang triệu hồi 225 võ sĩ đa phong cách & hệ thống hiệu ứng chiến đấu...';
+  if (pct < 76) return 'Đang đồng bộ kho 70.000+ câu hỏi, bộ sinh Toán vô hạn & 219 sàn đấu 19:9...';
   if (pct < 98) return 'Đang hoàn thiện sảnh chính & bộ âm thanh đấu trường...';
   return 'Hoàn tất tải tài nguyên! Chào mừng đến với Đấu Trường Tri Thức!';
 }
@@ -168,7 +183,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
   const [progress, setProgress] = useState(0); // 0..1
   const [fadingOut, setFadingOut] = useState(false);
 
-  // Preload the 4 selected loading slides, all Main Menu assets, and all 42 studio SFX buffers into RAM
+  // Preload the 4 selected loading slides, all Main Menu assets, and all studio SFX buffers into RAM
   useEffect(() => {
     void soundEngine.preloadAllSfx();
     const urls = [...slides.map((s) => s.image), ...PRELOAD_MENU_URLS];
@@ -231,13 +246,13 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
       className={`stage-viewport transition-opacity duration-350 ${fadingOut ? 'opacity-0' : 'opacity-100'}`}
     >
       <div className="stage-19-9 relative overflow-hidden bg-[#0B0E18]">
-        {/* Crossfading 19:9 Theme Showcase Artworks (1:1 crisp native scaling, zero blur zoom) */}
+        {/* Crossfading 19:9 Theme Showcase Artworks via 1:1 physical-pixel SharpCanvasImage (eliminates desktop browser GPU bilinear aliasing!) */}
         {slides.map((slide, idx) => (
-          <img
+          <SharpCanvasImage
             key={slide.slug}
             src={slide.image}
             alt={slide.name}
-            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out"
+            className="absolute inset-0 w-full h-full transition-opacity duration-700 ease-out"
             style={{
               opacity: idx === slideIndex ? 1 : 0,
             }}

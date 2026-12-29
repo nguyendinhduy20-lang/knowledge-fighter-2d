@@ -1,4 +1,4 @@
-/** 13 knowledge fields – 12 curated 5,000-question banks + Math infinite procedural generator, each with 15 fighters, 15 arenas, and studio BGM. */
+/** 15 knowledge fields – 14 curated 5,000-question banks (70,000 questions) + Math infinite procedural generator, each with fighters, arenas, and studio BGM. */
 export type FieldId =
   | 'school'
   | 'vietnam'
@@ -12,7 +12,9 @@ export type FieldId =
   | 'mythology'
   | 'ocean'
   | 'wildlife'
-  | 'math';
+  | 'math'
+  | 'history'
+  | 'geo';
 
 export interface FieldDef {
   id: FieldId;
@@ -126,6 +128,20 @@ export const FIELDS: FieldDef[] = [
     icon: `${NEO_ICONS}/math.webp`, card: `${NEO_COVERS}/math.webp`,
     tagline: 'Tính nhẩm + − × ÷, biểu thức hỗn hợp, tìm X vô hạn',
     bgm: { bpm: 136, root: 57, scale: [0, 3, 5, 7, 10], wave: 'square' },
+  },
+  {
+    id: 'history', name: 'Lịch sử Thế giới', short: 'Lịch sử TG', accent: '#D97706', accent2: '#FDE047',
+    driveFolder: 'WorldHistory', questionFolder: 'WorldHistory',
+    icon: `${NEO_ICONS}/history.webp`, card: `${NEO_COVERS}/history.webp`,
+    tagline: 'Văn minh cổ đại, trung cổ, phục hưng, thế chiến & hiện đại',
+    bgm: { bpm: 128, root: 50, scale: [0, 2, 3, 7, 8], wave: 'sawtooth' },
+  },
+  {
+    id: 'geo', name: 'Địa lý & Kỳ quan Thế giới', short: 'Địa lý & Kỳ quan', accent: '#0D9488', accent2: '#5EEAD4',
+    driveFolder: 'Geo', questionFolder: 'Geo',
+    icon: `${NEO_ICONS}/geo.webp`, card: `${NEO_COVERS}/geo.webp`,
+    tagline: 'Châu lục, thủ đô, sông núi, đại dương & 7 kỳ quan thế giới',
+    bgm: { bpm: 126, root: 53, scale: [0, 2, 4, 7, 9], wave: 'triangle' },
   },
 ];
 

@@ -127,7 +127,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#FFE600] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
                       01
                     </span>
-                    <span className="truncate">Chọn 1 trong 13 lĩnh vực (gồm Toán tự sinh ∞)</span>
+                    <span className="truncate">Chọn 1 trong 15 lĩnh vực (70.000+ câu &amp; Toán ∞)</span>
                   </li>
                   <li className="flex items-center gap-[clamp(6px,0.7vw,14px)]">
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#00E5FF] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">

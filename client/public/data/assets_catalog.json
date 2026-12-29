@@ -7995,6 +7995,1176 @@
       ],
       "free": false,
       "price": 350
+    },
+    {
+      "id": "history:c01",
+      "field": "history",
+      "name": "Pharaoh Ánh Dương",
+      "title": "Pháp Sư Năng Lượng • Ai Cập Cổ Đại",
+      "bio": "Vị quân chủ trẻ tuổi kết tinh trí tuệ sông Nin, điều khiển ánh sáng Mặt Trời và cát vàng sa mạc thành những luồng quang năng chính xác tuyệt đối.",
+      "image": "assets/fields/history/chars/c01.webp",
+      "avatar": "assets/fields/history/avatars/c01.webp",
+      "stats": {
+        "atk": 96,
+        "def": 72,
+        "spd": 86,
+        "iq": 81
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Tia Mặt Trời Sông Nin",
+      "ultimate": "Bão Cát Kim Tự Tháp",
+      "moveset": [
+        "Tia Mặt Trời Sông Nin",
+        "Liên Kích Ai Cập Cổ Đại",
+        "Trọng Kích Dương",
+        "Bão Cát Kim Tự Tháp"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Hào Quang Sông Nin",
+          "desc": "Tăng 10% sát thương đòn đánh khi giữ chuỗi Combo ≥ 2."
+        },
+        "tactical": {
+          "name": "Thánh Ấn Mặt Trời",
+          "desc": "Nạp thêm 6% thanh Nộ mỗi lượt trả lời đúng liên tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_01.webp",
+        "/assets/fields/history/vfx/ult_01.webp"
+      ]
+    },
+    {
+      "id": "history:c02",
+      "field": "history",
+      "name": "Chiến Binh Sparta",
+      "title": "Đấu Sĩ Cận Chiến • Hy Lạp Cổ Đại",
+      "bio": "Chiến binh bất khuất từ thung lũng Laconia, rèn luyện kỷ luật sắt thép và tung những cú húc vai, quyền cước uy lực như bức tường đồng không thể xuyên thủng.",
+      "image": "assets/fields/history/chars/c02.webp",
+      "avatar": "assets/fields/history/avatars/c02.webp",
+      "stats": {
+        "atk": 87,
+        "def": 94,
+        "spd": 80,
+        "iq": 82
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Xung Kích Khiên Đồng",
+      "ultimate": "Phòng Tuyến 300 Bất Bại",
+      "moveset": [
+        "Xung Kích Khiên Đồng",
+        "Liên Kích Hy Lạp Cổ Đại",
+        "Trọng Kích Sparta",
+        "Phòng Tuyến 300 Bất Bại"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Phalanx Bất Khuất",
+          "desc": "Giảm 12% sát thương nhận vào khi đối thủ phản đòn."
+        },
+        "tactical": {
+          "name": "Khiên Đồng Sparta",
+          "desc": "Tăng mạnh khả năng phá giáp ở câu hỏi mức Vừa & Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_02.webp",
+        "/assets/fields/history/vfx/ult_02.webp"
+      ]
+    },
+    {
+      "id": "history:c03",
+      "field": "history",
+      "name": "Chiến Binh Báo Đốm Maya",
+      "title": "Chủ Lực Đột Kích • Châu Mỹ Cổ Đại (Maya)",
+      "bio": "Võ sĩ lanh lợi của nền văn minh Maya cổ đại, sở hữu bộ pháp nhún nhảy linh hoạt như báo rừng và những cú đấm bùng nổ năng lượng mặt trời ngọc bích.",
+      "image": "assets/fields/history/chars/c03.webp",
+      "avatar": "assets/fields/history/avatars/c03.webp",
+      "stats": {
+        "atk": 95,
+        "def": 82,
+        "spd": 94,
+        "iq": 83
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Liên Hoàn Trảo Ngọc Bích",
+      "ultimate": "Vũ Điệu Mặt Trời Maya",
+      "moveset": [
+        "Liên Hoàn Trảo Ngọc Bích",
+        "Liên Kích Châu Mỹ Cổ Đại (Maya)",
+        "Trọng Kích Maya",
+        "Vũ Điệu Mặt Trời Maya"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bản Năng Báo Đốm",
+          "desc": "Tăng 10% tỷ lệ chí mạng khi trả lời dưới 35% thời gian."
+        },
+        "tactical": {
+          "name": "Móng Vuốt Maya",
+          "desc": "Cộng thêm sát thương liên kích sau đòn PERFECT."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_03.webp",
+        "/assets/fields/history/vfx/ult_03.webp"
+      ]
+    },
+    {
+      "id": "history:c04",
+      "field": "history",
+      "name": "Kỵ Sĩ Thảo Nguyên",
+      "title": "Tốc Độ Áp Sát • Mông Cổ Trung Cổ",
+      "bio": "Bậc thầy cơ động của thảo nguyên Á – Âu, ra đòn nhanh như cơn gió lốc và chuyển hướng thần tốc khiến mọi hàng phòng ngự phải rối loạn.",
+      "image": "assets/fields/history/chars/c04.webp",
+      "avatar": "assets/fields/history/avatars/c04.webp",
+      "stats": {
+        "atk": 89,
+        "def": 74,
+        "spd": 95,
+        "iq": 84
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Gió Cuốn Thảo Nguyên",
+      "ultimate": "Vó Ngựa Chinh Phục",
+      "moveset": [
+        "Gió Cuốn Thảo Nguyên",
+        "Liên Kích Mông Cổ Trung Cổ",
+        "Trọng Kích Nguyên",
+        "Vó Ngựa Chinh Phục"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Tốc Độ Thảo Nguyên",
+          "desc": "Tăng tốc độ tích Nộ thêm 8% sau mỗi lượt trả lời nhanh."
+        },
+        "tactical": {
+          "name": "Cung Tên Bão Gió",
+          "desc": "Gây thêm 10% sát thương khi chuỗi Combo đạt mốc x3."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_04.webp",
+        "/assets/fields/history/vfx/ult_04.webp"
+      ]
+    },
+    {
+      "id": "history:c05",
+      "field": "history",
+      "name": "Chiến Binh Viking Bắc Hải",
+      "title": "Đấu Sĩ Bão Tố • Bắc Âu Trung Cổ",
+      "bio": "Người chinh phục đại dương phương Bắc mang sức mạnh của sóng băng và sấm sét, mỗi cú giáng tay đều làm rung chuyển mặt sàn đấu trường.",
+      "image": "assets/fields/history/chars/c05.webp",
+      "avatar": "assets/fields/history/avatars/c05.webp",
+      "stats": {
+        "atk": 92,
+        "def": 92,
+        "spd": 78,
+        "iq": 85
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Bão Thuyền Rồng",
+      "ultimate": "Lôi Đình Biển Bắc",
+      "moveset": [
+        "Sóng Bão Thuyền Rồng",
+        "Liên Kích Bắc Âu Trung Cổ",
+        "Trọng Kích Hải",
+        "Lôi Đình Biển Bắc"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Cuồng Nộ Bắc Hải",
+          "desc": "Càng mất nhiều máu, đòn phản công càng tăng sát thương."
+        },
+        "tactical": {
+          "name": "Rìu Sét Viking",
+          "desc": "Kích hoạt hiệu ứng phá phòng thủ ở các câu hỏi Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_05.webp",
+        "/assets/fields/history/vfx/ult_05.webp"
+      ]
+    },
+    {
+      "id": "history:c06",
+      "field": "history",
+      "name": "Võ Sĩ Đạo Hoa Anh Đào",
+      "title": "Sát Thủ Tốc Chiến • Nhật Bản Phong Kiến",
+      "bio": "Nữ võ sư tinh thông khí công và kiếm ý không cần binh khí, di chuyển nhẹ như cánh hoa rơi nhưng tung đòn chưởng sắc bén tức thời.",
+      "image": "assets/fields/history/chars/c06.webp",
+      "avatar": "assets/fields/history/avatars/c06.webp",
+      "stats": {
+        "atk": 96,
+        "def": 70,
+        "spd": 95,
+        "iq": 86
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Nhất Khí Minh Tâm",
+      "ultimate": "Bão Cánh Anh Đào",
+      "moveset": [
+        "Nhất Khí Minh Tâm",
+        "Liên Kích Nhật Bản Phong Kiến",
+        "Trọng Kích Đào",
+        "Bão Cánh Anh Đào"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Tâm Kiếm Anh Đào",
+          "desc": "Giữ độ chính xác cao sẽ tăng 12% uy lực kiếm khí."
+        },
+        "tactical": {
+          "name": "Nhất Kích Bạt Đao",
+          "desc": "Đòn đánh PERFECT gây thêm sát thương chí mạng."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_06.webp",
+        "/assets/fields/history/vfx/ult_06.webp"
+      ]
+    },
+    {
+      "id": "history:c07",
+      "field": "history",
+      "name": "Hiệp Sĩ Bàn Tròn",
+      "title": "Đỡ Đòn Thánh Quang • Châu Âu Trung Cổ",
+      "bio": "Biểu tượng của danh dự và lòng quả cảm thời Trung Cổ, khoác bộ giáp sáng rực ánh quang năng bảo vệ đồng đội và phản đòn kiên cố.",
+      "image": "assets/fields/history/chars/c07.webp",
+      "avatar": "assets/fields/history/avatars/c07.webp",
+      "stats": {
+        "atk": 75,
+        "def": 94,
+        "spd": 72,
+        "iq": 87
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Chấn Động Thiết Giáp",
+      "ultimate": "Thánh Quang Danh Dự",
+      "moveset": [
+        "Chấn Động Thiết Giáp",
+        "Liên Kích Châu Âu Trung Cổ",
+        "Trọng Kích Tròn",
+        "Thánh Quang Danh Dự"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Lời Thề Bàn Tròn",
+          "desc": "Tăng 10% phòng thủ và chống đỡ khi máu dưới 50%."
+        },
+        "tactical": {
+          "name": "Thánh Quang Hiệp Sĩ",
+          "desc": "Hồi phục một lượng nhỏ HP mỗi khi kích hoạt Tuyệt chiêu."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_07.webp",
+        "/assets/fields/history/vfx/ult_07.webp"
+      ]
+    },
+    {
+      "id": "history:c08",
+      "field": "history",
+      "name": "Học Giả Phục Hưng",
+      "title": "Chiến Thuật Gia • Phục Hưng Ý",
+      "bio": "Nhà bác học toàn năng của thành Florence, kết hợp hình học tỷ lệ vàng, cơ khí bánh răng và nghệ thuật để tính toán điểm yếu đối thủ.",
+      "image": "assets/fields/history/chars/c08.webp",
+      "avatar": "assets/fields/history/avatars/c08.webp",
+      "stats": {
+        "atk": 90,
+        "def": 80,
+        "spd": 95,
+        "iq": 88
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Bánh Răng Kỳ Tài",
+      "ultimate": "Kiệt Tác Toàn Năng",
+      "moveset": [
+        "Bánh Răng Kỳ Tài",
+        "Liên Kích Phục Hưng Ý",
+        "Trọng Kích Hưng",
+        "Kiệt Tác Toàn Năng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Trí Tuệ Phục Hưng",
+          "desc": "Tăng 12% sát thương cho mọi câu hỏi mức Trung Bình & Khó."
+        },
+        "tactical": {
+          "name": "Bản Vẽ Cơ Khí",
+          "desc": "Tích thêm Nộ khi giải đúng liên tiếp 2 câu hỏi."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_08.webp",
+        "/assets/fields/history/vfx/ult_08.webp"
+      ]
+    },
+    {
+      "id": "history:c09",
+      "field": "history",
+      "name": "Thuyền Trưởng Viễn Dương",
+      "title": "Chủ Lực Hải Chiến • Phát Kiến Địa Lý",
+      "bio": "Nhà hàng hải gan dạ vượt qua mọi đại dương chưa từng được vẽ trên bản đồ, dẫn sóng thần và gió mậu dịch theo từng cú vung tay.",
+      "image": "assets/fields/history/chars/c09.webp",
+      "avatar": "assets/fields/history/avatars/c09.webp",
+      "stats": {
+        "atk": 94,
+        "def": 82,
+        "spd": 95,
+        "iq": 89
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Thần La Bàn",
+      "ultimate": "Vượt Bão Vòng Quanh Địa Cầu",
+      "moveset": [
+        "Sóng Thần La Bàn",
+        "Liên Kích Phát Kiến Địa Lý",
+        "Trọng Kích Dương",
+        "Vượt Bão Vòng Quanh Địa Cầu"
+      ],
+      "skills": {
+        "passive": {
+          "name": "La Bàn Viễn Dương",
+          "desc": "Ổn định sát thương và tăng 8% khả năng né đòn phản công."
+        },
+        "tactical": {
+          "name": "Hải Trình Bão Tố",
+          "desc": "Tăng lực đẩy và sát thương đòn tầm trung."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_09.webp",
+        "/assets/fields/history/vfx/ult_09.webp"
+      ]
+    },
+    {
+      "id": "history:c10",
+      "field": "history",
+      "name": "Kỹ Sư Hơi Nước",
+      "title": "Đấu Sĩ Cơ Khí • Cách Mạng Công Nghiệp",
+      "bio": "Bậc thầy cơ khí thời đại đầu máy hơi nước và thép luyện, sở hữu đôi găng tay áp suất piston tạo ra cú đấm bùng cháy hơi nóng kinh hoàng.",
+      "image": "assets/fields/history/chars/c10.webp",
+      "avatar": "assets/fields/history/avatars/c10.webp",
+      "stats": {
+        "atk": 93,
+        "def": 94,
+        "spd": 76,
+        "iq": 90
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Áp Suất Đầu Máy",
+      "ultimate": "Bão Lửa Công Nghiệp",
+      "moveset": [
+        "Áp Suất Đầu Máy",
+        "Liên Kích Cách Mạng Công Nghiệp",
+        "Trọng Kích Nước",
+        "Bão Lửa Công Nghiệp"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Áp Suất Hơi Nước",
+          "desc": "Mỗi lượt đúng tích tụ áp suất tăng dần 4% sát thương."
+        },
+        "tactical": {
+          "name": "Van Xả Động Cơ",
+          "desc": "Bùng nổ thêm sát thương ở lượt đánh thứ 3 liên tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_10.webp",
+        "/assets/fields/history/vfx/ult_10.webp"
+      ]
+    },
+    {
+      "id": "history:c11",
+      "field": "history",
+      "name": "Danh Tướng Cách Mạng",
+      "title": "Chiến Thuật Trận Địa • Thế Kỷ XVIII–XIX",
+      "bio": "Nhà chỉ huy kiệt xuất của kỷ nguyên cải cách và khai sáng, điều phối nhịp độ giao tranh bằng những mệnh lệnh sấm sét và chiến thuật áp đảo.",
+      "image": "assets/fields/history/chars/c11.webp",
+      "avatar": "assets/fields/history/avatars/c11.webp",
+      "stats": {
+        "atk": 92,
+        "def": 88,
+        "spd": 92,
+        "iq": 91
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Pháo Lệnh Sấm Sét",
+      "ultimate": "Đội Hình Khải Hoàn",
+      "moveset": [
+        "Pháo Lệnh Sấm Sét",
+        "Liên Kích Thế Kỷ XVIII–XIX",
+        "Trọng Kích Mạng",
+        "Đội Hình Khải Hoàn"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Chiến Thuật Khải Hoàn",
+          "desc": "Tăng 10% uy lực cho toàn bộ chiêu thức trong hiệp quyết định."
+        },
+        "tactical": {
+          "name": "Pháo Lệnh Tiến Công",
+          "desc": "Đòn đánh mức Khó tăng mạnh sát thương phá giáp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_11.webp",
+        "/assets/fields/history/vfx/ult_11.webp"
+      ]
+    },
+    {
+      "id": "history:c12",
+      "field": "history",
+      "name": "Phi Công Bầu Trời Đỏ",
+      "title": "Không Chiến Tốc Độ • Thế Chiến Thứ Nhất",
+      "bio": "Phi công huyền thoại thời kỳ đầu của ngành hàng không, nhào lộn trên không trung đầy tự do và tung những cú đá lướt gió sắc lẹm.",
+      "image": "assets/fields/history/chars/c12.webp",
+      "avatar": "assets/fields/history/avatars/c12.webp",
+      "stats": {
+        "atk": 93,
+        "def": 72,
+        "spd": 95,
+        "iq": 92
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Lướt Gió Không Chiến",
+      "ultimate": "Vòng Xoáy Bầu Trời Đỏ",
+      "moveset": [
+        "Lướt Gió Không Chiến",
+        "Liên Kích Thế Chiến Thứ Nhất",
+        "Trọng Kích Đỏ",
+        "Vòng Xoáy Bầu Trời Đỏ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bá Chủ Bầu Trời Đỏ",
+          "desc": "Tăng tốc độ phản xạ và 12% sát thương đòn đánh tốc độ."
+        },
+        "tactical": {
+          "name": "Đường Bay Xoắn Ốc",
+          "desc": "Trả lời siêu tốc < 30% thời gian nhận thêm điểm Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_12.webp",
+        "/assets/fields/history/vfx/ult_12.webp"
+      ]
+    },
+    {
+      "id": "history:c13",
+      "field": "history",
+      "name": "Chuyên Gia Giải Mã",
+      "title": "Pháp Sư Mật Mã • Thế Chiến Thứ Hai",
+      "bio": "Thiên tài toán học và mật mã học tại trung tâm giải mã lịch sử, biến những vòng quay mã hóa và tín hiệu điện từ thành vũ khí tư duy sắc bén.",
+      "image": "assets/fields/history/chars/c13.webp",
+      "avatar": "assets/fields/history/avatars/c13.webp",
+      "stats": {
+        "atk": 96,
+        "def": 76,
+        "spd": 95,
+        "iq": 93
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Xung Mật Mã",
+      "ultimate": "Phá Vỡ Vòng Khóa Enigma",
+      "moveset": [
+        "Sóng Xung Mật Mã",
+        "Liên Kích Thế Chiến Thứ Hai",
+        "Trọng Kích Mã",
+        "Phá Vỡ Vòng Khóa Enigma"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Giải Mã Enigma",
+          "desc": "Phát hiện sơ hở đối thủ, tăng 12% sát thương chí mạng."
+        },
+        "tactical": {
+          "name": "Mật Mã Phản Công",
+          "desc": "Tăng mạnh uy lực khi giải đúng câu hỏi độ khó Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_13.webp",
+        "/assets/fields/history/vfx/ult_13.webp"
+      ]
+    },
+    {
+      "id": "history:c14",
+      "field": "history",
+      "name": "Phi Hành Gia Tiên Phong",
+      "title": "Tiên Phong Quỹ Đạo • Chinh Phục Vũ Trụ",
+      "bio": "Người mở đường vượt khỏi lực hấp dẫn Trái Đất, tận dụng động cơ phản lực không trọng lực để tung những đòn tấn công quỹ đạo chuẩn xác.",
+      "image": "assets/fields/history/chars/c14.webp",
+      "avatar": "assets/fields/history/avatars/c14.webp",
+      "stats": {
+        "atk": 95,
+        "def": 82,
+        "spd": 95,
+        "iq": 94
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Đẩy Phản Lực Quỹ Đạo",
+      "ultimate": "Bước Nhảy Mặt Trăng",
+      "moveset": [
+        "Đẩy Phản Lực Quỹ Đạo",
+        "Liên Kích Chinh Phục Vũ Trụ",
+        "Trọng Kích Phong",
+        "Bước Nhảy Mặt Trăng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bước Nhảy Không Gian",
+          "desc": "Giảm 10% sát thương nhận vào nhờ lớp giáp chân không."
+        },
+        "tactical": {
+          "name": "Trọng Lực Mặt Trăng",
+          "desc": "Đòn đánh PERFECT cộng thêm 15% điểm Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_14.webp",
+        "/assets/fields/history/vfx/ult_14.webp"
+      ]
+    },
+    {
+      "id": "history:c15",
+      "field": "history",
+      "name": "Hiền Giả Thời Gian",
+      "title": "Pháp Sư Thời Không • Xuyên Suốt Nhân Loại",
+      "bio": "Người canh giữ dòng chảy biên niên sử nhân loại từ thời cổ đại đến tương lai, điều khiển đồng hồ cát thời không để xoay chuyển mọi thế trận.",
+      "image": "assets/fields/history/chars/c15.webp",
+      "avatar": "assets/fields/history/avatars/c15.webp",
+      "stats": {
+        "atk": 96,
+        "def": 88,
+        "spd": 95,
+        "iq": 80
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Gợn Sóng Biên Niên",
+      "ultimate": "Vòng Xoay Lịch Sử Vô Tận",
+      "moveset": [
+        "Gợn Sóng Biên Niên",
+        "Liên Kích Xuyên Suốt Nhân Loại",
+        "Trọng Kích Gian",
+        "Vòng Xoay Lịch Sử Vô Tận"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Nhịp Đập Thời Không",
+          "desc": "Cân bằng công thủ và tích Nộ đều đặn qua mỗi lượt đấu."
+        },
+        "tactical": {
+          "name": "Đồng Hồ Cát Vô Tận",
+          "desc": "Tăng 15% uy lực đòn Tuyệt chiêu khi Nộ đầy 100%."
+        }
+      },
+      "vfx": [
+        "/assets/fields/history/vfx/basic_15.webp",
+        "/assets/fields/history/vfx/ult_15.webp"
+      ]
+    },
+    {
+      "id": "geo:c01",
+      "field": "geo",
+      "name": "Hộ Vệ Vịnh Hạ Long",
+      "title": "Đấu Sĩ Cân Bằng • Vịnh Hạ Long (Việt Nam)",
+      "bio": "Võ sĩ hộ vệ vùng đất Vịnh Hạ Long (Việt Nam) mang phong cách Pixel Art, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c01.webp",
+      "avatar": "assets/fields/geo/avatars/c01.webp",
+      "stats": {
+        "atk": 85,
+        "def": 81,
+        "spd": 86,
+        "iq": 83
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Sóng Rồng Đá Vôi",
+      "ultimate": "Ngàn Đảo Rồng Đáp",
+      "moveset": [
+        "Sóng Rồng Đá Vôi",
+        "Xung Chấn Vịnh Hạ Long",
+        "Kỳ Quan Trảm",
+        "Ngàn Đảo Rồng Đáp"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Hồn Biển Đá Vôi",
+          "desc": "Tăng 10% công thủ khi giữ vững chuỗi trả lời đúng."
+        },
+        "tactical": {
+          "name": "Long Mạch Vịnh Xanh",
+          "desc": "Cộng thêm 8% Nộ mỗi khi kích hoạt đòn PERFECT."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_01.webp",
+        "/assets/fields/geo/vfx/ult_01.webp"
+      ]
+    },
+    {
+      "id": "geo:c02",
+      "field": "geo",
+      "name": "Lãng Khách Sa Mạc Sahara",
+      "title": "Tốc Đánh / Né Tránh • Sa Mạc Sahara (Châu Phi)",
+      "bio": "Võ sĩ hộ vệ vùng đất Sa Mạc Sahara (Châu Phi) mang phong cách Hand-Drawn 2D, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c02.webp",
+      "avatar": "assets/fields/geo/avatars/c02.webp",
+      "stats": {
+        "atk": 92,
+        "def": 86,
+        "spd": 79,
+        "iq": 86
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Cơn Lốc Cồn Cát",
+      "ultimate": "Bão Cát Xuyên Lục Địa",
+      "moveset": [
+        "Cơn Lốc Cồn Cát",
+        "Xung Chấn Sa Mạc Sahara",
+        "Kỳ Quan Trảm",
+        "Bão Cát Xuyên Lục Địa"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Sức Bền Sa Mạc",
+          "desc": "Giảm 10% sát thương nhận vào và ổn định nhịp đánh."
+        },
+        "tactical": {
+          "name": "Bão Cát Sahara",
+          "desc": "Tăng mạnh sát thương ở câu hỏi mức Trung Bình & Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_02.webp",
+        "/assets/fields/geo/vfx/ult_02.webp"
+      ]
+    },
+    {
+      "id": "geo:c03",
+      "field": "geo",
+      "name": "Vũ Công Thác Iguazu",
+      "title": "Linh Hoạt / Phản Đòn • Thác Iguazu (Nam Mỹ)",
+      "bio": "Võ sĩ hộ vệ vùng đất Thác Iguazu (Nam Mỹ) mang phong cách Rubber Hose 1930s, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c03.webp",
+      "avatar": "assets/fields/geo/avatars/c03.webp",
+      "stats": {
+        "atk": 82,
+        "def": 91,
+        "spd": 90,
+        "iq": 89
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Bọt Sóng Nhảy Múa",
+      "ultimate": "Đại Thác Cuốn Trôi",
+      "moveset": [
+        "Bọt Sóng Nhảy Múa",
+        "Xung Chấn Thác Iguazu",
+        "Kỳ Quan Trảm",
+        "Đại Thác Cuốn Trôi"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Nhịp Điệu Đại Thác",
+          "desc": "Tăng tốc độ tích Nộ thêm 10% khi trả lời nhanh."
+        },
+        "tactical": {
+          "name": "Vũ Điệu Bọt Sóng",
+          "desc": "Chuỗi Combo x3 trở lên tăng thêm 12% sát thương."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_03.webp",
+        "/assets/fields/geo/vfx/ult_03.webp"
+      ]
+    },
+    {
+      "id": "geo:c04",
+      "field": "geo",
+      "name": "Sứ Giả Địa Trung Hải",
+      "title": "Pháp Sư Ánh Sáng • Quần Đảo Santorini (Châu Âu)",
+      "bio": "Võ sĩ hộ vệ vùng đất Quần Đảo Santorini (Châu Âu) mang phong cách Vector & Flat Art, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c04.webp",
+      "avatar": "assets/fields/geo/avatars/c04.webp",
+      "stats": {
+        "atk": 89,
+        "def": 79,
+        "spd": 83,
+        "iq": 92
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Tia Nắng Biển Xanh",
+      "ultimate": "Sóng Lam Địa Trung Hải",
+      "moveset": [
+        "Tia Nắng Biển Xanh",
+        "Xung Chấn Quần Đảo Santorini",
+        "Kỳ Quan Trảm",
+        "Sóng Lam Địa Trung Hải"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Ánh Nắng Địa Trung Hải",
+          "desc": "Hồi phục nhẹ tinh thần và tăng 10% độ chính xác đòn đánh."
+        },
+        "tactical": {
+          "name": "Sóng Lam Santorini",
+          "desc": "Gây thêm sát thương phá giáp trên câu hỏi Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_04.webp",
+        "/assets/fields/geo/vfx/ult_04.webp"
+      ]
+    },
+    {
+      "id": "geo:c05",
+      "field": "geo",
+      "name": "Kỵ Sĩ Hẻm Núi Đỏ",
+      "title": "Đột Kích Mạnh • Grand Canyon (Bắc Mỹ)",
+      "bio": "Võ sĩ hộ vệ vùng đất Grand Canyon (Bắc Mỹ) mang phong cách Comic / Persona 5, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c05.webp",
+      "avatar": "assets/fields/geo/avatars/c05.webp",
+      "stats": {
+        "atk": 79,
+        "def": 84,
+        "spd": 76,
+        "iq": 95
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Xung Kích Vách Đá Đỏ",
+      "ultimate": "Chấn Động Địa Tầng",
+      "moveset": [
+        "Xung Kích Vách Đá Đỏ",
+        "Xung Chấn Grand Canyon",
+        "Kỳ Quan Trảm",
+        "Chấn Động Địa Tầng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Khí Phách Hẻm Núi Đỏ",
+          "desc": "Tăng 12% sát thương đòn trọng kích khi máu đối thủ cao."
+        },
+        "tactical": {
+          "name": "Xung Kích Đại Địa",
+          "desc": "Đòn chí mạng xuyên phá mạnh phòng thủ đối phương."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_05.webp",
+        "/assets/fields/geo/vfx/ult_05.webp"
+      ]
+    },
+    {
+      "id": "geo:c06",
+      "field": "geo",
+      "name": "Thiền Sư Đỉnh Phú Sĩ",
+      "title": "Khống Chế / Hồi Phục • Núi Phú Sĩ (Đông Á)",
+      "bio": "Võ sĩ hộ vệ vùng đất Núi Phú Sĩ (Đông Á) mang phong cách Watercolor & Ink-Wash, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c06.webp",
+      "avatar": "assets/fields/geo/avatars/c06.webp",
+      "stats": {
+        "atk": 86,
+        "def": 89,
+        "spd": 87,
+        "iq": 82
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Làn Sương Núi Cao",
+      "ultimate": "Tuyết Sơn Minh Nguyệt",
+      "moveset": [
+        "Làn Sương Núi Cao",
+        "Xung Chấn Núi Phú Sĩ",
+        "Kỳ Quan Trảm",
+        "Tuyết Sơn Minh Nguyệt"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Tĩnh Tâm Đỉnh Phú Sĩ",
+          "desc": "Giữ chuỗi Combo ≥ 2 tăng 12% uy lực chiêu thức."
+        },
+        "tactical": {
+          "name": "Tuyết Sơn Minh Nguyệt",
+          "desc": "Trả lời siêu tốc < 30% thời gian tăng mạnh sát thương."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_06.webp",
+        "/assets/fields/geo/vfx/ult_06.webp"
+      ]
+    },
+    {
+      "id": "geo:c07",
+      "field": "geo",
+      "name": "Hiệp Sĩ Đỉnh Tuyết An-pơ",
+      "title": "Tiên Phong Tấn Công • Dãy Núi An-pơ (Châu Âu)",
+      "bio": "Võ sĩ hộ vệ vùng đất Dãy Núi An-pơ (Châu Âu) mang phong cách Cel-Shading / Anime 3D, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c07.webp",
+      "avatar": "assets/fields/geo/avatars/c07.webp",
+      "stats": {
+        "atk": 93,
+        "def": 77,
+        "spd": 80,
+        "iq": 85
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Cơn Gió Tuyết Lạnh",
+      "ultimate": "Lở Tuyết Thiên Đỉnh",
+      "moveset": [
+        "Cơn Gió Tuyết Lạnh",
+        "Xung Chấn Dãy Núi An-pơ",
+        "Kỳ Quan Trảm",
+        "Lở Tuyết Thiên Đỉnh"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Băng Giáp An-pơ",
+          "desc": "Tăng 12% khả năng chống chịu trước đòn phản công."
+        },
+        "tactical": {
+          "name": "Lở Tuyết Thiên Đỉnh",
+          "desc": "Mỗi câu hỏi mức Khó cộng thêm 10% thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_07.webp",
+        "/assets/fields/geo/vfx/ult_07.webp"
+      ]
+    },
+    {
+      "id": "geo:c08",
+      "field": "geo",
+      "name": "Vệ Binh Thành Đá Petra",
+      "title": "Phòng Thủ / Giáp Cứng • Thành Đá Hồng Petra (Trung Đông)",
+      "bio": "Võ sĩ hộ vệ vùng đất Thành Đá Hồng Petra (Trung Đông) mang phong cách Stylized PBR 3D, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c08.webp",
+      "avatar": "assets/fields/geo/avatars/c08.webp",
+      "stats": {
+        "atk": 83,
+        "def": 82,
+        "spd": 91,
+        "iq": 88
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Mảnh Đá Sa Thạch",
+      "ultimate": "Cổng Thành Sa Thạch Cổ",
+      "moveset": [
+        "Mảnh Đá Sa Thạch",
+        "Xung Chấn Thành Đá Hồng Petra",
+        "Kỳ Quan Trảm",
+        "Cổng Thành Sa Thạch Cổ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Thành Cổ Sa Thạch",
+          "desc": "Phòng thủ vững chắc, giảm 12% sát thương chí mạng nhận vào."
+        },
+        "tactical": {
+          "name": "Ấn Ký Petra",
+          "desc": "Kích hoạt phá giáp mạnh mẽ khi tung đòn đánh liên hoàn."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_08.webp",
+        "/assets/fields/geo/vfx/ult_08.webp"
+      ]
+    },
+    {
+      "id": "geo:c09",
+      "field": "geo",
+      "name": "Thủ Lĩnh Rạn San Hô",
+      "title": "Hỗ Trợ / Phá Giáp • Rạn San Hô Lớn (Châu Đại Dương)",
+      "bio": "Võ sĩ hộ vệ vùng đất Rạn San Hô Lớn (Châu Đại Dương) mang phong cách Low Poly 3D, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c09.webp",
+      "avatar": "assets/fields/geo/avatars/c09.webp",
+      "stats": {
+        "atk": 90,
+        "def": 87,
+        "spd": 84,
+        "iq": 91
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Dòng Chảy Đại Dương",
+      "ultimate": "Triều Cường San Hô",
+      "moveset": [
+        "Dòng Chảy Đại Dương",
+        "Xung Chấn Rạn San Hô Lớn",
+        "Kỳ Quan Trảm",
+        "Triều Cường San Hô"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Sinh Lực Rạn San Hô",
+          "desc": "Tích tụ năng lượng đại dương tăng dần 5% uy lực mỗi lượt."
+        },
+        "tactical": {
+          "name": "Triều Cường San Hô",
+          "desc": "Tăng 15% sát thương khi tung Tuyệt chiêu."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_09.webp",
+        "/assets/fields/geo/vfx/ult_09.webp"
+      ]
+    },
+    {
+      "id": "geo:c10",
+      "field": "geo",
+      "name": "Khổng Lồ Mạch Phun Băng Đảo",
+      "title": "Hạng Nặng Bùng Nổ • Mạch Phun & Núi Lửa Iceland",
+      "bio": "Võ sĩ hộ vệ vùng đất Mạch Phun & Núi Lửa Iceland mang phong cách Voxel Art 3D, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c10.webp",
+      "avatar": "assets/fields/geo/avatars/c10.webp",
+      "stats": {
+        "atk": 80,
+        "def": 92,
+        "spd": 77,
+        "iq": 94
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Cột Hơi Nước Nóng",
+      "ultimate": "Địa Nhiệt Phun Trào",
+      "moveset": [
+        "Cột Hơi Nước Nóng",
+        "Xung Chấn Mạch Phun & Núi Lửa Iceland",
+        "Kỳ Quan Trảm",
+        "Địa Nhiệt Phun Trào"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Hơi Nóng Địa Nhiệt",
+          "desc": "Các đòn đánh thường có thêm hiệu ứng xuyên giáp."
+        },
+        "tactical": {
+          "name": "Mạch Phun Băng Đảo",
+          "desc": "Trả lời đúng liên tiếp đẩy nhanh tốc độ đầy thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_10.webp",
+        "/assets/fields/geo/vfx/ult_10.webp"
+      ]
+    },
+    {
+      "id": "geo:c11",
+      "field": "geo",
+      "name": "Tướng Quân Machu Picchu",
+      "title": "Chiến Thuật / Chí Mạng • Dãy Andes (Nam Mỹ)",
+      "bio": "Võ sĩ hộ vệ vùng đất Dãy Andes (Nam Mỹ) mang phong cách Isometric 2.5D, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c11.webp",
+      "avatar": "assets/fields/geo/avatars/c11.webp",
+      "stats": {
+        "atk": 87,
+        "def": 80,
+        "spd": 88,
+        "iq": 81
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Luồng Khí Thần Ưng",
+      "ultimate": "Đỉnh Mây Đế Chế Đá",
+      "moveset": [
+        "Luồng Khí Thần Ưng",
+        "Xung Chấn Dãy Andes",
+        "Kỳ Quan Trảm",
+        "Đỉnh Mây Đế Chế Đá"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Uy Nghiêm Đế Chế Đá",
+          "desc": "Tăng 12% công kích tại những câu hỏi mức Khó."
+        },
+        "tactical": {
+          "name": "Thần Ưng Machu Picchu",
+          "desc": "Cộng thêm 10% sát thương cho đòn đánh PERFECT."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_11.webp",
+        "/assets/fields/geo/vfx/ult_11.webp"
+      ]
+    },
+    {
+      "id": "geo:c12",
+      "field": "geo",
+      "name": "Chinh Phục Đỉnh Everest",
+      "title": "Bền Bỉ / Kiên Cường • Dãy Himalaya (Nam Á)",
+      "bio": "Võ sĩ hộ vệ vùng đất Dãy Himalaya (Nam Á) mang phong cách Photorealism (UE5), làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c12.webp",
+      "avatar": "assets/fields/geo/avatars/c12.webp",
+      "stats": {
+        "atk": 94,
+        "def": 85,
+        "spd": 81,
+        "iq": 84
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Bão Gió Tầng Mây",
+      "ultimate": "Đỉnh Tuyết Nóc Nhà Thế Giới",
+      "moveset": [
+        "Bão Gió Tầng Mây",
+        "Xung Chấn Dãy Himalaya",
+        "Kỳ Quan Trảm",
+        "Đỉnh Tuyết Nóc Nhà Thế Giới"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Ý Chí Nóc Nhà Thế Giới",
+          "desc": "Càng về cuối hiệp, uy lực chiến đấu càng tăng mạnh."
+        },
+        "tactical": {
+          "name": "Bão Tuyết Everest",
+          "desc": "Giảm sát thương nhận vào và phản đòn mạnh mẽ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_12.webp",
+        "/assets/fields/geo/vfx/ult_12.webp"
+      ]
+    },
+    {
+      "id": "geo:c13",
+      "field": "geo",
+      "name": "Người Gác Cực Quang",
+      "title": "Pháp Sư Năng Lượng • Vòng Cực Bắc (Bắc Âu)",
+      "bio": "Võ sĩ hộ vệ vùng đất Vòng Cực Bắc (Bắc Âu) mang phong cách Semi-Realistic 3D, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c13.webp",
+      "avatar": "assets/fields/geo/avatars/c13.webp",
+      "stats": {
+        "atk": 84,
+        "def": 90,
+        "spd": 92,
+        "iq": 87
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Tia Sáng Từ Trường",
+      "ultimate": "Màn Múa Cực Quang",
+      "moveset": [
+        "Tia Sáng Từ Trường",
+        "Xung Chấn Vòng Cực Bắc",
+        "Kỳ Quan Trảm",
+        "Màn Múa Cực Quang"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Từ Trường Cực Quang",
+          "desc": "Tăng 12% sát thương chí mạng khi chuỗi Combo ≥ 3."
+        },
+        "tactical": {
+          "name": "Màn Mưa Cực Quang",
+          "desc": "Tích thêm 12% thanh Nộ sau mỗi đòn PERFECT."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_13.webp",
+        "/assets/fields/geo/vfx/ult_13.webp"
+      ]
+    },
+    {
+      "id": "geo:c14",
+      "field": "geo",
+      "name": "Bóng Đêm Rừng Mưa Amazon",
+      "title": "Sát Thủ Tốc Độ • Lưu Vực Sông Amazon (Nam Mỹ)",
+      "bio": "Võ sĩ hộ vệ vùng đất Lưu Vực Sông Amazon (Nam Mỹ) mang phong cách Minimalism & Silhouette, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c14.webp",
+      "avatar": "assets/fields/geo/avatars/c14.webp",
+      "stats": {
+        "atk": 91,
+        "def": 78,
+        "spd": 85,
+        "iq": 90
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Nhịp Đập Lá Phổi Xanh",
+      "ultimate": "Cơn Mưa Nhiệt Đới Vô Tận",
+      "moveset": [
+        "Nhịp Đập Lá Phổi Xanh",
+        "Xung Chấn Lưu Vực Sông Amazon",
+        "Kỳ Quan Trảm",
+        "Cơn Mưa Nhiệt Đới Vô Tận"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Nhịp Đập Lá Phổi Xanh",
+          "desc": "Tăng khả năng bền bỉ và duy trì chuỗi Combo ổn định."
+        },
+        "tactical": {
+          "name": "Cơn Mưa Nhiệt Đới",
+          "desc": "Cộng thêm sát thương liên kích trên các câu hỏi Vừa."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_14.webp",
+        "/assets/fields/geo/vfx/ult_14.webp"
+      ]
+    },
+    {
+      "id": "geo:c15",
+      "field": "geo",
+      "name": "Nghệ Nhân Bản Đồ Địa Cầu",
+      "title": "Trùm Cuối / Toàn Năng • Biểu Tượng Toàn Cầu & Kinh Vĩ Tuyến",
+      "bio": "Võ sĩ hộ vệ vùng đất Biểu Tượng Toàn Cầu & Kinh Vĩ Tuyến mang phong cách Tactile Craft / Claymation, làm chủ sức mạnh thiên nhiên và kỳ quan thế giới.",
+      "image": "assets/fields/geo/chars/c15.webp",
+      "avatar": "assets/fields/geo/avatars/c15.webp",
+      "stats": {
+        "atk": 81,
+        "def": 83,
+        "spd": 78,
+        "iq": 93
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Gợn Sóng Kinh Vĩ Tuyến",
+      "ultimate": "Vòng Xoay Năm Châu Bốn Biển",
+      "moveset": [
+        "Gợn Sóng Kinh Vĩ Tuyến",
+        "Xung Chấn Biểu Tượng Toàn Cầu & Kinh Vĩ Tuyến",
+        "Kỳ Quan Trảm",
+        "Vòng Xoay Năm Châu Bốn Biển"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Kinh Vĩ Tuyến Địa Cầu",
+          "desc": "Cân bằng toàn diện công, thủ, tốc độ và trí tuệ."
+        },
+        "tactical": {
+          "name": "Vòng Xoay Năm Châu",
+          "desc": "Tăng 15% sát thương Tuyệt chiêu khi Nộ đạt 100%."
+        }
+      },
+      "vfx": [
+        "/assets/fields/geo/vfx/basic_15.webp",
+        "/assets/fields/geo/vfx/ult_15.webp"
+      ]
     }
   ],
   "arenas": [
@@ -10454,6 +11624,306 @@
       "color": "#FFAB91",
       "free": false,
       "price": 250
+    },
+    {
+      "id": "history:a01",
+      "field": "history",
+      "name": "Điện Thờ Mặt Trời Giza",
+      "desc": "Đấu trường Điện Thờ Mặt Trời Giza tái hiện thời kỳ Ai Cập Cổ Đại theo phong cách Pixel Art.",
+      "image": "assets/fields/history/arenas/a01.webp",
+      "thumb": "assets/fields/history/arenas/a01_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "history:a02",
+      "field": "history",
+      "name": "Hẻm Núi Thermopylae",
+      "desc": "Đấu trường Hẻm Núi Thermopylae tái hiện thời kỳ Hy Lạp Cổ Đại theo phong cách Hand-Drawn 2D.",
+      "image": "assets/fields/history/arenas/a02.webp",
+      "thumb": "assets/fields/history/arenas/a02_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "history:a03",
+      "field": "history",
+      "name": "Đền Kim Tự Tháp Maya 1930",
+      "desc": "Đấu trường Đền Kim Tự Tháp Maya 1930 tái hiện thời kỳ Châu Mỹ Cổ Đại (Maya) theo phong cách Rubber Hose 1930s.",
+      "image": "assets/fields/history/arenas/a03.webp",
+      "thumb": "assets/fields/history/arenas/a03_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "history:a04",
+      "field": "history",
+      "name": "Thảo Nguyên Gió Xanh",
+      "desc": "Đấu trường Thảo Nguyên Gió Xanh tái hiện thời kỳ Mông Cổ Trung Cổ theo phong cách Vector & Flat Art.",
+      "image": "assets/fields/history/arenas/a04.webp",
+      "thumb": "assets/fields/history/arenas/a04_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "history:a05",
+      "field": "history",
+      "name": "Bến Thuyền Rồng Bắc Hải",
+      "desc": "Đấu trường Bến Thuyền Rồng Bắc Hải tái hiện thời kỳ Bắc Âu Trung Cổ theo phong cách Comic / Persona 5.",
+      "image": "assets/fields/history/arenas/a05.webp",
+      "thumb": "assets/fields/history/arenas/a05_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a06",
+      "field": "history",
+      "name": "Vườn Anh Đào Cố Đô",
+      "desc": "Đấu trường Vườn Anh Đào Cố Đô tái hiện thời kỳ Nhật Bản Phong Kiến theo phong cách Watercolor & Ink-Wash.",
+      "image": "assets/fields/history/arenas/a06.webp",
+      "thumb": "assets/fields/history/arenas/a06_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a07",
+      "field": "history",
+      "name": "Đại Sảnh Bàn Tròn Thánh Quang",
+      "desc": "Đấu trường Đại Sảnh Bàn Tròn Thánh Quang tái hiện thời kỳ Châu Âu Trung Cổ theo phong cách Cel-Shading / Anime 3D.",
+      "image": "assets/fields/history/arenas/a07.webp",
+      "thumb": "assets/fields/history/arenas/a07_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a08",
+      "field": "history",
+      "name": "Xưởng Phát Minh Florence",
+      "desc": "Đấu trường Xưởng Phát Minh Florence tái hiện thời kỳ Phục Hưng Ý theo phong cách Stylized PBR 3D.",
+      "image": "assets/fields/history/arenas/a08.webp",
+      "thumb": "assets/fields/history/arenas/a08_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a09",
+      "field": "history",
+      "name": "Boong Tàu Viễn Dương Đa Giác",
+      "desc": "Đấu trường Boong Tàu Viễn Dương Đa Giác tái hiện thời kỳ Phát Kiến Địa Lý theo phong cách Low Poly 3D.",
+      "image": "assets/fields/history/arenas/a09.webp",
+      "thumb": "assets/fields/history/arenas/a09_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a10",
+      "field": "history",
+      "name": "Nhà Ga Hơi Nước Lập Phương",
+      "desc": "Đấu trường Nhà Ga Hơi Nước Lập Phương tái hiện thời kỳ Cách Mạng Công Nghiệp theo phong cách Voxel Art 3D.",
+      "image": "assets/fields/history/arenas/a10.webp",
+      "thumb": "assets/fields/history/arenas/a10_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a11",
+      "field": "history",
+      "name": "Quảng Trường Khải Hoàn",
+      "desc": "Đấu trường Quảng Trường Khải Hoàn tái hiện thời kỳ Thế Kỷ XVIII–XIX theo phong cách Isometric 2.5D.",
+      "image": "assets/fields/history/arenas/a11.webp",
+      "thumb": "assets/fields/history/arenas/a11_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a12",
+      "field": "history",
+      "name": "Đường Băng Bầu Trời Đỏ",
+      "desc": "Đấu trường Đường Băng Bầu Trời Đỏ tái hiện thời kỳ Thế Chiến Thứ Nhất theo phong cách Photorealism (UE5).",
+      "image": "assets/fields/history/arenas/a12.webp",
+      "thumb": "assets/fields/history/arenas/a12_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a13",
+      "field": "history",
+      "name": "Trung Tâm Giải Mã Bletchley",
+      "desc": "Đấu trường Trung Tâm Giải Mã Bletchley tái hiện thời kỳ Thế Chiến Thứ Hai theo phong cách Semi-Realistic 3D.",
+      "image": "assets/fields/history/arenas/a13.webp",
+      "thumb": "assets/fields/history/arenas/a13_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a14",
+      "field": "history",
+      "name": "Biển Tĩnh Lặng Mặt Trăng",
+      "desc": "Đấu trường Biển Tĩnh Lặng Mặt Trăng tái hiện thời kỳ Chinh Phục Vũ Trụ theo phong cách Minimalism & Silhouette.",
+      "image": "assets/fields/history/arenas/a14.webp",
+      "thumb": "assets/fields/history/arenas/a14_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "history:a15",
+      "field": "history",
+      "name": "Xưởng Đồng Hồ Thời Không Đất Sét",
+      "desc": "Đấu trường Xưởng Đồng Hồ Thời Không Đất Sét tái hiện thời kỳ Xuyên Suốt Nhân Loại theo phong cách Tactile Craft / Claymation.",
+      "image": "assets/fields/history/arenas/a15.webp",
+      "thumb": "assets/fields/history/arenas/a15_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a01",
+      "field": "geo",
+      "name": "Đảo Đá Vôi Vịnh Hạ Long",
+      "desc": "Đấu trường kỳ quan Đảo Đá Vôi Vịnh Hạ Long (Vịnh Hạ Long (Việt Nam)) mang phong cách Pixel Art.",
+      "image": "assets/fields/geo/arenas/a01.webp",
+      "thumb": "assets/fields/geo/arenas/a01_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "geo:a02",
+      "field": "geo",
+      "name": "Biển Cát Vàng Sahara",
+      "desc": "Đấu trường kỳ quan Biển Cát Vàng Sahara (Sa Mạc Sahara (Châu Phi)) mang phong cách Hand-Drawn 2D.",
+      "image": "assets/fields/geo/arenas/a02.webp",
+      "thumb": "assets/fields/geo/arenas/a02_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "geo:a03",
+      "field": "geo",
+      "name": "Vách Thác Cầu Vồng Iguazu",
+      "desc": "Đấu trường kỳ quan Vách Thác Cầu Vồng Iguazu (Thác Iguazu (Nam Mỹ)) mang phong cách Rubber Hose 1930s.",
+      "image": "assets/fields/geo/arenas/a03.webp",
+      "thumb": "assets/fields/geo/arenas/a03_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "geo:a04",
+      "field": "geo",
+      "name": "Vách Đá Trắng Xanh Santorini",
+      "desc": "Đấu trường kỳ quan Vách Đá Trắng Xanh Santorini (Quần Đảo Santorini (Châu Âu)) mang phong cách Vector & Flat Art.",
+      "image": "assets/fields/geo/arenas/a04.webp",
+      "thumb": "assets/fields/geo/arenas/a04_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "geo:a05",
+      "field": "geo",
+      "name": "Vực Đỏ Grand Canyon Hoàng Hôn",
+      "desc": "Đấu trường kỳ quan Vực Đỏ Grand Canyon Hoàng Hôn (Grand Canyon (Bắc Mỹ)) mang phong cách Comic / Persona 5.",
+      "image": "assets/fields/geo/arenas/a05.webp",
+      "thumb": "assets/fields/geo/arenas/a05_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a06",
+      "field": "geo",
+      "name": "Đỉnh Tuyết Phú Sĩ Sương Sớm",
+      "desc": "Đấu trường kỳ quan Đỉnh Tuyết Phú Sĩ Sương Sớm (Núi Phú Sĩ (Đông Á)) mang phong cách Watercolor & Ink-Wash.",
+      "image": "assets/fields/geo/arenas/a06.webp",
+      "thumb": "assets/fields/geo/arenas/a06_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a07",
+      "field": "geo",
+      "name": "Đỉnh Băng Tinh An-pơ",
+      "desc": "Đấu trường kỳ quan Đỉnh Băng Tinh An-pơ (Dãy Núi An-pơ (Châu Âu)) mang phong cách Cel-Shading / Anime 3D.",
+      "image": "assets/fields/geo/arenas/a07.webp",
+      "thumb": "assets/fields/geo/arenas/a07_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a08",
+      "field": "geo",
+      "name": "Hẻm Đá Hồng Cổ Petra",
+      "desc": "Đấu trường kỳ quan Hẻm Đá Hồng Cổ Petra (Thành Đá Hồng Petra (Trung Đông)) mang phong cách Stylized PBR 3D.",
+      "image": "assets/fields/geo/arenas/a08.webp",
+      "thumb": "assets/fields/geo/arenas/a08_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a09",
+      "field": "geo",
+      "name": "Rạn San Hô Đa Giác Xanh",
+      "desc": "Đấu trường kỳ quan Rạn San Hô Đa Giác Xanh (Rạn San Hô Lớn (Châu Đại Dương)) mang phong cách Low Poly 3D.",
+      "image": "assets/fields/geo/arenas/a09.webp",
+      "thumb": "assets/fields/geo/arenas/a09_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a10",
+      "field": "geo",
+      "name": "Thung Lũng Mạch Phun Iceland",
+      "desc": "Đấu trường kỳ quan Thung Lũng Mạch Phun Iceland (Mạch Phun & Núi Lửa Iceland) mang phong cách Voxel Art 3D.",
+      "image": "assets/fields/geo/arenas/a10.webp",
+      "thumb": "assets/fields/geo/arenas/a10_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a11",
+      "field": "geo",
+      "name": "Thành Cổ Trên Mây Machu Picchu",
+      "desc": "Đấu trường kỳ quan Thành Cổ Trên Mây Machu Picchu (Dãy Andes (Nam Mỹ)) mang phong cách Isometric 2.5D.",
+      "image": "assets/fields/geo/arenas/a11.webp",
+      "thumb": "assets/fields/geo/arenas/a11_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a12",
+      "field": "geo",
+      "name": "Nóc Nhà Thế Giới Everest",
+      "desc": "Đấu trường kỳ quan Nóc Nhà Thế Giới Everest (Dãy Himalaya (Nam Á)) mang phong cách Photorealism (UE5).",
+      "image": "assets/fields/geo/arenas/a12.webp",
+      "thumb": "assets/fields/geo/arenas/a12_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a13",
+      "field": "geo",
+      "name": "Cánh Đồng Băng Cực Quang",
+      "desc": "Đấu trường kỳ quan Cánh Đồng Băng Cực Quang (Vòng Cực Bắc (Bắc Âu)) mang phong cách Semi-Realistic 3D.",
+      "image": "assets/fields/geo/arenas/a13.webp",
+      "thumb": "assets/fields/geo/arenas/a13_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a14",
+      "field": "geo",
+      "name": "Dòng Sông Rừng Mưa Amazon",
+      "desc": "Đấu trường kỳ quan Dòng Sông Rừng Mưa Amazon (Lưu Vực Sông Amazon (Nam Mỹ)) mang phong cách Minimalism & Silhouette.",
+      "image": "assets/fields/geo/arenas/a14.webp",
+      "thumb": "assets/fields/geo/arenas/a14_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "geo:a15",
+      "field": "geo",
+      "name": "Đài Thiên Văn Kinh Tuyến Gốc",
+      "desc": "Đấu trường kỳ quan Đài Thiên Văn Kinh Tuyến Gốc (Biểu Tượng Toàn Cầu & Kinh Vĩ Tuyến) mang phong cách Tactile Craft / Claymation.",
+      "image": "assets/fields/geo/arenas/a15.webp",
+      "thumb": "assets/fields/geo/arenas/a15_thumb.webp",
+      "free": false,
+      "price": 250
     }
   ],
   "vfx": {
@@ -12381,6 +13851,310 @@
         "file": "/assets/fields/math/vfx/ult_15.webp",
         "shape": "beam",
         "color": "#FB923C"
+      }
+    ],
+    "history": [
+      {
+        "file": "/assets/fields/history/vfx/basic_01.webp",
+        "shape": "slash",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_01.webp",
+        "shape": "beam",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_02.webp",
+        "shape": "slash",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_02.webp",
+        "shape": "beam",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_03.webp",
+        "shape": "slash",
+        "color": "#16A34A"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_03.webp",
+        "shape": "beam",
+        "color": "#16A34A"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_04.webp",
+        "shape": "slash",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_04.webp",
+        "shape": "beam",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_05.webp",
+        "shape": "slash",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_05.webp",
+        "shape": "beam",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_06.webp",
+        "shape": "slash",
+        "color": "#F472B6"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_06.webp",
+        "shape": "beam",
+        "color": "#F472B6"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_07.webp",
+        "shape": "slash",
+        "color": "#FACC15"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_07.webp",
+        "shape": "beam",
+        "color": "#FACC15"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_08.webp",
+        "shape": "slash",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_08.webp",
+        "shape": "beam",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_09.webp",
+        "shape": "slash",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_09.webp",
+        "shape": "beam",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_10.webp",
+        "shape": "slash",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_10.webp",
+        "shape": "beam",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_11.webp",
+        "shape": "slash",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_11.webp",
+        "shape": "beam",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_12.webp",
+        "shape": "slash",
+        "color": "#B91C1C"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_12.webp",
+        "shape": "beam",
+        "color": "#B91C1C"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_13.webp",
+        "shape": "slash",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_13.webp",
+        "shape": "beam",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_14.webp",
+        "shape": "slash",
+        "color": "#60A5FA"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_14.webp",
+        "shape": "beam",
+        "color": "#60A5FA"
+      },
+      {
+        "file": "/assets/fields/history/vfx/basic_15.webp",
+        "shape": "slash",
+        "color": "#A855F7"
+      },
+      {
+        "file": "/assets/fields/history/vfx/ult_15.webp",
+        "shape": "beam",
+        "color": "#A855F7"
+      }
+    ],
+    "geo": [
+      {
+        "file": "/assets/fields/geo/vfx/basic_01.webp",
+        "shape": "slash",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_01.webp",
+        "shape": "beam",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_02.webp",
+        "shape": "slash",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_02.webp",
+        "shape": "beam",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_03.webp",
+        "shape": "slash",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_03.webp",
+        "shape": "beam",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_04.webp",
+        "shape": "slash",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_04.webp",
+        "shape": "beam",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_05.webp",
+        "shape": "slash",
+        "color": "#EA580C"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_05.webp",
+        "shape": "beam",
+        "color": "#EA580C"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_06.webp",
+        "shape": "slash",
+        "color": "#F43F5E"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_06.webp",
+        "shape": "beam",
+        "color": "#F43F5E"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_07.webp",
+        "shape": "slash",
+        "color": "#60A5FA"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_07.webp",
+        "shape": "beam",
+        "color": "#60A5FA"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_08.webp",
+        "shape": "slash",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_08.webp",
+        "shape": "beam",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_09.webp",
+        "shape": "slash",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_09.webp",
+        "shape": "beam",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_10.webp",
+        "shape": "slash",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_10.webp",
+        "shape": "beam",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_11.webp",
+        "shape": "slash",
+        "color": "#EAB308"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_11.webp",
+        "shape": "beam",
+        "color": "#EAB308"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_12.webp",
+        "shape": "slash",
+        "color": "#93C5FD"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_12.webp",
+        "shape": "beam",
+        "color": "#93C5FD"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_13.webp",
+        "shape": "slash",
+        "color": "#34D399"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_13.webp",
+        "shape": "beam",
+        "color": "#34D399"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_14.webp",
+        "shape": "slash",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_14.webp",
+        "shape": "beam",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/basic_15.webp",
+        "shape": "slash",
+        "color": "#14B8A6"
+      },
+      {
+        "file": "/assets/fields/geo/vfx/ult_15.webp",
+        "shape": "beam",
+        "color": "#14B8A6"
       }
     ]
   }

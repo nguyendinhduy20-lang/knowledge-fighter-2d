@@ -54,7 +54,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
             </h1>
           </div>
           <span className="hidden sm:inline-block px-2.5 sm:px-3 py-0.5 sm:py-1 rounded bg-[#0B0E18] border-2 border-[#00E5FF] font-comic-num text-[10px] sm:text-xs font-bold text-[#00E5FF]">
-            {FIELDS.length} CHỦ ĐỀ • 60.000+ CÂU &amp; TOÁN ∞
+            {FIELDS.length} CHỦ ĐỀ • 70.000+ CÂU &amp; TOÁN ∞
           </span>
         </div>
 
@@ -69,7 +69,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
         )}
       </div>
 
-      {/* Responsive Comic Panel Grid of 13 Knowledge Fields */}
+      {/* Responsive Comic Panel Grid of 15 Knowledge Fields (exact 5x3 on desktop!) */}
       <div className="relative z-10 flex-1 grid grid-cols-3 min-[660px]:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 py-0.5 min-h-0">
         {FIELDS.map((f) => {
           const isSelected = selectedField === f.id;

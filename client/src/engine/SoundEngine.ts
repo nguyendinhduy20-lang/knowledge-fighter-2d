@@ -27,6 +27,8 @@ export const BGM_TRACKS: Record<BGMTrackKey, string> = {
   ocean: '/assets/music/ocean.mp3',
   wildlife: '/assets/music/wildlife.mp3',
   math: '/assets/music/math.mp3',
+  history: '/assets/music/history.mp3',
+  geo: '/assets/music/geo.mp3',
 };
 
 const LOBBY_BGM_VOL = 0.28;

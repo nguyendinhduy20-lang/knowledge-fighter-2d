@@ -14,8 +14,12 @@ interface ArenaCanvasProps {
 
 const FIGHTER_DISPLAY_H = 490;
 
-function toPublicPath(p: string) {
-  return p.startsWith('/') ? p : `/${p}`;
+const ARENA_ASSET_VER = 'v=8';
+
+function toPublicPath(p: string, bust = false) {
+  const base = p.startsWith('/') ? p : `/${p}`;
+  if (!bust || base.includes('?')) return base;
+  return `${base}?${ARENA_ASSET_VER}`;
 }
 
 export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
@@ -38,17 +42,31 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
     const host = hostRef.current;
     if (!host) return;
     let destroyed = false;
+    let resizeObs: ResizeObserver | null = null;
+    let onWinResize: (() => void) | null = null;
     const app = new Application();
     const vfxTexMap = new Map<string, Texture>();
 
+    const computePhysicalSize = () => {
+      const rect = host.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const cssW = rect.width > 4 ? rect.width : STAGE_W;
+      const cssH = rect.height > 4 ? rect.height : STAGE_H;
+      return {
+        physW: Math.max(320, Math.round(cssW * dpr)),
+        physH: Math.max(152, Math.round(cssH * dpr)),
+      };
+    };
+
     (async () => {
+      const { physW: initW, physH: initH } = computePhysicalSize();
       await app.init({
-        width: STAGE_W,
-        height: STAGE_H,
+        width: initW,
+        height: initH,
         backgroundColor: 0x080c18,
         antialias: true,
         powerPreference: 'high-performance',
-        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        resolution: 1,
         autoDensity: false,
       });
 
@@ -64,18 +82,49 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
       host.innerHTML = '';
       host.appendChild(canvas);
 
-      // Load textures in parallel
+      // Keep WebGL backing store 1:1 with exact physical display pixels on desktop & mobile (zero CSS bilinear blur!)
+      const syncViewport = () => {
+        if (destroyed) return;
+        const { physW, physH } = computePhysicalSize();
+        if (app.renderer.width !== physW || app.renderer.height !== physH) {
+          app.renderer.resize(physW, physH);
+        }
+        app.stage.scale.set(physW / STAGE_W, physH / STAGE_H);
+      };
+      syncViewport();
+
+      resizeObs = new ResizeObserver(syncViewport);
+      resizeObs.observe(host);
+      onWinResize = syncViewport;
+      window.addEventListener('resize', syncViewport);
+
+      // Load textures with WebGL2 mipmaps + anisotropic filtering so downscaled arenas & fighters stay razor-sharp on PC web!
+      const loadCrispTex = (url: string, fallback: Texture, bust = false) =>
+        Assets.load<Texture>({
+          src: toPublicPath(url, bust),
+          data: { autoGenerateMipmaps: true, scaleMode: 'linear', maxAnisotropy: 8 },
+        }).catch(() => fallback);
+
       const vfxUrls = Array.from(new Set([...p1Char.vfx, ...p2Char.vfx].filter(Boolean)));
       const [bgTex, p1Tex, p2Tex, ...loadedVfx] = await Promise.all([
-        Assets.load<Texture>(toPublicPath(arena.image)).catch(() => Texture.WHITE),
-        Assets.load<Texture>(toPublicPath(p1Char.image)).catch(() => Texture.WHITE),
-        Assets.load<Texture>(toPublicPath(p2Char.image)).catch(() => Texture.WHITE),
-        ...vfxUrls.map((u) => Assets.load<Texture>(toPublicPath(u)).catch(() => Texture.EMPTY)),
+        loadCrispTex(arena.image, Texture.WHITE, true),
+        loadCrispTex(p1Char.image, Texture.WHITE, false),
+        loadCrispTex(p2Char.image, Texture.WHITE, false),
+        ...vfxUrls.map((u) => loadCrispTex(u, Texture.EMPTY, false)),
       ]);
 
       if (destroyed) {
         app.destroy(true);
         return;
+      }
+
+      for (const tex of [bgTex, p1Tex, p2Tex, ...loadedVfx]) {
+        if (tex && tex.source && tex !== Texture.WHITE && tex !== Texture.EMPTY) {
+          tex.source.autoGenerateMipmaps = true;
+          tex.source.style.scaleMode = 'linear';
+          tex.source.style.maxAnisotropy = 8;
+          tex.source.style.update();
+        }
       }
 
       vfxUrls.forEach((u, i) => {
@@ -87,10 +136,10 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
       world.position.set(STAGE_W / 2, STAGE_H / 2);
       app.stage.addChild(world);
 
-      // Background with 8% bleed for smooth parallax & screen shake without black edges
+      // Background with tight 4.5% bleed (enough for parallax & shake while eliminating unnecessary upscaling blur!)
       const bgSprite = new Sprite(bgTex);
       bgSprite.anchor.set(0.5);
-      const scaleCover = Math.max((STAGE_W * 1.12) / Math.max(1, bgTex.width), (STAGE_H * 1.12) / Math.max(1, bgTex.height));
+      const scaleCover = Math.max((STAGE_W * 1.045) / Math.max(1, bgTex.width), (STAGE_H * 1.045) / Math.max(1, bgTex.height));
       bgSprite.scale.set(scaleCover);
       bgSprite.position.set(STAGE_W / 2, STAGE_H / 2);
       world.addChild(bgSprite);
@@ -362,6 +411,8 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
 
     return () => {
       destroyed = true;
+      resizeObs?.disconnect();
+      if (onWinResize) window.removeEventListener('resize', onWinResize);
       try {
         app.destroy(true, { children: true });
       } catch {

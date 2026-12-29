@@ -92,6 +92,8 @@ export const TIER3_ULT_URLS: Record<FieldId, string> = {
   mythology: '/assets/sfx/tier3/sfx_ult_11_than_thoai.mp3',
   finance: '/assets/sfx/tier3/sfx_ult_12_tai_chinh.mp3',
   math: '/assets/sfx/tier3/sfx_ult_13_toan_hoc.mp3',
+  history: '/assets/sfx/tier3/sfx_ult_14_lich_su_the_gioi.mp3',
+  geo: '/assets/sfx/tier3/sfx_ult_15_dia_ly_ky_quan.mp3',
 };
 
 export const ALL_STUDIO_SFX_URLS: Record<StudioSfxKey, string> = {
@@ -127,6 +129,8 @@ export const ALL_STUDIO_SFX_URLS: Record<StudioSfxKey, string> = {
   ult_mythology: TIER3_ULT_URLS.mythology,
   ult_finance: TIER3_ULT_URLS.finance,
   ult_math: TIER3_ULT_URLS.math,
+  ult_history: TIER3_ULT_URLS.history,
+  ult_geo: TIER3_ULT_URLS.geo,
 };
 
 /**
@@ -243,6 +247,8 @@ const FIELD_DEFAULT_MATERIAL: Record<FieldId, SkillMaterialKey> = {
   ocean: 'nuoc_song',
   wildlife: 'vuot_thu',
   math: 'hologram',
+  history: 'chem_sac',
+  geo: 'dap_dat',
 };
 
 function normalizeSearchText(raw: string): string {
@@ -338,6 +344,8 @@ export function resolveStudioSfxByKeyword(query: string): StudioSfxKey {
     if (q.includes('than thoai') || q.includes('mythology')) return 'ult_mythology';
     if (q.includes('tai chinh') || q.includes('finance')) return 'ult_finance';
     if (q.includes('toan hoc') || q.includes('math')) return 'ult_math';
+    if (q.includes('lich su') || q.includes('history')) return 'ult_history';
+    if (q.includes('dia ly') || q.includes('ky quan') || q.includes('geo')) return 'ult_geo';
   }
   // Tier-1 core matching (word-boundary safe)
   if (q.includes(' ko ') || q.includes(' ket thuc ')) return 'core_ko';

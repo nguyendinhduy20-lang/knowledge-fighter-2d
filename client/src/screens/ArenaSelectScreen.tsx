@@ -3,6 +3,7 @@ import { FIELD_MAP, type FieldId } from '@shared/fields';
 import type { ArenaDef, Catalog } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
 import { soundEngine } from '../engine/SoundEngine';
+import { SharpCanvasImage } from '../components/SharpCanvasImage';
 
 interface ArenaSelectScreenProps {
   catalog: Catalog;
@@ -151,10 +152,11 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
       {/* Large 19:9 Neo-Comic Arena Preview Showcase */}
       {preview && (
         <div className="relative z-10 h-[38%] min-h-[108px] lg:h-[44%] lg:min-h-[168px] rounded-xl sm:rounded-2xl overflow-hidden border-[3px] sm:border-[4px] border-[#0B0E18] shadow-[5px_5px_0_#0B0E18] sm:shadow-[8px_8px_0_#0B0E18] bg-[#0B0E18] shrink-0">
-          <img
-            src={`/${preview.image}`}
+          <SharpCanvasImage
+            src={`/${preview.image}?v=8`}
             alt={preview.name}
-            className={`w-full h-full object-cover ${previewPlayable ? '' : 'grayscale-[65%] brightness-70'}`}
+            className="w-full h-full"
+            filter={previewPlayable ? undefined : 'grayscale(65%) brightness(70%)'}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E18]/92 via-[#0B0E18]/25 to-transparent" />
 
