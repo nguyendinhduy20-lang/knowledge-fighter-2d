@@ -102,6 +102,15 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     fs.existsSync(path.join(ROOT, 'client/public/assets/update2/loading/themes/loading_13_toan_hoc_19x9.webp')),
     'Missing 13th Math loading screen WebP',
   );
+  const mathUltSfxPath = path.join(ROOT, 'client/public/assets/sfx/tier3/sfx_ult_13_toan_hoc.mp3');
+  assert.ok(fs.existsSync(mathUltSfxPath) && fs.statSync(mathUltSfxPath).size > 30_000, 'Missing or invalid Math Tier 3 Ultimate SFX');
+  const mathChars = catalog.characters.filter((c) => c.field === 'math');
+  assert.equal(mathChars.length, 15, 'Must have 15 Math fighters');
+  mathChars.forEach((mc, idx) => {
+    const tag = String(idx + 1).padStart(2, '0');
+    assert.equal(mc.vfx[0], `/assets/fields/math/vfx/basic_${tag}.webp`, `Math fighter ${mc.id} must use bespoke basic_${tag}.webp`);
+    assert.equal(mc.vfx[1], `/assets/fields/math/vfx/ult_${tag}.webp`, `Math fighter ${mc.id} must use bespoke ult_${tag}.webp`);
+  });
 
   let totalQuestions = 0;
   for (const f of FIELD_IDS) {
@@ -800,6 +809,11 @@ async function testBrowserE2E() {
     '/assets/fields/math/chars/c01.webp',
     '/assets/fields/math/avatars/c01.webp',
     '/assets/fields/math/arenas/a01.webp',
+    '/assets/fields/math/vfx/basic_01.webp',
+    '/assets/fields/math/vfx/ult_01.webp',
+    '/assets/fields/math/vfx/basic_15.webp',
+    '/assets/fields/math/vfx/ult_15.webp',
+    '/assets/sfx/tier3/sfx_ult_13_toan_hoc.mp3',
   ]) {
     const resp = await fetch(`${BASE_URL}${mathAsset}`, { method: 'HEAD' });
     assert.equal(resp.status, 200, `Expected HTTP 200 for ${mathAsset}, got ${resp.status}`);
@@ -837,7 +851,7 @@ async function testBrowserE2E() {
     const r = await fetch(`${BASE_URL}${urlPath}`, { method: 'HEAD' });
     assert.equal(r.status, 200, `Expected HTTP 200 for ${urlPath}, got ${r.status}`);
   }
-  console.log('   -> Express serves all 14 MP3 tracks + Math assets + 42 mission WebP assets + pre-compressed gzip 5,000-question JSONs (HTTP 200) ✓');
+  console.log('   -> Express serves all 14 MP3 tracks + 30 bespoke Math VFX + Math Tier 3 Ult SFX + 42 mission WebP assets (HTTP 200) ✓');
 
   const browser = await chromium.launch({
     executablePath: '/usr/bin/google-chrome',
@@ -887,18 +901,31 @@ async function testBrowserE2E() {
   }
   await page.screenshot({ path: '/tmp/e2e_01c_missions_tabs.png' });
 
-  // Click NHẬN TẤT CẢ to claim ACH_06 Đồng (+180 EXP, +120 KC) and verify KC updates!
+  // Click NHẬN TẤT CẢ to claim ACH_06 Đồng (+180 EXP, +120 KC) and verify KC updates + upright 0° feedback banner!
   const kcBeforeText = await page.locator('[data-testid="missions-kc-display"]').innerText();
   await page.click('[data-testid="btn-claim-all"]');
-  await sleep(250);
+  await page.waitForSelector('[data-testid="missions-reward-feedback"]', { timeout: 3000 });
+  await sleep(340);
   const kcAfterText = await page.locator('[data-testid="missions-kc-display"]').innerText();
   assert.notEqual(kcBeforeText, kcAfterText, `NHẬN TẤT CẢ must increment KC (${kcBeforeText} -> ${kcAfterText})`);
+  const feedbackTransform = await page.locator('[data-testid="missions-reward-feedback"]').evaluate((el) => {
+    const tr = getComputedStyle(el).transform;
+    if (!tr || tr === 'none') return { b: 0, c: 0 };
+    const m = tr.match(/matrix\(([^)]+)\)/);
+    if (!m) return { b: 0, c: 0 };
+    const nums = m[1].split(',').map((s) => Number(s.trim()));
+    return { b: nums[1] || 0, c: nums[2] || 0 };
+  });
+  assert.ok(
+    Math.abs(feedbackTransform.b) < 0.01 && Math.abs(feedbackTransform.c) < 0.01,
+    `Mission reward feedback banner must be upright 0° (no skew/rotate), got b=${feedbackTransform.b}, c=${feedbackTransform.c}`,
+  );
   await page.screenshot({ path: '/tmp/e2e_01d_missions_claimed.png' });
 
   // Return to HomeScreen
   await page.click('[data-testid="btn-missions-back"]');
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 5000 });
-  console.log(`   -> 19:9 MissionsScreen (4 tabs, 3 chests, 42 titles, 4 secret ???, NHẬN TẤT CẢ ${kcBeforeText} -> ${kcAfterText}) verified ✓`);
+  console.log(`   -> 19:9 MissionsScreen (4 tabs, 3 chests, 42 titles, 4 secret ???, upright 0° claim toast, NHẬN TẤT CẢ ${kcBeforeText} -> ${kcAfterText}) verified ✓`);
 
   // Enter Offline -> Verify all 13 field cards incl. Math render -> Select Math -> Confirm Field -> Confirm Char -> Start Battle
   await page.click('[data-testid="btn-mode-offline"]');
@@ -947,12 +974,91 @@ async function testBrowserE2E() {
   `);
   console.log(`   -> Browser WebGL battle canvas active on Procedural Math (software-GL headless FPS=${fps}, optA="${offlineOpt0.replace(/\s+/g, ' ')}")`);
 
-  // Click answer A and capture mid-impact Action Showcase
-  await page.click('[data-testid="answer-btn-0"]');
-  await sleep(220);
+  // Helper to solve displayed procedural Math prompt and click the exact right option button!
+  const answerCurrentMathQuestionCorrectly = async () => {
+    const idx = await page.evaluate(() => {
+      const btnTexts = [0, 1, 2, 3].map((i) => {
+        const el = document.querySelector(`[data-testid="answer-btn-${i}"]`);
+        const raw = (el?.textContent || '').trim();
+        const m = raw.match(/-?\d+/);
+        return m ? Number(m[0]) : NaN;
+      });
+      // Read the question text right above the 2x2 answer grid
+      const qHeading = Array.from(document.querySelectorAll('h2, h3, p, div')).find((el) => {
+        const t = (el.textContent || '').trim();
+        return t.length > 6 && t.length < 90 && (t.includes('= ?') || t.includes('Tìm x'));
+      });
+      const prompt = (qHeading?.textContent || '').trim();
+      let ans: number | null = null;
+      const exprMatch = prompt.match(/:\s*(.+?)\s*=\s*\?/);
+      if (exprMatch) {
+        const jsExpr = exprMatch[1]
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/(\d+)²/g, '($1*$1)');
+        if (/^[\d\s+\-*/().]+$/.test(jsExpr)) {
+          try {
+            ans = Function(`"use strict"; return (${jsExpr});`)();
+          } catch {
+            ans = null;
+          }
+        }
+      } else if (prompt.includes('Tìm x')) {
+        const eqMatch = prompt.match(/:\s*(.+?)\s*=\s*(-?\d+)/);
+        if (eqMatch) {
+          const lhs = eqMatch[1]
+            .replace(/×/g, '*')
+            .replace(/÷/g, '/')
+            .replace(/−/g, '-')
+            .replace(/x²/g, '(x*x)');
+          const rhs = Number(eqMatch[2]);
+          for (let i = 0; i < 4; i++) {
+            const x = btnTexts[i];
+            if (Number.isNaN(x)) continue;
+            try {
+              const v = Function('x', `"use strict"; return (${lhs});`)(x);
+              if (Math.abs(v - rhs) < 1e-6) return i;
+            } catch {
+              // ignore
+            }
+          }
+        }
+      }
+      if (ans !== null) {
+        const hit = btnTexts.findIndex((n) => n === ans);
+        if (hit >= 0) return hit;
+      }
+      return 0;
+    });
+    await page.click(`[data-testid="answer-btn-${idx}"]`);
+  };
+
+  // Answer 2 consecutive Math questions correctly -> captures bespoke Math basic_01 VFX + verifies bright yellow COMBO x2 badge!
+  await answerCurrentMathQuestionCorrectly();
+  await sleep(420);
   await page.screenshot({ path: '/tmp/e2e_06_battle_showcase.png' });
-  await sleep(360);
+  // Wait for 2nd question to become enabled again and answer it correctly for COMBO x2!
+  await page.waitForFunction(() => {
+    const b = document.querySelector('[data-testid="answer-btn-0"]') as HTMLButtonElement | null;
+    return Boolean(b && !b.disabled);
+  }, { timeout: 6000 });
+  await sleep(120);
+  await answerCurrentMathQuestionCorrectly();
+  await page.waitForSelector('[data-testid="combo-num-p1"]', { timeout: 5000 });
+  await sleep(260);
+  const comboStyle = await page.locator('[data-testid="combo-num-p1"]').evaluate((el) => ({
+    text: (el.textContent || '').trim(),
+    color: getComputedStyle(el).color,
+  }));
+  assert.equal(comboStyle.text, 'x2', `Expected COMBO x2 after 2 consecutive correct Math answers, got "${comboStyle.text}"`);
+  assert.equal(
+    comboStyle.color,
+    'rgb(255, 230, 0)',
+    `Combo x2 digits must be bright Electric Yellow rgb(255, 230, 0) (never black!), got ${comboStyle.color}`,
+  );
   await page.screenshot({ path: '/tmp/e2e_06b_battle_strike.png' });
+  console.log(`   -> Live Offline Math COMBO ${comboStyle.text} verified bright color=${comboStyle.color} + bespoke Math basic_01 VFX showcase captured ✓`);
 
   // 2-Tab Quick Match UI Walkthrough on Procedural Math: pair via Quick Match -> verify Online Math Char & Arena Unlock UI -> live server-generated Math questions on BOTH clients -> verify ResultScreen renders cleanly!
   await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });

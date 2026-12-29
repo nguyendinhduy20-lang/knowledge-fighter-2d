@@ -46,10 +46,10 @@ interface CombatCalloutsProps {
   speedLinesKey?: number;
 }
 
-function comboColorTier(combo: number): { bg: string; num: string; border: string; flame: boolean } {
-  if (combo >= 7) return { bg: '#FF2A85', num: '#FFE600', border: '#FFFDF5', flame: true };
-  if (combo >= 4) return { bg: '#FF7A00', num: '#FFFDF5', border: '#FFE600', flame: false };
-  return { bg: '#FFE600', num: '#0B0E18', border: '#0B0E18', flame: false };
+function comboColorTier(combo: number): { bg: string; label: string; num: string; border: string; flame: boolean } {
+  if (combo >= 7) return { bg: '#FF2A85', label: '#FFFDF5', num: '#FFE600', border: '#FFFDF5', flame: true };
+  if (combo >= 4) return { bg: '#FF6B00', label: '#FFFDF5', num: '#FFE600', border: '#FFE600', flame: false };
+  return { bg: '#0284C7', label: '#FFFDF5', num: '#FFE600', border: '#00E5FF', flame: false };
 }
 
 export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
@@ -68,22 +68,27 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
     return (
       <div
         key={`${side}-combo-${combo}`}
+        data-testid={`combo-badge-${side}`}
         className={`absolute top-[16.5%] ${isLeft ? 'left-[4%]' : 'right-[4%]'} anim-combo-pop`}
       >
         <div
           className="relative px-3.5 py-1 border-[3.5px] border-[#0B0E18] shadow-[5px_5px_0_#0B0E18] comic-skew flex items-baseline gap-1.5"
-          style={{ backgroundColor: tier.bg }}
+          style={{
+            backgroundColor: tier.bg,
+            outline: `2px solid ${tier.border}`,
+          }}
         >
           <div className="flex items-baseline gap-1.5">
             {tier.flame && <span className="text-base leading-none">🔥</span>}
             <span
-              className="font-comic-ui font-black italic text-[clamp(10px,0.95vw,14px)] uppercase tracking-wider"
-              style={{ color: combo >= 4 ? '#FFFDF5' : '#0B0E18' }}
+              className="font-comic-ui font-black italic text-[clamp(10px,0.95vw,14px)] uppercase tracking-wider comic-stroke-xs"
+              style={{ color: tier.label }}
             >
               COMBO
             </span>
             <span
-              className="font-comic-title text-[clamp(22px,2.8vw,40px)] leading-none comic-stroke-sm"
+              data-testid={`combo-num-${side}`}
+              className="font-comic-title text-[clamp(22px,2.8vw,40px)] leading-none comic-stroke-xs"
               style={{ color: tier.num }}
             >
               x{combo}

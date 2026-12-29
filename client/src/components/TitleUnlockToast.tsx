@@ -46,7 +46,7 @@ export const TitleUnlockToast: React.FC = () => {
       {levelUpNotice && (
         <div
           data-testid="level-up-toast"
-          className="pointer-events-auto relative w-full max-w-[520px] px-4 py-2.5 rounded-xl bg-[#0B0E18] border-[3px] border-[#FFD000] shadow-[5px_5px_0_#0B0E18] flex items-center justify-between gap-3 anim-callout"
+          className="pointer-events-auto relative w-full max-w-[520px] px-4 py-2.5 rounded-xl bg-[#0B0E18] border-[3px] border-[#FFD000] shadow-[5px_5px_0_#0B0E18] flex items-center justify-between gap-3 anim-toast-enter"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-10 h-10 rounded-lg bg-[#FFD000] border-2 border-[#0B0E18] flex items-center justify-center font-comic-title text-lg text-[#0B0E18] shrink-0">
@@ -78,7 +78,7 @@ export const TitleUnlockToast: React.FC = () => {
       {activeTitle && (
         <div
           data-testid="title-unlock-toast"
-          className="pointer-events-auto relative w-full aspect-[820/106] max-h-[84px] flex items-center justify-between px-[6%] gap-2 anim-callout"
+          className="pointer-events-auto relative w-full aspect-[820/106] max-h-[84px] flex items-center justify-between px-[6%] gap-2 anim-toast-enter"
         >
           <img
             src={`${ASSETS}/title_cards/toast_unlock_title_bg.webp`}

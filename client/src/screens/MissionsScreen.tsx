@@ -438,9 +438,12 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
         </div>
       </div>
 
-      {/* Transient Reward / Status Feedback Pill */}
+      {/* Transient Reward / Status Feedback Pill (upright 0° clean entrance) */}
       {feedback && (
-        <div className="absolute top-[15.2%] left-1/2 -translate-x-1/2 z-40 pointer-events-none px-4 py-1 bg-[#FFE600] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew text-[clamp(10px,1.05vw,15px)] font-black text-[#0B0E18] uppercase whitespace-nowrap">
+        <div
+          data-testid="missions-reward-feedback"
+          className="absolute top-[15.2%] left-1/2 -translate-x-1/2 z-40 pointer-events-none px-4 py-1.5 rounded-lg bg-[#FFE600] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] anim-toast-enter text-[clamp(10px,1.05vw,15px)] font-black text-[#0B0E18] uppercase whitespace-nowrap"
+        >
           <span>★ {feedback}</span>
         </div>
       )}

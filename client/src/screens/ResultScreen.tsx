@@ -76,7 +76,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
         <div className="min-[540px]:col-span-5 h-full flex flex-col items-center justify-center text-center pt-1 min-h-0">
           <div className="relative inline-flex items-center justify-center shrink-0">
             <h1
-              className={`font-comic-title text-[clamp(22px,min(4.2vw,7.4vh),74px)] leading-none uppercase -skew-x-6 comic-stroke-lg anim-callout ${
+              className={`font-comic-title text-[clamp(22px,min(4.2vw,7.4vh),74px)] leading-none uppercase comic-stroke-lg anim-vs-emblem ${
                 summary.won ? 'text-[#FFE600]' : 'text-[#FF3B30]'
               }`}
             >

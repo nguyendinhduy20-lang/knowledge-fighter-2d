@@ -91,7 +91,7 @@ export const TIER3_ULT_URLS: Record<FieldId, string> = {
   wildlife: '/assets/sfx/tier3/sfx_ult_10_the_gioi_hoang_da.mp3',
   mythology: '/assets/sfx/tier3/sfx_ult_11_than_thoai.mp3',
   finance: '/assets/sfx/tier3/sfx_ult_12_tai_chinh.mp3',
-  math: '/assets/sfx/tier3/sfx_ult_08_khoa_hoc.mp3',
+  math: '/assets/sfx/tier3/sfx_ult_13_toan_hoc.mp3',
 };
 
 export const ALL_STUDIO_SFX_URLS: Record<StudioSfxKey, string> = {

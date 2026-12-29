@@ -280,26 +280,32 @@ export class CombatAIController {
       atk.stateDuration = 2.5;
     }
 
-    // Spawn fighter-exact visually audited Drive VFX texture (slash [0] or beam [1])
+    // Spawn fighter-exact visually audited Drive VFX texture:
+    // - Dedicated [basic_XX, ult_XX] pairs (e.g. Math 15 fighters): basic_XX for all normal/hard/crit/counter hits, ult_XX exclusively for Tuyệt Chiêu!
+    // - Standard [slash, beam] pairs (other 12 fields): slash for basic hits, beam for hard/PERFECT/ultimate.
     const pool = atk.side === 'p1' ? this.p1Vfx : this.p2Vfx;
     const slashUrl = pool[0] || '';
     const beamUrl = pool[1] || pool[0] || '';
-    const useBeam = ev.vfxStyle === 'beam' || ev.vfxStyle === 'ultimate';
+    const isDedicatedUltPair = beamUrl.includes('/ult_');
+    const useBeam = isDedicatedUltPair
+      ? isUlt
+      : ev.vfxStyle === 'beam' || ev.vfxStyle === 'ultimate';
     const texUrl = useBeam ? beamUrl : slashUrl;
 
     if (texUrl) {
+      const isDedicatedUlt = isDedicatedUltPair && isUlt;
       this.vfxList.push({
         id: this.vfxSeq++,
         textureUrl: texUrl,
-        x: useBeam ? clashX + dir * 40 : def.x - dir * 75,
-        y: GROUND_Y - 265,
-        vx: useBeam ? dir * 460 : dir * 150,
-        scaleX: dir * (isUlt ? 1.82 : useBeam ? 1.48 : isCrit ? 1.42 : 1.32),
-        scaleY: isUlt ? 1.72 : useBeam ? 1.42 : isCrit ? 1.38 : 1.28,
-        rotation: useBeam ? 0 : (Math.random() - 0.5) * 0.16,
+        x: isDedicatedUlt ? clashX + dir * 30 : useBeam ? clashX + dir * 40 : def.x - dir * 75,
+        y: isDedicatedUlt ? GROUND_Y - 305 : GROUND_Y - 265,
+        vx: isDedicatedUlt ? dir * 240 : useBeam ? dir * 460 : ev.vfxStyle === 'beam' ? dir * 360 : dir * 150,
+        scaleX: dir * (isDedicatedUlt ? 1.48 : isUlt ? 1.82 : useBeam ? 1.48 : isCrit ? 1.45 : ev.vfxStyle === 'beam' ? 1.42 : 1.32),
+        scaleY: isDedicatedUlt ? 1.46 : isUlt ? 1.72 : useBeam ? 1.42 : isCrit ? 1.4 : ev.vfxStyle === 'beam' ? 1.38 : 1.28,
+        rotation: useBeam || ev.vfxStyle === 'beam' ? 0 : (Math.random() - 0.5) * 0.14,
         alpha: 1,
         life: 0,
-        maxLife: isUlt ? 1.08 : isCrit ? 0.78 : 0.68,
+        maxLife: isDedicatedUlt ? 1.18 : isUlt ? 1.08 : isCrit ? 0.78 : 0.68,
         style: ev.vfxStyle,
         tint: 0xffffff,
       });

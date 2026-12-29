@@ -513,6 +513,17 @@
   animation: vsEmblemPop 360ms var(--comic-ease) forwards;
 }
 
+/* Upright 0-degree Mission Reward / Level-Up / Title Unlock Toast Entrance (stays visible cleanly!) */
+@keyframes toastSlideDown {
+  0% { opacity: 0; transform: translateY(-18px) scale(0.94); }
+  65% { opacity: 1; transform: translateY(2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.anim-toast-enter {
+  animation: toastSlideDown 280ms var(--comic-ease) forwards;
+}
+
 /* Bold Comic Scrollbar + Smooth Mobile Touch Scrolling */
 .custom-scroll {
   -webkit-overflow-scrolling: touch;

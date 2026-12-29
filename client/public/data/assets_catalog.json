@@ -7416,8 +7416,8 @@
       "avatar": "assets/fields/math/avatars/c01.webp",
       "color": "#3a414d",
       "vfx": [
-        "assets/fields/ocean/vfx/v11.webp",
-        "assets/fields/mythology/vfx/v08.webp"
+        "/assets/fields/math/vfx/basic_01.webp",
+        "/assets/fields/math/vfx/ult_01.webp"
       ],
       "free": true,
       "price": 0
@@ -7457,8 +7457,8 @@
       "avatar": "assets/fields/math/avatars/c02.webp",
       "color": "#31424d",
       "vfx": [
-        "assets/fields/mythology/vfx/v13.webp",
-        "assets/fields/mythology/vfx/v14.webp"
+        "/assets/fields/math/vfx/basic_02.webp",
+        "/assets/fields/math/vfx/ult_02.webp"
       ],
       "free": true,
       "price": 0
@@ -7498,8 +7498,8 @@
       "avatar": "assets/fields/math/avatars/c03.webp",
       "color": "#86553b",
       "vfx": [
-        "assets/fields/school/vfx/v09.webp",
-        "assets/fields/finance/vfx/v05.webp"
+        "/assets/fields/math/vfx/basic_03.webp",
+        "/assets/fields/math/vfx/ult_03.webp"
       ],
       "free": true,
       "price": 0
@@ -7539,8 +7539,8 @@
       "avatar": "assets/fields/math/avatars/c04.webp",
       "color": "#223b4f",
       "vfx": [
-        "assets/fields/science/vfx/v03.webp",
-        "assets/fields/science/vfx/v20.webp"
+        "/assets/fields/math/vfx/basic_04.webp",
+        "/assets/fields/math/vfx/ult_04.webp"
       ],
       "free": true,
       "price": 0
@@ -7580,8 +7580,8 @@
       "avatar": "assets/fields/math/avatars/c05.webp",
       "color": "#6b3e36",
       "vfx": [
-        "assets/fields/school/vfx/v06.webp",
-        "assets/fields/mythology/vfx/v07.webp"
+        "/assets/fields/math/vfx/basic_05.webp",
+        "/assets/fields/math/vfx/ult_05.webp"
       ],
       "free": false,
       "price": 350
@@ -7621,8 +7621,8 @@
       "avatar": "assets/fields/math/avatars/c06.webp",
       "color": "#a78c75",
       "vfx": [
-        "assets/fields/ocean/vfx/v05.webp",
-        "assets/fields/ocean/vfx/v28.webp"
+        "/assets/fields/math/vfx/basic_06.webp",
+        "/assets/fields/math/vfx/ult_06.webp"
       ],
       "free": false,
       "price": 350
@@ -7662,8 +7662,8 @@
       "avatar": "assets/fields/math/avatars/c07.webp",
       "color": "#586c84",
       "vfx": [
-        "assets/fields/finance/vfx/v01.webp",
-        "assets/fields/finance/vfx/v02.webp"
+        "/assets/fields/math/vfx/basic_07.webp",
+        "/assets/fields/math/vfx/ult_07.webp"
       ],
       "free": false,
       "price": 350
@@ -7703,8 +7703,8 @@
       "avatar": "assets/fields/math/avatars/c08.webp",
       "color": "#69523b",
       "vfx": [
-        "assets/fields/mythology/vfx/v01.webp",
-        "assets/fields/mythology/vfx/v04.webp"
+        "/assets/fields/math/vfx/basic_08.webp",
+        "/assets/fields/math/vfx/ult_08.webp"
       ],
       "free": false,
       "price": 350
@@ -7744,8 +7744,8 @@
       "avatar": "assets/fields/math/avatars/c09.webp",
       "color": "#969176",
       "vfx": [
-        "assets/fields/mythology/vfx/v09.webp",
-        "assets/fields/finance/vfx/v08.webp"
+        "/assets/fields/math/vfx/basic_09.webp",
+        "/assets/fields/math/vfx/ult_09.webp"
       ],
       "free": false,
       "price": 350
@@ -7785,8 +7785,8 @@
       "avatar": "assets/fields/math/avatars/c10.webp",
       "color": "#83775a",
       "vfx": [
-        "assets/fields/ocean/vfx/v21.webp",
-        "assets/fields/mythology/vfx/v03.webp"
+        "/assets/fields/math/vfx/basic_10.webp",
+        "/assets/fields/math/vfx/ult_10.webp"
       ],
       "free": false,
       "price": 350
@@ -7826,8 +7826,8 @@
       "avatar": "assets/fields/math/avatars/c11.webp",
       "color": "#563228",
       "vfx": [
-        "assets/fields/ocean/vfx/v29.webp",
-        "assets/fields/ocean/vfx/v30.webp"
+        "/assets/fields/math/vfx/basic_11.webp",
+        "/assets/fields/math/vfx/ult_11.webp"
       ],
       "free": false,
       "price": 350
@@ -7867,8 +7867,8 @@
       "avatar": "assets/fields/math/avatars/c12.webp",
       "color": "#695445",
       "vfx": [
-        "assets/fields/science/vfx/v02.webp",
-        "assets/fields/science/vfx/v18.webp"
+        "/assets/fields/math/vfx/basic_12.webp",
+        "/assets/fields/math/vfx/ult_12.webp"
       ],
       "free": false,
       "price": 350
@@ -7908,8 +7908,8 @@
       "avatar": "assets/fields/math/avatars/c13.webp",
       "color": "#5b4e42",
       "vfx": [
-        "assets/fields/mythology/vfx/v27.webp",
-        "assets/fields/mythology/vfx/v28.webp"
+        "/assets/fields/math/vfx/basic_13.webp",
+        "/assets/fields/math/vfx/ult_13.webp"
       ],
       "free": false,
       "price": 350
@@ -7949,8 +7949,8 @@
       "avatar": "assets/fields/math/avatars/c14.webp",
       "color": "#5b8891",
       "vfx": [
-        "assets/fields/finance/vfx/v29.webp",
-        "assets/fields/science/vfx/v01.webp"
+        "/assets/fields/math/vfx/basic_14.webp",
+        "/assets/fields/math/vfx/ult_14.webp"
       ],
       "free": false,
       "price": 350
@@ -7990,8 +7990,8 @@
       "avatar": "assets/fields/math/avatars/c15.webp",
       "color": "#937d61",
       "vfx": [
-        "assets/fields/school/vfx/v10.webp",
-        "assets/fields/school/vfx/v07.webp"
+        "/assets/fields/math/vfx/basic_15.webp",
+        "/assets/fields/math/vfx/ult_15.webp"
       ],
       "free": false,
       "price": 350
@@ -12229,6 +12229,158 @@
         "file": "assets/fields/wildlife/vfx/v30.webp",
         "shape": "beam",
         "color": "#d68983"
+      }
+    ],
+    "math": [
+      {
+        "file": "/assets/fields/math/vfx/basic_01.webp",
+        "shape": "slash",
+        "color": "#00E5FF"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_01.webp",
+        "shape": "beam",
+        "color": "#00E5FF"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_02.webp",
+        "shape": "slash",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_02.webp",
+        "shape": "beam",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_03.webp",
+        "shape": "slash",
+        "color": "#FACC15"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_03.webp",
+        "shape": "beam",
+        "color": "#FACC15"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_04.webp",
+        "shape": "slash",
+        "color": "#F43F5E"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_04.webp",
+        "shape": "beam",
+        "color": "#F43F5E"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_05.webp",
+        "shape": "slash",
+        "color": "#FF6B00"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_05.webp",
+        "shape": "beam",
+        "color": "#FF6B00"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_06.webp",
+        "shape": "slash",
+        "color": "#60A5FA"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_06.webp",
+        "shape": "beam",
+        "color": "#60A5FA"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_07.webp",
+        "shape": "slash",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_07.webp",
+        "shape": "beam",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_08.webp",
+        "shape": "slash",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_08.webp",
+        "shape": "beam",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_09.webp",
+        "shape": "slash",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_09.webp",
+        "shape": "beam",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_10.webp",
+        "shape": "slash",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_10.webp",
+        "shape": "beam",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_11.webp",
+        "shape": "slash",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_11.webp",
+        "shape": "beam",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_12.webp",
+        "shape": "slash",
+        "color": "#FBBF24"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_12.webp",
+        "shape": "beam",
+        "color": "#FBBF24"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_13.webp",
+        "shape": "slash",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_13.webp",
+        "shape": "beam",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_14.webp",
+        "shape": "slash",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_14.webp",
+        "shape": "beam",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/math/vfx/basic_15.webp",
+        "shape": "slash",
+        "color": "#FB923C"
+      },
+      {
+        "file": "/assets/fields/math/vfx/ult_15.webp",
+        "shape": "beam",
+        "color": "#FB923C"
       }
     ]
   }
