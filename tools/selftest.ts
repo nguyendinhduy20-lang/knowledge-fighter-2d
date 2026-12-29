@@ -32,8 +32,8 @@ import {
 } from '../shared/economy';
 import { MISSIONS_CONFIG } from '../shared/missionsConfig';
 import { COMBAT_CONFIG, createFighterState, resolveTurn } from '../shared/combat';
-import { FIELD_IDS } from '../shared/fields';
-import { QuizEngine } from '../shared/quiz';
+import { FIELD_IDS, isProceduralField } from '../shared/fields';
+import { createMathQuizEngine, QuizEngine } from '../shared/quiz';
 import type { ClientToServerEvents, RoomSnapshot, ServerToClientEvents } from '../shared/protocol';
 import type { Catalog, Question } from '../shared/types';
 
@@ -62,12 +62,12 @@ function assertNoUndefined(val: unknown, label: string, p = ''): void {
 }
 
 async function testCatalogAndEconomy(): Promise<Catalog> {
-  console.log('\n[1/5] Verifying Assets Catalog (12 Fields), 60,000 Questions, Missions, 42 Titles & 50-Level Economy...');
+  console.log('\n[1/5] Verifying Assets Catalog (13 Fields incl. Procedural Math), 60,000 Curated + Infinite Math Questions, Missions, 42 Titles & 50-Level Economy...');
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/public/data/assets_catalog.json'), 'utf8')) as Catalog;
 
-  assert.equal(FIELD_IDS.length, 12, 'Must have 12 knowledge fields');
-  assert.equal(catalog.characters.length, 180, `Must have exact 180 fighters (12x15), got ${catalog.characters.length}`);
-  assert.equal(catalog.arenas.length, 174, `Must have exact 174 arenas, got ${catalog.arenas.length}`);
+  assert.equal(FIELD_IDS.length, 13, 'Must have 13 knowledge fields');
+  assert.equal(catalog.characters.length, 195, `Must have exact 195 fighters (13x15), got ${catalog.characters.length}`);
+  assert.equal(catalog.arenas.length, 189, `Must have exact 189 arenas, got ${catalog.arenas.length}`);
   assert.equal(COMBAT_CONFIG.MAX_HP, 2000, 'Total HP must be doubled to 2000');
   assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.easy, 16500, 'Easy time must be +50% (16.5s)');
   assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.medium, 19500, 'Medium time must be +50% (19.5s)');
@@ -96,8 +96,12 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
   }
   const freeChars = catalog.characters.filter((c) => c.free);
   const freeArenas = catalog.arenas.filter((a) => a.free);
-  assert.equal(freeChars.length, 48, `Expected 48 free characters (4 per field), got ${freeChars.length}`);
-  assert.equal(freeArenas.length, 48, `Expected 48 free arenas (4 per field), got ${freeArenas.length}`);
+  assert.equal(freeChars.length, 52, `Expected 52 free characters (4 per field x 13), got ${freeChars.length}`);
+  assert.equal(freeArenas.length, 52, `Expected 52 free arenas (4 per field x 13), got ${freeArenas.length}`);
+  assert.ok(
+    fs.existsSync(path.join(ROOT, 'client/public/assets/update2/loading/themes/loading_13_toan_hoc_19x9.webp')),
+    'Missing 13th Math loading screen WebP',
+  );
 
   let totalQuestions = 0;
   for (const f of FIELD_IDS) {
@@ -105,6 +109,50 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     assert.equal(freeArenas.filter((a) => a.field === f).length, 4, `Field ${f} must have 4 free arenas`);
     assert.ok(fs.existsSync(path.join(ROOT, `client/public/assets/neo_comic/covers/${f}.webp`)), `Missing cover for ${f}`);
     assert.ok(fs.existsSync(path.join(ROOT, `client/public/assets/neo_comic/icons/${f}.webp`)), `Missing icon for ${f}`);
+
+    if (isProceduralField(f)) {
+      // Verify procedural Math QuizEngine generates 300 non-repeating questions across all difficulties & operation types
+      const mathEngine = createMathQuizEngine(20260501);
+      const seenIds = new Set<string>();
+      const seenPrompts = new Set<string>();
+      const diffCounts = { easy: 0, medium: 0, hard: 0 };
+      let hasAdd = false;
+      let hasSub = false;
+      let hasMul = false;
+      let hasDiv = false;
+      let hasMixed = false;
+      let hasFindX = false;
+
+      for (let i = 0; i < 300; i++) {
+        const q = mathEngine.next((i % 3) + 1);
+        assert.ok(q, `Procedural math question #${i} must be generated`);
+        assert.ok(q.id && !seenIds.has(q.id), `Duplicate procedural question id: ${q.id}`);
+        assert.ok(q.question && !seenPrompts.has(q.question), `Duplicate procedural question prompt: ${q.question}`);
+        seenIds.add(q.id);
+        seenPrompts.add(q.question);
+        assert.equal(q.options?.length, 4, `Math question ${q.id} must have 4 options`);
+        assert.ok(q.correct_index >= 0 && q.correct_index <= 3, `Invalid correct_index in ${q.id}`);
+        assert.ok(['easy', 'medium', 'hard'].includes(q.difficulty), `Invalid difficulty in ${q.id}`);
+        diffCounts[q.difficulty]++;
+        const uniqOpts = new Set(q.options.map((o) => o.trim()));
+        assert.equal(uniqOpts.size, 4, `Duplicate options in ${q.id}: ${JSON.stringify(q.options)}`);
+        for (const opt of q.options) {
+          assert.ok(/^-?\d+$/.test(opt.trim()), `Math option must be clean integer, got "${opt}" in ${q.id}`);
+        }
+        assert.ok(q.explanation && q.explanation.trim().length >= 5, `Math question ${q.id} missing Vietnamese explanation`);
+        if (q.question.includes('+')) hasAdd = true;
+        if (q.question.includes('−') || q.question.includes('-')) hasSub = true;
+        if (q.question.includes('×')) hasMul = true;
+        if (q.question.includes('÷')) hasDiv = true;
+        if (q.question.includes('(') || q.subject_id.includes('mixed')) hasMixed = true;
+        if (q.question.includes('Tìm x')) hasFindX = true;
+      }
+      assert.ok(diffCounts.easy >= 40 && diffCounts.medium >= 60 && diffCounts.hard >= 40, `Math difficulty spread imbalanced: ${JSON.stringify(diffCounts)}`);
+      assert.ok(hasAdd && hasSub && hasMul && hasDiv && hasMixed && hasFindX, 'Procedural math must cover +, −, ×, ÷, mixed expressions, and Tìm x');
+      console.log(`   -> Procedural Math Engine verified: 300/300 unique questions (easy=${diffCounts.easy}, medium=${diffCounts.medium}, hard=${diffCounts.hard}, +/−/×/÷/mixed/Tìm x) ✓`);
+      continue;
+    }
+
     const qs = JSON.parse(fs.readFileSync(path.join(ROOT, `client/public/data/questions/${f}.json`), 'utf8')) as Question[];
     assert.equal(qs.length, 5000, `Field ${f} must have 5,000 questions, got ${qs.length}`);
     totalQuestions += qs.length;
@@ -130,8 +178,8 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
       seen.add(q.id);
     }
   }
-  assert.equal(totalQuestions, 60000, `Expected 60,000 total questions, got ${totalQuestions}`);
-  console.log('   -> All 60,000 questions (12 fields x 5,000), 180 chars, 174 arenas, 12 icons/covers validated ✓');
+  assert.equal(totalQuestions, 60000, `Expected 60,000 curated static questions across 12 fields, got ${totalQuestions}`);
+  console.log('   -> All 60,000 static questions (12 fields) + Procedural Math (∞), 195 chars, 189 arenas, 13 icons/covers validated ✓');
 
   // Verify Missions & 42 Titles JSON config + all 42 WebP UI kit assets
   assert.equal(ECONOMY.MAX_LEVEL, 50, 'Max level must be 50');
@@ -725,9 +773,9 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
     online: { activeRooms: number; connectedSockets: number };
     memoryRssMb: number;
   };
-  assert.equal(h.catalog.characters, 180, 'Server health must report 180 characters');
-  assert.equal(h.catalog.arenas, 174, 'Server health must report 174 arenas');
-  assert.equal(h.catalog.questions, 60000, 'Server health must report 60,000 questions');
+  assert.equal(h.catalog.characters, 195, 'Server health must report 195 characters');
+  assert.equal(h.catalog.arenas, 189, 'Server health must report 189 arenas');
+  assert.equal(h.catalog.questions, 60000, 'Server health must report 60,000 curated static questions');
   assert.ok(h.online.activeRooms >= 30, `Expected >= 30 simultaneous rooms from 60 Quick Match players, got ${h.online.activeRooms}`);
   assert.ok(h.memoryRssMb < 420, `Server RSS memory (${h.memoryRssMb} MB) must stay safely below 512 MiB limit`);
   console.log(
@@ -738,14 +786,25 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
 }
 
 async function testBrowserE2E() {
-  console.log('\n[4/5] Running Real Headless Chrome E2E (12 Fields + Offline Mythology + Online Finance Quick Match + Gzip + 0 Console Errors)...');
+  console.log('\n[4/5] Running Real Headless Chrome E2E (13 Fields + Offline Procedural Math + Online Math Quick Match + Gzip + 0 Console Errors)...');
 
-  // Verify Express serves all new & existing studio MP3 music tracks cleanly over HTTP
-  for (const track of ['lobby', 'vietnam', 'science', 'finance', 'mythology', 'ocean', 'wildlife']) {
+  // Verify Express serves all new & existing studio MP3 music tracks + Math branding cleanly over HTTP
+  for (const track of ['lobby', 'vietnam', 'science', 'finance', 'mythology', 'ocean', 'wildlife', 'math']) {
     const resp = await fetch(`${BASE_URL}/assets/music/${track}.mp3`, { method: 'HEAD' });
     assert.equal(resp.status, 200, `Expected HTTP 200 for /assets/music/${track}.mp3, got ${resp.status}`);
   }
-  // Verify pre-compressed gzip serving AND streaming gunzip fallback on new 5,000-question JSONs
+  for (const mathAsset of [
+    '/assets/neo_comic/icons/math.webp',
+    '/assets/neo_comic/covers/math.webp',
+    '/assets/update2/loading/themes/loading_13_toan_hoc_19x9.webp',
+    '/assets/fields/math/chars/c01.webp',
+    '/assets/fields/math/avatars/c01.webp',
+    '/assets/fields/math/arenas/a01.webp',
+  ]) {
+    const resp = await fetch(`${BASE_URL}${mathAsset}`, { method: 'HEAD' });
+    assert.equal(resp.status, 200, `Expected HTTP 200 for ${mathAsset}, got ${resp.status}`);
+  }
+  // Verify pre-compressed gzip serving AND streaming gunzip fallback on 5,000-question JSONs
   for (const nf of ['finance', 'mythology', 'ocean', 'wildlife']) {
     const qResp = await fetch(`${BASE_URL}/data/questions/${nf}.json?v=4`, {
       headers: { 'Accept-Encoding': 'gzip' },
@@ -778,7 +837,7 @@ async function testBrowserE2E() {
     const r = await fetch(`${BASE_URL}${urlPath}`, { method: 'HEAD' });
     assert.equal(r.status, 200, `Expected HTTP 200 for ${urlPath}, got ${r.status}`);
   }
-  console.log('   -> Express serves all 13 MP3 tracks + 42 mission WebP assets + pre-compressed gzip 5,000-question JSONs (HTTP 200) ✓');
+  console.log('   -> Express serves all 14 MP3 tracks + Math assets + 42 mission WebP assets + pre-compressed gzip 5,000-question JSONs (HTTP 200) ✓');
 
   const browser = await chromium.launch({
     executablePath: '/usr/bin/google-chrome',
@@ -803,7 +862,7 @@ async function testBrowserE2E() {
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 10000 });
   await page.screenshot({ path: '/tmp/e2e_01_home.png' });
 
-  // Verify Red Dot Badge on TopBar Missions button (new guest starts with 48 free fighters -> ACH_06 Đồng ready!)
+  // Verify Red Dot Badge on TopBar Missions button (new guest starts with 52 free fighters -> ACH_06 Đồng ready!)
   await page.waitForSelector('[data-testid="missions-red-dot"]', { timeout: 5000 });
   await page.click('[data-testid="btn-open-missions"]');
   await page.waitForSelector('[data-testid="missions-screen"]', { timeout: 5000 });
@@ -841,28 +900,35 @@ async function testBrowserE2E() {
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 5000 });
   console.log(`   -> 19:9 MissionsScreen (4 tabs, 3 chests, 42 titles, 4 secret ???, NHẬN TẤT CẢ ${kcBeforeText} -> ${kcAfterText}) verified ✓`);
 
-  // Enter Offline -> Verify all 4 new field cards render -> Select Mythology -> Confirm Field -> Confirm Char -> Start Battle
+  // Enter Offline -> Verify all 13 field cards incl. Math render -> Select Math -> Confirm Field -> Confirm Char -> Start Battle
   await page.click('[data-testid="btn-mode-offline"]');
-  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife']) {
+  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife', 'math']) {
     await page.waitForSelector(`[data-testid="field-card-${nf}"]`);
   }
-  await page.click('[data-testid="field-card-mythology"]');
+  const mathCardText = await page.locator('[data-testid="field-card-math"]').innerText();
+  assert.ok(mathCardText.includes('TỰ SINH'), `Math field card must show ∞ TỰ SINH badge, got "${mathCardText}"`);
+  await page.click('[data-testid="field-card-math"]');
+  await sleep(150);
   await page.screenshot({ path: '/tmp/e2e_02_fields.png' });
   await page.click('[data-testid="btn-confirm-field"]');
 
-  await page.waitForSelector('[data-testid="char-card-mythology:c01"]');
+  await page.waitForSelector('[data-testid="char-card-math:c01"]');
   await page.waitForSelector('[data-testid="btn-confirm-char"]');
+  await sleep(150);
   await page.screenshot({ path: '/tmp/e2e_03_chars.png' });
   await page.click('[data-testid="btn-confirm-char"]');
 
-  await page.waitForSelector('[data-testid="arena-card-mythology:a01"]');
+  await page.waitForSelector('[data-testid="arena-card-math:a01"]');
   await page.waitForSelector('[data-testid="btn-start-battle"]');
+  await sleep(150);
   await page.screenshot({ path: '/tmp/e2e_04_arenas.png' });
   await page.click('[data-testid="btn-start-battle"]');
 
-  // Wait for 1-2-3-CHIẾN countdown + first question to appear!
+  // Wait for 1-2-3-CHIẾN countdown + first procedurally generated Math question to appear!
   await page.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
   await sleep(300);
+  const offlineOpt0 = await page.locator('[data-testid="answer-btn-0"]').innerText();
+  assert.ok(/-?\d+/.test(offlineOpt0), `Offline Math option A must contain an integer answer, got "${offlineOpt0}"`);
   await page.screenshot({ path: '/tmp/e2e_05_battle_quiz.png' });
 
   // Measure real FPS in browser over 600ms
@@ -879,7 +945,7 @@ async function testBrowserE2E() {
       requestAnimationFrame(tick);
     })
   `);
-  console.log(`   -> Browser WebGL battle canvas active on Mythology (software-GL headless FPS=${fps})`);
+  console.log(`   -> Browser WebGL battle canvas active on Procedural Math (software-GL headless FPS=${fps}, optA="${offlineOpt0.replace(/\s+/g, ' ')}")`);
 
   // Click answer A and capture mid-impact Action Showcase
   await page.click('[data-testid="answer-btn-0"]');
@@ -888,7 +954,7 @@ async function testBrowserE2E() {
   await sleep(360);
   await page.screenshot({ path: '/tmp/e2e_06b_battle_strike.png' });
 
-  // 2-Tab Quick Match UI Walkthrough on Finance: pair via Quick Match -> verify Online Char & Arena Unlock UI -> battle -> verify ResultScreen renders cleanly!
+  // 2-Tab Quick Match UI Walkthrough on Procedural Math: pair via Quick Match -> verify Online Math Char & Arena Unlock UI -> live server-generated Math questions on BOTH clients -> verify ResultScreen renders cleanly!
   await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 10000 });
   await page.click('[data-testid="btn-enter-game"]');
@@ -917,47 +983,51 @@ async function testBrowserE2E() {
   await page2.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
   await page.screenshot({ path: '/tmp/e2e_07_online_room.png' });
 
-  // Both Ready -> Host picks new Finance field -> Online Character Select
+  // Both Ready -> Host picks new Procedural Math field -> Online Character Select
   await page.click('[data-testid="btn-room-ready"]');
   await page2.click('[data-testid="btn-room-ready"]');
-  await page.waitForSelector('[data-testid="field-card-finance"]');
-  await page.click('[data-testid="field-card-finance"]');
+  await page.waitForSelector('[data-testid="field-card-math"]');
+  await page.click('[data-testid="field-card-math"]');
   await sleep(120);
   await page.click('[data-testid="btn-confirm-field"]');
 
-  // Online Character Select: BOTH P1 and P2 click a locked fighter (`finance:c05`) and see Unlock CTA!
-  await page.waitForSelector('[data-testid="char-card-finance:c05"]');
-  await page2.waitForSelector('[data-testid="char-card-finance:c05"]');
-  await page.click('[data-testid="char-card-finance:c05"]');
+  // Online Character Select: BOTH P1 and P2 click a locked Math fighter (`math:c05`) and see Unlock CTA!
+  await page.waitForSelector('[data-testid="char-card-math:c05"]');
+  await page2.waitForSelector('[data-testid="char-card-math:c05"]');
+  await page.click('[data-testid="char-card-math:c05"]');
   await page.waitForSelector('[data-testid="btn-unlock-char"]');
-  await page2.click('[data-testid="char-card-finance:c05"]');
+  await page2.click('[data-testid="char-card-math:c05"]');
   await page2.waitForSelector('[data-testid="btn-unlock-char"]');
 
-  // Switch back to free fighters and confirm both -> Online Arena Select
-  await page.click('[data-testid="char-card-finance:c01"]');
+  // Switch back to free Math fighters and confirm both -> Online Arena Select
+  await page.click('[data-testid="char-card-math:c01"]');
   await page.click('[data-testid="btn-confirm-char"]');
-  await page2.click('[data-testid="char-card-finance:c02"]');
+  await page2.click('[data-testid="char-card-math:c02"]');
   await page2.click('[data-testid="btn-confirm-char"]');
 
-  // Online Arena Select: BOTH Host (P1) and Guest (P2) click a locked arena (`finance:a05`) and see Unlock CTA!
-  await page.waitForSelector('[data-testid="arena-card-finance:a05"]');
-  await page2.waitForSelector('[data-testid="arena-card-finance:a05"]');
-  await page.click('[data-testid="arena-card-finance:a05"]');
+  // Online Arena Select: BOTH Host (P1) and Guest (P2) click a locked Math arena (`math:a05`) and see Unlock CTA!
+  await page.waitForSelector('[data-testid="arena-card-math:a05"]');
+  await page2.waitForSelector('[data-testid="arena-card-math:a05"]');
+  await page.click('[data-testid="arena-card-math:a05"]');
   await page.waitForSelector('[data-testid="btn-unlock-arena"]');
-  await page2.click('[data-testid="arena-card-finance:a05"]');
+  await page2.click('[data-testid="arena-card-math:a05"]');
   await page2.waitForSelector('[data-testid="btn-unlock-arena"]');
 
-  // Host picks free Finance arena and starts Quick Match battle -> both enter battle -> P2 forfeits -> P1 MUST see ResultScreen (`btn-rematch`)!
-  await page.click('[data-testid="arena-card-finance:a01"]');
+  // Host picks free Math arena and starts Quick Match battle -> both enter battle & receive live procedural Math questions -> P2 forfeits -> P1 MUST see ResultScreen (`btn-rematch`)!
+  await page.click('[data-testid="arena-card-math:a01"]');
   await page.click('[data-testid="btn-start-battle"]');
   await page.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
   await page2.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
+  const p1OnlineOpt = await page.locator('[data-testid="answer-btn-0"]').innerText();
+  const p2OnlineOpt = await page2.locator('[data-testid="answer-btn-0"]').innerText();
+  assert.ok(/-?\d+/.test(p1OnlineOpt), `Online P1 Math option A must be numeric, got "${p1OnlineOpt}"`);
+  assert.ok(/-?\d+/.test(p2OnlineOpt), `Online P2 Math option A must be numeric, got "${p2OnlineOpt}"`);
   // P2 leaves mid-match -> triggers finishMatch(forfeit) on server -> P1 MUST transition cleanly to ResultScreen!
   await page2.click('button[title="Tạm dừng / Rời trận"]');
   await page2.click('button:has-text("RỜI TRẬN VỀ SẢNH")');
   await page.waitForSelector('[data-testid="btn-rematch"]', { timeout: 10000 });
   await page.screenshot({ path: '/tmp/e2e_10_quickmatch_result.png' });
-  console.log('   -> 2-tab Quick Match battle (Finance) + Online Unlocks + ResultScreen UI verified ✓');
+  console.log('   -> 2-tab Quick Match battle (Procedural Math PvP) + Online Unlocks + ResultScreen UI verified ✓');
 
   await guestCtx.close();
   await browser.close();

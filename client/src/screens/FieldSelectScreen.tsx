@@ -54,7 +54,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
             </h1>
           </div>
           <span className="hidden sm:inline-block px-2.5 sm:px-3 py-0.5 sm:py-1 rounded bg-[#0B0E18] border-2 border-[#00E5FF] font-comic-num text-[10px] sm:text-xs font-bold text-[#00E5FF]">
-            {FIELDS.length} CHỦ ĐỀ • 60.000 CÂU HỎI
+            {FIELDS.length} CHỦ ĐỀ • 60.000+ CÂU &amp; TOÁN ∞
           </span>
         </div>
 
@@ -69,8 +69,8 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
         )}
       </div>
 
-      {/* 4x3 Comic Panel Grid of 12 Knowledge Fields */}
-      <div className="relative z-10 flex-1 grid grid-cols-3 min-[660px]:grid-cols-4 lg:grid-rows-3 gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 py-0.5 min-h-0">
+      {/* Responsive Comic Panel Grid of 13 Knowledge Fields */}
+      <div className="relative z-10 flex-1 grid grid-cols-3 min-[660px]:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 py-0.5 min-h-0">
         {FIELDS.map((f) => {
           const isSelected = selectedField === f.id;
           const totalChars = catalog.characters.filter((c) => c.field === f.id).length;
@@ -101,7 +101,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
                 onConfirm();
               }}
               data-testid={`field-card-${f.id}`}
-              className={`comic-btn group relative rounded-xl sm:rounded-2xl overflow-hidden text-left flex flex-col justify-between p-2 sm:p-2.5 bg-[#151B2E] min-h-[102px] sm:min-h-[116px] lg:min-h-0 ${
+              className={`comic-btn group relative rounded-xl sm:rounded-2xl overflow-hidden text-left flex flex-col justify-between p-2 sm:p-2.5 bg-[#151B2E] min-h-[104px] sm:min-h-[122px] ${
                 isSelected ? 'comic-sticker -translate-y-0.5' : ''
               } ${canSelect ? 'cursor-pointer' : 'cursor-default'}`}
               style={{
@@ -143,6 +143,10 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
                 {isSelected ? (
                   <span className="px-1.5 sm:px-2 py-0.5 bg-[#FFE600] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(8px,0.72vw,11.5px)] font-black text-[#0B0E18] uppercase">
                     <span>★ CHỌN</span>
+                  </span>
+                ) : f.proceduralQuiz ? (
+                  <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#00E5FF] border border-[#0B0E18] sm:border-2 font-comic-num text-[clamp(8px,0.72vw,11.5px)] font-black text-[#0B0E18] shadow-[2px_2px_0_#0B0E18]">
+                    ∞ TỰ SINH
                   </span>
                 ) : (
                   <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#0B0E18]/90 border border-[#FFFDF5]/70 sm:border-2 font-comic-num text-[clamp(8px,0.72vw,11.5px)] font-bold text-[#FFFDF5] shadow-[2px_2px_0_#0B0E18]">

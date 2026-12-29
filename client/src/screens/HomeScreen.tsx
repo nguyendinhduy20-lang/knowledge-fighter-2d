@@ -127,7 +127,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#FFE600] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
                       01
                     </span>
-                    <span className="truncate">Chọn 1 trong 12 lĩnh vực kiến thức</span>
+                    <span className="truncate">Chọn 1 trong 13 lĩnh vực (gồm Toán tự sinh ∞)</span>
                   </li>
                   <li className="flex items-center gap-[clamp(6px,0.7vw,14px)]">
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#00E5FF] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
@@ -217,9 +217,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <div className="relative z-10 pb-[clamp(6px,1.4vh,26px)] px-4 sm:px-6 flex justify-center shrink-0">
         <div className="comic-panel-sm comic-skew px-[clamp(12px,2vw,40px)] py-[clamp(3px,0.7vh,12px)] bg-[#0B0E18] border-[2.5px] sm:border-[3px] border-[#FFE600] flex items-center gap-3">
           <div className="flex items-center gap-[clamp(6px,1.2vw,22px)] font-comic-num text-[clamp(9.5px,min(0.95vw,2.4vh),18px)] font-bold text-[#FFFDF5] uppercase tracking-wider whitespace-nowrap">
-            <span className="text-[#FFE600]">12 LĨNH VỰC</span>
+            <span className="text-[#FFE600]">13 LĨNH VỰC</span>
             <span>•</span>
-            <span className="text-[#00E5FF]">60.000 CÂU HỎI</span>
+            <span className="text-[#00E5FF]">60.000+ CÂU &amp; TOÁN ∞</span>
             <span>•</span>
             <span className="text-[#FF2A85]">{catalog.characters.length} TƯỚNG</span>
             <span>•</span>

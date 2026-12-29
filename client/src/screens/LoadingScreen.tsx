@@ -96,6 +96,13 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     image: `/assets/update2/loading/themes/loading_12_tai_chinh_19x9.webp?${ASSET_VER}`,
     tip: 'Trong phòng chờ Online, bạn có thể chat trực tiếp để thống nhất chủ đề và mở khóa tướng ngay lập tức!',
   },
+  {
+    slug: '13_toan_hoc',
+    name: 'TOÁN HỌC (TÍNH NHẨM)',
+    accent: '#00B8D4',
+    image: `/assets/update2/loading/themes/loading_13_toan_hoc_19x9.webp?${ASSET_VER}`,
+    tip: 'Chủ đề Toán Học tự động sinh vô hạn phép tính nhẩm + − × ÷, biểu thức hỗn hợp và tìm X!',
+  },
 ];
 
 // Assets preloaded silently during the 10-15s startup loading sequence so Main Menu appears instantaneously
@@ -128,16 +135,16 @@ const BAR_FILL_LEFT_PCT = (82 / 1600) * 100; // 5.125%
 const BAR_FILL_WIDTH_PCT = (1371 / 1600) * 100; // 85.6875%
 
 const MILESTONES = [
-  { threshold: 0.22, leftPct: 16, label: 'KHO 60.000 CÂU HỎI' },
-  { threshold: 0.48, leftPct: 40, label: '180 VÕ SĨ TRI THỨC' },
-  { threshold: 0.74, leftPct: 64, label: '174 SÀN ĐẤU 19:9' },
+  { threshold: 0.22, leftPct: 16, label: '60.000+ CÂU & TOÁN TỰ SINH' },
+  { threshold: 0.48, leftPct: 40, label: '195 VÕ SĨ TRI THỨC' },
+  { threshold: 0.74, leftPct: 64, label: '189 SÀN ĐẤU 19:9' },
   { threshold: 0.98, leftPct: 88, label: 'SẴN SÀNG CHIẾN ĐẤU' },
 ];
 
 function getStatusMessage(pct: number): string {
-  if (pct < 24) return 'Đang khởi tạo Đấu Trường Tri Thức & nạp dữ liệu 12 lĩnh vực...';
-  if (pct < 50) return 'Đang triệu hồi 180 võ sĩ Neo-Comic & hệ thống hiệu ứng chiến đấu...';
-  if (pct < 76) return 'Đang đồng bộ kho 60.000 câu hỏi trắc nghiệm & 174 sàn đấu 19:9...';
+  if (pct < 24) return 'Đang khởi tạo Đấu Trường Tri Thức & nạp dữ liệu 13 lĩnh vực...';
+  if (pct < 50) return 'Đang triệu hồi 195 võ sĩ đa phong cách & hệ thống hiệu ứng chiến đấu...';
+  if (pct < 76) return 'Đang đồng bộ kho 60.000+ câu hỏi, bộ sinh Toán vô hạn & 189 sàn đấu 19:9...';
   if (pct < 98) return 'Đang hoàn thiện sảnh chính & bộ âm thanh đấu trường...';
   return 'Hoàn tất tải tài nguyên! Chào mừng đến với Đấu Trường Tri Thức!';
 }

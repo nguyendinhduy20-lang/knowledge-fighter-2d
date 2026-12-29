@@ -1,4 +1,4 @@
-/** 12 knowledge fields – each binds a 5,000-question bank, a roster of 15 fighters, 15 arenas, and a battle BGM track. */
+/** 13 knowledge fields – 12 curated 5,000-question banks + Math infinite procedural generator, each with 15 fighters, 15 arenas, and studio BGM. */
 export type FieldId =
   | 'school'
   | 'vietnam'
@@ -11,7 +11,8 @@ export type FieldId =
   | 'finance'
   | 'mythology'
   | 'ocean'
-  | 'wildlife';
+  | 'wildlife'
+  | 'math';
 
 export interface FieldDef {
   id: FieldId;
@@ -22,6 +23,8 @@ export interface FieldDef {
   /** Original folder name on Google Drive (kept verbatim, incl. "Sciene"). */
   driveFolder: string;
   questionFolder: string;
+  /** True when questions are generated dynamically on the fly instead of loaded from a static JSON bank. */
+  proceduralQuiz?: boolean;
   icon: string;
   card: string;
   tagline: string;
@@ -117,8 +120,16 @@ export const FIELDS: FieldDef[] = [
     tagline: 'Động thực vật, rừng nguyên sinh, sinh thái, bảo tồn',
     bgm: { bpm: 134, root: 55, scale: [0, 3, 5, 7, 10], wave: 'square' },
   },
+  {
+    id: 'math', name: 'Toán Học', short: 'Toán học', accent: '#00B8D4', accent2: '#FFE600',
+    driveFolder: 'Math', questionFolder: 'procedural_math', proceduralQuiz: true,
+    icon: `${NEO_ICONS}/math.webp`, card: `${NEO_COVERS}/math.webp`,
+    tagline: 'Tính nhẩm + − × ÷, biểu thức hỗn hợp, tìm X vô hạn',
+    bgm: { bpm: 136, root: 57, scale: [0, 3, 5, 7, 10], wave: 'square' },
+  },
 ];
 
 export const FIELD_MAP: Record<FieldId, FieldDef> = Object.fromEntries(FIELDS.map((f) => [f.id, f])) as Record<FieldId, FieldDef>;
 export const FIELD_IDS = FIELDS.map((f) => f.id);
 export const isFieldId = (v: unknown): v is FieldId => typeof v === 'string' && (FIELD_IDS as string[]).includes(v);
+export const isProceduralField = (field: FieldId): boolean => Boolean(FIELD_MAP[field]?.proceduralQuiz);

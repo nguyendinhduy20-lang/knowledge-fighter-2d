@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { FIELD_IDS, type FieldId } from '../shared/fields';
+import { FIELD_IDS, isProceduralField, type FieldId } from '../shared/fields';
 import { bucketQuestionsByDifficulty, type QuestionBuckets } from '../shared/quiz';
 import type { Catalog, CharStats, Question } from '../shared/types';
 
@@ -44,7 +44,7 @@ export class ServerDataStore {
       this.totalQuestionsCached = meta.totalQuestions || 0;
     } else {
       for (const f of FIELD_IDS) {
-        this.loadField(f);
+        if (!isProceduralField(f)) this.loadField(f);
       }
     }
   }
@@ -52,6 +52,12 @@ export class ServerDataStore {
   private loadField(field: FieldId): QuestionBuckets {
     const existing = this.bucketsByField.get(field);
     if (existing) return existing;
+
+    if (isProceduralField(field)) {
+      const empty: QuestionBuckets = { easy: [], medium: [], hard: [] };
+      this.bucketsByField.set(field, empty);
+      return empty;
+    }
 
     const qBase = path.join(this.dataDir, 'questions', `${field}.json`);
     const gzPath = `${qBase}.gz`;

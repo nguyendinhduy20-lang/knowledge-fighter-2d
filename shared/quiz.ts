@@ -25,20 +25,41 @@ interface LazyDeck {
   swaps: Map<number, number>;
 }
 
+import { generateMathQuestion } from './mathGenerator';
+
+export type ProceduralQuestionGenerator = (
+  difficulty: Difficulty,
+  rng: () => number,
+  usedSignatures: Set<string>,
+  seq: number,
+) => Question;
+
+export interface ProceduralQuizSource {
+  procedural: ProceduralQuestionGenerator;
+}
+
 /**
  * Memory-efficient O(1)-init non-repeating question deck for a single match.
- * Uses lazy partial Fisher-Yates over read-only difficulty buckets so drawing from
- * 5,000+ questions per field allocates only O(turns_played) (~1 KB) per player
- * instead of copying and shuffling 5,000 references on every match start.
+ * Supports both:
+ *  - Lazy partial Fisher-Yates over static 5,000-question buckets (~1 KB RAM per player), AND
+ *  - Infinite on-demand procedural generators (e.g. Math mental arithmetic & Find-X).
  */
 export class QuizEngine {
   private readonly rng: () => number;
-  private readonly decks: Record<Difficulty, LazyDeck>;
+  private readonly decks: Record<Difficulty, LazyDeck> | null;
+  private readonly procedural: ProceduralQuestionGenerator | null;
   private readonly used = new Set<string>();
   private turn = 0;
 
-  constructor(input: readonly Question[] | QuestionBuckets, seed = Date.now()) {
+  constructor(input: readonly Question[] | QuestionBuckets | ProceduralQuizSource, seed = Date.now()) {
     this.rng = mulberry32(seed);
+    if (!Array.isArray(input) && 'procedural' in input) {
+      this.procedural = input.procedural;
+      this.decks = null;
+      return;
+    }
+
+    this.procedural = null;
     const buckets: QuestionBuckets = Array.isArray(input)
       ? bucketQuestionsByDifficulty(input)
       : (input as QuestionBuckets);
@@ -51,6 +72,7 @@ export class QuizEngine {
   }
 
   private drawFrom(d: Difficulty): Question | null {
+    if (!this.decks) return null;
     const deck = this.decks[d];
     while (deck.remaining > 0) {
       const r = Math.floor(this.rng() * deck.remaining);
@@ -83,6 +105,11 @@ export class QuizEngine {
           ? ['medium', 'easy', 'hard', 'medium', 'hard', 'medium']
           : ['medium', 'hard', 'medium', 'hard', 'easy', 'hard'];
     const preferred = pattern[(this.turn - 1) % pattern.length];
+
+    if (this.procedural) {
+      return this.procedural(preferred, this.rng, this.used, this.turn);
+    }
+
     const order: Difficulty[] =
       preferred === 'easy'
         ? ['easy', 'medium', 'hard']
@@ -100,6 +127,11 @@ export class QuizEngine {
   usedCount(): number {
     return this.used.size;
   }
+}
+
+/** Creates an infinite, non-repeating procedural Math QuizEngine (works 100% Offline & Online). */
+export function createMathQuizEngine(seed = Date.now()): QuizEngine {
+  return new QuizEngine({ procedural: generateMathQuestion }, seed);
 }
 
 export function toPublicQuestion(q: Question): PublicQuestion {

@@ -1,4 +1,4 @@
-import type { FieldId } from '@shared/fields';
+import { isProceduralField, type FieldId } from '@shared/fields';
 import type { ArenaDef, Catalog, CharacterDef, Question } from '@shared/types';
 import { DEFAULT_PRODUCTION_SERVER_URL, isNativeAndroid } from '../services/nativeAndroid';
 
@@ -46,6 +46,7 @@ class AssetLoaderImpl {
   }
 
   async loadQuestions(field: FieldId): Promise<Question[]> {
+    if (isProceduralField(field)) return [];
     let p = this.questionCache.get(field);
     if (!p) {
       p = (async () => {

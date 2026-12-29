@@ -9,7 +9,7 @@ import {
   type Side,
 } from '../shared/combat';
 import { computeUnionArenas } from '../shared/economy';
-import { isFieldId, type FieldId } from '../shared/fields';
+import { isFieldId, isProceduralField, type FieldId } from '../shared/fields';
 import type {
   ChatMessage,
   ClientToServerEvents,
@@ -20,7 +20,7 @@ import type {
   RoomSnapshot,
   ServerToClientEvents,
 } from '../shared/protocol';
-import { QuizEngine, toPublicQuestion } from '../shared/quiz';
+import { createMathQuizEngine, QuizEngine, toPublicQuestion } from '../shared/quiz';
 import type { Question } from '../shared/types';
 import type { ServerDataStore } from './dataStore';
 
@@ -501,13 +501,21 @@ export class OnlineRoomManager {
       p1: createFighterState('p1', room.members.p1.charId),
       p2: createFighterState('p2', room.members.p2.charId),
     };
-    const buckets = this.store.getQuestionBuckets(room.field);
     const seed = Date.now() ^ (room.matchSeq * 2654435761);
-    // O(1)-init lazy decks over pre-bucketed 5,000 questions/field (~1 KB RAM per player!)
-    room.quizzes = {
-      p1: new QuizEngine(buckets, seed),
-      p2: new QuizEngine(buckets, seed ^ 0x9e3779b9),
-    };
+    if (isProceduralField(room.field)) {
+      // Infinite server-authoritative procedural Math quiz engines (0 KB static bank RAM!)
+      room.quizzes = {
+        p1: createMathQuizEngine(seed),
+        p2: createMathQuizEngine(seed ^ 0x9e3779b9),
+      };
+    } else {
+      const buckets = this.store.getQuestionBuckets(room.field);
+      // O(1)-init lazy decks over pre-bucketed 5,000 questions/field (~1 KB RAM per player!)
+      room.quizzes = {
+        p1: new QuizEngine(buckets, seed),
+        p2: new QuizEngine(buckets, seed ^ 0x9e3779b9),
+      };
+    }
     this.broadcastRoom(room);
 
     const startsInMs = 3100;

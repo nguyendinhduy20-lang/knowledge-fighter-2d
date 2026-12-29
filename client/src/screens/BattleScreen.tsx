@@ -9,9 +9,9 @@ import {
   type Side,
   type TurnResolution,
 } from '@shared/combat';
-import { FIELD_MAP, type FieldId } from '@shared/fields';
+import { FIELD_MAP, isProceduralField, type FieldId } from '@shared/fields';
 import type { OnlineQuestionEvent } from '@shared/protocol';
-import { QuizEngine, toPublicQuestion } from '@shared/quiz';
+import { createMathQuizEngine, QuizEngine, toPublicQuestion } from '@shared/quiz';
 import type { ArenaDef, CharacterDef, PublicQuestion, Question } from '@shared/types';
 import type { MatchSummary } from '@shared/economy';
 import { ArenaCanvas } from '../engine/ArenaCanvas';
@@ -507,19 +507,24 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     let alive = true;
     setOfflineLoadError(null);
     matchStartRef.current = Date.now();
-    assetLoader
-      .loadQuestions(field)
-      .then((qs) => {
-        if (!alive) return;
-        quizRef.current = new QuizEngine(qs, Date.now());
-        runCountdownSequenceRef.current(1, () => drawOfflineQuestionRef.current());
-      })
-      .catch((err) => {
-        if (!alive) return;
-        console.error('Offline question load error:', err);
-        setCountdownLabel(null);
-        setOfflineLoadError('Không thể tải bộ câu hỏi của lĩnh vực này. Hãy bấm Thử lại để vào trận.');
-      });
+    if (isProceduralField(field)) {
+      quizRef.current = createMathQuizEngine(Date.now());
+      runCountdownSequenceRef.current(1, () => drawOfflineQuestionRef.current());
+    } else {
+      assetLoader
+        .loadQuestions(field)
+        .then((qs) => {
+          if (!alive) return;
+          quizRef.current = new QuizEngine(qs, Date.now());
+          runCountdownSequenceRef.current(1, () => drawOfflineQuestionRef.current());
+        })
+        .catch((err) => {
+          if (!alive) return;
+          console.error('Offline question load error:', err);
+          setCountdownLabel(null);
+          setOfflineLoadError('Không thể tải bộ câu hỏi của lĩnh vực này. Hãy bấm Thử lại để vào trận.');
+        });
+    }
 
     const secTimer = window.setInterval(() => {
       if (pausedRef.current || finishedRef.current || !activeFullQRef.current) return;
