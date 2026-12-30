@@ -110,6 +110,7 @@ interface ProfileContextValue {
   dismissLevelUpNotice: () => void;
   signInWithGoogle: () => Promise<boolean>;
   signOut: () => Promise<void>;
+  deleteAccount: (confirmation: string) => Promise<{ ok: true } | { ok: false; error: string }>;
   recordMatch: (summary: MatchSummary) => Promise<MatchRewardBreakdown>;
   buyItem: (
     kind: 'char' | 'arena',
@@ -360,6 +361,59 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
     setProfile(fresh);
   }, [catalog]);
 
+  const deleteAccount = useCallback(
+    async (confirmation: string): Promise<{ ok: true } | { ok: false; error: string }> => {
+      if (confirmation.trim() !== 'DELETE') {
+        return { ok: false, error: 'Please type DELETE to confirm.' };
+      }
+
+      const fbUser = auth.currentUser;
+      if (fbUser) {
+        try {
+          await authedPost<{ ok: true }>('/api/player/delete-account', fbUser, { confirmation: 'DELETE' });
+        } catch (err) {
+          return {
+            ok: false,
+            error: err instanceof Error ? err.message : 'Failed to delete cloud account.',
+          };
+        }
+      }
+
+      try {
+        await signOutGoogle();
+      } catch {
+        // user may already be deleted server-side
+      }
+
+      try {
+        window.localStorage.removeItem(GUEST_STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+
+      guestSummariesRef.current = [];
+      prevAuthUidRef.current = null;
+      setUser(null);
+      setRecentMatches([]);
+      setPendingTitleToasts([]);
+      setLevelUpNotice(null);
+      setAuthError(null);
+
+      const fresh = createDefaultProfile(
+        `guest-${Math.random().toString(36).slice(2, 8)}`,
+        'Khách Võ Sĩ',
+        '',
+        catalog.characters[0]?.avatar || '',
+        catalog,
+        true,
+      );
+      profileRef.current = fresh;
+      setProfile(fresh);
+      return { ok: true };
+    },
+    [catalog],
+  );
+
   const recordMatch = useCallback(
     async (summary: MatchSummary): Promise<MatchRewardBreakdown> => {
       const fbUser = auth.currentUser;
@@ -603,6 +657,7 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
         dismissLevelUpNotice: () => setLevelUpNotice(null),
         signInWithGoogle,
         signOut,
+        deleteAccount,
         recordMatch,
         buyItem,
         claimSingleReward,

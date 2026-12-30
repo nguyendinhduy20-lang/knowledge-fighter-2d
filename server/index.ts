@@ -20,7 +20,7 @@ app.use('/api', (req, res, next) => {
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   }
   if (req.method === 'OPTIONS') {
     res.status(204).end();
@@ -89,30 +89,34 @@ if (fs.existsSync(distClient)) {
     }),
   );
 
-  // Serve lossless pre-compressed .json.gz for all 12 question banks (60,000 questions, 0% runtime CPU!)
-  app.get('/data/questions/:file', (req, res, next) => {
-    const file = String(req.params.file || '');
-    if (!/^[a-z0-9_-]+\.json$/i.test(file)) return next();
-    const jsonPath = path.join(distClient, 'data', 'questions', file);
-    const gzPath = `${jsonPath}.gz`;
-    const hasGz = fs.existsSync(gzPath);
-    const hasRaw = fs.existsSync(jsonPath);
-    if (!hasGz && !hasRaw) return next();
+  // Serve lossless pre-compressed .json.gz for both Vietnamese (/data/questions/) and English (/data/questions_en/) question banks
+  const serveCompressedQuestionDir = (subDir: 'questions' | 'questions_en') => {
+    app.get(`/data/${subDir}/:file`, (req, res, next) => {
+      const file = String(req.params.file || '');
+      if (!/^[a-z0-9_-]+\.json$/i.test(file)) return next();
+      const jsonPath = path.join(distClient, 'data', subDir, file);
+      const gzPath = `${jsonPath}.gz`;
+      const hasGz = fs.existsSync(gzPath);
+      const hasRaw = fs.existsSync(jsonPath);
+      if (!hasGz && !hasRaw) return next();
 
-    const acceptEnc = String(req.headers['accept-encoding'] || '');
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Vary', 'Accept-Encoding');
+      const acceptEnc = String(req.headers['accept-encoding'] || '');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Vary', 'Accept-Encoding');
 
-    if (acceptEnc.includes('gzip')) {
-      res.setHeader('Content-Encoding', 'gzip');
-      if (hasGz) return res.sendFile(gzPath);
-      fs.createReadStream(jsonPath).pipe(zlib.createGzip({ level: 4 })).pipe(res);
-      return;
-    }
-    if (hasRaw) return res.sendFile(jsonPath);
-    fs.createReadStream(gzPath).pipe(zlib.createGunzip()).pipe(res);
-  });
+      if (acceptEnc.includes('gzip')) {
+        res.setHeader('Content-Encoding', 'gzip');
+        if (hasGz) return res.sendFile(gzPath);
+        fs.createReadStream(jsonPath).pipe(zlib.createGzip({ level: 4 })).pipe(res);
+        return;
+      }
+      if (hasRaw) return res.sendFile(jsonPath);
+      fs.createReadStream(gzPath).pipe(zlib.createGunzip()).pipe(res);
+    });
+  };
+  serveCompressedQuestionDir('questions');
+  serveCompressedQuestionDir('questions_en');
 
   app.use(
     '/data',

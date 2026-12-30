@@ -10,6 +10,7 @@ import {
 } from '../shared/combat';
 import { computeUnionArenas } from '../shared/economy';
 import { isFieldId, isProceduralField, type FieldId } from '../shared/fields';
+import { normalizeLanguage, type Language } from '../shared/i18n';
 import type {
   ChatMessage,
   ClientToServerEvents,
@@ -80,6 +81,7 @@ interface MemberPayload {
   name: string;
   avatar: string;
   level: number;
+  lang?: Language;
   equippedTitleId?: string | null;
   unlockedChars: string[];
   unlockedArenas: string[];
@@ -238,6 +240,7 @@ export class OnlineRoomManager {
         }
         member.socketId = socket.id;
         member.connected = true;
+        if (payload.lang) member.lang = normalizeLanguage(payload.lang);
         this.socketRoom.set(socket.id, { code, slot });
         socket.join(code);
         this.broadcastRoom(room);
@@ -343,7 +346,7 @@ export class OnlineRoomManager {
       const ctx = this.getContext(socket.id);
       if (!ctx || ctx.room.phase !== 'select_field') return;
       if (ctx.slot !== ctx.room.hostSlot) {
-        socket.emit('room:error', 'Chỉ Chủ phòng mới có quyền chọn lĩnh vực.');
+        socket.emit('room:error', ctx.member.lang === 'en' ? 'Only the room Host can pick the knowledge field.' : 'Chỉ Chủ phòng mới có quyền chọn lĩnh vực.');
         return;
       }
       if (!isFieldId(field)) return;
@@ -385,7 +388,7 @@ export class OnlineRoomManager {
       if (!ctx || ctx.room.phase !== 'select_char') return;
       const { room, member } = ctx;
       if (!this.store.isCharAllowedForPlayer(charId, room.field, member.unlockedChars)) {
-        socket.emit('room:error', 'Bạn chưa mở khóa nhân vật này.');
+        socket.emit('room:error', member.lang === 'en' ? 'You have not unlocked this fighter yet.' : 'Bạn chưa mở khóa nhân vật này.');
         return;
       }
       member.charId = charId;
@@ -401,13 +404,13 @@ export class OnlineRoomManager {
     socket.on('room:select_arena', ({ arenaId, confirmed }) => {
       const ctx = this.getContext(socket.id);
       if (!ctx || ctx.room.phase !== 'select_arena') return;
-      const { room, slot } = ctx;
+      const { room, slot, member } = ctx;
       if (slot !== room.hostSlot) {
-        socket.emit('room:error', 'Chủ phòng đang chọn sàn đấu chung của phòng.');
+        socket.emit('room:error', member.lang === 'en' ? 'The Host is selecting the shared arena.' : 'Chủ phòng đang chọn sàn đấu chung của phòng.');
         return;
       }
       if (!room.unionArenas.includes(arenaId)) {
-        socket.emit('room:error', 'Sàn đấu này chưa được mở khóa bởi bất kỳ ai trong phòng.');
+        socket.emit('room:error', member.lang === 'en' ? 'This arena is not unlocked by anyone in the room.' : 'Sàn đấu này chưa được mở khóa bởi bất kỳ ai trong phòng.');
         return;
       }
       room.arenaId = arenaId;
@@ -418,7 +421,7 @@ export class OnlineRoomManager {
       }
     });
 
-    socket.on('room:sync_unlocks', ({ unlockedChars, unlockedArenas, equippedTitleId }) => {
+    socket.on('room:sync_unlocks', ({ unlockedChars, unlockedArenas, equippedTitleId, lang }) => {
       const ctx = this.getContext(socket.id);
       if (!ctx) return;
       const prevUnion = new Set(ctx.room.unionArenas);
@@ -430,6 +433,9 @@ export class OnlineRoomManager {
         : [];
       if (equippedTitleId !== undefined) {
         ctx.member.equippedTitleId = typeof equippedTitleId === 'string' ? equippedTitleId.slice(0, 64) : null;
+      }
+      if (lang !== undefined) {
+        ctx.member.lang = normalizeLanguage(lang);
       }
       ctx.room.unionArenas = computeUnionArenas(
         ctx.room.members.p1.unlockedArenas,
@@ -444,6 +450,21 @@ export class OnlineRoomManager {
           .slice(0, 2)
           .join(', ');
         this.pushChat(ctx.room, this.sysMsg(`${ctx.member.name} vừa mở khóa sàn đấu ${addedNames} cho cả phòng!`));
+      }
+      this.broadcastRoom(ctx.room);
+    });
+
+    socket.on('room:set_lang', (lang) => {
+      const ctx = this.getContext(socket.id);
+      if (!ctx) return;
+      const nextLang = normalizeLanguage(lang);
+      ctx.member.lang = nextLang;
+      // If switched mid-battle, seamlessly swap that player's upcoming quiz deck to the new language
+      if (ctx.room.phase === 'fighting' && ctx.room.quizzes) {
+        const seed = Date.now() ^ (ctx.room.turnCounters[ctx.slot] * 2654435761);
+        ctx.room.quizzes[ctx.slot] = isProceduralField(ctx.room.field)
+          ? createMathQuizEngine(seed, nextLang)
+          : new QuizEngine(this.store.getQuestionBuckets(ctx.room.field, nextLang), seed);
       }
       this.broadcastRoom(ctx.room);
     });
@@ -502,18 +523,19 @@ export class OnlineRoomManager {
       p2: createFighterState('p2', room.members.p2.charId),
     };
     const seed = Date.now() ^ (room.matchSeq * 2654435761);
+    const p1Lang = normalizeLanguage(room.members.p1.lang);
+    const p2Lang = normalizeLanguage(room.members.p2.lang);
     if (isProceduralField(room.field)) {
-      // Infinite server-authoritative procedural Math quiz engines (0 KB static bank RAM!)
+      // Infinite server-authoritative procedural Math quiz engines (0 KB static bank RAM, per-player VI/EN!)
       room.quizzes = {
-        p1: createMathQuizEngine(seed),
-        p2: createMathQuizEngine(seed ^ 0x9e3779b9),
+        p1: createMathQuizEngine(seed, p1Lang),
+        p2: createMathQuizEngine(seed ^ 0x9e3779b9, p2Lang),
       };
     } else {
-      const buckets = this.store.getQuestionBuckets(room.field);
-      // O(1)-init lazy decks over pre-bucketed 5,000 questions/field (~1 KB RAM per player!)
+      // O(1)-init lazy decks over pre-bucketed 5,000 questions/field in each player's chosen language
       room.quizzes = {
-        p1: new QuizEngine(buckets, seed),
-        p2: new QuizEngine(buckets, seed ^ 0x9e3779b9),
+        p1: new QuizEngine(this.store.getQuestionBuckets(room.field, p1Lang), seed),
+        p2: new QuizEngine(this.store.getQuestionBuckets(room.field, p2Lang), seed ^ 0x9e3779b9),
       };
     }
     this.broadcastRoom(room);
@@ -839,6 +861,7 @@ export class OnlineRoomManager {
       name: String(p.name || 'Võ Sĩ').trim().slice(0, 32) || 'Võ Sĩ',
       avatar: String(p.avatar || '').slice(0, 512),
       level: Math.max(1, Math.min(50, Number(p.level) || 1)),
+      lang: normalizeLanguage(p.lang),
       equippedTitleId: typeof p.equippedTitleId === 'string' ? p.equippedTitleId.slice(0, 64) : null,
       ready: false,
       charId: null,

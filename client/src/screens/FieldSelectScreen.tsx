@@ -2,6 +2,7 @@ import React from 'react';
 import { FIELDS, type FieldId } from '@shared/fields';
 import type { Catalog } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 
 interface FieldSelectScreenProps {
@@ -26,6 +27,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
   onConfirm,
 }) => {
   const { profile } = useProfile();
+  const { t, fieldText } = useLanguage();
 
   const pickRandomField = () => {
     if (!canSelect) return;
@@ -50,20 +52,20 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="px-3 sm:px-4 py-0.5 sm:py-1 bg-[#FFE600] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] sm:shadow-[4px_4px_0_#0B0E18] comic-skew">
             <h1 className="font-comic-title text-[clamp(12px,min(1.9vw,3.5vh),26px)] leading-none text-[#0B0E18] uppercase">
-              CHỌN LĨNH VỰC KIẾN THỨC
+              {t('CHỌN LĨNH VỰC KIẾN THỨC', 'SELECT KNOWLEDGE FIELD')}
             </h1>
           </div>
-          <span className="hidden sm:inline-block px-2.5 sm:px-3 py-0.5 sm:py-1 rounded bg-[#0B0E18] border-2 border-[#00E5FF] font-comic-num text-[10px] sm:text-xs font-bold text-[#00E5FF]">
-            {FIELDS.length} CHỦ ĐỀ • 70.000+ CÂU &amp; TOÁN ∞
-          </span>
         </div>
 
         {mode === 'online' && (
           <div className="px-3 py-0.5 sm:py-1 bg-[#FF2A85] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew">
             <span className="text-[10px] sm:text-xs font-black text-white uppercase">
               {canSelect
-                ? '★ BẠN LÀ CHỦ PHÒNG — HÃY CHỌN CHỦ ĐỀ'
-                : `⏳ CHỦ PHÒNG ${hostName || 'P1'} ĐANG CHỌN CHỦ ĐỀ...`}
+                ? t('★ BẠN LÀ CHỦ PHÒNG — HÃY CHỌN CHỦ ĐỀ', '★ YOU ARE HOST — PICK THE FIELD')
+                : t(
+                    `⏳ CHỦ PHÒNG ${hostName || 'P1'} ĐANG CHỌN CHỦ ĐỀ...`,
+                    `⏳ HOST ${hostName || 'P1'} IS CHOOSING A FIELD...`,
+                  )}
             </span>
           </div>
         )}
@@ -73,6 +75,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
       <div className="relative z-10 flex-1 grid grid-cols-3 min-[660px]:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 py-0.5 min-h-0">
         {FIELDS.map((f) => {
           const isSelected = selectedField === f.id;
+          const ft = fieldText(f);
           const totalChars = catalog.characters.filter((c) => c.field === f.id).length;
           const ownedChars = catalog.characters.filter(
             (c) => c.field === f.id && (c.free || profile.unlockedChars.includes(c.id)),
@@ -119,7 +122,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
               {/* Full-Color Neo-Comic Field Cover Artwork */}
               <img
                 src={`/${f.card}`}
-                alt={f.name}
+                alt={ft.name}
                 className="absolute inset-0 w-full h-full object-cover object-center opacity-95 group-hover:scale-105 transition-transform duration-300"
               />
 
@@ -132,25 +135,17 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
                 }}
               />
 
-              {/* Top Row: Pre-Framed Neo-Comic Transparent Icon + Status Badge */}
+              {/* Top Row: Pre-Framed Neo-Comic Transparent Icon + Active Selection Stamp */}
               <div className="relative z-10 flex items-start justify-between gap-1.5 pt-0.5">
                 <img
                   src={`/${f.icon}`}
-                  alt={f.name}
+                  alt={ft.name}
                   className="w-[clamp(28px,min(3.3vw,7.2vh),60px)] h-[clamp(28px,min(3.3vw,7.2vh),60px)] object-contain drop-shadow-[2px_2px_0_#0B0E18] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 shrink-0"
                 />
 
-                {isSelected ? (
+                {isSelected && (
                   <span className="px-1.5 sm:px-2 py-0.5 bg-[#FFE600] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(8px,0.72vw,11.5px)] font-black text-[#0B0E18] uppercase">
-                    <span>★ CHỌN</span>
-                  </span>
-                ) : f.proceduralQuiz ? (
-                  <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#00E5FF] border border-[#0B0E18] sm:border-2 font-comic-num text-[clamp(8px,0.72vw,11.5px)] font-black text-[#0B0E18] shadow-[2px_2px_0_#0B0E18]">
-                    ∞ TỰ SINH
-                  </span>
-                ) : (
-                  <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#0B0E18]/90 border border-[#FFFDF5]/70 sm:border-2 font-comic-num text-[clamp(8px,0.72vw,11.5px)] font-bold text-[#FFFDF5] shadow-[2px_2px_0_#0B0E18]">
-                    5.000 CÂU
+                    <span>★ {t('CHỌN', 'PICKED')}</span>
                   </span>
                 )}
               </div>
@@ -158,16 +153,16 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
               {/* Field Title, Tagline & Progress Bars */}
               <div className="relative z-10 mt-0.5">
                 <h3 className="text-[clamp(10.5px,min(1.2vw,2.6vh),19px)] font-black text-[#FFFDF5] uppercase tracking-tight leading-tight comic-stroke-xs truncate">
-                  {f.name}
+                  {ft.name}
                 </h3>
                 <p className="mobile-hide-short text-[clamp(9px,0.78vw,12.5px)] font-semibold text-slate-100/95 mt-0.5 line-clamp-1 drop-shadow-[1px_1px_0_#0B0E18]">
-                  {f.tagline}
+                  {ft.tagline}
                 </p>
 
                 <div className="mt-1 grid grid-cols-2 gap-1.5 sm:gap-2">
                   <div>
                     <div className="flex justify-between text-[clamp(8px,0.7vw,11px)] font-black">
-                      <span className="text-slate-100 uppercase">TƯỚNG</span>
+                      <span className="text-slate-100 uppercase">{t('TƯỚNG', 'FIGHTERS')}</span>
                       <span className="font-comic-num text-[#00E5FF]">
                         {ownedChars}/{totalChars}
                       </span>
@@ -178,7 +173,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
                   </div>
                   <div>
                     <div className="flex justify-between text-[clamp(8px,0.75vw,11.5px)] font-black">
-                      <span className="text-slate-100 uppercase">SÀN</span>
+                      <span className="text-slate-100 uppercase">{t('SÀN', 'ARENAS')}</span>
                       <span className="font-comic-num text-[#FFE600]">
                         {ownedArenas}/{totalArenas}
                       </span>
@@ -201,9 +196,9 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
             <button
               onClick={pickRandomField}
               className="comic-skew-btn px-3.5 sm:px-5 py-1.5 sm:py-2.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-[11px] sm:text-sm uppercase cursor-pointer"
-              title="Chọn ngẫu nhiên 1 lĩnh vực"
+              title={t('Chọn ngẫu nhiên 1 lĩnh vực', 'Pick a random knowledge field')}
             >
-              <span>🎲 CHỦ ĐỀ NGẪU NHIÊN</span>
+              <span>🎲 {t('CHỦ ĐỀ NGẪU NHIÊN', 'RANDOM FIELD')}</span>
             </button>
             <button
               onClick={() => {
@@ -213,7 +208,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
               data-testid="btn-confirm-field"
               className="comic-skew-btn px-5 sm:px-7 py-1.5 sm:py-2.5 bg-[#FFE600] text-[#0B0E18] font-black text-xs sm:text-base uppercase cursor-pointer"
             >
-              <span>XÁC NHẬN &amp; CHỌN TƯỚNG →</span>
+              <span>{t('XÁC NHẬN & CHỌN TƯỚNG →', 'CONFIRM & PICK FIGHTER →')}</span>
             </button>
           </>
         )}

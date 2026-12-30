@@ -14,10 +14,11 @@ await esbuild.build({
   sourcemap: false,
 });
 
-// Pre-compress all 12 question banks (60,000 questions) into lossless .json.gz + meta.json inside dist/
-// and remove redundant uncompressed .json copies in dist/ (saves ~46 MB for Cloud Run 250 MiB limit!)
-const qDir = path.resolve(process.cwd(), 'dist/client/data/questions');
-if (fs.existsSync(qDir)) {
+// Pre-compress both Vietnamese (`questions/`) and English (`questions_en/`) question banks
+// into lossless .json.gz + meta.json inside dist/ (saves ~90 MB for Cloud Run 250 MiB limit!)
+for (const subDir of ['questions', 'questions_en']) {
+  const qDir = path.resolve(process.cwd(), 'dist/client/data', subDir);
+  if (!fs.existsSync(qDir)) continue;
   let rawBytes = 0;
   let gzBytes = 0;
   let totalQuestions = 0;
@@ -38,7 +39,7 @@ if (fs.existsSync(qDir)) {
   }
   fs.writeFileSync(path.join(qDir, 'meta.json'), JSON.stringify({ totalQuestions, byField }));
   console.log(
-    `Packed ${totalQuestions.toLocaleString()} questions: ${(rawBytes / 1048576).toFixed(1)} MB raw -> ${(gzBytes / 1048576).toFixed(1)} MB (.json.gz only in dist)`,
+    `Packed [${subDir}] ${totalQuestions.toLocaleString()} questions: ${(rawBytes / 1048576).toFixed(1)} MB raw -> ${(gzBytes / 1048576).toFixed(1)} MB (.json.gz only in dist)`,
   );
 }
 console.log('Server bundled to dist/server/index.mjs');

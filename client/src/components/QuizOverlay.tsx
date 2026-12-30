@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import type { Difficulty, PublicQuestion } from '@shared/types';
 import { COMBAT_CONFIG } from '@shared/combat';
+import { useLanguage } from '../services/LanguageContext';
 
 interface QuizOverlayProps {
   question: PublicQuestion | null;
@@ -18,10 +19,10 @@ interface QuizOverlayProps {
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
 
-const DIFF_META: Record<Difficulty, { label: string; bg: string; text: string }> = {
-  easy: { label: 'DỄ • ĐÁNH NHANH', bg: '#22C55E', text: '#0B0E18' },
-  medium: { label: 'VỪA • CHIÊU THỨC', bg: '#FFE600', text: '#0B0E18' },
-  hard: { label: 'KHÓ • TRỌNG KÍCH', bg: '#FF2A85', text: '#FFFFFF' },
+const DIFF_META: Record<Difficulty, { labelVi: string; labelEn: string; bg: string; text: string }> = {
+  easy: { labelVi: 'DỄ • ĐÁNH NHANH', labelEn: 'EASY • QUICK STRIKE', bg: '#22C55E', text: '#0B0E18' },
+  medium: { labelVi: 'VỪA • CHIÊU THỨC', labelEn: 'MEDIUM • SKILL', bg: '#FFE600', text: '#0B0E18' },
+  hard: { labelVi: 'KHÓ • TRỌNG KÍCH', labelEn: 'HARD • HEAVY HIT', bg: '#FF2A85', text: '#FFFFFF' },
 };
 
 export const QuizOverlay: React.FC<QuizOverlayProps> = ({
@@ -36,6 +37,8 @@ export const QuizOverlay: React.FC<QuizOverlayProps> = ({
   explanation,
   onAnswer,
 }) => {
+  const { isEn, t } = useLanguage();
+
   // Keyboard shortcuts: A/B/C/D and 1/2/3/4
   useEffect(() => {
     if (!question || showcaseMode || selectedIndex !== null) return;
@@ -99,12 +102,12 @@ export const QuizOverlay: React.FC<QuizOverlayProps> = ({
             className="px-2 sm:px-3 py-0.5 border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(8.5px,0.8vw,11.5px)] font-black tracking-wide uppercase"
             style={{ backgroundColor: diff.bg, color: diff.text }}
           >
-            <span>{diff.label}</span>
+            <span>{isEn ? diff.labelEn : diff.labelVi}</span>
           </span>
         </div>
       </div>
 
-      {/* Main Neo-Comic Pop Paper Cream (#FFFDF5) Quiz Card — AAA Instant Readability */}
+      {/* Main Neo-Comic Pop Paper Cream (#FFFDF5) Quiz Card */}
       <div className="comic-cream-card relative rounded-xl sm:rounded-2xl overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none comic-halftone-dark opacity-35"
@@ -114,7 +117,6 @@ export const QuizOverlay: React.FC<QuizOverlayProps> = ({
           }}
         />
 
-        {/* Thin Horizontal Time Bar Right Along Top Edge */}
         <div className="relative h-2 sm:h-3 w-full bg-[#0B0E18] border-b-[2px] sm:border-b-[3px] border-[#0B0E18] overflow-hidden">
           <div
             className="absolute top-0 bottom-0 w-1 bg-[#FFFDF5] z-10"
@@ -129,14 +131,12 @@ export const QuizOverlay: React.FC<QuizOverlayProps> = ({
           />
         </div>
 
-        {/* Question Prompt */}
         <div className="relative z-10 px-3 sm:px-6 pt-[clamp(6px,1.5vh,12px)] pb-[clamp(5px,1.2vh,10px)] text-center">
           <p className="text-[clamp(12px,min(1.62vw,3.3vh),24px)] font-bold text-[#0B0E18] leading-[1.28] sm:leading-[1.35] line-clamp-2 sm:line-clamp-3">
             {question.question}
           </p>
         </div>
 
-        {/* 2x2 Spacious Tactile Neo-Comic Answer Buttons (Thumb-Friendly) */}
         <div className="relative z-10 grid grid-cols-2 gap-x-2 sm:gap-x-3.5 gap-y-1.5 sm:gap-y-2.5 px-2.5 sm:px-5 pb-[clamp(7px,1.6vh,16px)] pt-0.5">
           {question.options.map((opt, idx) => {
             const isSelected = selectedIndex === idx;
@@ -181,7 +181,7 @@ export const QuizOverlay: React.FC<QuizOverlayProps> = ({
 
                 {isCorrect && (
                   <span className="anim-quiz-stamp absolute -top-2.5 right-2 px-2 py-0.5 bg-[#FFE600] border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] font-comic-title text-[10px] text-[#0B0E18] uppercase">
-                    ✓ ĐÚNG!
+                    ✓ {t('ĐÚNG!', 'CORRECT!')}
                   </span>
                 )}
               </button>

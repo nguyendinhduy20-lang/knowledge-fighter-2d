@@ -1,6 +1,25 @@
 import { isProceduralField, type FieldId } from '@shared/fields';
+import type { Language } from '@shared/i18n';
 import type { ArenaDef, Catalog, CharacterDef, Question } from '@shared/types';
 import { DEFAULT_PRODUCTION_SERVER_URL, isNativeAndroid } from '../services/nativeAndroid';
+
+export interface CatalogEnCharacter {
+  name?: string;
+  title?: string;
+  bio?: string;
+  skill?: string;
+  ultimate?: string;
+  moveset?: string[];
+  skills?: {
+    passive?: { name?: string; desc?: string };
+    tactical?: { name?: string; desc?: string };
+  };
+}
+
+export interface CatalogEnMap {
+  characters: Record<string, CatalogEnCharacter>;
+  arenas: Record<string, { name?: string; desc?: string }>;
+}
 
 async function fetchJsonAuto<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -19,12 +38,14 @@ async function fetchJsonAuto<T>(url: string): Promise<T> {
 class AssetLoaderImpl {
   private catalogPromise: Promise<Catalog> | null = null;
   private catalogCache: Catalog | null = null;
-  private questionCache = new Map<FieldId, Promise<Question[]>>();
+  private catalogEnPromise: Promise<CatalogEnMap> | null = null;
+  private catalogEnCache: CatalogEnMap | null = null;
+  private questionCache = new Map<string, Promise<Question[]>>();
 
   async loadCatalog(): Promise<Catalog> {
     if (this.catalogCache) return this.catalogCache;
     if (!this.catalogPromise) {
-      this.catalogPromise = fetch('/data/assets_catalog.json?v=5')
+      this.catalogPromise = fetch('/data/assets_catalog.json?v=6')
         .then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status} loading assets_catalog.json`);
           return r.json() as Promise<Catalog>;
@@ -41,24 +62,52 @@ class AssetLoaderImpl {
     return this.catalogPromise;
   }
 
+  async loadCatalogEn(): Promise<CatalogEnMap> {
+    if (this.catalogEnCache) return this.catalogEnCache;
+    if (!this.catalogEnPromise) {
+      this.catalogEnPromise = fetch('/data/catalog_en.json?v=1')
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status} loading catalog_en.json`);
+          return r.json() as Promise<CatalogEnMap>;
+        })
+        .then((map) => {
+          this.catalogEnCache = map;
+          return map;
+        })
+        .catch((err) => {
+          console.warn('English catalog fallback:', err);
+          this.catalogEnPromise = null;
+          return { characters: {}, arenas: {} };
+        });
+    }
+    return this.catalogEnPromise;
+  }
+
   getCatalogSync(): Catalog | null {
     return this.catalogCache;
   }
 
-  async loadQuestions(field: FieldId): Promise<Question[]> {
+  getCatalogEnSync(): CatalogEnMap | null {
+    return this.catalogEnCache;
+  }
+
+  async loadQuestions(field: FieldId, lang: Language = 'vi'): Promise<Question[]> {
     if (isProceduralField(field)) return [];
-    let p = this.questionCache.get(field);
+    const cacheKey = `${lang}:${field}`;
+    let p = this.questionCache.get(cacheKey);
     if (!p) {
       p = (async () => {
-        // Android aapt2 automatically strips `.gz` and decompresses `.json.gz` -> `.json` inside APK assets,
-        // while Express serves `.json` with pre-compressed gzip on Web/Cloud Run.
-        // Try plain `.json` first, then `.json.gz`, then remote production server fallback on Android!
+        const subDir = lang === 'en' ? 'questions_en' : 'questions';
         const candidates = [
-          `/data/questions/${field}.json?v=4`,
-          `/data/questions/${field}.json.gz?v=4`,
+          `/data/${subDir}/${field}.json?v=5`,
+          `/data/${subDir}/${field}.json.gz?v=5`,
         ];
         if (isNativeAndroid()) {
-          candidates.push(`${DEFAULT_PRODUCTION_SERVER_URL}/data/questions/${field}.json?v=4`);
+          candidates.push(`${DEFAULT_PRODUCTION_SERVER_URL}/data/${subDir}/${field}.json?v=5`);
+        }
+        // Fallback to Vietnamese bank if English bank fails to load
+        if (lang === 'en') {
+          candidates.push(`/data/questions/${field}.json?v=5`, `/data/questions/${field}.json.gz?v=5`);
         }
 
         let lastErr: unknown = null;
@@ -72,13 +121,14 @@ class AssetLoaderImpl {
             lastErr = err;
           }
         }
-        throw lastErr instanceof Error ? lastErr : new Error(`Không thể tải bộ câu hỏi lĩnh vực ${field}`);
+        throw lastErr instanceof Error
+          ? lastErr
+          : new Error(lang === 'en' ? `Failed to load questions for ${field}` : `Không thể tải bộ câu hỏi lĩnh vực ${field}`);
       })().catch((err) => {
-        // Never pin a rejected promise in cache so retries always succeed
-        this.questionCache.delete(field);
+        this.questionCache.delete(cacheKey);
         throw err;
       });
-      this.questionCache.set(field, p);
+      this.questionCache.set(cacheKey, p);
     }
     return p;
   }

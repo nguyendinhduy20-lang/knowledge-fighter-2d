@@ -86,8 +86,8 @@ ${bodyHtml}
 </html>`;
 }
 
-// 1. Primary CTA: VÀO TRÒ CHƠI (logical 760x196 @ 2x => 1520x392)
-function vaoTroChoiHtml(pressed) {
+// 1. Primary CTA: VÀO TRÒ CHƠI / PLAY NOW (logical 760x196 @ 2x => 1520x392)
+function vaoTroChoiHtml(pressed, label = 'VÀO TRÒ CHƠI') {
   const dx = pressed ? 8 : 0;
   const dy = pressed ? 8 : 0;
   const shadow = pressed ? '' : `
@@ -113,46 +113,38 @@ function vaoTroChoiHtml(pressed) {
     </defs>
     ${shadow}
     <g transform="translate(${dx},${dy})">
-      <!-- Thick black outer ink frame -->
       <polygon points="48,10 744,10 698,176 2,176" fill="#0B0E18" />
-      <!-- Crisp white comic sticker rim -->
       <polygon points="55,17 735,17 692,169 12,169" fill="#FFFDF5" />
-      <!-- Inner black border -->
       <polygon points="60,22 729,22 688,164 19,164" fill="#0B0E18" />
-      <!-- Golden halftone fill + gloss -->
       <g clip-path="url(#ctaClip)">
         <rect x="0" y="0" width="760" height="196" fill="url(#ctaGrad)" />
         <rect x="0" y="0" width="760" height="196" fill="url(#ctaDots)" />
-        <!-- Glossy upper comic highlight band -->
         <polygon points="56,22 728,22 714,72 42,72" fill="rgba(255,255,255,0.28)" />
-        <!-- Crisp bottom orange rim shadow -->
         <polygon points="20,148 690,148 686,164 18,164" fill="rgba(160,40,0,0.22)" />
       </g>
-      <!-- Play-Lightning Comic Emblem -->
       <g transform="translate(82, 52)">
         <polygon points="10,6 78,42 4,84" fill="#0B0E18" stroke="#0B0E18" stroke-width="10" stroke-linejoin="round"/>
         <polygon points="12,11 72,42 8,79" fill="#FFFDF5" stroke="#0B0E18" stroke-width="4" stroke-linejoin="round"/>
         <polygon points="28,24 17,46 28,46 21,67 45,41 33,41" fill="#FFE600" stroke="#0B0E18" stroke-width="3" stroke-linejoin="round"/>
       </g>
-      <!-- Ultra-crisp Neo-Comic Title Text -->
       <text x="415" y="118"
         text-anchor="middle"
         font-family="Be Vietnam Pro"
         font-weight="900"
         font-style="italic"
-        font-size="68"
+        font-size="${label.length > 10 ? 68 : 74}"
         letter-spacing="-0.5"
         fill="#FFFDF5"
         stroke="#0B0E18"
         stroke-width="16"
         stroke-linejoin="round"
-        paint-order="stroke fill">VÀO TRÒ CHƠI</text>
+        paint-order="stroke fill">${label}</text>
     </g>
   </svg>`;
 }
 
-// 2. Secondary Left: ĐĂNG NHẬP GMAIL (logical 472x114 @ 2x => 944x228)
-function gmailBtnHtml(pressed) {
+// 2. Secondary Left: ĐĂNG NHẬP GMAIL / SIGN IN WITH GMAIL (logical 472x114 @ 2x => 944x228)
+function gmailBtnHtml(pressed, label = 'ĐĂNG NHẬP GMAIL') {
   const dx = pressed ? 5 : 0;
   const dy = pressed ? 5 : 0;
   const shadow = pressed ? '' : `<polygon points="40,18 468,18 438,110 10,110" fill="#0B0E18" />`;
@@ -172,28 +164,26 @@ function gmailBtnHtml(pressed) {
         <rect x="0" y="0" width="472" height="114" fill="${bgFill}" />
         <rect x="0" y="0" width="472" height="44" fill="${hiFill}" />
       </g>
-      <!-- Crisp Official 4-Color Vector Google G Logo -->
-      <g transform="translate(58, 30) scale(1.92)">
+      <g transform="translate(50, 30) scale(1.92)">
         <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
         <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
         <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
         <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
       </g>
-      <!-- Crisp Vietnamese Text -->
       <text x="272" y="65"
         text-anchor="middle"
         font-family="Be Vietnam Pro"
         font-weight="900"
         font-style="italic"
-        font-size="31"
+        font-size="${label.length > 16 ? 27 : 31}"
         letter-spacing="-0.2"
-        fill="#0B0E18">ĐĂNG NHẬP GMAIL</text>
+        fill="#0B0E18">${label}</text>
     </g>
   </svg>`;
 }
 
-// 3. Secondary Right: CHẾ ĐỘ KHÁCH (logical 472x114 @ 2x => 944x228) — fixes broken 'K'!
-function guestBtnHtml(pressed) {
+// 3. Secondary Right: CHẾ ĐỘ KHÁCH / GUEST MODE (logical 472x114 @ 2x => 944x228)
+function guestBtnHtml(pressed, label = 'CHẾ ĐỘ KHÁCH') {
   const dx = pressed ? 5 : 0;
   const dy = pressed ? 5 : 0;
   const shadow = pressed ? '' : `<polygon points="40,18 468,18 438,110 10,110" fill="#0B0E18" />`;
@@ -215,17 +205,13 @@ function guestBtnHtml(pressed) {
       ${pressed ? `<polygon points="38,12 454,12 427,96 11,96" fill="#0B0E18" />` : ''}
       <g clip-path="url(#gClip)">
         <rect x="0" y="0" width="472" height="114" fill="url(#guestBg)" />
-        <!-- Subtle top highlight -->
         <rect x="0" y="0" width="472" height="44" fill="rgba(255,255,255,0.06)" />
-        <!-- Electric cyan bottom accent stripe -->
         <rect x="0" y="${pressed ? 84 : 87}" width="472" height="${pressed ? 14 : 10}" fill="#00E5FF" />
       </g>
-      <!-- Crisp Vector User Silhouette Icon -->
       <g transform="translate(88, 28)" fill="#FFFDF5">
         <circle cx="20" cy="14" r="10.5" />
         <path d="M3,47 C3,34 10,27 20,27 C30,27 37,34 37,47 Z" />
       </g>
-      <!-- Razor-sharp Vietnamese Text (ZERO jagged K!) -->
       <text x="275" y="65"
         text-anchor="middle"
         font-family="Be Vietnam Pro"
@@ -233,7 +219,7 @@ function guestBtnHtml(pressed) {
         font-style="italic"
         font-size="33"
         letter-spacing="0.3"
-        fill="#FFFDF5">CHẾ ĐỘ KHÁCH</text>
+        fill="#FFFDF5">${label}</text>
     </g>
   </svg>`;
 }
@@ -242,23 +228,17 @@ function guestBtnHtml(pressed) {
 function audioPanelBgHtml() {
   return `
   <svg width="956" height="94" viewBox="0 0 956 94" xmlns="http://www.w3.org/2000/svg">
-    <!-- Hard drop shadow -->
     <polygon points="36,12 952,12 924,90 8,90" fill="rgba(0,0,0,0.68)" />
-    <!-- Outer dark ink frame -->
     <polygon points="30,6 946,6 918,84 2,84" fill="#0B0E18" />
-    <!-- Crisp metallic slate inner rim -->
     <polygon points="33,9 942,9 915,81 6,81" fill="#3B4D6B" />
-    <!-- Dark navy glass interior -->
     <polygon points="35,11 939,11 913,79 9,79" fill="rgba(12, 19, 34, 0.94)" />
-    <!-- Subtle top glossy line -->
     <polygon points="35,11 939,11 936,22 32,22" fill="rgba(255,255,255,0.05)" />
-    <!-- Slanted center divider -->
     <line x1="487" y1="20" x2="469" y2="70" stroke="#475B7A" stroke-width="2.6" stroke-linecap="round" />
   </svg>`;
 }
 
 // 5. Footer Notice Bar (logical 1120x48 @ 2x => 2240x96)
-function footerBarHtml(withText) {
+function footerBarHtml(withText, text = 'Khuyến khích đăng nhập tài khoản để lưu dữ liệu nhân vật và sân đấu') {
   return `
   <svg width="1120" height="48" viewBox="0 0 1120 48" xmlns="http://www.w3.org/2000/svg">
     <rect x="4" y="4" width="1112" height="40" rx="20" ry="20"
@@ -271,8 +251,57 @@ function footerBarHtml(withText) {
       font-family="Be Vietnam Pro"
       font-weight="600"
       font-size="20"
-      fill="#F1F5F9">Khuyến khích đăng nhập tài khoản để lưu dữ liệu nhân vật và sân đấu</text>
+      fill="#F1F5F9">${text}</text>
     ` : ''}
+  </svg>`;
+}
+
+// 5b. Crisp Neo-Comic Pop English Logo (logical 980x458 @ 2x => 1960x916)
+function logoEnHtml() {
+  return `
+  <svg width="980" height="458" viewBox="0 0 980 458" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="enGold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFF58A"/>
+        <stop offset="48%" stop-color="#FFD000"/>
+        <stop offset="100%" stop-color="#FF7A00"/>
+      </linearGradient>
+      <linearGradient id="enCyan" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E0F9FF"/>
+        <stop offset="50%" stop-color="#00E5FF"/>
+        <stop offset="100%" stop-color="#0284C7"/>
+      </linearGradient>
+      <linearGradient id="enBadge" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#FF2A85"/>
+        <stop offset="100%" stop-color="#FF6B00"/>
+      </linearGradient>
+    </defs>
+    <!-- Dynamic comic starburst backdrop -->
+    <polygon points="490,14 548,88 656,34 652,126 780,98 730,186 854,218 742,272 820,348 686,336 670,420 558,364 490,438 422,364 310,420 294,336 160,348 238,272 126,218 250,186 200,98 328,126 324,34 432,88"
+      fill="rgba(11,14,24,0.72)" stroke="#00E5FF" stroke-width="6" stroke-linejoin="round"/>
+    <!-- Top ribbon -->
+    <g transform="translate(0, 6)">
+      <polygon points="274,48 734,48 708,96 248,96" fill="#0B0E18"/>
+      <polygon points="268,42 726,42 702,90 244,90" fill="url(#enBadge)" stroke="#0B0E18" stroke-width="6"/>
+      <text x="486" y="75" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="900" font-style="italic" font-size="28" letter-spacing="3" fill="#FFFDF5">2D 1VS1 QUIZ FIGHTER</text>
+    </g>
+    <!-- Line 1: KNOWLEDGE -->
+    <g transform="skewX(-8) translate(68, 0)">
+      <text x="490" y="232" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="900" font-style="italic" font-size="116" letter-spacing="-2"
+        fill="#0B0E18" stroke="#0B0E18" stroke-width="30" stroke-linejoin="round" dx="10" dy="12">KNOWLEDGE</text>
+      <text x="490" y="232" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="900" font-style="italic" font-size="116" letter-spacing="-2"
+        fill="url(#enGold)" stroke="#0B0E18" stroke-width="22" stroke-linejoin="round" paint-order="stroke fill">KNOWLEDGE</text>
+    </g>
+    <!-- Line 2: ARENA -->
+    <g transform="skewX(-8) translate(92, 0)">
+      <text x="490" y="362" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="900" font-style="italic" font-size="132" letter-spacing="4"
+        fill="#0B0E18" stroke="#0B0E18" stroke-width="32" stroke-linejoin="round" dx="10" dy="12">ARENA</text>
+      <text x="490" y="362" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="900" font-style="italic" font-size="132" letter-spacing="4"
+        fill="url(#enCyan)" stroke="#0B0E18" stroke-width="24" stroke-linejoin="round" paint-order="stroke fill">ARENA</text>
+    </g>
+    <!-- Lightning accent -->
+    <polygon points="154,194 218,162 192,226 240,226 160,312 184,248 136,248" fill="#FFE600" stroke="#0B0E18" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="826,184 878,150 852,216 896,216 812,304 838,240 792,240" fill="#00E5FF" stroke="#0B0E18" stroke-width="7" stroke-linejoin="round"/>
   </svg>`;
 }
 
@@ -314,7 +343,6 @@ function sliderHtml(colorTop, colorBot, borderColor, filled) {
   const botY = 35;
 
   if (!filled) {
-    // Crisp slanted frame + 8 dark recessed segments
     let inner = '';
     for (let i = 0; i < segs; i++) {
       const x = startX + i * step;
@@ -345,15 +373,23 @@ function sliderHtml(colorTop, colorBot, borderColor, filled) {
 }
 
 const SPECS = [
-  { name: 'btn_vao_tro_choi_normal', w: 760, h: 196, scale: 2, html: vaoTroChoiHtml(false) },
-  { name: 'btn_vao_tro_choi_pressed', w: 760, h: 196, scale: 2, html: vaoTroChoiHtml(true) },
-  { name: 'btn_dang_nhap_gmail_normal', w: 472, h: 114, scale: 2, html: gmailBtnHtml(false) },
-  { name: 'btn_dang_nhap_gmail_pressed', w: 472, h: 114, scale: 2, html: gmailBtnHtml(true) },
-  { name: 'btn_che_do_khach_normal', w: 472, h: 114, scale: 2, html: guestBtnHtml(false) },
-  { name: 'btn_che_do_khach_pressed', w: 472, h: 114, scale: 2, html: guestBtnHtml(true) },
+  { name: 'btn_vao_tro_choi_normal', w: 760, h: 196, scale: 2, html: vaoTroChoiHtml(false, 'VÀO TRÒ CHƠI') },
+  { name: 'btn_vao_tro_choi_pressed', w: 760, h: 196, scale: 2, html: vaoTroChoiHtml(true, 'VÀO TRÒ CHƠI') },
+  { name: 'btn_vao_tro_choi_en_normal', w: 760, h: 196, scale: 2, html: vaoTroChoiHtml(false, 'PLAY NOW') },
+  { name: 'btn_vao_tro_choi_en_pressed', w: 760, h: 196, scale: 2, html: vaoTroChoiHtml(true, 'PLAY NOW') },
+  { name: 'btn_dang_nhap_gmail_normal', w: 472, h: 114, scale: 2, html: gmailBtnHtml(false, 'ĐĂNG NHẬP GMAIL') },
+  { name: 'btn_dang_nhap_gmail_pressed', w: 472, h: 114, scale: 2, html: gmailBtnHtml(true, 'ĐĂNG NHẬP GMAIL') },
+  { name: 'btn_dang_nhap_gmail_en_normal', w: 472, h: 114, scale: 2, html: gmailBtnHtml(false, 'SIGN IN GMAIL') },
+  { name: 'btn_dang_nhap_gmail_en_pressed', w: 472, h: 114, scale: 2, html: gmailBtnHtml(true, 'SIGN IN GMAIL') },
+  { name: 'btn_che_do_khach_normal', w: 472, h: 114, scale: 2, html: guestBtnHtml(false, 'CHẾ ĐỘ KHÁCH') },
+  { name: 'btn_che_do_khach_pressed', w: 472, h: 114, scale: 2, html: guestBtnHtml(true, 'CHẾ ĐỘ KHÁCH') },
+  { name: 'btn_che_do_khach_en_normal', w: 472, h: 114, scale: 2, html: guestBtnHtml(false, 'GUEST MODE') },
+  { name: 'btn_che_do_khach_en_pressed', w: 472, h: 114, scale: 2, html: guestBtnHtml(true, 'GUEST MODE') },
   { name: 'audio_panel_bg', w: 956, h: 94, scale: 2, html: audioPanelBgHtml() },
   { name: 'footer_notice_bar_bg', w: 1120, h: 48, scale: 2, html: footerBarHtml(false) },
   { name: 'footer_notice_bar_with_text', w: 1120, h: 48, scale: 2, html: footerBarHtml(true) },
+  { name: 'footer_notice_bar_en_with_text', w: 1120, h: 48, scale: 2, html: footerBarHtml(true, 'Sign in with Gmail to save your fighters, arenas & progress to the cloud') },
+  { name: 'logo_knowledge_arena_en', w: 980, h: 458, scale: 2, html: logoEnHtml() },
   { name: 'icon_nhac_nen_on', w: 72, h: 72, scale: 3, html: iconMusicHtml(true) },
   { name: 'icon_nhac_nen_off', w: 72, h: 72, scale: 3, html: iconMusicHtml(false) },
   { name: 'icon_hieu_ung_on', w: 72, h: 72, scale: 3, html: iconSfxHtml(true) },

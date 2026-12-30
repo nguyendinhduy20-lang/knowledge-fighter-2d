@@ -1,8 +1,10 @@
 import React from 'react';
 import { ECONOMY, expForNextLevel } from '@shared/economy';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { soundEngine } from '../engine/SoundEngine';
+import { LanguageToggle } from './LanguageToggle';
 
 interface TopBarProps {
   title?: string;
@@ -22,6 +24,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleMute,
 }) => {
   const { profile, isGuest, syncing, signInWithGoogle, claimableSummary } = useProfile();
+  const { t, numLocale } = useLanguage();
   const nextExp = expForNextLevel(profile.level);
   const isMaxLv = profile.level >= ECONOMY.MAX_LEVEL || nextExp <= 0;
   const expPct = isMaxLv ? 100 : Math.min(100, Math.round((profile.exp / nextExp) * 100));
@@ -34,9 +37,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             onClick={onBack}
             className="comic-skew-btn px-2 sm:px-3.5 py-1 sm:py-1.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-[10.5px] sm:text-sm uppercase cursor-pointer shrink-0"
-            title="Quay lại"
+            title={t('Quay lại', 'Back')}
           >
-            <span className="inline-flex items-center gap-1">← QUAY LẠI</span>
+            <span className="inline-flex items-center gap-1">← {t('QUAY LẠI', 'BACK')}</span>
           </button>
         )}
 
@@ -83,7 +86,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               K
             </span>
             <span className="font-comic-num text-xs sm:text-base font-bold text-[#0B0E18] leading-none">
-              {profile.knowCoins.toLocaleString('vi-VN')}
+              {profile.knowCoins.toLocaleString(numLocale)}
             </span>
             <span className="text-[9px] sm:text-[10px] font-black text-[#0B0E18] uppercase leading-none">KC</span>
           </div>
@@ -104,10 +107,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={onOpenMissions}
           data-testid="btn-open-missions"
           className="comic-skew-btn relative px-2 sm:px-3.5 py-1 sm:py-1.5 bg-[#FFE600] text-[#0B0E18] text-[10px] sm:text-xs font-black uppercase cursor-pointer"
-          title="Nhiệm vụ & Danh hiệu"
+          title={t('Nhiệm vụ & Danh hiệu', 'Missions & Titles')}
         >
           <span className="inline-flex items-center gap-1">
-            <span>★ NHIỆM VỤ</span>
+            <span>★ {t('NHIỆM VỤ', 'MISSIONS')}</span>
           </span>
           {readyCount > 0 && (
             <span
@@ -116,7 +119,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             >
               <img
                 src="/assets/missions/icons/icon_red_dot_badge.webp"
-                alt="Quà chưa nhận"
+                alt={t('Quà chưa nhận', 'Unclaimed rewards')}
                 draggable={false}
                 className="absolute inset-0 w-full h-full object-contain animate-pulse"
               />
@@ -131,9 +134,9 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           onClick={onOpenProfile}
           className="comic-skew-btn hidden min-[800px]:inline-flex px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-[#00E5FF] text-[#0B0E18] text-[10.5px] sm:text-xs font-black uppercase cursor-pointer"
-          title="Hồ sơ & Bộ sưu tập"
+          title={t('Hồ sơ & Bộ sưu tập', 'Profile & Collection')}
         >
-          <span>HỒ SƠ</span>
+          <span>{t('HỒ SƠ', 'PROFILE')}</span>
         </button>
 
         {/* Google Cloud Save Button */}
@@ -145,9 +148,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             }}
             disabled={syncing}
             className="comic-skew-btn px-2 sm:px-3.5 py-1 sm:py-1.5 bg-[#FFFDF5] text-[#0B0E18] text-[10px] sm:text-xs font-black uppercase cursor-pointer disabled:opacity-60"
-            title="Đăng nhập Gmail lưu đám mây"
+            title={t('Đăng nhập Gmail lưu đám mây', 'Sign in with Gmail for cloud save')}
           >
-            <span>{syncing ? 'ĐANG LƯU...' : 'GMAIL CLOUD'}</span>
+            <span>{syncing ? t('ĐANG LƯU...', 'SYNCING...') : 'GMAIL CLOUD'}</span>
           </button>
         ) : (
           <button
@@ -156,15 +159,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           >
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#0B0E18]" />
-              <span>ĐÃ LƯU GMAIL</span>
+              <span>{t('ĐÃ LƯU GMAIL', 'GMAIL SYNCED')}</span>
             </span>
           </button>
         )}
 
+        {/* Language Toggle (VI / EN) */}
+        <LanguageToggle compact testId="topbar-lang-toggle" />
+
         {/* Audio Toggle */}
         <button
           onClick={onToggleMute}
-          title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+          title={muted ? t('Bật âm thanh', 'Unmute audio') : t('Tắt âm thanh', 'Mute audio')}
           className={`comic-btn-sm w-7 h-7 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center font-black text-xs sm:text-base cursor-pointer ${
             muted ? 'bg-[#FF3B30] text-white' : 'bg-[#FFFDF5] text-[#0B0E18]'
           }`}

@@ -3,6 +3,7 @@ import type { FighterState, Side } from '@shared/combat';
 import type { CharacterDef } from '@shared/types';
 import { COMBAT_CONFIG } from '@shared/combat';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
+import { useLanguage } from '../services/LanguageContext';
 import { TitleBadge } from './TitleBadge';
 
 export interface HudHpDelta {
@@ -44,6 +45,7 @@ const FighterHudSide: React.FC<{
   isHit: boolean;
   deltas: HudHpDelta[];
 }> = ({ side, fighter, char, playerName, titleId, isHit, deltas }) => {
+  const { t } = useLanguage();
   const isLeft = side === 'p1';
   const hpPct = Math.max(0, Math.min(100, (fighter.hp / fighter.maxHp) * 100));
   const ragePct = Math.max(0, Math.min(100, (fighter.rage / COMBAT_CONFIG.MAX_RAGE) * 100));
@@ -54,7 +56,6 @@ const FighterHudSide: React.FC<{
 
   return (
     <div className={`flex items-start gap-1.5 sm:gap-2.5 flex-1 min-w-0 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}>
-      {/* Neo-Comic Cut-Corner Ink-Framed Avatar (3 states: normal, hit, full rage) */}
       <div
         className={`relative shrink-0 w-[clamp(42px,min(6.2vw,12.5vh),90px)] h-[clamp(42px,min(6.2vw,12.5vh),90px)] rounded-xl p-0.5 sm:p-1 border-[3px] sm:border-[4px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] sm:shadow-[4px_4px_0_#0B0E18] transition-colors duration-100 ${
           ultReady ? 'anim-ult-pulse' : ''
@@ -80,9 +81,7 @@ const FighterHudSide: React.FC<{
         </div>
       </div>
 
-      {/* Nameplate, Equipped Title, Round Stars, Skewed HP Bar + Delayed White Bar, and Rage Bar */}
       <div className={`flex-1 min-w-0 pt-0.5 flex flex-col gap-0.5 sm:gap-1 ${isLeft ? 'items-start' : 'items-end'}`}>
-        {/* Name + Equipped Title + Fighter Nickname + Comic Round Pips */}
         <div className={`w-full flex items-center justify-between gap-1.5 sm:gap-2 px-0.5 sm:px-1 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}>
           <div className={`flex items-center gap-1 sm:gap-1.5 min-w-0 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}>
             <span className="text-[clamp(10px,min(1.2vw,2.7vh),17px)] font-black text-[#FFFDF5] uppercase comic-stroke-xs truncate">
@@ -102,14 +101,13 @@ const FighterHudSide: React.FC<{
                   className={`w-[clamp(11px,min(1.5vw,3.1vh),22px)] h-[clamp(11px,min(1.5vw,3.1vh),22px)] rounded-sm rotate-45 border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] flex items-center justify-center ${
                     won ? 'bg-[#FFE600]' : 'bg-[#151B2E]'
                   }`}
-                  title={won ? 'Thắng hiệp' : 'Chưa thắng'}
+                  title={won ? t('Thắng hiệp', 'Round won') : t('Chưa thắng', 'Not won')}
                 />
               );
             })}
           </div>
         </div>
 
-        {/* Skewed -8deg Total HP Bar with Delayed White Damage Bar + Floating HP Loss */}
         <div className="relative w-full">
           <div
             className={`relative w-full h-[clamp(17px,min(2.4vw,4.8vh),34px)] bg-[#0E1322] border-[3px] sm:border-[4px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] sm:shadow-[4px_4px_0_#0B0E18] overflow-hidden ${
@@ -172,9 +170,9 @@ const FighterHudSide: React.FC<{
                   }`}
                 >
                   <span>-{d.amount} HP</span>
-                  {d.ult && <span className="font-comic-ui font-black text-[0.78em] uppercase">TUYỆT CHIÊU!</span>}
+                  {d.ult && <span className="font-comic-ui font-black text-[0.78em] uppercase">{t('TUYỆT CHIÊU!', 'ULTIMATE!')}</span>}
                   {!d.ult && d.crit && (
-                    <span className="font-comic-ui font-black text-[0.78em] uppercase">CHÍ MẠNG!</span>
+                    <span className="font-comic-ui font-black text-[0.78em] uppercase">{t('CHÍ MẠNG!', 'CRITICAL!')}</span>
                   )}
                 </span>
               </div>
@@ -182,7 +180,6 @@ const FighterHudSide: React.FC<{
           })}
         </div>
 
-        {/* 3-Tier Ultimate (Rage 0-100%) Bar */}
         <div className={`w-[84%] flex items-center gap-1 sm:gap-1.5 ${isLeft ? 'flex-row' : 'flex-row-reverse'}`}>
           <div
             className={`relative flex-1 h-[clamp(9px,min(1.2vw,2.6vh),17px)] bg-[#0E1322] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] overflow-hidden ${
@@ -212,7 +209,7 @@ const FighterHudSide: React.FC<{
                 : 'bg-[#0B0E18] text-[#FFE600]'
             }`}
           >
-            {ultReady ? '★ NỘ ĐẦY!' : `NỘ ${Math.round(ragePct)}%`}
+            {ultReady ? `★ ${t('NỘ ĐẦY!', 'FURY MAX!')}` : `${t('NỘ', 'FURY')} ${Math.round(ragePct)}%`}
           </span>
         </div>
       </div>
@@ -238,6 +235,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
   onToggleMute,
   onPause,
 }) => {
+  const { t } = useLanguage();
   const isThreeDigits = roundTimeLeft >= 100;
   const urgent = roundTimeLeft <= 20;
 
@@ -254,7 +252,6 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
           deltas={hpDeltas.filter((d) => d.side === 'p1')}
         />
 
-        {/* Center Comic Stopwatch Timer + HIỆP Badge */}
         <div className="relative shrink-0 flex flex-col items-center -mt-0.5">
           <div className="w-4 sm:w-5 h-1.5 sm:h-2 rounded-t-md bg-[#FFE600] border-x-[2.5px] sm:border-x-[3px] border-t-[2.5px] sm:border-t-[3px] border-[#0B0E18]" />
           <div
@@ -275,7 +272,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
             </div>
           </div>
           <div className="-mt-1.5 sm:-mt-2 px-2 sm:px-3 py-0.5 bg-[#0B0E18] border-[2px] sm:border-[2.5px] border-[#FFE600] shadow-[2px_2px_0_#0B0E18] comic-skew font-comic-title text-[clamp(8px,0.85vw,12px)] text-[#FFE600] uppercase">
-            <span>HIỆP {round}</span>
+            <span>{t('HIỆP', 'ROUND')} {round}</span>
           </div>
         </div>
 
@@ -290,11 +287,10 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
         />
       </div>
 
-      {/* Compact Utility Comic Buttons (thumb-friendly touch targets in right gutter) */}
       <div className="absolute top-[1%] right-[0.8%] flex flex-col items-center gap-1.5 pointer-events-auto">
         <button
           onClick={onToggleMute}
-          title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+          title={muted ? t('Bật âm thanh', 'Unmute audio') : t('Tắt âm thanh', 'Mute audio')}
           className={`comic-btn-sm w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black cursor-pointer ${
             muted ? 'bg-[#FF3B30] text-white' : 'bg-[#FFFDF5] text-[#0B0E18]'
           }`}
@@ -303,7 +299,8 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
         </button>
         <button
           onClick={onPause}
-          title="Tạm dừng / Rời trận"
+          data-testid="btn-battle-pause"
+          title={t('Tạm dừng / Rời trận', 'Pause / Leave match')}
           className="comic-btn-sm w-8 h-8 rounded-lg bg-[#FFE600] text-[#0B0E18] flex items-center justify-center text-sm font-black cursor-pointer"
         >
           ❚❚

@@ -2,6 +2,7 @@ import React from 'react';
 import type { CalloutType, Side } from '@shared/combat';
 import type { CharacterDef } from '@shared/types';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
+import { useLanguage } from '../services/LanguageContext';
 
 export interface ActiveCalloutItem {
   id: number;
@@ -61,6 +62,8 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
   countdownLabel,
   speedLinesKey = 0,
 }) => {
+  const { t } = useLanguage();
+
   const renderComboBadge = (combo: number, side: Side) => {
     if (combo < 2) return null;
     const tier = comboColorTier(combo);
@@ -99,6 +102,8 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
     );
   };
 
+  const isFightBurst = countdownLabel === 'CHIẾN!' || countdownLabel === 'FIGHT!';
+
   return (
     <div className="absolute inset-0 z-40 pointer-events-none overflow-hidden">
       {/* Brief Comic Speed Lines Flash (200-420ms ONLY on PERFECT / Ult / FIGHT / KO) */}
@@ -110,10 +115,10 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
       {renderComboBadge(p1Combo, 'p1')}
       {renderComboBadge(p2Combo, 'p2')}
 
-      {/* Round Countdown (HIỆP 1 -> 3 -> 2 -> 1 -> CHIẾN!) */}
+      {/* Round Countdown (HIỆP 1 / ROUND 1 -> 3 -> 2 -> 1 -> CHIẾN! / FIGHT!) */}
       {countdownLabel && (
         <div key={countdownLabel} className="absolute top-[22%] left-1/2 -translate-x-1/2 flex flex-col items-center anim-callout">
-          {countdownLabel === 'CHIẾN!' ? (
+          {isFightBurst ? (
             <div className="relative flex items-center justify-center px-10 py-4">
               <svg viewBox="0 0 260 120" className="absolute inset-0 w-full h-full drop-shadow-[7px_7px_0_#0B0E18]">
                 <polygon
@@ -125,7 +130,7 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
                 />
               </svg>
               <span className="relative z-10 font-comic-title text-[clamp(38px,5.6vw,84px)] leading-none text-[#FFE600] comic-stroke-lg comic-sticker-text -skew-x-6">
-                CHIẾN!
+                {countdownLabel}
               </span>
             </div>
           ) : (
@@ -138,7 +143,7 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
         </div>
       )}
 
-      {/* Upper-Stage Neo-Comic Combat Callouts (PERFECT, CHÍ MẠNG, PHẢN ĐÒN, PHÁ GIÁP, TRƯỢT, K.O!) */}
+      {/* Upper-Stage Neo-Comic Combat Callouts */}
       <div className="absolute top-[18%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5">
         {callouts.map((c) => {
           if (c.type === 'PERFECT') {
@@ -159,7 +164,7 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
             return (
               <div key={c.id} className="anim-callout px-5 py-1 bg-[#FF2A55] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] comic-sticker -rotate-3">
                 <span className="font-comic-ui font-black italic text-[clamp(22px,2.8vw,40px)] leading-none text-[#FFE600] comic-stroke-md uppercase">
-                  ⚡ CHÍ MẠNG!
+                  ⚡ {t('CHÍ MẠNG!', 'CRITICAL!')}
                 </span>
               </div>
             );
@@ -169,7 +174,7 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
             return (
               <div key={c.id} className="anim-callout px-6 py-1 bg-[#0B0E18] border-[3.5px] border-[#FFE600] shadow-[5px_5px_0_#0B0E18] -skew-x-12 -rotate-2">
                 <span className="font-comic-ui font-black italic text-[clamp(20px,2.5vw,36px)] leading-none text-[#FFE600] uppercase">
-                  ↩ PHẢN ĐÒN!
+                  ↩ {t('PHẢN ĐÒN!', 'COUNTER!')}
                 </span>
               </div>
             );
@@ -179,14 +184,14 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
             return (
               <div key={c.id} className="anim-callout px-5 py-1 bg-[#00E5FF] border-[3.5px] border-[#0B0E18] shadow-[5px_5px_0_#0B0E18] comic-skew">
                 <span className="font-comic-ui font-black italic text-[clamp(18px,2.2vw,32px)] leading-none text-[#0B0E18] uppercase">
-                  💥 PHÁ GIÁP!
+                  💥 {t('PHÁ GIÁP!', 'ARMOR BREAK!')}
                 </span>
               </div>
             );
           }
 
           if (c.type === 'TRUOT' || c.type === 'HET_GIO') {
-            const label = c.type === 'HET_GIO' ? 'HẾT GIỜ!' : 'TRƯỢT!';
+            const label = c.type === 'HET_GIO' ? t('HẾT GIỜ!', 'TIME UP!') : t('TRƯỢT!', 'MISS!');
             return (
               <div key={c.id} className="anim-whiff-callout">
                 <span
@@ -249,7 +254,7 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
             </div>
             <div className="relative z-10 flex flex-col">
               <span className="inline-block self-start px-3 py-0.5 mb-1 bg-[#FFE600] border-[2.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] font-comic-ui font-black text-[clamp(10px,1.05vw,15px)] tracking-[0.18em] text-[#0B0E18] uppercase">
-                ★ TUYỆT CHIÊU • {cutin.char.name} ★
+                ★ {t('TUYỆT CHIÊU', 'ULTIMATE')} • {cutin.char.name} ★
               </span>
               <span className="font-comic-title text-[clamp(24px,3.3vw,48px)] leading-none text-[#FFFDF5] comic-stroke-lg comic-sticker-text uppercase">
                 {cutin.char.ultimate}
@@ -279,7 +284,7 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
           );
         }
 
-        // Type 7: Shield (KHIÊN +140)
+        // Type 7: Shield (KHIÊN / SHIELD +140)
         if (resolvedKind === 'shield') {
           return (
             <div
@@ -288,7 +293,7 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
               style={{ left: leftPos }}
             >
               <span className="px-2.5 py-1 bg-[#38BDF8] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] font-comic-title text-[clamp(18px,2.2vw,30px)] leading-none text-[#FFFDF5] comic-stroke-sm">
-                🛡 KHIÊN +{d.damage}
+                🛡 {t('KHIÊN', 'SHIELD')} +{d.damage}
               </span>
             </div>
           );
@@ -303,7 +308,7 @@ export const CombatCallouts: React.FC<CombatCalloutsProps> = ({
               style={{ left: leftPos }}
             >
               <span className="px-3 py-0.5 mb-1 bg-[#FF2A85] border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] font-comic-ui font-black italic text-[clamp(11px,1.05vw,15px)] text-[#FFE600] uppercase">
-                ★ TUYỆT CHIÊU{d.moveName ? ` • ${d.moveName}` : '!'}
+                ★ {t('TUYỆT CHIÊU', 'ULTIMATE')}{d.moveName ? ` • ${d.moveName}` : '!'}
               </span>
               <div className="relative flex items-center justify-center px-6 py-2">
                 <svg viewBox="0 0 220 120" className="absolute inset-0 w-full h-full drop-shadow-[6px_6px_0_#0B0E18]">

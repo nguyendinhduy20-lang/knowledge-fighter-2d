@@ -1,13 +1,14 @@
 import React, { useEffect } from 'react';
 import { MISSIONS_CONFIG, TITLE_MAP } from '@shared/missionsConfig';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 
 const ASSETS = '/assets/missions';
 
 /**
  * Top-edge slide-down notification banners:
- * 1) Newly unlocked Title banner (`toast_unlock_title_bg.webp`) with instant `TRANG BỊ NGAY` CTA.
+ * 1) Newly unlocked Title banner (`toast_unlock_title_bg.webp`) with instant `TRANG BỊ NGAY` / `EQUIP NOW` CTA.
  * 2) Level-Up celebration banner when claiming missions/chests triggers a level-up (+50 / +150 KC).
  */
 export const TitleUnlockToast: React.FC = () => {
@@ -18,20 +19,22 @@ export const TitleUnlockToast: React.FC = () => {
     levelUpNotice,
     dismissLevelUpNotice,
   } = useProfile();
+  const { t, titleText, rarityLabel } = useLanguage();
 
   const activeTitleId = pendingTitleToasts[0];
   const activeTitle = activeTitleId ? TITLE_MAP[activeTitleId] : null;
+  const activeTitleLoc = activeTitle ? titleText(activeTitle) : null;
 
   useEffect(() => {
     if (!activeTitleId) return;
-    const t = window.setTimeout(() => dismissTitleToast(activeTitleId), 8500);
-    return () => clearTimeout(t);
+    const tmr = window.setTimeout(() => dismissTitleToast(activeTitleId), 8500);
+    return () => clearTimeout(tmr);
   }, [activeTitleId, dismissTitleToast]);
 
   useEffect(() => {
     if (!levelUpNotice) return;
-    const t = window.setTimeout(() => dismissLevelUpNotice(), 5200);
-    return () => clearTimeout(t);
+    const tmr = window.setTimeout(() => dismissLevelUpNotice(), 5200);
+    return () => clearTimeout(tmr);
   }, [levelUpNotice, dismissLevelUpNotice]);
 
   const handleEquipNow = async () => {
@@ -54,10 +57,10 @@ export const TitleUnlockToast: React.FC = () => {
             </span>
             <div className="min-w-0">
               <div className="font-comic-title text-sm sm:text-base text-[#FFD000] uppercase leading-tight truncate">
-                ★ CHÚC MỪNG LÊN CẤP {levelUpNotice.levelAfter}!
+                ★ {t(`CHÚC MỪNG LÊN CẤP ${levelUpNotice.levelAfter}!`, `LEVEL UP! REACHED LV.${levelUpNotice.levelAfter}!`)}
               </div>
               <div className="text-[11px] font-bold text-[#E0F7FF]">
-                Thưởng thăng cấp:{' '}
+                {t('Thưởng thăng cấp:', 'Level-up reward:')}{' '}
                 <span className="font-comic-num text-[#FFE600] font-black">+{levelUpNotice.levelUpKc} KC</span>
               </div>
             </div>
@@ -75,7 +78,7 @@ export const TitleUnlockToast: React.FC = () => {
         </div>
       )}
 
-      {activeTitle && (
+      {activeTitle && activeTitleLoc && (
         <div
           data-testid="title-unlock-toast"
           className="pointer-events-auto relative w-full aspect-[820/106] max-h-[84px] flex items-center justify-between px-[6%] gap-2 anim-toast-enter"
@@ -90,7 +93,7 @@ export const TitleUnlockToast: React.FC = () => {
           <div className="relative z-10 flex flex-col min-w-0 flex-1 pr-2">
             <div className="flex items-center gap-1.5">
               <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-wider text-[#FFD000]">
-                ★ MỞ KHÓA DANH HIỆU MỚI
+                ★ {t('MỞ KHÓA DANH HIỆU MỚI', 'NEW TITLE UNLOCKED')}
               </span>
               <span
                 className="px-1.5 py-[1px] rounded text-[8.5px] sm:text-[9.5px] font-black uppercase border"
@@ -100,14 +103,17 @@ export const TitleUnlockToast: React.FC = () => {
                   color: MISSIONS_CONFIG.rarity_styles[activeTitle.rarity].text_hex,
                 }}
               >
-                {MISSIONS_CONFIG.rarity_styles[activeTitle.rarity].label}
+                {rarityLabel(activeTitle.rarity)}
               </span>
             </div>
             <div className="font-comic-title text-[clamp(12px,1.5vw,20px)] text-white uppercase leading-tight truncate comic-stroke-xs">
-              {activeTitle.name}
+              {activeTitleLoc.name}
             </div>
             <div className="text-[9px] sm:text-[10.5px] font-bold text-[#E0F7FF] truncate">
-              Thưởng mở khóa: +{activeTitle.rewards.exp} EXP • +{activeTitle.rewards.kc} KC (nhận tại mục Nhiệm Vụ)
+              {t(
+                `Thưởng mở khóa: +${activeTitle.rewards.exp} EXP • +${activeTitle.rewards.kc} KC (nhận tại mục Nhiệm Vụ)`,
+                `Unlock reward: +${activeTitle.rewards.exp} EXP • +${activeTitle.rewards.kc} KC (claim in Missions)`,
+              )}
             </div>
           </div>
 
@@ -118,7 +124,7 @@ export const TitleUnlockToast: React.FC = () => {
               onClick={handleEquipNow}
               className="relative h-[clamp(28px,4.5vh,40px)] px-3 sm:px-4 rounded-md bg-[#00E5FF] border-2 border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[#0B0E18] font-black text-[10px] sm:text-xs uppercase cursor-pointer hover:brightness-110 active:scale-95 transition"
             >
-              TRANG BỊ NGAY
+              {t('TRANG BỊ NGAY', 'EQUIP NOW')}
             </button>
             <button
               type="button"

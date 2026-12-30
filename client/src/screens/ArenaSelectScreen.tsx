@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FIELD_MAP, type FieldId } from '@shared/fields';
 import type { ArenaDef, Catalog } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 import { SharpCanvasImage } from '../components/SharpCanvasImage';
 
@@ -35,11 +36,13 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
   onUnlocked,
 }) => {
   const { profile, buyItem } = useProfile();
+  const { t, fieldText } = useLanguage();
   const [previewArenaId, setPreviewArenaId] = useState<string>(selectedArenaId);
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const fieldDef = FIELD_MAP[field];
+  const ft = fieldText(fieldDef);
   const arenas = catalog.arenas.filter((a) => a.field === field);
   const prevRoomSelectedRef = useRef(selectedArenaId);
 
@@ -75,7 +78,12 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
   const handleUnlock = async (a: ArenaDef) => {
     if (profile.knowCoins < a.price) {
       soundEngine.playLocked();
-      setNotice(`Không đủ Know Coin! Cần thêm ${a.price - profile.knowCoins} KC để mở khóa sàn đấu ${a.name}.`);
+      setNotice(
+        t(
+          `Không đủ Know Coin! Cần thêm ${a.price - profile.knowCoins} KC để mở khóa sàn đấu ${a.name}.`,
+          `Not enough Know Coins! Need ${a.price - profile.knowCoins} more KC to unlock ${a.name}.`,
+        ),
+      );
       return;
     }
     setBusyId(a.id);
@@ -84,14 +92,16 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
     setBusyId(null);
     if (res.ok) {
       soundEngine.playUnlockItem();
-      // Sync fresh unlock list to Online room FIRST so server recomputes unionArenas before room:select_arena
       onUnlocked?.(res.profile.unlockedChars, res.profile.unlockedArenas);
       setPreviewArenaId(a.id);
       if (canSelect) onSelect(a.id);
       setNotice(
         mode === 'online'
-          ? `Đã mở khóa sàn đấu ${a.name} (-${res.price} KC) & góp vào kho chung của phòng!`
-          : `Đã mở khóa sàn đấu ${a.name} (-${res.price} KC)!`,
+          ? t(
+              `Đã mở khóa sàn đấu ${a.name} (-${res.price} KC) & góp vào kho chung của phòng!`,
+              `Unlocked ${a.name} (-${res.price} KC) & shared it with the room!`,
+            )
+          : t(`Đã mở khóa sàn đấu ${a.name} (-${res.price} KC)!`, `Unlocked arena ${a.name} (-${res.price} KC)!`),
       );
     } else {
       soundEngine.playLocked();
@@ -115,7 +125,6 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
 
   return (
     <div className="relative flex-1 flex flex-col gap-2.5 p-3 sm:p-4 overflow-hidden bg-[#151B2E]">
-      {/* Subtle UI GAME Background + Neo-Comic Halftone Veil */}
       <img
         src={`${UI_BG}/bg_arena_select.webp`}
         alt=""
@@ -131,18 +140,20 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
         >
           <div className="flex items-center gap-2">
             <span className="text-xs sm:text-sm font-black uppercase text-[#FFFDF5]">
-              CHỌN SÀN ĐẤU • {fieldDef.name}
+              {t('CHỌN SÀN ĐẤU', 'SELECT ARENA')} • {ft.name}
             </span>
-            <span className="font-comic-num text-xs font-bold text-[#FFE600]">• MỞ THÊM: 250 KC / SÀN</span>
+            <span className="font-comic-num text-xs font-bold text-[#FFE600]">
+              • {t('MỞ THÊM: 250 KC / SÀN', 'UNLOCK: 250 KC EACH')}
+            </span>
           </div>
         </div>
 
         {mode === 'online' && (
           <div className="px-4 py-1 bg-[#00E5FF] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew">
             <div className="flex items-center gap-2 text-xs font-black text-[#0B0E18] uppercase">
-              <span>★ SÀN GỘP CHUNG 2 TÀI KHOẢN:</span>
+              <span>★ {t('SÀN GỘP CHUNG 2 TÀI KHOẢN:', 'SHARED ROOM ARENAS:')}</span>
               <span className="font-comic-num">
-                {playableCount}/{arenas.length} SÀN
+                {playableCount}/{arenas.length} {t('SÀN', 'ARENAS')}
               </span>
             </div>
           </div>
@@ -153,7 +164,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
       {preview && (
         <div className="relative z-10 h-[38%] min-h-[108px] lg:h-[44%] lg:min-h-[168px] rounded-xl sm:rounded-2xl overflow-hidden border-[3px] sm:border-[4px] border-[#0B0E18] shadow-[5px_5px_0_#0B0E18] sm:shadow-[8px_8px_0_#0B0E18] bg-[#0B0E18] shrink-0">
           <SharpCanvasImage
-            src={`/${preview.image}?v=8`}
+            src={`/${preview.image}?v=9`}
             alt={preview.name}
             className="w-full h-full"
             filter={previewPlayable ? undefined : 'grayscale(65%) brightness(70%)'}
@@ -167,12 +178,18 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                 previewPlayable ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#FFE600] text-[#0B0E18]'
               }`}
             >
-              <span>{previewPlayable ? '✓ SÀN ĐẤU SẴN SÀNG' : `🔒 CHƯA MỞ • ${preview.price} KC`}</span>
+              <span>
+                {previewPlayable
+                  ? t('✓ SÀN ĐẤU SẴN SÀNG', '✓ ARENA READY')
+                  : t(`🔒 CHƯA MỞ • ${preview.price} KC`, `🔒 LOCKED • ${preview.price} KC`)}
+              </span>
             </span>
 
             {mode === 'online' && !canSelect && roomSelectedArena && preview.id !== roomSelectedArena.id && (
               <span className="px-2.5 py-0.5 sm:py-1 border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew inline-block bg-[#00E5FF] text-[#0B0E18] text-[9.5px] sm:text-[10.5px] font-black uppercase">
-                <span>★ PHÒNG ĐANG CHỌN: {roomSelectedArena.name}</span>
+                <span>
+                  ★ {t('PHÒNG ĐANG CHỌN:', 'ROOM PICK:')} {roomSelectedArena.name}
+                </span>
               </span>
             )}
           </div>
@@ -197,12 +214,12 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                 >
                   <span>
                     {busyId === preview.id
-                      ? 'ĐANG MỞ...'
+                      ? t('ĐANG MỞ...', 'UNLOCKING...')
                       : previewMissingKc > 0
-                        ? `🔒 ${preview.price} KC (THIẾU ${previewMissingKc} KC)`
+                        ? t(`🔒 ${preview.price} KC (THIẾU ${previewMissingKc} KC)`, `🔒 ${preview.price} KC (NEED ${previewMissingKc} KC)`)
                         : mode === 'online' && !previewPlayable
-                          ? `🔓 MỞ KHÓA & GÓP PHÒNG (${preview.price} KC)`
-                          : `🔓 MỞ KHÓA (${preview.price} KC)`}
+                          ? t(`🔓 MỞ KHÓA & GÓP PHÒNG (${preview.price} KC)`, `🔓 UNLOCK & SHARE (${preview.price} KC)`)
+                          : t(`🔓 MỞ KHÓA (${preview.price} KC)`, `🔓 UNLOCK (${preview.price} KC)`)}
                   </span>
                 </button>
               )}
@@ -217,15 +234,15 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                       }}
                       className="comic-skew-btn px-3 py-1.5 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-[10.5px] sm:text-xs uppercase cursor-pointer"
                     >
-                      <span>↩ VỀ SÀN CHỌN</span>
+                      <span>↩ {t('VỀ SÀN CHỌN', 'BACK TO PICK')}</span>
                     </button>
                   )}
                   <button
                     onClick={handleRandomArena}
                     className="comic-skew-btn px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-[11px] sm:text-sm uppercase cursor-pointer"
-                    title="Chọn sàn ngẫu nhiên"
+                    title={t('Chọn sàn ngẫu nhiên', 'Pick a random arena')}
                   >
-                    <span>🎲 NGẪU NHIÊN</span>
+                    <span>🎲 {t('NGẪU NHIÊN', 'RANDOM')}</span>
                   </button>
                   <button
                     disabled={!previewPlayable}
@@ -236,12 +253,12 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                     data-testid="btn-start-battle"
                     className="comic-skew-btn px-4 sm:px-7 py-1.5 sm:py-2.5 bg-[#FFE600] disabled:opacity-45 text-[#0B0E18] font-comic-title text-xs sm:text-base uppercase cursor-pointer"
                   >
-                    <span>CHIẾN NGAY! →</span>
+                    <span>{t('CHIẾN NGAY! →', 'FIGHT NOW! →')}</span>
                   </button>
                 </>
               ) : (
                 <div className="px-3 py-1.5 bg-[#0B0E18] border-[2.5px] sm:border-[3px] border-[#FFE600] comic-skew text-[10px] sm:text-xs font-black text-[#FFE600]">
-                  <span>⏳ CHỦ PHÒNG CHỌN SÀN</span>
+                  <span>⏳ {t('CHỦ PHÒNG CHỌN SÀN', 'HOST PICKING ARENA')}</span>
                 </div>
               )}
             </div>
@@ -268,8 +285,8 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
               ? byP1 && byP2
                 ? 'P1 + P2'
                 : byP1
-                  ? 'GỘP TỪ P1'
-                  : 'GỘP TỪ P2'
+                  ? t('GỘP TỪ P1', 'SHARED P1')
+                  : t('GỘP TỪ P2', 'SHARED P2')
               : null;
 
           return (
@@ -311,11 +328,11 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                 )}
                 {isRoomChoice ? (
                   <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#00E5FF] border-2 border-[#0B0E18] text-[8.5px] font-black text-[#0B0E18] uppercase leading-none">
-                    ★ PHÒNG CHỌN
+                    ★ {t('PHÒNG CHỌN', 'ROOM PICK')}
                   </span>
                 ) : isPreview ? (
                   <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] text-[8.5px] font-black text-[#0B0E18] uppercase leading-none">
-                    {playable ? '★ ĐANG CHỌN' : '👁 XEM TRƯỚC'}
+                    {playable ? `★ ${t('ĐANG CHỌN', 'SELECTED')}` : `👁 ${t('XEM TRƯỚC', 'PREVIEW')}`}
                   </span>
                 ) : unionBadge ? (
                   <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#00E5FF] border-2 border-[#0B0E18] text-[8.5px] font-black text-[#0B0E18] uppercase leading-none">
@@ -323,7 +340,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                   </span>
                 ) : playable ? (
                   <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#22C55E] border-2 border-[#0B0E18] text-[8.5px] font-black text-[#0B0E18] uppercase leading-none">
-                    SẴN SÀNG
+                    {t('SẴN SÀNG', 'READY')}
                   </span>
                 ) : null}
               </div>

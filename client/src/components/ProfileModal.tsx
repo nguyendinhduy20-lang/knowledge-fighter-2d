@@ -4,6 +4,7 @@ import { FIELDS } from '@shared/fields';
 import { MISSIONS_CONFIG } from '@shared/missionsConfig';
 import type { Catalog } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { soundEngine } from '../engine/SoundEngine';
 import { AudioSettingsControl } from './AudioSettingsControl';
@@ -13,24 +14,38 @@ interface ProfileModalProps {
   catalog: Catalog;
   onClose: () => void;
   onOpenMissions?: () => void;
+  onAccountDeleted?: () => void;
 }
 
-export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, onOpenMissions }) => {
+export const ProfileModal: React.FC<ProfileModalProps> = ({
+  catalog,
+  onClose,
+  onOpenMissions,
+  onAccountDeleted,
+}) => {
   const {
     profile,
     isGuest,
     recentMatches,
     signInWithGoogle,
     signOut,
+    deleteAccount,
     updateDisplayProfile,
     authError,
     standaloneUrl,
   } = useProfile();
+  const { t, fieldText } = useLanguage();
 
   const [name, setName] = useState(profile.displayName);
   const [avatar, setAvatar] = useState(profile.avatar);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState(false);
+
+  // Delete account modal state (requires exact "DELETE" confirmation)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteInput, setDeleteInput] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const unlockedCharDefs = catalog.characters.filter((c) => c.free || profile.unlockedChars.includes(c.id));
   const winRate = profile.stats.totalMatches
@@ -42,7 +57,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
   const nextExp = expForNextLevel(profile.level);
   const isMaxLv = profile.level >= ECONOMY.MAX_LEVEL || nextExp <= 0;
   const unlockedTitlesCount = MISSIONS_CONFIG.titles.filter(
-    (t) => profile.progression.titles[t.id]?.unlocked,
+    (tDef) => profile.progression.titles[tDef.id]?.unlocked,
   ).length;
 
   const handleSave = async () => {
@@ -59,6 +74,23 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
     onClose();
   };
 
+  const handleConfirmDeleteAccount = async () => {
+    if (deleteInput.trim() !== 'DELETE' || deleting) return;
+    soundEngine.playClick();
+    setDeleting(true);
+    setDeleteError(null);
+    const res = await deleteAccount(deleteInput.trim());
+    setDeleting(false);
+    if (!res.ok) {
+      setDeleteError(res.error);
+      return;
+    }
+    setShowDeleteConfirm(false);
+    setDeleteInput('');
+    onClose();
+    onAccountDeleted?.();
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/82 p-2 sm:p-4">
       <div className="relative comic-panel-lg rounded-2xl w-[min(96%,1540px)] max-h-[94dvh] flex flex-col overflow-hidden bg-[#151B2E]">
@@ -69,27 +101,30 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
         />
 
         {/* Comic Header */}
-        <div className="relative z-10 flex items-center justify-between px-3.5 sm:px-5 py-2 sm:py-3.5 bg-[#00E5FF] border-b-[3px] sm:border-b-[4px] border-[#0B0E18] shrink-0">
+        <div className="relative z-10 flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2 sm:py-3.5 bg-[#00E5FF] border-b-[3px] sm:border-b-[4px] border-[#0B0E18] shrink-0">
           <div className="min-w-0">
             <h2 className="font-comic-title text-sm sm:text-xl text-[#0B0E18] uppercase leading-tight truncate">
-              THẺ ĐẤU SĨ &amp; CHIẾN TÍCH
+              {t('THẺ ĐẤU SĨ & CHIẾN TÍCH', 'FIGHTER PROFILE & STATS')}
             </h2>
             <p className="mobile-hide-short text-xs font-bold text-[#0B0E18]/80 truncate">
               {isGuest
-                ? 'Chế độ Khách — Đăng nhập Gmail để lưu đám mây xuyên suốt mọi thiết bị'
-                : `Đồng bộ đám mây: ${profile.email}`}
+                ? t(
+                    'Chế độ Khách — Đăng nhập Gmail để lưu đám mây xuyên suốt mọi thiết bị',
+                    'Guest Mode — Sign in with Gmail to sync your progress across devices',
+                  )
+                : t(`Đồng bộ đám mây: ${profile.email}`, `Cloud synced: ${profile.email}`)}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {isGuest ? (
               <button
                 onClick={() => {
                   soundEngine.playClick();
                   void signInWithGoogle();
                 }}
-                className="comic-btn-sm px-4 py-1.5 rounded-lg bg-[#FFE600] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
+                className="comic-btn-sm px-3 sm:px-4 py-1.5 rounded-lg bg-[#FFE600] text-[#0B0E18] font-black text-[10px] sm:text-xs uppercase cursor-pointer"
               >
-                ĐỒNG BỘ GMAIL
+                {t('ĐỒNG BỘ GMAIL', 'SYNC GMAIL')}
               </button>
             ) : (
               <button
@@ -97,14 +132,28 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
                   soundEngine.playBack();
                   void signOut();
                 }}
-                className="comic-btn-sm px-3 py-1.5 rounded-lg bg-[#FF3B30] text-white font-black text-xs uppercase cursor-pointer"
+                data-testid="btn-sign-out"
+                className="comic-btn-sm px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#FF3B30] text-white font-black text-[10px] sm:text-xs uppercase cursor-pointer"
               >
-                ĐĂNG XUẤT
+                {t('ĐĂNG XUẤT', 'SIGN OUT')}
               </button>
             )}
             <button
+              type="button"
+              data-testid="btn-delete-account"
+              onClick={() => {
+                soundEngine.playPopupOpen();
+                setDeleteInput('');
+                setDeleteError(null);
+                setShowDeleteConfirm(true);
+              }}
+              className="comic-btn-sm px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0B0E18] text-[#FF6B6B] border-[#FF3B30] font-black text-[10px] sm:text-xs uppercase cursor-pointer hover:bg-[#7F1D1D] hover:text-white transition-colors"
+            >
+              {t('XÓA TÀI KHOẢN', 'DELETE ACCOUNT')}
+            </button>
+            <button
               onClick={handleClose}
-              className="comic-btn-sm w-9 h-9 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-sm cursor-pointer"
+              className="comic-btn-sm w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-sm cursor-pointer"
             >
               ✕
             </button>
@@ -121,14 +170,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
                 rel="noopener noreferrer"
                 className="comic-btn-sm px-3 py-1 rounded-lg bg-[#0B0E18] text-[#FFE600] font-black shrink-0"
               >
-                Mở trong trình duyệt
+                {t('Mở trong trình duyệt', 'Open in browser')}
               </a>
             )}
           </div>
         )}
 
         <div className="relative z-10 p-5 overflow-y-auto custom-scroll grid grid-cols-1 md:grid-cols-12 gap-4 comic-halftone">
-          {/* Left: Identity & Avatar Picker */}
+          {/* Left: Identity, Avatar Picker & Settings */}
           <div className="md:col-span-5 flex flex-col gap-3.5">
             <div className="comic-panel-sm rounded-xl p-3 bg-[#FFFDF5] text-[#0B0E18] flex flex-col gap-2">
               <div className="flex items-center gap-3">
@@ -138,7 +187,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
                   className="w-16 h-16 rounded-xl object-cover border-[3px] border-[#0B0E18] bg-[#0B0E18] shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-slate-600">Tên hiển thị</label>
+                  <label className="text-[10px] font-black uppercase tracking-wider text-slate-600">
+                    {t('Tên hiển thị', 'Display Name')}
+                  </label>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -151,11 +202,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
               {/* Equipped Title right below player name */}
               <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-300">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[10px] font-black uppercase text-slate-600 shrink-0">Danh hiệu:</span>
+                  <span className="text-[10px] font-black uppercase text-slate-600 shrink-0">
+                    {t('Danh hiệu:', 'Title:')}
+                  </span>
                   {profile.equippedTitleId ? (
                     <TitleBadge titleId={profile.equippedTitleId} size="sm" />
                   ) : (
-                    <span className="text-[11px] font-bold text-slate-500 italic">Chưa trang bị</span>
+                    <span className="text-[11px] font-bold text-slate-500 italic">
+                      {t('Chưa trang bị', 'Not equipped')}
+                    </span>
                   )}
                 </div>
                 {onOpenMissions && (
@@ -168,7 +223,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
                     }}
                     className="px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] text-[10px] font-black text-[#0B0E18] uppercase cursor-pointer shrink-0 hover:brightness-105"
                   >
-                    ★ ĐỔI ({unlockedTitlesCount}/42)
+                    ★ {t('ĐỔI', 'CHANGE')} ({unlockedTitlesCount}/42)
                   </button>
                 )}
               </div>
@@ -176,7 +231,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
 
             <div className="comic-panel-sm rounded-xl p-3 bg-[#1E2742]">
               <div className="text-xs font-black text-[#FFE600] uppercase mb-2">
-                Chọn Avatar từ tướng đã mở ({unlockedCharDefs.length})
+                {t(`Chọn Avatar từ tướng đã mở (${unlockedCharDefs.length})`, `Pick Avatar from Unlocked Fighters (${unlockedCharDefs.length})`)}
               </div>
               <div className="grid grid-cols-6 gap-1.5 max-h-32 overflow-y-auto custom-scroll pr-1">
                 {unlockedCharDefs.map((c) => {
@@ -205,7 +260,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
               disabled={saving}
               className="comic-skew-btn w-full py-2.5 bg-[#FFE600] text-[#0B0E18] font-black text-sm uppercase cursor-pointer"
             >
-              <span>{saving ? 'ĐANG LƯU...' : savedMsg ? '✓ ĐÃ CẬP NHẬT HỒ SƠ!' : 'LƯU THAY ĐỔI HỒ SƠ'}</span>
+              <span>
+                {saving
+                  ? t('ĐANG LƯU...', 'SAVING...')
+                  : savedMsg
+                    ? t('✓ ĐÃ CẬP NHẬT HỒ SƠ!', '✓ PROFILE UPDATED!')
+                    : t('LƯU THAY ĐỔI HỒ SƠ', 'SAVE PROFILE CHANGES')}
+              </span>
             </button>
 
             <AudioSettingsControl compact />
@@ -213,7 +274,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
             {/* Level & Collection Progress */}
             <div className="comic-panel-sm rounded-xl p-3.5 bg-[#1E2742] space-y-2">
               <div className="flex justify-between text-xs font-black">
-                <span className="text-[#FFE600] uppercase">CẤP ĐỘ {profile.level} / {ECONOMY.MAX_LEVEL}</span>
+                <span className="text-[#FFE600] uppercase">
+                  {t('CẤP ĐỘ', 'LEVEL')} {profile.level} / {ECONOMY.MAX_LEVEL}
+                </span>
                 <span className="font-comic-num text-[#00E5FF]">
                   {isMaxLv ? 'MAX LEVEL' : `${profile.exp} / ${nextExp} EXP`}
                 </span>
@@ -226,13 +289,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
                 <div className="p-2 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18]">
-                  <div className="text-[10px] font-bold text-slate-300 uppercase">TƯỚNG ĐÃ MỞ</div>
+                  <div className="text-[10px] font-bold text-slate-300 uppercase">{t('TƯỚNG ĐÃ MỞ', 'UNLOCKED FIGHTERS')}</div>
                   <div className="font-comic-num text-sm font-bold text-[#00E5FF]">
                     {profile.unlockedChars.length} / {catalog.characters.length}
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18]">
-                  <div className="text-[10px] font-bold text-slate-300 uppercase">SÀN ĐẤU ĐÃ MỞ</div>
+                  <div className="text-[10px] font-bold text-slate-300 uppercase">{t('SÀN ĐẤU ĐÃ MỞ', 'UNLOCKED ARENAS')}</div>
                   <div className="font-comic-num text-sm font-bold text-[#FFE600]">
                     {profile.unlockedArenas.length} / {catalog.arenas.length}
                   </div>
@@ -241,14 +304,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
             </div>
           </div>
 
-          {/* Right: Stats, 8-Field Accuracy & Recent Matches */}
+          {/* Right: Stats, Field Accuracy & Recent Matches */}
           <div className="md:col-span-7 flex flex-col gap-3.5">
             <div className="grid grid-cols-4 gap-2">
               {[
-                { label: 'Tổng trận', val: profile.stats.totalMatches, bar: '#00E5FF' },
-                { label: 'Tỷ lệ thắng', val: `${winRate}%`, bar: '#22C55E' },
-                { label: 'Chính xác', val: `${accuracy}%`, bar: '#FFE600' },
-                { label: 'Combo max', val: `x${profile.stats.maxCombo}`, bar: '#FF2A85' },
+                { label: t('Tổng trận', 'Matches'), val: profile.stats.totalMatches, bar: '#00E5FF' },
+                { label: t('Tỷ lệ thắng', 'Win Rate'), val: `${winRate}%`, bar: '#22C55E' },
+                { label: t('Chính xác', 'Accuracy'), val: `${accuracy}%`, bar: '#FFE600' },
+                { label: t('Combo max', 'Max Combo'), val: `x${profile.stats.maxCombo}`, bar: '#FF2A85' },
               ].map((s) => (
                 <div key={s.label} className="comic-panel-sm rounded-xl p-2.5 bg-[#FFFDF5] text-[#0B0E18] text-center relative overflow-hidden">
                   <div className="absolute top-0 left-0 right-0 h-1.5 border-b border-[#0B0E18]" style={{ backgroundColor: s.bar }} />
@@ -258,21 +321,22 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
               ))}
             </div>
 
-            {/* Accuracy by 8 Knowledge Fields */}
+            {/* Accuracy by Knowledge Fields */}
             <div className="comic-panel-sm rounded-xl p-3.5 bg-[#1E2742]">
               <div className="text-xs font-black text-[#FFE600] uppercase mb-2">
-                Tỷ lệ trả lời đúng theo {FIELDS.length} lĩnh vực
+                {t(`Tỷ lệ trả lời đúng theo ${FIELDS.length} lĩnh vực`, `Accuracy Across ${FIELDS.length} Knowledge Fields`)}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {FIELDS.map((f) => {
                   const fs = profile.stats.byField[f.id] || { matches: 0, wins: 0, answered: 0, correct: 0 };
                   const pct = fs.answered ? Math.round((fs.correct / fs.answered) * 100) : 0;
+                  const ft = fieldText(f);
                   return (
                     <div key={f.id} className="px-2.5 py-1.5 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18]">
                       <div className="flex justify-between text-[11px] mb-1">
-                        <span className="font-black text-[#FFFDF5] truncate">{f.short}</span>
+                        <span className="font-black text-[#FFFDF5] truncate">{ft.short}</span>
                         <span className="font-comic-num font-bold" style={{ color: f.accent2 }}>
-                          {fs.answered ? `${pct}% (${fs.correct}/${fs.answered})` : 'Chưa đấu'}
+                          {fs.answered ? `${pct}% (${fs.correct}/${fs.answered})` : t('Chưa đấu', 'No battles')}
                         </span>
                       </div>
                       <div className="h-2 rounded-sm bg-[#0B0E18] p-[1px] overflow-hidden">
@@ -286,10 +350,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
 
             {/* Recent Match History */}
             <div className="comic-panel-sm rounded-xl p-3.5 bg-[#1E2742]">
-              <div className="text-xs font-black text-[#FFE600] uppercase mb-2">Lịch sử trận gần đây</div>
+              <div className="text-xs font-black text-[#FFE600] uppercase mb-2">
+                {t('Lịch sử trận gần đây', 'Recent Match History')}
+              </div>
               {recentMatches.length === 0 ? (
                 <div className="text-xs font-semibold text-slate-300 py-3 text-center">
-                  Chưa có trận đấu nào. Hãy vào võ đài ngay!
+                  {t('Chưa có trận đấu nào. Hãy vào võ đài ngay!', 'No matches yet. Step into the arena now!')}
                 </div>
               ) : (
                 <div className="space-y-1.5 max-h-36 overflow-y-auto custom-scroll pr-1">
@@ -304,14 +370,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
                             m.won ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#FF3B30] text-white'
                           }`}
                         >
-                          {m.won ? 'THẮNG' : 'THUA'}
+                          {m.won ? t('THẮNG', 'WIN') : t('THUA', 'LOSS')}
                         </span>
                         <span className="font-black truncate">vs {m.opponentName}</span>
                         <span className="text-[10px] font-bold uppercase text-slate-600">({m.mode})</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 font-comic-num text-[11px] font-bold">
                         <span className="text-[#2563EB]">
-                          {m.correct}/{m.answered} đúng
+                          {m.correct}/{m.answered} {t('đúng', 'correct')}
                         </span>
                         <span className="px-1.5 py-0.5 rounded bg-[#FFE600] border border-[#0B0E18] text-[#0B0E18]">
                           +{m.kcGained} KC
@@ -324,6 +390,88 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ catalog, onClose, on
             </div>
           </div>
         </div>
+
+        {/* High-Contrast Delete Account Confirmation Overlay (Requires typing DELETE) */}
+        {showDeleteConfirm && (
+          <div
+            data-testid="delete-account-modal"
+            className="absolute inset-0 z-40 flex items-center justify-center bg-[#0B0E18]/90 p-4"
+          >
+            <div className="comic-panel-lg rounded-2xl w-full max-w-md bg-[#151B2E] overflow-hidden">
+              <div className="px-4 py-3 bg-[#FF3B30] border-b-[3.5px] border-[#0B0E18] flex items-center justify-between">
+                <h3 className="font-comic-title text-sm sm:text-base text-white uppercase">
+                  ⚠ {t('XÁC NHẬN XÓA TÀI KHOẢN', 'CONFIRM ACCOUNT DELETION')}
+                </h3>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => {
+                    soundEngine.playBack();
+                    setShowDeleteConfirm(false);
+                  }}
+                  className="comic-btn-sm w-7 h-7 rounded bg-[#FFFDF5] text-[#0B0E18] font-black text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="p-4 sm:p-5 space-y-3.5 text-slate-100">
+                <p className="text-xs sm:text-sm font-bold leading-relaxed">
+                  {t(
+                    'Hành động này sẽ xóa vĩnh viễn tài khoản của bạn cùng toàn bộ cấp độ, EXP, Know Coin, nhân vật, sàn đấu đã mở, nhiệm vụ, danh hiệu và lịch sử đấu. Không thể khôi phục sau khi xóa!',
+                    'This action will permanently delete your account along with all levels, EXP, Know Coins, unlocked fighters & arenas, missions, titles, and match history. This cannot be undone!',
+                  )}
+                </p>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-black uppercase text-[#FFE600]">
+                    {t('Nhập chính xác chữ DELETE để xác nhận:', 'Type DELETE below to confirm:')}
+                  </label>
+                  <input
+                    type="text"
+                    value={deleteInput}
+                    onChange={(e) => setDeleteInput(e.target.value)}
+                    placeholder="DELETE"
+                    autoComplete="off"
+                    spellCheck={false}
+                    data-testid="input-delete-confirm"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0B0E18] border-[3px] border-[#FF3B30] text-white font-comic-num text-base font-black tracking-widest uppercase outline-none focus:border-[#FFE600]"
+                  />
+                </div>
+
+                {deleteError && (
+                  <div className="px-3 py-2 rounded-lg bg-[#FF3B30]/20 border-2 border-[#FF3B30] text-xs font-bold text-[#FCA5A5]">
+                    {deleteError}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => {
+                      soundEngine.playBack();
+                      setShowDeleteConfirm(false);
+                    }}
+                    className="comic-btn-sm px-4 py-2 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
+                  >
+                    {t('HỦY BỎ', 'CANCEL')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="btn-confirm-delete-account"
+                    disabled={deleteInput.trim() !== 'DELETE' || deleting}
+                    onClick={() => void handleConfirmDeleteAccount()}
+                    className="comic-btn-sm px-4 py-2 rounded-lg bg-[#FF3B30] text-white font-black text-xs uppercase cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {deleting
+                      ? t('ĐANG XÓA...', 'DELETING...')
+                      : t('XÁC NHẬN XÓA VĨNH VIỄN', 'PERMANENTLY DELETE')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

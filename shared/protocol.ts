@@ -1,6 +1,7 @@
 import type { FighterState, Side, TurnResolution } from './combat';
 export type { Side };
 import type { FieldId } from './fields';
+import type { Language } from './i18n';
 import type { PublicQuestion } from './types';
 
 export type RoomPhase =
@@ -18,6 +19,7 @@ export interface RoomMember {
   name: string;
   avatar: string;
   level: number;
+  lang?: Language;
   equippedTitleId?: string | null;
   ready: boolean;
   charId: string | null;
@@ -76,6 +78,7 @@ export interface OnlineProfilePayload {
   name: string;
   avatar: string;
   level: number;
+  lang?: Language;
   equippedTitleId?: string | null;
   unlockedChars: string[];
   unlockedArenas: string[];
@@ -91,7 +94,7 @@ export interface ClientToServerEvents {
     cb: (res: { ok: true; room: RoomSnapshot; slot: Side } | { ok: false; error: string }) => void,
   ) => void;
   'room:rejoin': (
-    payload: { code: string; uid: string },
+    payload: { code: string; uid: string; lang?: Language },
     cb: (
       res:
         | { ok: true; room: RoomSnapshot; slot: Side; activeQuestion?: OnlineQuestionEvent }
@@ -110,7 +113,8 @@ export interface ClientToServerEvents {
   'room:confirm_field': () => void;
   'room:select_char': (payload: { charId: string; confirmed?: boolean }) => void;
   'room:select_arena': (payload: { arenaId: string; confirmed?: boolean }) => void;
-  'room:sync_unlocks': (payload: { unlockedChars: string[]; unlockedArenas: string[]; equippedTitleId?: string | null }) => void;
+  'room:sync_unlocks': (payload: { unlockedChars: string[]; unlockedArenas: string[]; equippedTitleId?: string | null; lang?: Language }) => void;
+  'room:set_lang': (lang: Language) => void;
   'match:answer': (payload: { turn: number; choice: number }) => void;
   'room:rematch': () => void;
 }

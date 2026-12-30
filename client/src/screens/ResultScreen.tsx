@@ -5,6 +5,7 @@ import { TITLE_MAP } from '@shared/missionsConfig';
 import type { Catalog } from '@shared/types';
 import { soundEngine } from '../engine/SoundEngine';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { TitleBadge } from '../components/TitleBadge';
 
 interface ResultScreenProps {
@@ -29,7 +30,9 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   onOpenMissions,
 }) => {
   const { profile, claimableSummary } = useProfile();
+  const { t, fieldText, missionName, titleText } = useLanguage();
   const fieldDef = FIELD_MAP[summary.field];
+  const fieldTexts = fieldText(fieldDef);
   const myChar = catalog.characters.find((c) => c.id === summary.charId);
   const accuracy = summary.answered ? Math.round((summary.correct / summary.answered) * 100) : 0;
   const nextExp = expForNextLevel(rewards.levelAfter);
@@ -80,7 +83,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 summary.won ? 'text-[#FFE600]' : 'text-[#FF3B30]'
               }`}
             >
-              {summary.won ? 'CHIẾN THẮNG!' : 'THẤT BẠI!'}
+              {summary.won ? t('CHIẾN THẮNG!', 'VICTORY!') : t('THẤT BẠI!', 'DEFEAT!')}
             </h1>
             {summary.won && accuracy >= 75 && (
               <span className="ml-2 px-2.5 py-0.5 sm:py-1 bg-[#22C55E] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] font-comic-title text-[clamp(14px,1.8vw,32px)] text-[#0B0E18] -rotate-12">
@@ -90,7 +93,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           </div>
 
           <div className="mt-1 sm:mt-1.5 px-3 sm:px-4 py-0.5 sm:py-1 rounded-lg bg-[#0B0E18] border-2 border-[#FFFDF5]/40 text-[clamp(10px,min(1vw,2.4vh),18px)] font-extrabold text-[#FFFDF5] shrink-0">
-            TỶ SỐ HIỆP:{' '}
+            {t('TỶ SỐ HIỆP:', 'ROUND SCORE:')}{' '}
             <span className="font-comic-num text-[#FFE600]">
               {summary.roundsWon} – {summary.roundsLost}
             </span>{' '}
@@ -104,7 +107,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 style={{ backgroundColor: summary.won ? '#FFE600' : '#FF3B30' }}
               />
               <img
-                src={`/${myChar.image}`}
+                src={`/${myChar.image}?v=9`}
                 alt={myChar.name}
                 className="relative z-10 h-[96%] object-contain object-bottom drop-shadow-[5px_5px_0_#0B0E18]"
               />
@@ -122,7 +125,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
               </div>
             )}
             <div className="text-[clamp(9px,min(0.9vw,2vh),15px)] font-black uppercase truncate max-w-full" style={{ color: fieldDef.accent2 }}>
-              {myChar?.title} • {fieldDef.name}
+              {myChar?.title} • {fieldTexts.name}
             </div>
           </div>
         </div>
@@ -131,10 +134,10 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
         <div className="min-[540px]:col-span-7 h-full min-h-0 flex flex-col justify-center gap-[clamp(6px,1.15vh,20px)] overflow-y-auto custom-scroll pr-1 py-1">
           <div className="grid grid-cols-4 gap-[clamp(5px,1vw,18px)] shrink-0">
             {[
-              { label: 'Chính xác', value: `${accuracy}%`, sub: `${summary.correct}/${summary.answered}`, bg: '#00E5FF' },
-              { label: 'Combo max', value: `x${summary.maxCombo}`, sub: 'Liên hoàn', bg: '#FFE600' },
-              { label: 'PERFECT', value: `${summary.perfectHits}`, sub: '<30% giờ', bg: '#22C55E' },
-              { label: 'Tuyệt chiêu', value: `${summary.ultimatesUsed}`, sub: 'Bùng nổ', bg: '#FF2A85' },
+              { label: t('Chính xác', 'Accuracy'), value: `${accuracy}%`, sub: `${summary.correct}/${summary.answered}`, bg: '#00E5FF' },
+              { label: t('Combo max', 'Max Combo'), value: `x${summary.maxCombo}`, sub: t('Liên hoàn', 'Streak'), bg: '#FFE600' },
+              { label: 'PERFECT', value: `${summary.perfectHits}`, sub: t('<30% giờ', '<30% time'), bg: '#22C55E' },
+              { label: t('Tuyệt chiêu', 'Ultimates'), value: `${summary.ultimatesUsed}`, sub: t('Bùng nổ', 'Unleashed'), bg: '#FF2A85' },
             ].map((m) => (
               <div
                 key={m.label}
@@ -155,19 +158,19 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[clamp(10px,1vw,18px)] font-bold text-[#0B0E18]">
-                  CẤP {rewards.levelAfter}
+                  {t(`CẤP ${rewards.levelAfter}`, `LV.${rewards.levelAfter}`)}
                 </span>
                 <span className="font-comic-num text-[clamp(10.5px,1.05vw,19px)] font-bold text-[#00E5FF]">
                   +{rewards.expGained} EXP
                 </span>
                 {rewards.levelsGained.length > 0 && (
                   <span className="px-2.5 py-0.5 bg-[#22C55E] border-2 border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] font-comic-title text-[clamp(9px,0.85vw,14px)] text-[#0B0E18] animate-bounce">
-                    ★ LÊN CẤP! (+{rewards.levelUpKc} KC)
+                    ★ {t('LÊN CẤP!', 'LEVEL UP!')} (+{rewards.levelUpKc} KC)
                   </span>
                 )}
               </div>
               <span className="font-comic-num text-[clamp(10px,1vw,18px)] font-bold text-[#FFFDF5]">
-                {isMaxLv ? 'MAX CẤP 50' : `${rewards.expAfter} / ${nextExp} EXP`}
+                {isMaxLv ? t('MAX CẤP 50', 'MAX LV.50') : `${rewards.expAfter} / ${nextExp} EXP`}
               </span>
             </div>
             <div className="h-[clamp(10px,1.4vh,20px)] rounded-md bg-[#0B0E18] p-0.5 comic-skew overflow-hidden">
@@ -181,13 +184,13 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           {/* Electric Yellow Know Coin Reward Card */}
           <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.5vw,26px)] py-[clamp(6px,1.1vh,20px)] bg-[#FFE600] text-[#0B0E18] flex items-center justify-between gap-3 comic-halftone-dark shrink-0">
             <div className="min-w-0">
-              <div className="text-[clamp(11px,1.1vw,20px)] font-black uppercase">THƯỞNG TRẬN ĐẤU</div>
+              <div className="text-[clamp(11px,1.1vw,20px)] font-black uppercase">{t('THƯỞNG TRẬN ĐẤU', 'MATCH REWARDS')}</div>
               <div className="mobile-hide-short text-[clamp(10px,0.92vw,16px)] font-bold text-[#0B0E18]/80 truncate">
                 {!rewards.validForProgression
-                  ? 'Trận thoát sớm (< 3 lượt) không tính tiến độ nhiệm vụ'
+                  ? t('Trận thoát sớm (< 3 lượt) không tính tiến độ nhiệm vụ', 'Early quit (< 3 turns) does not count toward mission progress')
                   : summary.won
-                    ? 'Thưởng chiến thắng + thăng cấp (quà nhiệm vụ nhận tại Bảng Nhiệm Vụ)'
-                    : 'Nhận EXP tích lũy & cập nhật tiến độ nhiệm vụ / danh hiệu'}
+                    ? t('Thưởng chiến thắng + thăng cấp (quà nhiệm vụ nhận tại Bảng Nhiệm Vụ)', 'Victory + level-up bonus (claim mission rewards in Missions)')
+                    : t('Nhận EXP tích lũy & cập nhật tiến độ nhiệm vụ / danh hiệu', 'Earned EXP & updated mission / title progress')}
               </div>
             </div>
             <div className="font-comic-title text-[clamp(20px,min(2.7vw,5.4vh),48px)] text-[#0B0E18] shrink-0">
@@ -199,7 +202,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
             <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.2vw,22px)] py-[clamp(5px,0.9vh,15px)] bg-[#22C55E] text-[#0B0E18] space-y-1 shrink-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[clamp(9.5px,0.92vw,15px)] font-black uppercase">
-                  ★ HOÀN THÀNH MỚI — SẴN SÀNG NHẬN THƯỞNG!
+                  ★ {t('HOÀN THÀNH MỚI — SẴN SÀNG NHẬN THƯỞNG!', 'NEW COMPLETIONS — READY TO CLAIM!')}
                 </span>
                 {onOpenMissions && (
                   <button
@@ -210,23 +213,23 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                     data-testid="btn-result-claim-missions"
                     className="comic-btn-sm px-2.5 py-0.5 rounded bg-[#FFE600] text-[#0B0E18] font-black text-[clamp(9px,0.85vw,13px)] uppercase cursor-pointer shrink-0"
                   >
-                    VÀO NHẬN QUÀ ({claimableSummary.total}) →
+                    {t(`VÀO NHẬN QUÀ (${claimableSummary.total}) →`, `CLAIM REWARDS (${claimableSummary.total}) →`)}
                   </button>
                 )}
               </div>
               {rewards.newlyCompletedMissions.slice(0, 3).map((m) => (
                 <div key={m.id} className="flex items-center justify-between text-[clamp(10px,0.95vw,15px)] font-bold">
-                  <span className="truncate">• {m.title}</span>
+                  <span className="truncate">• {missionName(m.id, m.title)}</span>
                   <span className="font-comic-num font-bold shrink-0 ml-2">
                     +{m.kcReward} KC • +{m.expReward} EXP
                   </span>
                 </div>
               ))}
-              {unlockedTitleDefs.slice(0, 2).map((t) => (
-                <div key={t.id} className="flex items-center justify-between text-[clamp(10px,0.95vw,15px)] font-black">
-                  <span className="truncate">🏆 Danh hiệu mới: {t.name}</span>
+              {unlockedTitleDefs.slice(0, 2).map((ti) => (
+                <div key={ti.id} className="flex items-center justify-between text-[clamp(10px,0.95vw,15px)] font-black">
+                  <span className="truncate">🏆 {t('Danh hiệu mới:', 'New Title:')} {titleText(ti).name}</span>
                   <span className="font-comic-num font-bold shrink-0 ml-2">
-                    +{t.rewards.kc} KC • +{t.rewards.exp} EXP
+                    +{ti.rewards.kc} KC • +{ti.rewards.exp} EXP
                   </span>
                 </div>
               ))}
@@ -240,14 +243,14 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
               data-testid="btn-rematch"
               className="comic-skew-btn px-[clamp(14px,2vw,36px)] py-[clamp(6px,1vh,15px)] bg-[#FFE600] text-[#0B0E18] font-comic-title text-[clamp(11px,min(1.15vw,2.7vh),20px)] uppercase cursor-pointer"
             >
-              <span>⚔ ĐẤU LẠI NGAY</span>
+              <span>⚔ {t('ĐẤU LẠI NGAY', 'PLAY AGAIN')}</span>
             </button>
             {summary.mode === 'offline' && (
               <button
                 onClick={onChangeArena}
                 className="comic-skew-btn px-[clamp(12px,1.8vw,32px)] py-[clamp(6px,1vh,15px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),18px)] uppercase cursor-pointer"
               >
-                <span>ĐỔI SÀN ĐẤU</span>
+                <span>{t('ĐỔI SÀN ĐẤU', 'CHANGE ARENA')}</span>
               </button>
             )}
             {onOpenMissions && claimableSummary.total > 0 && rewards.newlyCompletedMissions.length === 0 && unlockedTitleDefs.length === 0 && (
@@ -258,7 +261,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 }}
                 className="comic-skew-btn relative px-[clamp(12px,1.6vw,28px)] py-[clamp(6px,1vh,15px)] bg-[#FF8800] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),18px)] uppercase cursor-pointer"
               >
-                <span>★ NHẬN QUÀ ({claimableSummary.total})</span>
+                <span>★ {t(`NHẬN QUÀ (${claimableSummary.total})`, `CLAIM (${claimableSummary.total})`)}</span>
               </button>
             )}
             <button
@@ -266,7 +269,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
               data-testid="btn-result-home"
               className="comic-skew-btn px-[clamp(12px,1.8vw,32px)] py-[clamp(6px,1vh,15px)] bg-[#FFFDF5] text-[#0B0E18] font-black text-[clamp(10.5px,min(1.05vw,2.5vh),18px)] uppercase cursor-pointer"
             >
-              <span>VỀ SẢNH CHÍNH</span>
+              <span>{t('VỀ SẢNH CHÍNH', 'MAIN LOBBY')}</span>
             </button>
           </div>
         </div>

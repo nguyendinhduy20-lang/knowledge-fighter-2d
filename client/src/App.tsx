@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { applyMatchResult, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
 import type { FieldId } from '@shared/fields';
 import type { QuickNavDestination } from '@shared/missionsConfig';
@@ -7,6 +7,7 @@ import type { Catalog } from '@shared/types';
 import { assetLoader } from './engine/AssetLoader';
 import { soundEngine } from './engine/SoundEngine';
 import { ProfileProvider, useProfile } from './services/ProfileContext';
+import { LanguageProvider, useLanguage } from './services/LanguageContext';
 import { getOnlineSocket } from './services/OnlineClient';
 import { exitNativeAndroidApp, requestNativeFullscreen } from './services/nativeAndroid';
 import { TopBar } from './components/TopBar';
@@ -27,8 +28,10 @@ import { MobileAuthBridge } from './components/MobileAuthBridge';
 type OfflineScreen = 'main_menu' | 'home' | 'offline_field' | 'offline_char' | 'offline_arena' | 'offline_battle' | 'result';
 type Screen = OfflineScreen | 'online';
 
-const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
+const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
   const { profile, recordMatch } = useProfile();
+  const { lang, t, localizeCatalog } = useLanguage();
+  const catalog = useMemo(() => localizeCatalog(rawCatalog), [rawCatalog, localizeCatalog]);
 
   const [screen, setScreen] = useState<Screen>('main_menu');
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
@@ -58,6 +61,8 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
   mySlotRef.current = mySlot;
   const profileRef = useRef(profile);
   profileRef.current = profile;
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const handledOnlineMatchKeyRef = useRef<string | null>(null);
 
   const toggleMute = () => {
@@ -135,7 +140,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
         charId: slot === 'p1' ? p1CharId : p2CharId,
         opponentCharId: slot === 'p1' ? p2CharId : p1CharId,
         arenaId: snap.arenaId || fallbackArena,
-        opponentName: oppMember?.name || 'Đối thủ',
+        opponentName: oppMember?.name || (langRef.current === 'en' ? 'Opponent' : 'Đối thủ'),
         durationSec: ev.durationSec,
         endReason: ev.reason,
         selfForfeit: ev.reason === 'forfeit' && !won,
@@ -207,7 +212,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
         setReconnecting(false);
         return;
       }
-      socket.emit('room:rejoin', { code: activeRoom.code, uid: profileRef.current.uid }, (res) => {
+      socket.emit('room:rejoin', { code: activeRoom.code, uid: profileRef.current.uid, lang: langRef.current }, (res) => {
         setReconnecting(false);
         if (res.ok) {
           roomRef.current = res.room;
@@ -257,6 +262,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
     name: profile.displayName,
     avatar: profile.avatar,
     level: profile.level,
+    lang,
     equippedTitleId: profile.equippedTitleId,
     unlockedChars: profile.unlockedChars,
     unlockedArenas: profile.unlockedArenas,
@@ -268,6 +274,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
       unlockedChars: unlockedChars ?? profileRef.current.unlockedChars,
       unlockedArenas: unlockedArenas ?? profileRef.current.unlockedArenas,
       equippedTitleId: profileRef.current.equippedTitleId,
+      lang: langRef.current,
     });
   };
 
@@ -278,10 +285,17 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
       unlockedChars: profile.unlockedChars,
       unlockedArenas: profile.unlockedArenas,
       equippedTitleId: profile.equippedTitleId,
+      lang,
     });
-  }, [profile.unlockedChars, profile.unlockedArenas, profile.equippedTitleId, room?.code]);
+  }, [profile.unlockedChars, profile.unlockedArenas, profile.equippedTitleId, lang, room?.code]);
 
-  const leaveOnlineRoom = () => {
+  // Sync live language changes to active Online room immediately
+  useEffect(() => {
+    if (!room) return;
+    getOnlineSocket().emit('room:set_lang', lang);
+  }, [lang, room?.code]);
+
+  const leaveOnlineRoom = useCallback(() => {
     const socket = getOnlineSocket();
     socket.emit('room:leave');
     roomRef.current = null;
@@ -293,7 +307,18 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
     setOnlineError(null);
     setReconnecting(false);
     setRecoveredQuestion(null);
-  };
+  }, []);
+
+  const handleAccountDeleted = useCallback(() => {
+    if (roomRef.current || queued) {
+      leaveOnlineRoom();
+    }
+    setShowProfile(false);
+    setShowMissions(false);
+    setResultData(null);
+    soundEngine.startLobbyBGM();
+    setScreen('main_menu');
+  }, [leaveOnlineRoom, queued]);
 
   // Determine whether we are currently inside full-screen Battle mode (no TopBar!)
   const isBattleActive =
@@ -448,7 +473,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
           p1Char={p1Char}
           p2Char={p2Char}
           p1Name={room.members.p1.name}
-          p2Name={room.members.p2?.name || 'Đối thủ'}
+          p2Name={room.members.p2?.name || t('Đối thủ', 'Opponent')}
           p1TitleId={room.members.p1.equippedTitleId}
           p2TitleId={room.members.p2?.equippedTitleId}
           muted={muted}
@@ -475,7 +500,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
             🏆
           </div>
           <div className="px-6 py-2 bg-[#0B0E18] border-[3px] border-[#FFE600] comic-skew font-comic-title text-sm sm:text-base tracking-widest text-[#FFE600] uppercase">
-            <span>ĐANG TỔNG KẾT KẾT QUẢ TRẬN ĐẤU...</span>
+            <span>{t('ĐANG TỔNG KẾT KẾT QUẢ TRẬN ĐẤU...', 'FINALIZING MATCH RESULTS...')}</span>
           </div>
           {room.lastMatchResult && mySlot && (
             <button
@@ -485,7 +510,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
               }}
               className="comic-skew-btn px-6 py-2 bg-[#00E5FF] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
             >
-              <span>XEM BẢNG KẾT QUẢ NGAY →</span>
+              <span>{t('XEM BẢNG KẾT QUẢ NGAY →', 'VIEW MATCH RESULTS →')}</span>
             </button>
           )}
         </div>
@@ -555,7 +580,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
         return true;
       }
       if (isBattleActive) {
-        const pauseBtn = document.querySelector('button[title="Tạm dừng / Rời trận"]') as HTMLButtonElement | null;
+        const pauseBtn = document.querySelector('[data-testid="btn-battle-pause"]') as HTMLButtonElement | null;
         if (pauseBtn) {
           pauseBtn.click();
           return true;
@@ -582,17 +607,17 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
 
   const topTitle =
     screen === 'offline_field'
-      ? 'Đấu Với Máy • Bước 1/3: Chọn Lĩnh Vực'
+      ? t('Đấu Với Máy • Bước 1/3: Chọn Lĩnh Vực', 'VS AI • Step 1/3: Choose Field')
       : screen === 'offline_char'
-        ? 'Đấu Với Máy • Bước 2/3: Chọn Võ Sĩ'
+        ? t('Đấu Với Máy • Bước 2/3: Chọn Võ Sĩ', 'VS AI • Step 2/3: Choose Fighter')
         : screen === 'offline_arena'
-          ? 'Đấu Với Máy • Bước 3/3: Chọn Sàn Đấu'
+          ? t('Đấu Với Máy • Bước 3/3: Chọn Sàn Đấu', 'VS AI • Step 3/3: Choose Arena')
           : screen === 'online'
             ? room
-              ? `Phòng Online ${room.code}`
-              : 'Đấu Trực Tuyến 1vs1'
+              ? t(`Phòng Online ${room.code}`, `Online Room ${room.code}`)
+              : t('Đấu Trực Tuyến 1vs1', 'Online PvP 1vs1')
             : screen === 'result'
-              ? 'Kết Quả Trận Đấu'
+              ? t('Kết Quả Trận Đấu', 'Match Results')
               : undefined;
 
   return (
@@ -617,7 +642,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
 
         {!isBattleActive && screen === 'online' && reconnecting && !showMissions && (
           <div className="relative z-40 px-4 py-1 bg-amber-500/20 border-b border-amber-400/70 text-center text-xs font-extrabold text-amber-200 animate-pulse">
-            🔄 Đang tự động kết nối lại phòng đấu {room?.code}...
+            🔄 {t(`Đang tự động kết nối lại phòng đấu ${room?.code}...`, `Reconnecting to room ${room?.code}...`)}
           </div>
         )}
 
@@ -704,7 +729,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
             p1Char={catalog.characters.find((c) => c.id === myCharId) || catalog.characters[0]}
             p2Char={catalog.characters.find((c) => c.id === aiCharId) || catalog.characters[1]}
             p1Name={profile.displayName}
-            p2Name="AI Đấu Sĩ"
+            p2Name={t('AI Đấu Sĩ', 'AI Fighter')}
             p1TitleId={profile.equippedTitleId}
             p2TitleId={null}
             muted={muted}
@@ -754,6 +779,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
               setShowProfile(false);
               setShowMissions(true);
             }}
+            onAccountDeleted={handleAccountDeleted}
           />
         )}
 
@@ -770,7 +796,7 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
 
         {exitToast && (
           <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-xl bg-[#0B0E18] border-[3px] border-[#FFE600] shadow-[4px_4px_0_#0B0E18] text-xs font-black text-[#FFE600] uppercase">
-            Bấm Quay lại lần nữa để thoát game
+            {t('Bấm Quay lại lần nữa để thoát game', 'Press Back again to exit game')}
           </div>
         )}
       </div>
@@ -781,17 +807,23 @@ const GameShell: React.FC<{ catalog: Catalog }> = ({ catalog }) => {
           <span className="text-4xl leading-none">📱</span>
         </div>
         <div className="px-5 py-1.5 bg-[#00E5FF] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew">
-          <span className="font-comic-title text-lg text-[#0B0E18] uppercase">XOAY NGANG ĐIỆN THOẠI</span>
+          <span className="font-comic-title text-lg text-[#0B0E18] uppercase">
+            {t('XOAY NGANG ĐIỆN THOẠI', 'ROTATE YOUR DEVICE')}
+          </span>
         </div>
         <p className="max-w-xs text-sm font-bold text-slate-200 leading-relaxed">
-          Đấu Trường Tri Thức được thiết kế tối ưu cho màn hình ngang (19:9). Hãy xoay ngang thiết bị để bắt đầu trận đấu!
+          {t(
+            'Đấu Trường Tri Thức được thiết kế tối ưu cho màn hình ngang (19:9). Hãy xoay ngang thiết bị để bắt đầu trận đấu!',
+            'Knowledge Arena is optimized for landscape mode (19:9). Please rotate your device to start battling!',
+          )}
         </p>
       </div>
     </div>
   );
 };
 
-export const App: React.FC = () => {
+const AppInner: React.FC = () => {
+  const { t } = useLanguage();
   const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const isMobileAuthBridge = searchParams?.get('mobile_auth') === '1';
   const skipLoading = searchParams?.get('skip_loading') === '1';
@@ -821,7 +853,9 @@ export const App: React.FC = () => {
     return (
       <div className="stage-viewport text-center p-6">
         <div className="comic-panel-lg rounded-2xl p-6 max-w-md space-y-3 bg-[#151B2E]">
-          <h2 className="font-comic-title text-lg text-[#FF3B30] uppercase">Lỗi tải tài nguyên đấu trường</h2>
+          <h2 className="font-comic-title text-lg text-[#FF3B30] uppercase">
+            {t('Lỗi tải tài nguyên đấu trường', 'Failed to load arena resources')}
+          </h2>
           <p className="text-xs font-semibold text-slate-200">{loadErr}</p>
         </div>
       </div>
@@ -834,7 +868,13 @@ export const App: React.FC = () => {
 
   return (
     <ProfileProvider catalog={catalog}>
-      <GameShell catalog={catalog} />
+      <GameShell rawCatalog={catalog} />
     </ProfileProvider>
   );
 };
+
+export const App: React.FC = () => (
+  <LanguageProvider>
+    <AppInner />
+  </LanguageProvider>
+);

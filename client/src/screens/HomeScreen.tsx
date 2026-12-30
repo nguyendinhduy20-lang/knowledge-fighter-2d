@@ -1,6 +1,8 @@
 import React from 'react';
+import { FIELDS } from '@shared/fields';
 import type { Catalog } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 
 interface HomeScreenProps {
@@ -20,6 +22,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onStartOnline,
 }) => {
   const { authError, clearAuthError, standaloneUrl } = useProfile();
+  const { t } = useLanguage();
 
   return (
     <div className="relative flex-1 flex flex-col justify-between overflow-hidden bg-[#151B2E]">
@@ -51,7 +54,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               rel="noopener noreferrer"
               className="comic-btn-sm px-2.5 py-1 rounded-md bg-[#0B0E18] text-[#FFE600] font-black"
             >
-              Mở trình duyệt đăng nhập
+              {t('Mở trình duyệt đăng nhập', 'Open browser to sign in')}
             </a>
           )}
           <button onClick={clearAuthError} className="font-black text-[#0B0E18] cursor-pointer">
@@ -64,11 +67,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <div className="relative z-10 pt-[clamp(6px,1.4vh,28px)] px-4 sm:px-6 flex flex-col items-center text-center shrink-0">
         <div className="mobile-hide-short inline-flex items-center gap-2 px-[clamp(12px,1.6vw,30px)] py-[clamp(3px,0.5vh,9px)] bg-[#FFE600] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew mb-[clamp(4px,0.8vh,14px)]">
           <span className="text-[clamp(9.5px,0.85vw,16px)] font-black tracking-[0.16em] text-[#0B0E18] uppercase">
-            ★ GAME ĐỐI KHÁNG TRI THỨC 2D • 1VS1 ★
+            ★ {t('GAME ĐỐI KHÁNG TRI THỨC 2D • 1VS1', '2D KNOWLEDGE FIGHTING GAME • 1VS1')} ★
           </span>
         </div>
         <h1 className="font-comic-title text-[clamp(20px,min(4.3vw,7.4vh),78px)] leading-none uppercase text-[#FFFDF5] comic-stroke-lg -skew-x-6 select-none">
-          <span className="text-[#FFE600]">ĐẤU TRƯỜNG</span> TRI THỨC
+          <span className="text-[#FFE600]">{t('ĐẤU TRƯỜNG', 'KNOWLEDGE')}</span> {t('TRI THỨC', 'ARENA')}
         </h1>
       </div>
 
@@ -103,7 +106,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="relative flex-1 rounded-xl bg-[#0E1322] border-[3px] sm:border-[3.5px] border-[#0B0E18] overflow-hidden p-[clamp(10px,min(2.4vw,3.4vh),46px)] flex flex-col justify-between min-h-0">
               <img
                 src={`${MODE_BGS}/offline.webp`}
-                alt="Chế độ Đấu với Máy Offline"
+                alt={t('Chế độ Đấu với Máy Offline', 'Offline vs AI Mode')}
                 className="pointer-events-none absolute inset-0 w-full h-full object-cover object-[70%_center] transition-transform duration-300 group-hover:scale-105"
               />
               <div
@@ -116,10 +119,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
               <div className="relative z-10 max-w-[78%] lg:max-w-[66%] space-y-[clamp(4px,1.1vh,22px)]">
                 <span className="inline-block px-[clamp(8px,1.1vw,22px)] py-[clamp(2px,0.45vh,9px)] bg-[#00E5FF] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew text-[clamp(9px,min(0.9vw,2.2vh),16px)] font-black text-[#0B0E18] uppercase">
-                  <span>CHẾ ĐỘ ĐƠN • PvE</span>
+                  <span>{t('CHẾ ĐỘ ĐƠN • PvE', 'SOLO MODE • PvE')}</span>
                 </span>
                 <h2 className="font-comic-title text-[clamp(18px,min(3.2vw,6.2vh),60px)] leading-[1.04] uppercase text-[#FFFDF5] comic-stroke-md -skew-x-6">
-                  ĐẤU VỚI MÁY
+                  {t('ĐẤU VỚI MÁY', 'VS AI BATTLE')}
                   <span className="block text-[#FFE600] text-[0.72em] mt-0.5 sm:mt-1">OFFLINE 1VS1</span>
                 </h2>
                 <ul className="space-y-[clamp(3px,0.95vh,18px)] pt-0.5 text-[clamp(10.5px,min(1.1vw,2.7vh),21px)] font-bold text-[#FFFDF5] drop-shadow-[2px_2px_0_#0B0E18]">
@@ -127,26 +130,35 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#FFE600] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
                       01
                     </span>
-                    <span className="truncate">Chọn 1 trong 15 lĩnh vực (70.000+ câu &amp; Toán ∞)</span>
+                    <span className="truncate">
+                      {t(`Chọn 1 trong ${FIELDS.length} lĩnh vực kiến thức`, `Choose from ${FIELDS.length} knowledge fields`)}
+                    </span>
                   </li>
                   <li className="flex items-center gap-[clamp(6px,0.7vw,14px)]">
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#00E5FF] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
                       02
                     </span>
-                    <span className="truncate">Luyện phản xạ PERFECT &amp; Combo Nộ</span>
+                    <span className="truncate">
+                      {t('Luyện phản xạ PERFECT & Combo Nộ', 'Master PERFECT reflexes & Ultimate Combos')}
+                    </span>
                   </li>
                   <li className="flex items-center gap-[clamp(6px,0.7vw,14px)]">
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#22C55E] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
                       03
                     </span>
-                    <span className="truncate">Tích EXP &amp; Know Coin mở {catalog.characters.length} tướng</span>
+                    <span className="truncate">
+                      {t(
+                        `Tích EXP & Know Coin mở ${catalog.characters.length} tướng`,
+                        `Earn EXP & Know Coins to unlock ${catalog.characters.length} fighters`,
+                      )}
+                    </span>
                   </li>
                 </ul>
               </div>
 
               <div className="relative z-10 mt-[clamp(6px,1.2vh,16px)]">
                 <span className="inline-flex items-center gap-2 px-[clamp(12px,2vw,38px)] py-[clamp(6px,1.2vh,20px)] bg-[#FFE600] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew font-black text-[clamp(11px,min(1.2vw,2.9vh),23px)] text-[#0B0E18] uppercase group-hover:bg-[#FFFDF5] transition-colors">
-                  <span>CHIẾN OFFLINE NGAY →</span>
+                  <span>{t('CHIẾN OFFLINE NGAY →', 'FIGHT OFFLINE NOW →')}</span>
                 </span>
               </div>
             </div>
@@ -162,7 +174,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="relative flex-1 rounded-xl bg-[#0E1322] border-[3px] sm:border-[3.5px] border-[#0B0E18] overflow-hidden p-[clamp(10px,min(2.4vw,3.4vh),46px)] flex flex-col justify-between min-h-0">
               <img
                 src={`${MODE_BGS}/online.webp`}
-                alt="Chế độ Đấu Online PvP 1vs1"
+                alt={t('Chế độ Đấu Online PvP 1vs1', 'Online PvP 1vs1 Mode')}
                 className="pointer-events-none absolute inset-0 w-full h-full object-cover object-[58%_center] transition-transform duration-300 group-hover:scale-105"
               />
               <div
@@ -175,37 +187,45 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
               <div className="relative z-10 max-w-[78%] lg:max-w-[66%] space-y-[clamp(4px,1.1vh,22px)]">
                 <span className="inline-block px-[clamp(8px,1.1vw,22px)] py-[clamp(2px,0.45vh,9px)] bg-[#FF2A85] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew text-[clamp(9px,min(0.9vw,2.2vh),16px)] font-black text-white uppercase">
-                  <span>THỜI GIAN THỰC • PvP</span>
+                  <span>{t('THỜI GIAN THỰC • PvP', 'REAL-TIME • PvP')}</span>
                 </span>
                 <h2 className="font-comic-title text-[clamp(18px,min(3.2vw,6.2vh),60px)] leading-[1.04] uppercase text-[#FFFDF5] comic-stroke-md -skew-x-6">
-                  ĐẤU ONLINE
-                  <span className="block text-[#FFE600] text-[0.72em] mt-0.5 sm:mt-1">PvP 1VS1 BẠN BÈ</span>
+                  {t('ĐẤU ONLINE', 'ONLINE PvP')}
+                  <span className="block text-[#FFE600] text-[0.72em] mt-0.5 sm:mt-1">
+                    {t('PvP 1VS1 BẠN BÈ', '1VS1 WITH FRIENDS')}
+                  </span>
                 </h2>
                 <ul className="space-y-[clamp(3px,0.95vh,18px)] pt-0.5 text-[clamp(10.5px,min(1.1vw,2.7vh),21px)] font-bold text-[#FFFDF5] drop-shadow-[2px_2px_0_#0B0E18]">
                   <li className="flex items-center gap-[clamp(6px,0.7vw,14px)]">
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#FFE600] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
                       01
                     </span>
-                    <span className="truncate">Tìm trận nhanh hoặc tạo mã phòng 6 ký tự</span>
+                    <span className="truncate">
+                      {t('Tìm trận nhanh hoặc tạo mã phòng 6 ký tự', 'Quick Match or create a 6-character room code')}
+                    </span>
                   </li>
                   <li className="flex items-center gap-[clamp(6px,0.7vw,14px)]">
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#FF2A85] text-white text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
                       02
                     </span>
-                    <span className="truncate">Chat bong bóng thoại bàn luận chủ đề</span>
+                    <span className="truncate">
+                      {t('Chat bong bóng thoại bàn luận chủ đề', 'Live room chat to pick topics together')}
+                    </span>
                   </li>
                   <li className="flex items-center gap-[clamp(6px,0.7vw,14px)]">
                     <span className="px-[clamp(4px,0.55vw,10px)] py-[clamp(1px,0.25vh,5px)] rounded bg-[#00E5FF] text-[#0B0E18] text-[clamp(8.5px,0.8vw,14px)] font-black border-2 border-[#0B0E18] shrink-0">
                       03
                     </span>
-                    <span className="truncate">Gộp chung sàn đấu mở khóa của 2 người</span>
+                    <span className="truncate">
+                      {t('Gộp chung sàn đấu mở khóa của 2 người', 'Share all unlocked arenas from both players')}
+                    </span>
                   </li>
                 </ul>
               </div>
 
               <div className="relative z-10 mt-[clamp(6px,1.2vh,16px)]">
                 <span className="inline-flex items-center gap-2 px-[clamp(12px,2vw,38px)] py-[clamp(6px,1.2vh,20px)] bg-[#FFE600] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew font-black text-[clamp(11px,min(1.2vw,2.9vh),23px)] text-[#0B0E18] uppercase group-hover:bg-[#FFFDF5] transition-colors">
-                  <span>VÀO SẢNH ONLINE →</span>
+                  <span>{t('VÀO SẢNH ONLINE →', 'ENTER ONLINE LOBBY →')}</span>
                 </span>
               </div>
             </div>
@@ -217,13 +237,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <div className="relative z-10 pb-[clamp(6px,1.4vh,26px)] px-4 sm:px-6 flex justify-center shrink-0">
         <div className="comic-panel-sm comic-skew px-[clamp(12px,2vw,40px)] py-[clamp(3px,0.7vh,12px)] bg-[#0B0E18] border-[2.5px] sm:border-[3px] border-[#FFE600] flex items-center gap-3">
           <div className="flex items-center gap-[clamp(6px,1.2vw,22px)] font-comic-num text-[clamp(9.5px,min(0.95vw,2.4vh),18px)] font-bold text-[#FFFDF5] uppercase tracking-wider whitespace-nowrap">
-            <span className="text-[#FFE600]">13 LĨNH VỰC</span>
+            <span className="text-[#FFE600]">{FIELDS.length} {t('LĨNH VỰC', 'FIELDS')}</span>
             <span>•</span>
-            <span className="text-[#00E5FF]">60.000+ CÂU &amp; TOÁN ∞</span>
+            <span className="text-[#FF2A85]">{catalog.characters.length} {t('TƯỚNG', 'FIGHTERS')}</span>
             <span>•</span>
-            <span className="text-[#FF2A85]">{catalog.characters.length} TƯỚNG</span>
-            <span>•</span>
-            <span className="text-[#22C55E]">{catalog.arenas.length} SÀN ĐẤU 19:9</span>
+            <span className="text-[#22C55E]">{catalog.arenas.length} {t('SÀN ĐẤU 19:9', '19:9 ARENAS')}</span>
           </div>
         </div>
       </div>

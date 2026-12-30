@@ -32,7 +32,7 @@ import {
 } from '../shared/economy';
 import { MISSIONS_CONFIG } from '../shared/missionsConfig';
 import { COMBAT_CONFIG, createFighterState, resolveTurn } from '../shared/combat';
-import { FIELD_IDS, isProceduralField } from '../shared/fields';
+import { FIELD_IDS, FIELD_MAP, isProceduralField } from '../shared/fields';
 import { createMathQuizEngine, QuizEngine } from '../shared/quiz';
 import type { ClientToServerEvents, RoomSnapshot, ServerToClientEvents } from '../shared/protocol';
 import type { Catalog, Question } from '../shared/types';
@@ -202,7 +202,48 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     }
   }
   assert.equal(totalQuestions, 70000, `Expected 70,000 curated static questions across 14 fields, got ${totalQuestions}`);
-  console.log('   -> All 70,000 static questions (14 fields) + Procedural Math (∞), 225 chars, 219 arenas, 15 icons/covers validated ✓');
+
+  // Verify (THPT) removed from School field & titles
+  assert.ok(!FIELD_MAP.school.name.includes('THPT'), `School field must not include (THPT), got "${FIELD_MAP.school.name}"`);
+  assert.ok(!FIELD_MAP.school.nameEn.includes('High School'), `School EN field must not include (High School), got "${FIELD_MAP.school.nameEn}"`);
+  for (const ti of MISSIONS_CONFIG.titles) {
+    assert.ok(!ti.name.includes('THPT') && !ti.description.includes('THPT'), `Title ${ti.id} still contains THPT`);
+  }
+
+  // Verify full English catalog_en.json (225 fighters + 219 arenas) & ALL 70,000 English questions + EN procedural Math
+  const catalogEn = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/public/data/catalog_en.json'), 'utf8')) as {
+    characters: Record<string, { name: string; title: string; ultimate: string; moveset: string[] }>;
+    arenas: Record<string, { name: string; desc: string }>;
+  };
+  assert.equal(Object.keys(catalogEn.characters).length, 225, 'catalog_en must cover all 225 characters');
+  assert.equal(Object.keys(catalogEn.arenas).length, 219, 'catalog_en must cover all 219 arenas');
+  assert.ok(catalogEn.characters['history:c04']?.name.toLowerCase().includes('steppe'), `Expected history:c04 EN name to include Steppe, got ${catalogEn.characters['history:c04']?.name}`);
+
+  let totalEnQuestions = 0;
+  for (const f of FIELD_IDS) {
+    if (isProceduralField(f)) {
+      const mathEn = createMathQuizEngine(20260501, 'en');
+      let sawFindXEn = false;
+      for (let i = 0; i < 120; i++) {
+        const q = mathEn.next((i % 3) + 1);
+        assert.ok(q && q.options.length === 4, `EN math question #${i} invalid`);
+        assert.ok(!q.question.includes('Tìm') && !q.question.includes('Tính'), `EN math question must not be Vietnamese: ${q.question}`);
+        if (q.question.includes('Solve for x')) sawFindXEn = true;
+      }
+      assert.ok(sawFindXEn, 'EN procedural math must generate English "Solve for x" prompts');
+      continue;
+    }
+    const qsEn = JSON.parse(fs.readFileSync(path.join(ROOT, `client/public/data/questions_en/${f}.json`), 'utf8')) as Question[];
+    assert.equal(qsEn.length, 5000, `EN Field ${f} must have 5,000 questions, got ${qsEn.length}`);
+    totalEnQuestions += qsEn.length;
+    for (const q of qsEn) {
+      assert.equal(q.options?.length, 4, `EN Question ${q.id} must have 4 options`);
+      assert.ok(q.correct_index >= 0 && q.correct_index <= 3, `Invalid EN correct_index in ${q.id}`);
+      assert.ok(q.question && q.question.trim().length > 0, `Empty EN question in ${q.id}`);
+    }
+  }
+  assert.equal(totalEnQuestions, 70000, `Expected 70,000 English static questions across 14 fields, got ${totalEnQuestions}`);
+  console.log('   -> All 70,000 VI + 70,000 EN static questions (14 fields) + VI/EN Procedural Math (∞), 225 chars, 219 arenas validated ✓');
 
   // Verify Missions & 42 Titles JSON config + all 42 WebP UI kit assets
   assert.equal(ECONOMY.MAX_LEVEL, 50, 'Max level must be 50');
@@ -506,7 +547,11 @@ async function testOnlineTwoClients(catalog: Catalog) {
   const questions = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'client/public/data/questions/science.json'), 'utf8'),
   ) as Question[];
+  const questionsEn = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'client/public/data/questions_en/science.json'), 'utf8'),
+  ) as Question[];
   const answerById = new Map(questions.map((q) => [q.id, q.correct_index]));
+  const enQuestionById = new Map(questionsEn.map((q) => [q.id, q.question]));
 
   const c1: TSocket = io(BASE_URL, { transports: ['websocket'] });
   const c2: TSocket = io(BASE_URL, { transports: ['websocket'] });
@@ -518,10 +563,10 @@ async function testOnlineTwoClients(catalog: Catalog) {
   const freeChars = catalog.characters.filter((c) => c.free).map((c) => c.id);
   const freeArenas = catalog.arenas.filter((a) => a.free).map((a) => a.id);
 
-  // P2 owns a special locked science arena (`science:a10`) that P1 does NOT own!
+  // P2 owns a special locked science arena (`science:a10`) that P1 does NOT own, AND plays in English (`lang: 'en'`)!
   const p2ExclusiveArena = 'science:a10';
-  const p1Profile = { uid: 'p1-uid', name: 'Chủ Phòng A', avatar: '', level: 4, unlockedChars: freeChars, unlockedArenas: freeArenas };
-  const p2Profile = { uid: 'p2-uid', name: 'Khách B', avatar: '', level: 3, unlockedChars: freeChars, unlockedArenas: [...freeArenas, p2ExclusiveArena] };
+  const p1Profile = { uid: 'p1-uid', name: 'Chủ Phòng A', avatar: '', level: 4, lang: 'vi' as const, unlockedChars: freeChars, unlockedArenas: freeArenas };
+  const p2Profile = { uid: 'p2-uid', name: 'Guest B', avatar: '', level: 3, lang: 'en' as const, unlockedChars: freeChars, unlockedArenas: [...freeArenas, p2ExclusiveArena] };
 
   // 1. P1 creates 6-char private room
   const created = await new Promise<{ ok: true; room: RoomSnapshot } | { ok: false; error: string }>((res) =>
@@ -646,7 +691,12 @@ async function testOnlineTwoClients(catalog: Catalog) {
   };
   attachP1QuestionHandler(c1);
 
+  let p2SawEnglishQuestion = false;
   c2.on('match:question', (ev) => {
+    const expectedEn = enQuestionById.get(ev.question.id);
+    if (expectedEn && ev.question.question === expectedEn) {
+      p2SawEnglishQuestion = true;
+    }
     const ans = answerById.get(ev.question.id) ?? 0;
     setTimeout(() => c2.emit('match:answer', { turn: ev.turn, choice: (ans + 1) % 4 }), 300);
   });
@@ -654,9 +704,10 @@ async function testOnlineTwoClients(catalog: Catalog) {
   c1.emit('room:select_arena', { arenaId: p2MidUnlockArena, confirmed: true });
   const end = await matchDone;
   assert.ok(reconnectedOnce, 'Must have executed mid-battle reconnect test');
+  assert.ok(p2SawEnglishQuestion, 'P2 with lang=en must receive English questions from questions_en during PvP');
   assert.equal(end.winner, 'p1', 'P1 answering correctly every turn (even across reconnect!) must win');
   assert.ok(sawHiddenOpponentTurn, 'Must verify opponent quiz privacy in online mode');
-  console.log(`   -> Complete 2-client Online PvP match (on Guest's mid-room unlocked ${p2MidUnlockArena}!) with reconnect finished (winner=${end.winner}) ✓`);
+  console.log(`   -> Complete 2-client cross-language Online PvP (P1=VI, P2=EN on ${p2MidUnlockArena}) with reconnect finished (winner=${end.winner}) ✓`);
 
   activeP1.disconnect();
   c1.disconnect();
@@ -840,25 +891,32 @@ async function testBrowserE2E() {
     '/assets/sfx/tier3/sfx_ult_13_toan_hoc.mp3',
     '/assets/sfx/tier3/sfx_ult_14_lich_su_the_gioi.mp3',
     '/assets/sfx/tier3/sfx_ult_15_dia_ly_ky_quan.mp3',
+    '/assets/update2/menu/ui_kit/logo_knowledge_arena_en.webp',
+    '/assets/update2/menu/ui_kit/btn_vao_tro_choi_en_normal.webp',
+    '/assets/fields/history/chars/c04.webp',
+    '/assets/fields/history/chars/c13.webp',
+    '/data/catalog_en.json',
   ]) {
     const resp = await fetch(`${BASE_URL}${assetUrl}`, { method: 'HEAD' });
     assert.equal(resp.status, 200, `Expected HTTP 200 for ${assetUrl}, got ${resp.status}`);
   }
-  // Verify pre-compressed gzip serving AND streaming gunzip fallback on 5,000-question JSONs incl. history & geo
+  // Verify pre-compressed gzip serving AND streaming gunzip fallback on VI + EN 5,000-question JSONs
   for (const nf of ['finance', 'mythology', 'ocean', 'wildlife', 'history', 'geo']) {
-    const qResp = await fetch(`${BASE_URL}/data/questions/${nf}.json?v=4`, {
-      headers: { 'Accept-Encoding': 'gzip' },
-    });
-    assert.equal(qResp.status, 200, `Expected HTTP 200 for /data/questions/${nf}.json?v=4`);
-    assert.equal(qResp.headers.get('content-encoding'), 'gzip', `${nf}.json must be served gzip-compressed`);
-    const qList = (await qResp.json()) as Question[];
-    assert.equal(qList.length, 5000, `Gzip-decoded ${nf}.json must contain 5,000 questions`);
+    for (const dir of ['questions', 'questions_en']) {
+      const qResp = await fetch(`${BASE_URL}/data/${dir}/${nf}.json?v=4`, {
+        headers: { 'Accept-Encoding': 'gzip' },
+      });
+      assert.equal(qResp.status, 200, `Expected HTTP 200 for /data/${dir}/${nf}.json?v=4`);
+      assert.equal(qResp.headers.get('content-encoding'), 'gzip', `${dir}/${nf}.json must be served gzip-compressed`);
+      const qList = (await qResp.json()) as Question[];
+      assert.equal(qList.length, 5000, `Gzip-decoded ${dir}/${nf}.json must contain 5,000 questions`);
+    }
   }
-  const plainResp = await fetch(`${BASE_URL}/data/questions/history.json?v=4`, {
+  const plainResp = await fetch(`${BASE_URL}/data/questions_en/history.json?v=4`, {
     headers: { 'Accept-Encoding': 'identity' },
   });
-  assert.equal(plainResp.status, 200, 'Expected HTTP 200 for non-gzip gunzip fallback');
-  assert.equal(((await plainResp.json()) as Question[]).length, 5000, 'Gunzip fallback must decode all 5,000 history questions');
+  assert.equal(plainResp.status, 200, 'Expected HTTP 200 for non-gzip EN gunzip fallback');
+  assert.equal(((await plainResp.json()) as Question[]).length, 5000, 'Gunzip fallback must decode all 5,000 EN history questions');
 
   // Verify Express serves ALL 42 mission UI kit WebP sprites cleanly (HTTP 200)
   const missionManifest = JSON.parse(
@@ -877,7 +935,7 @@ async function testBrowserE2E() {
     const r = await fetch(`${BASE_URL}${urlPath}`, { method: 'HEAD' });
     assert.equal(r.status, 200, `Expected HTTP 200 for ${urlPath}, got ${r.status}`);
   }
-  console.log('   -> Express serves all 16 MP3 tracks + History/Geo/Math assets & Ult SFX + 70,000 gzip questions (HTTP 200) ✓');
+  console.log('   -> Express serves all 16 MP3 tracks + History/Geo/Math + EN Menu sprites + 140,000 VI/EN gzip questions (HTTP 200) ✓');
 
   const browser = await chromium.launch({
     executablePath: '/usr/bin/google-chrome',
@@ -961,22 +1019,26 @@ async function testBrowserE2E() {
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 5000 });
   console.log(`   -> 19:9 MissionsScreen + Sharp LoadingScreen canvas (${loadCanvasCheck.w}x${loadCanvasCheck.h}) verified ✓`);
 
-  // Enter Offline -> Verify all 15 field cards incl. Math, History, Geo render -> Select History -> Confirm -> Battle!
+  // Enter Offline -> Verify all 15 field cards render, NO "5.000 CÂU", NO "70.000+", NO "(THPT)" -> Select History -> Select Steppe Knight (history:c04) -> Battle!
   await page.click('[data-testid="btn-mode-offline"]');
-  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo']) {
+  for (const nf of ['school', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo']) {
     await page.waitForSelector(`[data-testid="field-card-${nf}"]`);
   }
-  const mathCardText = await page.locator('[data-testid="field-card-math"]').innerText();
-  assert.ok(mathCardText.includes('TỰ SINH'), `Math field card must show ∞ TỰ SINH badge, got "${mathCardText}"`);
+  const fieldScreenText = await page.locator('body').innerText();
+  assert.ok(!fieldScreenText.includes('5.000 CÂU'), 'FieldSelectScreen must NOT display "5.000 CÂU" badge');
+  assert.ok(!fieldScreenText.includes('70.000+'), 'FieldSelectScreen must NOT display "70.000+" annotation badge');
+  assert.ok(!fieldScreenText.includes('THPT'), 'FieldSelectScreen must NOT display "(THPT)" on Học đường');
   await page.click('[data-testid="field-card-history"]');
   await sleep(150);
   await page.screenshot({ path: '/tmp/e2e_02_fields.png' });
   await page.click('[data-testid="btn-confirm-field"]');
 
-  await page.waitForSelector('[data-testid="char-card-history:c01"]');
+  // Select Kỵ Sĩ Thảo Nguyên (history:c04) so we visually verify the fixed legs in CharacterSelect AND Battle!
+  await page.waitForSelector('[data-testid="char-card-history:c04"]');
+  await page.click('[data-testid="char-card-history:c04"]');
   await page.waitForSelector('[data-testid="btn-confirm-char"]');
-  await sleep(150);
-  await page.screenshot({ path: '/tmp/e2e_03_chars.png' });
+  await sleep(220);
+  await page.screenshot({ path: '/tmp/e2e_03b_steppe_knight.png' });
   await page.click('[data-testid="btn-confirm-char"]');
 
   await page.waitForSelector('[data-testid="arena-card-history:a01"]');
@@ -997,15 +1059,90 @@ async function testBrowserE2E() {
   });
   assert.ok(arenaCanvasCheck && Math.abs(arenaCanvasCheck.w - arenaCanvasCheck.expW) <= 2, `ArenaCanvas WebGL buffer must match physical px 1:1, got ${JSON.stringify(arenaCanvasCheck)}`);
   await page.screenshot({ path: '/tmp/e2e_05_battle_quiz.png' });
-  console.log(`   -> World History Offline battle + 1:1 sharp WebGL ArenaCanvas (${arenaCanvasCheck.w}x${arenaCanvasCheck.h}) verified ✓`);
+  console.log(`   -> World History (Kỵ Sĩ Thảo Nguyên c04) Offline battle + cleaned FieldSelect + sharp WebGL ArenaCanvas (${arenaCanvasCheck.w}x${arenaCanvasCheck.h}) verified ✓`);
 
   await page.click('[data-testid="answer-btn-0"]');
   await sleep(380);
   await page.screenshot({ path: '/tmp/e2e_06_battle_showcase.png' });
 
-  // 2-Tab Quick Match UI Walkthrough on Geography & Wonders (`geo`): pair -> Online Char & Arena Unlock UI -> live Geo PvP battle -> ResultScreen!
+  // =================== FULL ENGLISH LANGUAGE + DELETE ACCOUNT E2E ===================
+  await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-testid="main-menu-screen"]', { timeout: 10000 });
+  // Switch to English right on Main Menu!
+  await page.click('[data-testid="btn-lang-en"]');
+  await sleep(250);
+  const enLogoSrc = await page.locator('[data-testid="main-menu-screen"] img[src*="logo_knowledge_arena_en"]').count();
+  assert.ok(enLogoSrc >= 1, 'Main Menu must display English logo_knowledge_arena_en.webp when lang=en');
+  await page.screenshot({ path: '/tmp/e2e_11_en_main_menu.png' });
+
+  await page.click('[data-testid="btn-enter-game"]');
+  await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 10000 });
+  const enHomeText = await page.locator('body').innerText();
+  assert.ok(enHomeText.includes('OFFLINE') || enHomeText.includes('VS AI'), `HomeScreen should be in English, got snippet: ${enHomeText.slice(0, 120)}`);
+
+  // Verify MissionsScreen in English
+  await page.click('[data-testid="btn-open-missions"]');
+  await page.waitForSelector('[data-testid="missions-screen"]', { timeout: 5000 });
+  await sleep(200);
+  const enMissionsText = await page.locator('[data-testid="missions-screen"]').innerText();
+  assert.ok(enMissionsText.includes('MISSIONS & TITLES') && enMissionsText.includes('PLAYER TITLES'), 'MissionsScreen must translate to English');
+  await page.screenshot({ path: '/tmp/e2e_13_en_missions.png' });
+  await page.click('[data-testid="btn-missions-back"]');
+  await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 5000 });
+
+  // Verify FieldSelectScreen + CharacterSelectScreen + Offline Battle in English!
+  await page.click('[data-testid="btn-mode-offline"]');
+  await page.waitForSelector('[data-testid="field-card-history"]');
+  await sleep(200);
+  const enFieldsText = await page.locator('body').innerText();
+  assert.ok(enFieldsText.includes('WORLD HISTORY') && enFieldsText.includes('SCHOOL'), 'FieldSelectScreen must render English field names');
+  assert.ok(!enFieldsText.includes('HIGH SCHOOL') && !enFieldsText.includes('5,000'), 'EN FieldSelect must omit High School & 5,000 badges');
+  await page.screenshot({ path: '/tmp/e2e_12_en_fields.png' });
+
+  await page.click('[data-testid="field-card-history"]');
+  await page.click('[data-testid="btn-confirm-field"]');
+  await page.waitForSelector('[data-testid="char-card-history:c04"]');
+  await page.click('[data-testid="char-card-history:c04"]');
+  await sleep(200);
+  const enCharText = await page.locator('body').innerText();
+  assert.ok(enCharText.toUpperCase().includes('STEPPE KNIGHT'), `EN CharacterSelect must show Steppe Knight for history:c04`);
+  await page.click('[data-testid="btn-confirm-char"]');
+  await page.waitForSelector('[data-testid="btn-start-battle"]');
+  await page.click('[data-testid="btn-start-battle"]');
+  await page.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
+  await sleep(250);
+  const enQuizText = await page.locator('[data-testid="quiz-overlay"], [data-testid="answer-btn-0"]').first().innerText();
+  const enBodyQuiz = await page.locator('body').innerText();
+  assert.ok(enBodyQuiz.includes('WORLD HISTORY'), 'Battle QuizOverlay must show English field name');
+  assert.ok(enQuizText.length > 0 && !/[ăâđêôơưĂÂĐÊÔƠƯ]/.test(enBodyQuiz), 'English battle quiz must not contain Vietnamese diacritics');
+  await page.screenshot({ path: '/tmp/e2e_14_en_battle_quiz.png' });
+  console.log('   -> Full English mode (Main Menu HD sprites, Missions & 42 Titles, Fields, Steppe Knight, Live EN Battle Quiz) verified ✓');
+
+  // Test DELETE ACCOUNT flow (must require exact "DELETE", then wipe & return to Main Menu!)
   await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 10000 });
+  await page.click('[data-testid="btn-enter-game"]');
+  await page.waitForSelector('[data-testid="btn-open-profile"]', { timeout: 10000 });
+  await page.click('[data-testid="btn-open-profile"]');
+  await page.waitForSelector('[data-testid="btn-delete-account"]', { timeout: 5000 });
+  await page.click('[data-testid="btn-delete-account"]');
+  await page.waitForSelector('[data-testid="delete-account-modal"]', { timeout: 5000 });
+  const confirmBtn = page.locator('[data-testid="btn-confirm-delete-account"]');
+  assert.equal(await confirmBtn.isDisabled(), true, 'Delete confirm button must be disabled initially');
+  await page.fill('[data-testid="input-delete-confirm"]', 'delete');
+  assert.equal(await confirmBtn.isDisabled(), true, 'Delete confirm button must remain disabled for lowercase "delete"');
+  await page.fill('[data-testid="input-delete-confirm"]', 'DELETE');
+  assert.equal(await confirmBtn.isDisabled(), false, 'Delete confirm button must enable after typing exact DELETE');
+  await page.screenshot({ path: '/tmp/e2e_15_delete_account_modal.png' });
+  await confirmBtn.click();
+  await page.waitForSelector('[data-testid="main-menu-screen"]', { timeout: 10000 });
+  console.log('   -> Delete Account flow (typed "DELETE" guard -> wipe -> auto-return to Main Menu) verified ✓');
+
+  // Switch back to Vietnamese before running 2-Tab Quick Match UI Walkthrough
+  await page.click('[data-testid="btn-lang-vi"]');
+  await sleep(150);
+
+  // 2-Tab Quick Match UI Walkthrough on Geography & Wonders (`geo`): pair -> Online Char & Arena Unlock UI -> live Geo PvP battle -> ResultScreen!
   await page.click('[data-testid="btn-enter-game"]');
   await page.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 10000 });
   await page.click('[data-testid="btn-mode-online"]');

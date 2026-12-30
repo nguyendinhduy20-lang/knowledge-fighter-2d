@@ -1,0 +1,252 @@
+{
+  "missions": {
+    "DAY_01": {
+      "name": "Starting the Martial Arts"
+    },
+    "DAY_02": {
+      "name": "Sharp Brain"
+    },
+    "DAY_03": {
+      "name": "Super Speed Reflexes"
+    },
+    "DAY_04": {
+      "name": "Complete Knowledge"
+    },
+    "DAY_05": {
+      "name": "Throwing Strikes to Finish Points"
+    },
+    "DAY_06": {
+      "name": "Victory At The Beginning Of The Day"
+    },
+    "DAY_07": {
+      "name": "Online Exchange"
+    },
+    "DAY_08": {
+      "name": "Changing Theme"
+    },
+    "DAY_09": {
+      "name": "Solid Defense"
+    },
+    "DAY_10": {
+      "name": "Critical Strike"
+    },
+    "NEW_01": {
+      "name": "Stepping into the Ring"
+    },
+    "NEW_02": {
+      "name": "Test of Knowledge"
+    },
+    "NEW_03": {
+      "name": "Recruit Companion"
+    },
+    "NEW_04": {
+      "name": "Precise Beating Rhythm"
+    },
+    "NEW_05": {
+      "name": "Multi-Discipline Exploration"
+    },
+    "NEW_06": {
+      "name": "Go to the Fighting Floor"
+    },
+    "NEW_07": {
+      "name": "Graduated from the Academy"
+    }
+  },
+  "chests": {
+    "CHEST_40": {
+      "name": "",
+      "description": ""
+    },
+    "CHEST_70": {
+      "name": "",
+      "description": ""
+    },
+    "CHEST_100": {
+      "name": "",
+      "description": ""
+    }
+  },
+  "titles": {
+    "TITLE_THEME_01_T1": {
+      "name": "Model Students",
+      "description": "Answer 50 questions correctly and win 10 matches on the topic School (High School)."
+    },
+    "TITLE_THEME_01_T2": {
+      "name": "School Valedictorian",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the topic of School (High School)."
+    },
+    "TITLE_THEME_02_T1": {
+      "name": "Vietnamese Soul Keeper",
+      "description": "Answer 50 questions correctly and win 10 matches on the topic Vietnamese Culture."
+    },
+    "TITLE_THEME_02_T2": {
+      "name": "Proud Vietnamese Land",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the topic Vietnamese Culture."
+    },
+    "TITLE_THEME_03_T1": {
+      "name": "Silver Screen Believer",
+      "description": "Answer 50 questions correctly and win 10 matches on the topic of Cinema & Theater."
+    },
+    "TITLE_THEME_03_T2": {
+      "name": "Director Bac Ty",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the topic of Cinema & Theater."
+    },
+    "TITLE_THEME_04_T1": {
+      "name": "Sensitive Sound Sense",
+      "description": "Answer 50 questions correctly and win 10 matches on the Music theme."
+    },
+    "TITLE_THEME_04_T2": {
+      "name": "Top Conductor",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the Music theme."
+    },
+    "TITLE_THEME_05_T1": {
+      "name": "Discerning Diners",
+      "description": "Answer 50 questions correctly and win 10 matches on the topic of Food & F&B."
+    },
+    "TITLE_THEME_05_T2": {
+      "name": "Street Chef King",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the topic of Food & F&B."
+    },
+    "TITLE_THEME_06_T1": {
+      "name": "Active Athlete",
+      "description": "Answer 50 questions correctly and win 10 Sports-themed matches."
+    },
+    "TITLE_THEME_06_T2": {
+      "name": "Lawn Legends",
+      "description": "Answer 250 questions correctly (75% accuracy) and win 40 Sports-themed matches."
+    },
+    "TITLE_THEME_07_T1": {
+      "name": "Health Guardian",
+      "description": "Answer 50 questions correctly and win 10 matches on the Medical & Health topic."
+    },
+    "TITLE_THEME_07_T2": {
+      "name": "Bach Khoa Physician",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches in the Medical & Health topic."
+    },
+    "TITLE_THEME_08_T1": {
+      "name": "Future Engineer",
+      "description": "Answer 50 questions correctly and win 10 matches on the topic of Science & Technology."
+    },
+    "TITLE_THEME_08_T2": {
+      "name": "Quantum Brain",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the topic of Science & Technology."
+    },
+    "TITLE_THEME_09_T1": {
+      "name": "Divers Explore",
+      "description": "Answer 50 questions correctly and win 10 matches on the Oceanography topic."
+    },
+    "TITLE_THEME_09_T2": {
+      "name": "Lord of the Ocean",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the Oceanography topic."
+    },
+    "TITLE_THEME_10_T1": {
+      "name": "Brave Ranger",
+      "description": "Answer 50 questions correctly and win 10 matches on the Wild World theme."
+    },
+    "TITLE_THEME_10_T2": {
+      "name": "King of the Jungle",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the Wild World theme."
+    },
+    "TITLE_THEME_11_T1": {
+      "name": "Reader of Ancient History",
+      "description": "Answer 50 questions correctly and win 10 matches on the topic Myths & Legends."
+    },
+    "TITLE_THEME_11_T2": {
+      "name": "Mythical God of War",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the Myths & Legends theme."
+    },
+    "TITLE_THEME_12_T1": {
+      "name": "Sensitive Investor",
+      "description": "Answer 50 questions correctly and win 10 matches on the topic Global Economy & Finance."
+    },
+    "TITLE_THEME_12_T2": {
+      "name": "Wall Street Sharks",
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the topic Global Economy & Finance."
+    },
+    "TITLE_SKILL_01": {
+      "name": "Lightning of Knowledge",
+      "description": "Achieve 5 super speed answers PERFECT! in the same match."
+    },
+    "TITLE_SKILL_02": {
+      "name": "Bach Phat Bach Truong",
+      "description": "Win 1 match with 100% correct answer rate (minimum 8 questions)."
+    },
+    "TITLE_SKILL_03": {
+      "name": "Inviolable",
+      "description": "Win 1 match with 100% remaining health (take no damage)."
+    },
+    "TITLE_SKILL_04": {
+      "name": "Anti-Sorrow Strike",
+      "description": "Successfully activate a total of 30 COUNTERBACK!."
+    },
+    "TITLE_SKILL_05": {
+      "name": "Infinity Thought Circuit",
+      "description": "Achieve an unbroken string of correct answers COMBO x20."
+    },
+    "TITLE_SKILL_06": {
+      "name": "Armor Destroyer",
+      "description": "Activate BREAK ARMOR! a total of 25 times."
+    },
+    "TITLE_PVP_01": {
+      "name": "The Challenger",
+      "description": "Win your first 1vs1 Online PvP Match."
+    },
+    "TITLE_PVP_02": {
+      "name": "Unbeaten Chain",
+      "description": "Win 5 consecutive Online PvP 1vs1 matches."
+    },
+    "TITLE_PVP_03": {
+      "name": "Doc Co Cau Bai",
+      "description": "Win 10 consecutive Online PvP 1vs1 matches."
+    },
+    "TITLE_PVP_04": {
+      "name": "Supreme Arena",
+      "description": "Achieve a total of 100 wins in Online PvP 1vs1 matches."
+    },
+    "TITLE_COL_01": {
+      "name": "Rookie Martial Arts",
+      "description": "Complete Day 1 of the 7-day Beginner's Journey."
+    },
+    "TITLE_COL_02": {
+      "name": "Elite Departure",
+      "description": "Complete the entire 7-day Beginner's Journey."
+    },
+    "TITLE_COL_03": {
+      "name": "Great Master of the Twelve Regions",
+      "description": "Unlock all 12 Tier 2 Titles of 12 knowledge topics."
+    },
+    "TITLE_COL_04": {
+      "name": "The King Collected 180 Generals",
+      "description": "Own a full set of 180 characters in the Knowledge Arena."
+    },
+    "TITLE_SEC_01": {
+      "name": "Overturning the Choking Bet",
+      "description": "Reversal when health drops below 10%."
+    },
+    "TITLE_SEC_02": {
+      "name": "Last Second Brain Scale",
+      "description": "Answer correctly to decide K.O! when the clock has less than 1.0 seconds remaining."
+    },
+    "TITLE_SEC_03": {
+      "name": "Learn Talent and Poetry",
+      "description": "Answered 3 wrong questions in a row but still won the match."
+    },
+    "TITLE_SEC_04": {
+      "name": "Knowledgeable Billionaire",
+      "description": "Store over 5,000 Know Coin (KC) in your account at the same time."
+    }
+  },
+  "rarity_labels": {
+    "common": "Common",
+    "rare": "Rare",
+    "epic": "Epic",
+    "legendary": "Legendary"
+  },
+  "branches": {
+    "combat": "Combat",
+    "knowledge": "Knowledge",
+    "arena": "Arena",
+    "collection": "Collection",
+    "hidden": "Hidden"
+  }
+}

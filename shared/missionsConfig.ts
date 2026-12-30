@@ -225,19 +225,159 @@ export const MISSION_DESCRIPTIONS: Record<string, string> = {
   ACH_08: 'Tích lũy số lần kích hoạt Tuyệt chiêu trong trận',
 };
 
+import type { Language } from './i18n';
+import missionsEnRaw from './data/missions_en.json';
+
+interface MissionsEnData {
+  titles?: Record<string, { name?: string; description?: string }>;
+}
+const MISSIONS_EN = missionsEnRaw as MissionsEnData;
+
+export const MISSION_NAMES_EN: Record<string, string> = {
+  DAY_01: 'Arena Warm-Up',
+  DAY_02: 'Sharp Mind',
+  DAY_03: 'Lightning Reflexes',
+  DAY_04: 'Unstoppable Combo',
+  DAY_05: 'Ultimate Unleashed',
+  DAY_06: 'Winning Momentum',
+  DAY_07: 'Online Challenger',
+  DAY_08: 'Versatile Fighter',
+  DAY_09: 'Iron Defense',
+  DAY_10: 'Precision Strike',
+  WK_01: 'Knowledge Grind',
+  WK_02: 'Multi-Field Master',
+  WK_03: 'Speed Virtuoso',
+  WK_04: 'Hot Win Streak',
+  WK_05: 'Online Regular',
+  WK_06: 'PvP Conqueror',
+  WK_07: 'Ultimate Fury',
+  WK_08: 'Daily Devotion',
+  NEW_01: 'First Steps in the Arena',
+  NEW_02: 'Brain Awakening',
+  NEW_03: 'Recruit Your First Fighter',
+  NEW_04: 'Speed & Fury Mastery',
+  NEW_05: 'Explore 4 Knowledge Fields',
+  NEW_06: 'Enter the Online Arena',
+  NEW_07: 'Rising Champion',
+  ACH_01: 'Arena Conqueror',
+  ACH_02: 'Walking Encyclopedia',
+  ACH_03: 'Master of Speed',
+  ACH_04: 'Combo Legend',
+  ACH_05: 'Online Dominator',
+  ACH_06: 'Grand Collector',
+  ACH_07: 'Polymath Champion',
+  ACH_08: 'Fury Overlord',
+};
+
+export const MISSION_DESCRIPTIONS_EN: Record<string, string> = {
+  DAY_01: 'Complete 1 match in any mode (Offline or Online)',
+  DAY_02: 'Answer 10 quiz questions correctly in total',
+  DAY_03: 'Score 3 ultra-fast PERFECT! answers in battle',
+  DAY_04: 'Trigger a COMBO x3 streak at least 2 times',
+  DAY_05: 'Activate your Ultimate skill 2 times',
+  DAY_06: 'Win 2 matches (Offline or Online)',
+  DAY_07: 'Complete 1 Online PvP 1vs1 match',
+  DAY_08: 'Battle using fighters from 2 different knowledge fields',
+  DAY_09: 'Trigger Block, Shield, or Heal 3 times in total',
+  DAY_10: 'Land 3 Critical Hits (CRITICAL!) today',
+  WK_01: 'Answer 80 quiz questions correctly this week',
+  WK_02: 'Win at least 1 match in 5 different knowledge fields',
+  WK_03: 'Score 20 ultra-fast PERFECT! answers in total',
+  WK_04: 'Achieve a 3-match win streak (Offline or Online)',
+  WK_05: 'Complete 5 Online PvP 1vs1 matches',
+  WK_06: 'Win 3 Online PvP 1vs1 matches',
+  WK_07: 'Activate Ultimate skills 15 times in total',
+  WK_08: 'Open the 100 Activity Point Daily Chest 4 times this week',
+  NEW_01: 'Win your first Offline match & link Gmail cloud save',
+  NEW_02: 'Answer 15 questions correctly in any knowledge field',
+  NEW_03: 'Unlock 1 new fighter in the Fighter Roster (350 KC)',
+  NEW_04: 'Score 5 PERFECT! hits and unleash 3 Ultimates',
+  NEW_05: 'Battle across 4 different knowledge fields',
+  NEW_06: 'Complete 2 Online PvP 1vs1 matches',
+  NEW_07: 'Reach 15 total victories (Offline + Online)',
+  ACH_01: 'Accumulate total match victories across all modes',
+  ACH_02: 'Accumulate total correct quiz answers',
+  ACH_03: 'Accumulate total ultra-fast PERFECT! answers',
+  ACH_04: 'Achieve a record consecutive correct-answer streak (COMBO)',
+  ACH_05: 'Accumulate total Online PvP 1vs1 victories',
+  ACH_06: 'Collect unlocked fighters in Knowledge Arena',
+  ACH_07: 'Win matches across multiple knowledge fields',
+  ACH_08: 'Accumulate total Ultimate activations in battle',
+};
+
 export const ACHIEVEMENT_TIER_LABELS: Record<AchievementTierKey, string> = {
   dong: 'ĐỒNG',
   bac: 'BẠC',
   vang: 'VÀNG',
 };
 
+export const ACHIEVEMENT_TIER_LABELS_EN: Record<AchievementTierKey, string> = {
+  dong: 'BRONZE',
+  bac: 'SILVER',
+  vang: 'GOLD',
+};
+
 export const TITLE_BRANCH_LABELS: Record<TitleBranch, string> = {
-  chuyen_gia_chu_de: 'Chuyên Gia 12 Chủ Đề',
+  chuyen_gia_chu_de: 'Chuyên Gia Chủ Đề',
   ky_nang_phan_xa: 'Kỹ Năng & Phản Xạ',
   dau_truong_online: 'Đấu Trường Online',
   suu_tap_gan_bo: 'Sưu Tập & Gắn Bó',
   danh_hieu_an: 'Danh Hiệu Ẩn',
 };
+
+export const TITLE_BRANCH_LABELS_EN: Record<TitleBranch, string> = {
+  chuyen_gia_chu_de: 'Field Specialist',
+  ky_nang_phan_xa: 'Skill & Reflex',
+  dau_truong_online: 'Online Arena',
+  suu_tap_gan_bo: 'Collection & Dedication',
+  danh_hieu_an: 'Secret Titles',
+};
+
+export const RARITY_LABELS_EN: Record<TitleRarity, string> = {
+  common: 'Common',
+  rare: 'Rare',
+  epic: 'Epic',
+  legendary: 'Legendary',
+};
+
+export function getMissionName(id: string, fallbackVi: string, lang: Language): string {
+  if (lang === 'en') return MISSION_NAMES_EN[id] || fallbackVi;
+  return fallbackVi;
+}
+
+export function getMissionDescription(id: string, lang: Language): string {
+  if (lang === 'en') return MISSION_DESCRIPTIONS_EN[id] || MISSION_DESCRIPTIONS[id] || '';
+  return MISSION_DESCRIPTIONS[id] || '';
+}
+
+export function getAchievementTierLabel(tier: AchievementTierKey, lang: Language): string {
+  return lang === 'en' ? ACHIEVEMENT_TIER_LABELS_EN[tier] : ACHIEVEMENT_TIER_LABELS[tier];
+}
+
+export function getTitleBranchLabel(branch: TitleBranch, lang: Language): string {
+  return lang === 'en' ? TITLE_BRANCH_LABELS_EN[branch] : TITLE_BRANCH_LABELS[branch];
+}
+
+export function getRarityLabel(rarity: TitleRarity, lang: Language): string {
+  if (lang === 'en') return RARITY_LABELS_EN[rarity];
+  return MISSIONS_CONFIG.rarity_styles[rarity]?.label || rarity;
+}
+
+export function getTitleTexts(title: TitleDef, lang: Language): { name: string; description: string } {
+  if (lang === 'en') {
+    const en = MISSIONS_EN.titles?.[title.id];
+    const cleanDesc = (en?.description || title.description)
+      .replace(/\s*\(High School\)/gi, '')
+      .replace(/\s*\(THPT\)/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return {
+      name: en?.name || title.name,
+      description: cleanDesc,
+    };
+  }
+  return { name: title.name, description: title.description };
+}
 
 export type QuickNavDestination = 'offline' | 'online' | 'gmail' | 'char_shop';
 

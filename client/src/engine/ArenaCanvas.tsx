@@ -14,7 +14,7 @@ interface ArenaCanvasProps {
 
 const FIGHTER_DISPLAY_H = 490;
 
-const ARENA_ASSET_VER = 'v=8';
+const ARENA_ASSET_VER = 'v=9';
 
 function toPublicPath(p: string, bust = false) {
   const base = p.startsWith('/') ? p : `/${p}`;
@@ -108,8 +108,8 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
       const vfxUrls = Array.from(new Set([...p1Char.vfx, ...p2Char.vfx].filter(Boolean)));
       const [bgTex, p1Tex, p2Tex, ...loadedVfx] = await Promise.all([
         loadCrispTex(arena.image, Texture.WHITE, true),
-        loadCrispTex(p1Char.image, Texture.WHITE, false),
-        loadCrispTex(p2Char.image, Texture.WHITE, false),
+        loadCrispTex(p1Char.image, Texture.WHITE, true),
+        loadCrispTex(p2Char.image, Texture.WHITE, true),
         ...vfxUrls.map((u) => loadCrispTex(u, Texture.EMPTY, false)),
       ]);
 

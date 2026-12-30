@@ -1,6 +1,9 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { soundEngine } from '../engine/SoundEngine';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
+import { LanguageToggle } from '../components/LanguageToggle';
+import { SharpCanvasImage } from '../components/SharpCanvasImage';
 
 interface MainMenuScreenProps {
   onEnterGame: () => void;
@@ -86,7 +89,6 @@ const SegmentedAudioSlider: React.FC<SegmentedSliderProps> = ({
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0) return;
       const raw = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      // Snap gently to 8 crisp visual steps (0, 1/8 ... 8/8) matching the 8 diagonal segments in the artwork
       const snapped = Math.round(raw * 8) / 8;
       onChange(snapped);
     },
@@ -151,13 +153,12 @@ const SegmentedAudioSlider: React.FC<SegmentedSliderProps> = ({
   );
 };
 
-/**
- * Full-bleed 19:9 Main Menu built faithfully from UPDATE GAME MOI 2 (`main menu/`) assets
- * using the exact layout anchors (`2280x1080`) from `manifest_main_menu.json`.
- */
+const MENU_VER = 'v=9';
+
 export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onSyncMutedState }) => {
   const { profile, isGuest, syncing, signInWithGoogle, signOut, authError, clearAuthError, standaloneUrl } =
     useProfile();
+  const { isEn, t, numLocale } = useLanguage();
 
   const [bgmVol, setBgmVol] = useState(() => soundEngine.getBgmVolume());
   const [sfxVol, setSfxVol] = useState(() => soundEngine.getSfxVolume());
@@ -240,17 +241,21 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
 
   return (
     <div data-testid="main-menu-screen" className="relative w-full h-full overflow-hidden bg-[#0B0E18] select-none">
-      {/* Official 19:9 Main Menu Background (Cyan vs Orange 6-Fighter Clash — Watermark-Free HD) */}
-      <img
-        src="/assets/update2/menu/main_menu_bg_19x9.webp?v=7"
-        alt="Đấu Trường Tri Thức"
-        draggable={false}
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+      {/* Official 19:9 Main Menu Background via 1:1 physical-pixel SharpCanvasImage */}
+      <SharpCanvasImage
+        src={`/assets/update2/menu/main_menu_bg_19x9.webp?${MENU_VER}`}
+        alt={t('Đấu Trường Tri Thức', 'Knowledge Arena')}
+        className="absolute inset-0 w-full h-full pointer-events-none select-none"
       />
 
-      {/* Auth Toast / Status Notice (e.g. Android Chrome OAuth launch notice) */}
+      {/* Top-Right Language Switcher (Tiếng Việt / English) */}
+      <div className="absolute top-[2.6%] right-[2.2%] z-30">
+        <LanguageToggle testId="menu-lang-toggle" />
+      </div>
+
+      {/* Auth Toast / Status Notice */}
       {authError && (
-        <div className="absolute top-[2.2%] left-1/2 -translate-x-1/2 z-40 max-w-[82%] px-4 py-1.5 rounded-xl comic-panel-sm bg-[#FFE600] text-[#0B0E18] text-[clamp(10px,1.05vw,14px)] font-black flex items-center gap-3">
+        <div className="absolute top-[2.2%] left-1/2 -translate-x-1/2 z-40 max-w-[72%] px-4 py-1.5 rounded-xl comic-panel-sm bg-[#FFE600] text-[#0B0E18] text-[clamp(10px,1.05vw,14px)] font-black flex items-center gap-3">
           <span>{authError.message}</span>
           {authError.showStandaloneLink && (
             <a
@@ -259,7 +264,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
               rel="noopener noreferrer"
               className="comic-btn-sm px-2.5 py-0.5 rounded-md bg-[#0B0E18] text-[#FFE600] font-black shrink-0"
             >
-              Mở trình duyệt
+              {t('Mở trình duyệt', 'Open browser')}
             </a>
           )}
           <button type="button" onClick={clearAuthError} className="font-black text-[#0B0E18] cursor-pointer">
@@ -279,18 +284,30 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         }}
       >
         <img
-          src="/assets/update2/menu/logo_dau_truong_tri_thuc.webp?v=7"
-          alt="Đấu Trường Tri Thức"
+          src={
+            isEn
+              ? `/assets/update2/menu/ui_kit/logo_knowledge_arena_en.webp?${MENU_VER}`
+              : `/assets/update2/menu/logo_dau_truong_tri_thuc.webp?${MENU_VER}`
+          }
+          alt={t('Đấu Trường Tri Thức', 'Knowledge Arena')}
           draggable={false}
           className="w-full h-full object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.65)] animate-[floatLogo_3.6s_ease-in-out_infinite]"
         />
       </div>
 
-      {/* Primary CTA: VÀO TRÒ CHƠI — anchored at x=760, y=516, w=760, h=196 */}
+      {/* Primary CTA: VÀO TRÒ CHƠI / PLAY NOW */}
       <SpriteButton
-        normalSrc="/assets/update2/menu/ui_kit/btn_vao_tro_choi_normal.webp?v=7"
-        pressedSrc="/assets/update2/menu/ui_kit/btn_vao_tro_choi_pressed.webp?v=7"
-        alt="Vào trò chơi"
+        normalSrc={
+          isEn
+            ? `/assets/update2/menu/ui_kit/btn_vao_tro_choi_en_normal.webp?${MENU_VER}`
+            : `/assets/update2/menu/ui_kit/btn_vao_tro_choi_normal.webp?${MENU_VER}`
+        }
+        pressedSrc={
+          isEn
+            ? `/assets/update2/menu/ui_kit/btn_vao_tro_choi_en_pressed.webp?${MENU_VER}`
+            : `/assets/update2/menu/ui_kit/btn_vao_tro_choi_pressed.webp?${MENU_VER}`
+        }
+        alt={t('Vào trò chơi', 'Play Now')}
         testId="btn-enter-game"
         onClick={handleEnter}
         style={{
@@ -301,11 +318,19 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         }}
       />
 
-      {/* Secondary Left: ĐĂNG NHẬP GMAIL — anchored at x=662, y=730, w=472, h=114 */}
+      {/* Secondary Left: ĐĂNG NHẬP GMAIL / SIGN IN GMAIL */}
       <SpriteButton
-        normalSrc="/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_normal.webp?v=7"
-        pressedSrc="/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_pressed.webp?v=7"
-        alt="Đăng nhập Gmail"
+        normalSrc={
+          isEn
+            ? `/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_en_normal.webp?${MENU_VER}`
+            : `/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_normal.webp?${MENU_VER}`
+        }
+        pressedSrc={
+          isEn
+            ? `/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_en_pressed.webp?${MENU_VER}`
+            : `/assets/update2/menu/ui_kit/btn_dang_nhap_gmail_pressed.webp?${MENU_VER}`
+        }
+        alt={t('Đăng nhập Gmail', 'Sign in with Gmail')}
         testId="btn-menu-gmail"
         disabled={syncing}
         onClick={handleGmailClick}
@@ -318,21 +343,29 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         badge={
           !isGuest ? (
             <span className="absolute -top-2.5 right-1 px-2 py-0.5 rounded bg-[#22C55E] border-2 border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[clamp(8px,0.85vw,12px)] font-black text-[#0B0E18] uppercase whitespace-nowrap">
-              ✓ ĐÃ ĐĂNG NHẬP
+              ✓ {t('ĐÃ ĐĂNG NHẬP', 'SIGNED IN')}
             </span>
           ) : syncing ? (
             <span className="absolute -top-2.5 right-1 px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[clamp(8px,0.85vw,12px)] font-black text-[#0B0E18] uppercase animate-pulse">
-              ĐANG ĐỒNG BỘ...
+              {t('ĐANG ĐỒNG BỘ...', 'SYNCING...')}
             </span>
           ) : null
         }
       />
 
-      {/* Secondary Right: CHẾ ĐỘ KHÁCH — anchored at x=1146, y=730, w=472, h=114 */}
+      {/* Secondary Right: CHẾ ĐỘ KHÁCH / GUEST MODE */}
       <SpriteButton
-        normalSrc="/assets/update2/menu/ui_kit/btn_che_do_khach_normal.webp?v=7"
-        pressedSrc="/assets/update2/menu/ui_kit/btn_che_do_khach_pressed.webp?v=7"
-        alt="Chế độ khách"
+        normalSrc={
+          isEn
+            ? `/assets/update2/menu/ui_kit/btn_che_do_khach_en_normal.webp?${MENU_VER}`
+            : `/assets/update2/menu/ui_kit/btn_che_do_khach_normal.webp?${MENU_VER}`
+        }
+        pressedSrc={
+          isEn
+            ? `/assets/update2/menu/ui_kit/btn_che_do_khach_en_pressed.webp?${MENU_VER}`
+            : `/assets/update2/menu/ui_kit/btn_che_do_khach_pressed.webp?${MENU_VER}`
+        }
+        alt={t('Chế độ khách', 'Guest Mode')}
         testId="btn-menu-guest"
         onClick={handleGuestClick}
         style={{
@@ -343,7 +376,7 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         }}
       />
 
-      {/* Audio Control Panel — anchored at x=662, y=860, w=956, h=94 */}
+      {/* Audio Control Panel */}
       <div
         className="absolute z-20 flex items-center justify-between px-[3.8%]"
         style={{
@@ -354,80 +387,80 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         }}
       >
         <img
-          src="/assets/update2/menu/ui_kit/audio_panel_bg.webp?v=7"
+          src={`/assets/update2/menu/ui_kit/audio_panel_bg.webp?${MENU_VER}`}
           alt=""
           draggable={false}
           className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
         />
 
-        {/* Left Half: NHẠC NỀN (BGM) */}
+        {/* Left Half: MUSIC (BGM) */}
         <div className="relative z-10 flex items-center justify-center gap-[3%] w-[46.5%] h-full">
           <button
             type="button"
             onClick={handleToggleBgm}
             data-testid="btn-menu-bgm-toggle"
-            title={bgmMuted ? 'Bật nhạc nền' : 'Tắt nhạc nền'}
+            title={bgmMuted ? t('Bật nhạc nền', 'Unmute music') : t('Tắt nhạc nền', 'Mute music')}
             className="h-[52%] aspect-square cursor-pointer bg-transparent border-0 p-0 shrink-0 hover:scale-110 active:scale-95 transition-transform"
           >
             <img
               src={
                 bgmMuted
-                  ? '/assets/update2/menu/ui_kit/icon_nhac_nen_off.webp?v=7'
-                  : '/assets/update2/menu/ui_kit/icon_nhac_nen_on.webp?v=7'
+                  ? `/assets/update2/menu/ui_kit/icon_nhac_nen_off.webp?${MENU_VER}`
+                  : `/assets/update2/menu/ui_kit/icon_nhac_nen_on.webp?${MENU_VER}`
               }
-              alt="Nhạc nền"
+              alt={t('Nhạc nền', 'Music')}
               draggable={false}
               className="w-full h-full object-contain pointer-events-none"
             />
           </button>
           <span className="font-black italic text-[#FFFDF5] text-[clamp(7.5px,min(0.92vw,2vh),16px)] uppercase tracking-wide whitespace-nowrap drop-shadow-[0_2px_2px_#000]">
-            NHẠC NỀN
+            {t('NHẠC NỀN', 'MUSIC')}
           </span>
           <SegmentedAudioSlider
-            emptySrc="/assets/update2/menu/ui_kit/slider_nhac_nen_empty.webp?v=7"
-            fullSrc="/assets/update2/menu/ui_kit/slider_nhac_nen_full.webp?v=7"
+            emptySrc={`/assets/update2/menu/ui_kit/slider_nhac_nen_empty.webp?${MENU_VER}`}
+            fullSrc={`/assets/update2/menu/ui_kit/slider_nhac_nen_full.webp?${MENU_VER}`}
             value={bgmMuted ? 0 : bgmVol}
-            label="Âm lượng nhạc nền"
+            label={t('Âm lượng nhạc nền', 'Music volume')}
             testId="slider-menu-bgm"
             onChange={handleBgmSlider}
           />
         </div>
 
-        {/* Right Half: HIỆU ỨNG (SFX) */}
+        {/* Right Half: SFX */}
         <div className="relative z-10 flex items-center justify-center gap-[3%] w-[46.5%] h-full">
           <button
             type="button"
             onClick={handleToggleSfx}
             data-testid="btn-menu-sfx-toggle"
-            title={sfxMuted ? 'Bật hiệu ứng' : 'Tắt hiệu ứng'}
+            title={sfxMuted ? t('Bật hiệu ứng', 'Unmute SFX') : t('Tắt hiệu ứng', 'Mute SFX')}
             className="h-[52%] aspect-square cursor-pointer bg-transparent border-0 p-0 shrink-0 hover:scale-110 active:scale-95 transition-transform"
           >
             <img
               src={
                 sfxMuted
-                  ? '/assets/update2/menu/ui_kit/icon_hieu_ung_off.webp?v=7'
-                  : '/assets/update2/menu/ui_kit/icon_hieu_ung_on.webp?v=7'
+                  ? `/assets/update2/menu/ui_kit/icon_hieu_ung_off.webp?${MENU_VER}`
+                  : `/assets/update2/menu/ui_kit/icon_hieu_ung_on.webp?${MENU_VER}`
               }
-              alt="Hiệu ứng"
+              alt={t('Hiệu ứng', 'SFX')}
               draggable={false}
               className="w-full h-full object-contain pointer-events-none"
             />
           </button>
           <span className="font-black italic text-[#FFFDF5] text-[clamp(7.5px,min(0.92vw,2vh),16px)] uppercase tracking-wide whitespace-nowrap drop-shadow-[0_2px_2px_#000]">
-            HIỆU ỨNG
+            {t('HIỆU ỨNG', 'SFX')}
           </span>
           <SegmentedAudioSlider
-            emptySrc="/assets/update2/menu/ui_kit/slider_hieu_ung_empty.webp?v=7"
-            fullSrc="/assets/update2/menu/ui_kit/slider_hieu_ung_full.webp?v=7"
+            emptySrc={`/assets/update2/menu/ui_kit/slider_hieu_ung_empty.webp?${MENU_VER}`}
+            fullSrc={`/assets/update2/menu/ui_kit/slider_hieu_ung_full.webp?${MENU_VER}`}
             value={sfxMuted ? 0 : sfxVol}
-            label="Âm lượng hiệu ứng"
+            label={t('Âm lượng hiệu ứng', 'Sound effects volume')}
             testId="slider-menu-sfx"
             onChange={handleSfxSlider}
           />
         </div>
       </div>
 
-      {/* Footer Notice Bar — anchored at x=580, y=1016, w=1120, h=48 */}
+      {/* Footer Notice Bar */}
       <div
         className="absolute z-20 flex items-center justify-center pointer-events-none select-none"
         style={{
@@ -439,22 +472,30 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
       >
         {isGuest ? (
           <img
-            src="/assets/update2/menu/ui_kit/footer_notice_bar_with_text.webp?v=7"
-            alt="Khuyến khích đăng nhập tài khoản để lưu dữ liệu nhân vật và sân đấu"
+            src={
+              isEn
+                ? `/assets/update2/menu/ui_kit/footer_notice_bar_en_with_text.webp?${MENU_VER}`
+                : `/assets/update2/menu/ui_kit/footer_notice_bar_with_text.webp?${MENU_VER}`
+            }
+            alt={t(
+              'Khuyến khích đăng nhập tài khoản để lưu dữ liệu nhân vật và sân đấu',
+              'Sign in with Gmail to save your fighters, arenas & progress to the cloud',
+            )}
             draggable={false}
             className="w-full h-full object-contain"
           />
         ) : (
           <div className="relative w-full h-full flex items-center justify-center">
             <img
-              src="/assets/update2/menu/ui_kit/footer_notice_bar_bg.webp?v=7"
+              src={`/assets/update2/menu/ui_kit/footer_notice_bar_bg.webp?${MENU_VER}`}
               alt=""
               draggable={false}
               className="absolute inset-0 w-full h-full object-fill"
             />
             <span className="relative z-10 px-4 text-[clamp(8.5px,min(0.98vw,2.1vh),16px)] font-bold text-[#86EFAC] truncate">
-              ✓ Đã đồng bộ Gmail: <strong className="text-white">{profile.email || profile.displayName}</strong> • Cấp{' '}
-              {profile.level} • {profile.knowCoins.toLocaleString('vi-VN')} KC
+              ✓ {t('Đã đồng bộ Gmail:', 'Gmail synced:')}{' '}
+              <strong className="text-white">{profile.email || profile.displayName}</strong> •{' '}
+              {t('Cấp', 'Lv.')} {profile.level} • {profile.knowCoins.toLocaleString(numLocale)} KC
             </span>
           </div>
         )}

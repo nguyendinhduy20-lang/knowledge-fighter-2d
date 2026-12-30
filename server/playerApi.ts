@@ -492,6 +492,51 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     }
   });
 
+  /** Permanently deletes a player's Firestore profile, match history, and Firebase Auth account after explicit DELETE confirmation. */
+  app.post('/api/player/delete-account', async (req, res) => {
+    const decoded = await verifyCaller(req, res);
+    if (!decoded || !adminDb || !adminAuth) return;
+
+    const confirmation = typeof req.body?.confirmation === 'string' ? req.body.confirmation.trim() : '';
+    if (confirmation !== 'DELETE') {
+      res.status(400).json({ ok: false, error: 'Vui lòng nhập chính xác DELETE để xác nhận xóa tài khoản.' });
+      return;
+    }
+
+    const uid = decoded.uid;
+    try {
+      // 1) Delete player document in Firestore
+      await adminDb.collection('players').doc(uid).delete();
+
+      // 2) Delete all match history records owned by this user in safe batches
+      while (true) {
+        const snap = await adminDb.collection('matches').where('ownerId', '==', uid).limit(400).get();
+        if (snap.empty) break;
+        const batch = adminDb.batch();
+        for (const docSnap of snap.docs) {
+          batch.delete(docSnap.ref);
+        }
+        await batch.commit();
+        if (snap.size < 400) break;
+      }
+
+      // 3) Delete Firebase Auth user (idempotent if already deleted)
+      try {
+        await adminAuth.deleteUser(uid);
+      } catch (authErr: unknown) {
+        const code = (authErr as { code?: string })?.code || '';
+        if (code !== 'auth/user-not-found') {
+          throw authErr;
+        }
+      }
+
+      res.json({ ok: true, deletedUid: uid });
+    } catch (err) {
+      console.error('delete-account error:', err);
+      res.status(500).json({ ok: false, error: 'Không thể xóa tài khoản lúc này. Vui lòng thử lại.' });
+    }
+  });
+
   // Short-lived, single-use OAuth credential handoff for native Android APK (Chrome browser -> deep link -> WebView)
   interface MobileHandoffEntry {
     idToken: string;

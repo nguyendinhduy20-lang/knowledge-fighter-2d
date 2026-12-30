@@ -3,6 +3,7 @@ import { FIELD_MAP, type FieldId } from '@shared/fields';
 import { COMBAT_CONFIG } from '@shared/combat';
 import type { Catalog, CharacterDef } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 
@@ -19,6 +20,7 @@ interface CharacterSelectScreenProps {
 }
 
 const UI_BG = '/assets/ui_pack/bg';
+const CHAR_VER = 'v=9';
 
 const StatRow: React.FC<{ label: string; value: number; color: string }> = ({ label, value, color }) => (
   <div>
@@ -44,6 +46,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
   onUnlocked,
 }) => {
   const { profile, buyItem } = useProfile();
+  const { t, fieldText } = useLanguage();
   const [previewCharId, setPreviewCharId] = useState<string>(selectedCharId);
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -53,6 +56,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
   }, [selectedCharId, field]);
 
   const fieldDef = FIELD_MAP[field];
+  const ft = fieldText(fieldDef);
   const chars = catalog.characters.filter((c) => c.field === field);
   const preview: CharacterDef = chars.find((c) => c.id === previewCharId) || chars.find((c) => c.id === selectedCharId) || chars[0];
   const isUnlocked = (c: CharacterDef) => c.free || profile.unlockedChars.includes(c.id);
@@ -64,7 +68,12 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
   const handleUnlock = async (c: CharacterDef) => {
     if (profile.knowCoins < c.price) {
       soundEngine.playLocked();
-      setNotice(`Không đủ Know Coin! Cần thêm ${c.price - profile.knowCoins} KC để mở khóa ${c.name}.`);
+      setNotice(
+        t(
+          `Không đủ Know Coin! Cần thêm ${c.price - profile.knowCoins} KC để mở khóa ${c.name}.`,
+          `Not enough Know Coins! Need ${c.price - profile.knowCoins} more KC to unlock ${c.name}.`,
+        ),
+      );
       return;
     }
     setBusyId(c.id);
@@ -73,7 +82,6 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
     setBusyId(null);
     if (res.ok) {
       soundEngine.playUnlockItem();
-      // Sync fresh unlock list to Online room FIRST before emitting room:select_char
       onUnlocked?.(res.profile.unlockedChars, res.profile.unlockedArenas);
       setPreviewCharId(c.id);
       if (!confirmed) {
@@ -81,8 +89,8 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
       }
       setNotice(
         confirmed
-          ? `Đã mở khóa ${c.name} (-${res.price} KC) vào bộ sưu tập!`
-          : `Đã mở khóa & chọn ${c.name} (-${res.price} KC)!`,
+          ? t(`Đã mở khóa ${c.name} (-${res.price} KC) vào bộ sưu tập!`, `Unlocked ${c.name} (-${res.price} KC) to your roster!`)
+          : t(`Đã mở khóa & chọn ${c.name} (-${res.price} KC)!`, `Unlocked & selected ${c.name} (-${res.price} KC)!`),
       );
     } else {
       soundEngine.playLocked();
@@ -102,7 +110,6 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
 
   return (
     <div className="relative flex-1 flex flex-col p-3 sm:p-3.5 gap-2.5 overflow-hidden bg-[#151B2E]">
-      {/* Subtle UI GAME Background + Neo-Comic Halftone Veil */}
       <img
         src={`${UI_BG}/bg_fighter_select.webp`}
         alt=""
@@ -118,24 +125,24 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
         >
           <div className="flex items-center gap-2.5">
             <span className="text-xs sm:text-sm font-black uppercase text-[#FFFDF5]">
-              CHỦ ĐỀ: {fieldDef.name}
+              {t('CHỦ ĐỀ:', 'FIELD:')} {ft.name}
             </span>
             <span className="font-comic-num text-xs font-bold text-[#FFE600]">
-              • {unlockedCount}/{chars.length} TƯỚNG ĐÃ MỞ • 350 KC / TƯỚNG
+              • {unlockedCount}/{chars.length} {t('TƯỚNG ĐÃ MỞ • 350 KC / TƯỚNG', 'UNLOCKED • 350 KC EACH')}
             </span>
           </div>
         </div>
 
         <div className="hidden lg:block px-4 py-1 bg-[#FFE600] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew">
           <span className="font-comic-title text-xs text-[#0B0E18] uppercase">
-            SẢNH CHỌN TƯỚNG • {catalog.characters.length} VÕ SĨ
+            {t('SẢNH CHỌN TƯỚNG', 'FIGHTER SELECT')} • {catalog.characters.length} {t('VÕ SĨ', 'FIGHTERS')}
           </span>
         </div>
       </div>
 
       {/* 3-Column Neo-Comic Layout: P1 Showcase | Center Roster Grid | P2/AI Showcase */}
       <div className="relative z-10 flex-1 grid grid-cols-12 gap-2 sm:gap-3 overflow-hidden min-h-0">
-        {/* LEFT (5 cols on phone, 4 on sm, 3 on lg): P1 Showcase Panel */}
+        {/* LEFT: P1 Showcase Panel */}
         <div className="col-span-5 sm:col-span-4 lg:col-span-3 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between bg-[#151B2E] border-[3px] sm:border-[4px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] sm:shadow-[6px_6px_0_#0B0E18] relative overflow-y-auto custom-scroll min-h-0">
           <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 bg-[#00E5FF] border-b-2 border-[#0B0E18]" />
 
@@ -143,7 +150,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
             <>
               <div className="flex items-center justify-between gap-1 pt-0.5 sm:pt-1 shrink-0">
                 <span className="px-2 sm:px-2.5 py-0.5 bg-[#00E5FF] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[9px] sm:text-[10px] font-black text-[#0B0E18] uppercase">
-                  <span>P1 • BẠN</span>
+                  <span>P1 • {t('BẠN', 'YOU')}</span>
                 </span>
                 <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#0B0E18] border-2 border-[#22C55E] font-comic-num text-[9px] sm:text-[10px] font-bold text-[#22C55E]">
                   HP {COMBAT_CONFIG.MAX_HP}
@@ -162,7 +169,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                   style={{ boxShadow: '0 3px 0 #0B0E18' }}
                 />
                 <img
-                  src={`/${preview.image}`}
+                  src={`/${preview.image}?${CHAR_VER}`}
                   alt={preview.name}
                   className={`relative z-10 h-full w-[96%] max-h-full object-contain object-bottom scale-[1.06] sm:scale-100 drop-shadow-[4px_4px_0_#0B0E18] transition ${
                     previewUnlocked ? '' : 'grayscale-[65%] brightness-75'
@@ -170,50 +177,48 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                 />
               </div>
 
-              {/* Nickname + Archetype + Compact 2x2 Stats + Full 4 Moves & 2 Skills */}
               <div className="space-y-1 sm:space-y-1.5 shrink-0">
                 <div className="text-center">
                   <h3 className="text-[clamp(12px,min(1.4vw,3.1vh),19px)] font-black text-[#FFFDF5] uppercase leading-tight truncate comic-stroke-xs">
                     {preview.name}
                   </h3>
                   <div className="inline-flex items-center gap-1 mt-0.5 px-1.5 sm:px-2 py-0.5 rounded bg-[#0B0E18] border border-[#FFE600]/70 text-[8.5px] sm:text-[9.5px] font-black text-[#FFE600] uppercase">
-                    <span>{preview.title}</span>
+                    <span className="truncate max-w-[130px]">{preview.title}</span>
                     <span>•</span>
-                    <span style={{ color: fieldDef.accent2 }}>{fieldDef.short}</span>
+                    <span style={{ color: fieldDef.accent2 }}>{ft.short}</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:gap-y-1">
-                  <StatRow label="Sát thương" value={preview.stats.atk} color="#00E5FF" />
-                  <StatRow label="Tốc độ" value={preview.stats.spd} color="#FFE600" />
-                  <StatRow label="Phòng thủ" value={preview.stats.def} color="#22C55E" />
-                  <StatRow label="Trí tuệ" value={preview.stats.iq} color="#FF2A85" />
+                  <StatRow label={t('Sát thương', 'Attack')} value={preview.stats.atk} color="#00E5FF" />
+                  <StatRow label={t('Tốc độ', 'Speed')} value={preview.stats.spd} color="#FFE600" />
+                  <StatRow label={t('Phòng thủ', 'Defense')} value={preview.stats.def} color="#22C55E" />
+                  <StatRow label={t('Trí tuệ', 'Intellect')} value={preview.stats.iq} color="#FF2A85" />
                 </div>
 
-                {/* All 4 Moveset Entries + 2 Skills */}
                 <div className="p-1 sm:p-1.5 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] space-y-0.5 sm:space-y-1">
                   {preview.moveset && (
                     <div className="grid grid-cols-2 gap-1 text-[8px] sm:text-[9px] font-extrabold leading-tight">
-                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`Cơ bản: ${preview.moveset[0]}`}>
+                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Cơ bản', 'Basic')}: ${preview.moveset[0]}`}>
                         <span className="text-[#00E5FF]">1.</span> {preview.moveset[0]}
                       </div>
-                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`Trung cấp: ${preview.moveset[1]}`}>
+                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Trung cấp', 'Medium')}: ${preview.moveset[1]}`}>
                         <span className="text-[#22C55E]">2.</span> {preview.moveset[1]}
                       </div>
-                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`Trọng kích: ${preview.moveset[2]}`}>
+                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Trọng kích', 'Heavy')}: ${preview.moveset[2]}`}>
                         <span className="text-[#F97316]">3.</span> {preview.moveset[2]}
                       </div>
-                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#FF2A85] text-white truncate" title={`Tuyệt chiêu: ${preview.moveset[3]}`}>
+                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#FF2A85] text-white truncate" title={`${t('Tuyệt chiêu', 'Ultimate')}: ${preview.moveset[3]}`}>
                         <span>★</span> {preview.moveset[3]}
                       </div>
                     </div>
                   )}
                   {preview.skills && (
                     <div className="mobile-hide-short flex items-center justify-between gap-1.5 text-[9px] font-bold pt-0.5 border-t border-white/10">
-                      <span className="text-[#FFE600] truncate" title={`Nội tại: ${preview.skills.passive.desc}`}>
+                      <span className="text-[#FFE600] truncate" title={`${t('Nội tại', 'Passive')}: ${preview.skills.passive.desc}`}>
                         ◆ {preview.skills.passive.name}
                       </span>
-                      <span className="text-[#22C55E] truncate" title={`Chiến thuật: ${preview.skills.tactical.desc}`}>
+                      <span className="text-[#22C55E] truncate" title={`${t('Chiến thuật', 'Tactical')}: ${preview.skills.tactical.desc}`}>
                         ✦ {preview.skills.tactical.name}
                       </span>
                     </div>
@@ -224,7 +229,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
           )}
         </div>
 
-        {/* CENTER (7 cols on phone, 8 on sm, 6 on lg): Neo-Comic Roster Grid + Action Bar */}
+        {/* CENTER: Neo-Comic Roster Grid + Action Bar */}
         <div className="col-span-7 sm:col-span-8 lg:col-span-6 flex flex-col justify-between gap-1.5 sm:gap-2 overflow-hidden min-h-0">
           {notice && (
             <div className="comic-panel-sm px-3 py-1 rounded-lg bg-[#FFE600] text-[#0B0E18] text-[11px] sm:text-xs font-black text-center shrink-0">
@@ -232,7 +237,6 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
             </div>
           )}
 
-          {/* Fighter Cards Grid */}
           <div className="flex-1 grid grid-cols-4 gap-1.5 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 pb-1 content-start">
             {chars.map((c) => {
               const owned = isUnlocked(c);
@@ -283,26 +287,24 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                       className={`w-full h-full object-cover ${owned ? '' : 'grayscale opacity-50'}`}
                     />
 
-                    {/* Top Status Stamp */}
                     {isP1Selected ? (
                       <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#00E5FF] border-2 border-[#0B0E18] text-[#0B0E18] text-[8.5px] font-black uppercase leading-none">
-                        P1 CHỌN
+                        {t('P1 CHỌN', 'P1 PICK')}
                       </span>
                     ) : isPreview && !owned ? (
                       <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] text-[#0B0E18] text-[8.5px] font-black uppercase leading-none">
-                        👁 XEM TRƯỚC
+                        👁 {t('XEM TRƯỚC', 'PREVIEW')}
                       </span>
                     ) : isP2 ? (
                       <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#FF2A85] border-2 border-[#0B0E18] text-white text-[8.5px] font-black uppercase leading-none">
-                        P2 CHỌN
+                        {t('P2 CHỌN', 'P2 PICK')}
                       </span>
                     ) : owned ? (
                       <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#22C55E] border-2 border-[#0B0E18] text-[#0B0E18] text-[8px] font-black uppercase leading-none">
-                        SẴN SÀNG
+                        {t('SẴN SÀNG', 'READY')}
                       </span>
                     ) : null}
 
-                    {/* Locked Halftone Overlay + Golden 350 KC Sticker */}
                     {!owned && (
                       <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0B0E18]/60 comic-halftone">
                         <span className="text-lg leading-none drop-shadow-[2px_2px_0_#0B0E18]">🔒</span>
@@ -325,7 +327,6 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
             })}
           </div>
 
-          {/* Bottom Tactile Neo-Comic Action Buttons */}
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 shrink-0">
             {preview && !previewUnlocked ? (
               <>
@@ -339,10 +340,13 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                 >
                   <span>
                     {busyId === preview.id
-                      ? 'ĐANG MỞ KHÓA...'
+                      ? t('ĐANG MỞ KHÓA...', 'UNLOCKING...')
                       : profile.knowCoins < preview.price
-                        ? `🔒 MỞ KHÓA (${preview.price} KC • THIẾU ${preview.price - profile.knowCoins} KC)`
-                        : `🔓 MỞ KHÓA NHANH (${preview.price} KC)`}
+                        ? t(
+                            `🔒 MỞ KHÓA (${preview.price} KC • THIẾU ${preview.price - profile.knowCoins} KC)`,
+                            `🔒 UNLOCK (${preview.price} KC • NEED ${preview.price - profile.knowCoins} KC)`,
+                          )
+                        : t(`🔓 MỞ KHÓA NHANH (${preview.price} KC)`, `🔓 QUICK UNLOCK (${preview.price} KC)`)}
                   </span>
                 </button>
                 {selectedCharId && selectedCharId !== preview.id && (
@@ -353,7 +357,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                     }}
                     className="comic-skew-btn px-4 py-2.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
                   >
-                    <span>↩ VỀ TƯỚNG ĐANG CHỌN</span>
+                    <span>↩ {t('VỀ TƯỚNG ĐANG CHỌN', 'BACK TO SELECTED')}</span>
                   </button>
                 )}
               </>
@@ -363,9 +367,9 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                   disabled={confirmed}
                   onClick={handleRandomChar}
                   className="comic-skew-btn px-4 py-2 bg-[#FFFDF5] disabled:opacity-45 text-[#0B0E18] font-black text-xs sm:text-sm uppercase cursor-pointer"
-                  title="Chọn ngẫu nhiên"
+                  title={t('Chọn ngẫu nhiên', 'Random fighter')}
                 >
-                  <span>🎲 NGẪU NHIÊN</span>
+                  <span>🎲 {t('NGẪU NHIÊN', 'RANDOM')}</span>
                 </button>
                 <button
                   disabled={confirmed || !previewUnlocked || !preview}
@@ -378,7 +382,9 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                   className="comic-skew-btn px-7 py-2 bg-[#22C55E] disabled:opacity-55 text-[#0B0E18] font-black text-sm sm:text-base uppercase cursor-pointer"
                 >
                   <span>
-                    {confirmed ? '✓ ĐÃ KHÓA — CHỜ ĐỐI THỦ...' : 'KHÓA TƯỚNG & CHỌN SÀN →'}
+                    {confirmed
+                      ? t('✓ ĐÃ KHÓA — CHỜ ĐỐI THỦ...', '✓ LOCKED — WAITING FOR OPPONENT...')
+                      : t('KHÓA TƯỚNG & CHỌN SÀN →', 'LOCK FIGHTER & PICK ARENA →')}
                   </span>
                 </button>
               </>
@@ -386,13 +392,13 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
           </div>
         </div>
 
-        {/* RIGHT (3 cols on lg): P2 / AI Showcase Panel (Hot Magenta Comic Frame) */}
+        {/* RIGHT: P2 / AI Showcase Panel */}
         <div className="hidden lg:flex lg:col-span-3 rounded-2xl p-2.5 flex-col justify-between bg-[#151B2E] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] relative overflow-hidden min-h-0">
           <div className="absolute top-0 left-0 right-0 h-2 bg-[#FF2A85] border-b-2 border-[#0B0E18]" />
 
           <div className="flex items-center justify-between gap-2 pt-1 shrink-0">
             <span className="px-2.5 py-0.5 bg-[#FF2A85] border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[10px] font-black text-white uppercase">
-              <span>{mode === 'online' ? 'P2 • ĐỐI THỦ' : 'AI ĐẤU SĨ • MÁY'}</span>
+              <span>{mode === 'online' ? t('P2 • ĐỐI THỦ', 'P2 • OPPONENT') : t('AI ĐẤU SĨ • MÁY', 'AI FIGHTER • CPU')}</span>
             </span>
             {mode === 'online' && opponentInfo && (
               <span
@@ -400,7 +406,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                   opponentInfo.confirmed ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#FFE600] text-[#0B0E18]'
                 }`}
               >
-                {opponentInfo.confirmed ? '✓ ĐÃ KHÓA' : 'ĐANG CHỌN...'}
+                {opponentInfo.confirmed ? t('✓ ĐÃ KHÓA', '✓ LOCKED') : t('ĐANG CHỌN...', 'PICKING...')}
               </span>
             )}
           </div>
@@ -413,7 +419,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                   style={{ boxShadow: '0 4px 0 #0B0E18' }}
                 />
                 <img
-                  src={`/${oppChar.image}`}
+                  src={`/${oppChar.image}?${CHAR_VER}`}
                   alt={oppChar.name}
                   className="relative z-10 h-[96%] w-[94%] max-h-full object-contain object-bottom -scale-x-100 drop-shadow-[-5px_5px_0_#0B0E18]"
                 />
@@ -423,15 +429,15 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                   <h3 className="text-[clamp(14px,1.4vw,19px)] font-black text-[#FFFDF5] uppercase leading-tight truncate comic-stroke-xs">
                     {oppChar.name}
                   </h3>
-                  <div className="text-[10px] font-extrabold text-[#FF2A85] uppercase">
+                  <div className="text-[10px] font-extrabold text-[#FF2A85] uppercase truncate">
                     {opponentInfo?.name} • {oppChar.title}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-x-2.5 gap-y-1">
-                  <StatRow label="Sát thương" value={oppChar.stats.atk} color="#FF2A85" />
-                  <StatRow label="Tốc độ" value={oppChar.stats.spd} color="#FFE600" />
-                  <StatRow label="Phòng thủ" value={oppChar.stats.def} color="#F97316" />
-                  <StatRow label="Trí tuệ" value={oppChar.stats.iq} color="#00E5FF" />
+                  <StatRow label={t('Sát thương', 'Attack')} value={oppChar.stats.atk} color="#FF2A85" />
+                  <StatRow label={t('Tốc độ', 'Speed')} value={oppChar.stats.spd} color="#FFE600" />
+                  <StatRow label={t('Phòng thủ', 'Defense')} value={oppChar.stats.def} color="#F97316" />
+                  <StatRow label={t('Trí tuệ', 'Intellect')} value={oppChar.stats.iq} color="#00E5FF" />
                 </div>
                 <div className="p-1.5 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] text-[9.5px] flex items-center justify-between gap-2">
                   <span className="text-[#FF2A85] font-black truncate">⚔ {oppChar.skill}</span>
@@ -446,12 +452,18 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
               </div>
               <div>
                 <div className="font-comic-title text-sm text-[#FFE600] uppercase">
-                  {mode === 'offline' ? 'AI NGẪU NHIÊN' : 'CHỜ ĐỐI THỦ CHỌN'}
+                  {mode === 'offline' ? t('AI NGẪU NHIÊN', 'RANDOM AI') : t('CHỜ ĐỐI THỦ CHỌN', 'OPPONENT PICKING')}
                 </div>
                 <p className="text-[11px] font-semibold text-slate-300 mt-1">
                   {mode === 'offline'
-                    ? `AI sẽ tự động ra trận cùng 1 võ sĩ bất kỳ thuộc lĩnh vực ${fieldDef.name}.`
-                    : 'Mỗi người chơi tự chọn võ sĩ từ bộ sưu tập riêng của mình.'}
+                    ? t(
+                        `AI sẽ tự động ra trận cùng 1 võ sĩ bất kỳ thuộc lĩnh vực ${ft.name}.`,
+                        `The AI will enter battle with a random fighter from ${ft.name}.`,
+                      )
+                    : t(
+                        'Mỗi người chơi tự chọn võ sĩ từ bộ sưu tập riêng của mình.',
+                        'Each player chooses a fighter from their own unlocked roster.',
+                      )}
                 </p>
               </div>
             </div>

@@ -23,6 +23,7 @@ import {
   type TitleDef,
 } from '@shared/missionsConfig';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 import { AudioSettingsControl } from '../components/AudioSettingsControl';
 
@@ -127,6 +128,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
     equipTitle,
     signInWithGoogle,
   } = useProfile();
+  const { isEn, numLocale, t, missionName, missionDesc, titleText, rarityLabel, branchLabel, tierLabel } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<MissionTab>('daily');
   const [titleFilter, setTitleFilter] = useState<TitleFilter>('all');
@@ -154,13 +156,16 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
         .map((def) => ({
           id: def.id,
           kind: 'daily' as const,
-          name: def.name,
-          desc: MISSION_DESCRIPTIONS[def.id] || def.name,
+          name: missionName(def.id, def.name),
+          desc: missionDesc(def.id) || MISSION_DESCRIPTIONS[def.id] || def.name,
           progress: getDailyMissionProgress(profile, def),
           expReward: def.rewards.exp,
           kcReward: def.rewards.kc,
           activityPoints: def.activity_points,
-          badgeText: def.mode === 'online' ? `ONLINE • +${def.activity_points} Đ` : `+${def.activity_points} Đ`,
+          badgeText:
+            def.mode === 'online'
+              ? `ONLINE • +${def.activity_points} ${t('Đ', 'PT')}`
+              : `+${def.activity_points} ${t('Đ', 'PT')}`,
           quickNav: getMissionQuickNav(def.id),
         }))
         .sort((a, b) => {
@@ -174,12 +179,12 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
         .map((def) => ({
           id: def.id,
           kind: 'weekly' as const,
-          name: def.name,
-          desc: MISSION_DESCRIPTIONS[def.id] || def.name,
+          name: missionName(def.id, def.name),
+          desc: missionDesc(def.id) || MISSION_DESCRIPTIONS[def.id] || def.name,
           progress: getWeeklyMissionProgress(profile, def),
           expReward: def.rewards.exp,
           kcReward: def.rewards.kc,
-          badgeText: 'TUẦN',
+          badgeText: t('TUẦN', 'WEEKLY'),
           quickNav: getMissionQuickNav(def.id),
         }))
         .sort((a, b) => {
@@ -191,7 +196,8 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
     if (activeTab === 'onboarding') {
       return MISSIONS_CONFIG.missions.onboarding_7_days.map((def) => {
         const prog = getOnboardingMissionProgress(profile, def);
-        const bonusTitle = def.rewards.title_id ? TITLE_MAP[def.rewards.title_id]?.name : undefined;
+        const bonusTitleDef = def.rewards.title_id ? TITLE_MAP[def.rewards.title_id] : undefined;
+        const bonusTitle = bonusTitleDef ? titleText(bonusTitleDef).name : undefined;
         let nav: QuickNavDestination = getMissionQuickNav(def.id);
         if (def.id === 'NEW_01' && profile.stats.offlineWins >= 1 && isGuest) {
           nav = 'gmail';
@@ -199,33 +205,33 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
         return {
           id: def.id,
           kind: 'onboarding' as const,
-          name: `NGÀY ${def.day} • ${def.name}`,
-          desc: prog.subLabel || MISSION_DESCRIPTIONS[def.id] || def.name,
+          name: `${t('NGÀY', 'DAY')} ${def.day} • ${missionName(def.id, def.name)}`,
+          desc: isEn ? missionDesc(def.id) : prog.subLabel || MISSION_DESCRIPTIONS[def.id] || def.name,
           progress: prog,
           expReward: def.rewards.exp,
           kcReward: def.rewards.kc,
-          badgeText: prog.locked ? `🔒 NGÀY ${def.day}` : `NGÀY ${def.day}/7`,
+          badgeText: prog.locked ? `🔒 ${t('NGÀY', 'DAY')} ${def.day}` : `${t('NGÀY', 'DAY')} ${def.day}/7`,
           bonusTitleName: bonusTitle,
           quickNav: nav,
         };
       });
     }
 
-    // Achievements (8 groups x 3 tiers: Dong -> Bac -> Vang)
+    // Achievements (8 groups x 3 tiers: Bronze -> Silver -> Gold)
     return MISSIONS_CONFIG.missions.permanent_achievements
       .map((def) => {
         const prog = getAchievementProgress(profile, def);
         const tier = prog.activeTier || def.tiers[2];
-        const tierLabel = ACHIEVEMENT_TIER_LABELS[tier.tier];
+        const tLbl = tierLabel(tier.tier) || ACHIEVEMENT_TIER_LABELS[tier.tier];
         return {
           id: def.id,
           kind: 'achievement' as const,
-          name: def.name,
-          desc: MISSION_DESCRIPTIONS[def.id] || def.name,
+          name: missionName(def.id, def.name),
+          desc: missionDesc(def.id) || MISSION_DESCRIPTIONS[def.id] || def.name,
           progress: prog,
           expReward: tier.rewards.exp,
           kcReward: tier.rewards.kc,
-          badgeText: prog.claimed ? '★ ĐỦ 3 BẬC' : `BẬC ${tierLabel}`,
+          badgeText: prog.claimed ? t('★ ĐỦ 3 BẬC', '★ ALL 3 TIERS') : `${t('BẬC', 'TIER')} ${tLbl}`,
           quickNav: getMissionQuickNav(def.id),
         };
       })
@@ -233,24 +239,24 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
         const score = (r: DisplayMissionRow) => (r.progress.completed && !r.progress.claimed ? 0 : r.progress.claimed ? 2 : 1);
         return score(a) - score(b);
       });
-  }, [activeTab, profile, isGuest]);
+  }, [activeTab, profile, isGuest, isEn, t, missionName, missionDesc, titleText, tierLabel]);
 
   const unlockedTitlesCount = useMemo(
-    () => MISSIONS_CONFIG.titles.filter((t) => profile.progression.titles[t.id]?.unlocked).length,
+    () => MISSIONS_CONFIG.titles.filter((ti) => profile.progression.titles[ti.id]?.unlocked).length,
     [profile.progression.titles],
   );
 
   const visibleTitles = useMemo(() => {
-    const list = MISSIONS_CONFIG.titles.filter((t) => {
+    const list = MISSIONS_CONFIG.titles.filter((ti) => {
       if (titleFilter === 'all') return true;
-      if (titleFilter === 'unlocked') return Boolean(profile.progression.titles[t.id]?.unlocked);
-      return t.branch === titleFilter;
+      if (titleFilter === 'unlocked') return Boolean(profile.progression.titles[ti.id]?.unlocked);
+      return ti.branch === titleFilter;
     });
 
     return [...list].sort((a, b) => {
-      const rank = (t: TitleDef) => {
-        const st = profile.progression.titles[t.id];
-        if (profile.equippedTitleId === t.id) return 0;
+      const rank = (ti: TitleDef) => {
+        const st = profile.progression.titles[ti.id];
+        if (profile.equippedTitleId === ti.id) return 0;
         if (st?.unlocked && !st.rewardClaimed) return 1;
         if (st?.unlocked) return 2;
         return 3;
@@ -266,9 +272,14 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
     setBusyKey(null);
     if (res.ok) {
       showToastFeedback(
-        `Đã nhận +${res.expGained} EXP • +${res.kcGained} KC${
-          res.activityPointsGained > 0 ? ` • +${res.activityPointsGained} Điểm Năng Động` : ''
-        }!`,
+        t(
+          `Đã nhận +${res.expGained} EXP • +${res.kcGained} KC${
+            res.activityPointsGained > 0 ? ` • +${res.activityPointsGained} Điểm Năng Động` : ''
+          }!`,
+          `Claimed +${res.expGained} EXP • +${res.kcGained} KC${
+            res.activityPointsGained > 0 ? ` • +${res.activityPointsGained} Activity Pts` : ''
+          }!`,
+        ),
       );
     } else {
       soundEngine.playLocked();
@@ -279,7 +290,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
   const handleClaimAll = async () => {
     if (claimableSummary.total === 0) {
       soundEngine.playLocked();
-      showToastFeedback('Chưa có phần thưởng nào sẵn sàng để nhận.');
+      showToastFeedback(t('Chưa có phần thưởng nào sẵn sàng để nhận.', 'No rewards ready to claim yet.'));
       return;
     }
     setBusyKey('claim_all');
@@ -287,7 +298,10 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
     setBusyKey(null);
     if (res.ok) {
       showToastFeedback(
-        `Nhận tất cả (${res.claimedCount} quà): +${res.expGained} EXP • +${res.kcGained} KC!`,
+        t(
+          `Nhận tất cả (${res.claimedCount} quà): +${res.expGained} EXP • +${res.kcGained} KC!`,
+          `Claimed all (${res.claimedCount} rewards): +${res.expGained} EXP • +${res.kcGained} KC!`,
+        ),
       );
     } else {
       soundEngine.playLocked();
@@ -302,16 +316,17 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
       return;
     }
     const isEquipped = profile.equippedTitleId === title.id;
+    const locName = titleText(title).name;
     setBusyKey(`equip:${title.id}`);
     const res = await equipTitle(isEquipped ? null : title.id);
     setBusyKey(null);
     if (res.ok) {
       if (isEquipped) {
         soundEngine.playBack();
-        showToastFeedback(`Đã gỡ danh hiệu "${title.name}".`);
+        showToastFeedback(t(`Đã gỡ danh hiệu "${locName}".`, `Unequipped title "${locName}".`));
       } else {
         soundEngine.playCharLock();
-        showToastFeedback(`Đã trang bị danh hiệu "${title.name}"!`);
+        showToastFeedback(t(`Đã trang bị danh hiệu "${locName}"!`, `Equipped title "${locName}"!`));
       }
     } else {
       soundEngine.playLocked();
@@ -328,20 +343,20 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
   };
 
   const tabs: { id: MissionTab; label: string; redCount: number }[] = [
-    { id: 'daily', label: 'NHIỆM VỤ NGÀY', redCount: claimableSummary.dailyTabTotal },
-    { id: 'weekly', label: 'NHIỆM VỤ TUẦN', redCount: claimableSummary.weekly },
-    { id: 'onboarding', label: 'TÂN THỦ 7 NGÀY', redCount: claimableSummary.onboarding },
-    { id: 'achievements', label: 'THÀNH TỰU', redCount: claimableSummary.achievements },
+    { id: 'daily', label: t('NHIỆM VỤ NGÀY', 'DAILY MISSIONS'), redCount: claimableSummary.dailyTabTotal },
+    { id: 'weekly', label: t('NHIỆM VỤ TUẦN', 'WEEKLY MISSIONS'), redCount: claimableSummary.weekly },
+    { id: 'onboarding', label: t('TÂN THỦ 7 NGÀY', '7-DAY JOURNEY'), redCount: claimableSummary.onboarding },
+    { id: 'achievements', label: t('THÀNH TỰU', 'ACHIEVEMENTS'), redCount: claimableSummary.achievements },
   ];
 
   const titleFilters: { id: TitleFilter; label: string }[] = [
-    { id: 'all', label: 'Tất cả' },
-    { id: 'unlocked', label: `Đã mở (${unlockedTitlesCount})` },
-    { id: 'chuyen_gia_chu_de', label: '12 Chủ đề' },
-    { id: 'ky_nang_phan_xa', label: 'Kỹ năng' },
+    { id: 'all', label: t('Tất cả', 'All') },
+    { id: 'unlocked', label: t(`Đã mở (${unlockedTitlesCount})`, `Unlocked (${unlockedTitlesCount})`) },
+    { id: 'chuyen_gia_chu_de', label: t('12 Chủ đề', '12 Fields') },
+    { id: 'ky_nang_phan_xa', label: t('Kỹ năng', 'Skills') },
     { id: 'dau_truong_online', label: 'PvP' },
-    { id: 'suu_tap_gan_bo', label: 'Sưu tập' },
-    { id: 'danh_hieu_an', label: 'Ẩn' },
+    { id: 'suu_tap_gan_bo', label: t('Sưu tập', 'Collection') },
+    { id: 'danh_hieu_an', label: t('Ẩn', 'Secret') },
   ];
 
   return (
@@ -359,27 +374,49 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
 
       {/* TOP HEADER BAR (Matches 2280x1080 Preview Anchors) */}
       <div className="relative z-20 flex items-center justify-between px-[1.6%] pt-[1.4%] pb-[0.8%] h-[15.5%] shrink-0">
-        {/* Left: Back Sprite Button */}
-        <TactileSpriteBtn
-          normalSrc={`${ASSETS}/ui_kit/btn_quay_lai_normal.webp`}
-          pressedSrc={`${ASSETS}/ui_kit/btn_quay_lai_pressed.webp`}
-          label="Quay lại"
-          testId="btn-missions-back"
-          onClick={() => {
-            soundEngine.playBack();
-            onBack();
-          }}
-          className="h-[clamp(30px,5.8vh,62px)] aspect-[250/76] shrink-0"
-        />
+        {/* Left: Back Button (VI official sprite / EN Neo-Comic button) */}
+        {isEn ? (
+          <button
+            type="button"
+            data-testid="btn-missions-back"
+            onClick={() => {
+              soundEngine.playBack();
+              onBack();
+            }}
+            className="comic-skew-btn h-[clamp(30px,5.8vh,56px)] px-[clamp(14px,1.8vw,28px)] bg-[#FFFDF5] text-[#0B0E18] font-comic-title text-[clamp(11px,1.3vw,20px)] uppercase cursor-pointer shrink-0"
+          >
+            <span>← BACK</span>
+          </button>
+        ) : (
+          <TactileSpriteBtn
+            normalSrc={`${ASSETS}/ui_kit/btn_quay_lai_normal.webp`}
+            pressedSrc={`${ASSETS}/ui_kit/btn_quay_lai_pressed.webp`}
+            label="Quay lại"
+            testId="btn-missions-back"
+            onClick={() => {
+              soundEngine.playBack();
+              onBack();
+            }}
+            className="h-[clamp(30px,5.8vh,62px)] aspect-[250/76] shrink-0"
+          />
+        )}
 
         {/* Center: Official Slanted Title Banner */}
         <div className="h-[clamp(44px,11.8vh,132px)] max-w-[44%] flex items-center justify-center pointer-events-none">
-          <img
-            src={`${ASSETS}/ui_kit/title_banner_nhiem_vu_danh_hieu.webp`}
-            alt="Nhiệm Vụ & Danh Hiệu"
-            draggable={false}
-            className="h-full w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]"
-          />
+          {isEn ? (
+            <div className="px-[clamp(16px,2.4vw,42px)] py-[clamp(6px,1.1vh,14px)] bg-gradient-to-r from-[#FF2A85] via-[#FF6B00] to-[#FFE600] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] comic-skew">
+              <span className="font-comic-title text-[clamp(16px,min(2.6vw,4.8vh),44px)] leading-none text-[#FFFDF5] comic-stroke-md uppercase whitespace-nowrap">
+                MISSIONS &amp; TITLES
+              </span>
+            </div>
+          ) : (
+            <img
+              src={`${ASSETS}/ui_kit/title_banner_nhiem_vu_danh_hieu.webp`}
+              alt="Nhiệm Vụ & Danh Hiệu"
+              draggable={false}
+              className="h-full w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]"
+            />
+          )}
         </div>
 
         {/* Right: LV Pill + KC Pill + Settings Gear */}
@@ -388,8 +425,8 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
           <div
             title={
               profile.level >= ECONOMY.MAX_LEVEL
-                ? 'Đạt cấp tối đa LV.50!'
-                : `EXP: ${profile.exp} / ${nextExp} lên Cấp ${profile.level + 1}`
+                ? t('Đạt cấp tối đa LV.50!', 'Max Level LV.50 reached!')
+                : t(`EXP: ${profile.exp} / ${nextExp} lên Cấp ${profile.level + 1}`, `EXP: ${profile.exp} / ${nextExp} to Lv.${profile.level + 1}`)
             }
             className="relative h-[clamp(30px,5.8vh,62px)] aspect-[182/76] flex items-center justify-center"
           >
@@ -419,7 +456,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
               data-testid="missions-kc-display"
               className="relative z-10 font-comic-num text-[clamp(10.5px,min(1.4vw,2.5vh),22px)] font-black italic text-[#FFE600] whitespace-nowrap"
             >
-              {profile.knowCoins.toLocaleString('vi-VN')} KC
+              {profile.knowCoins.toLocaleString(numLocale)} KC
             </span>
           </div>
 
@@ -427,7 +464,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
           <TactileSpriteBtn
             normalSrc={`${ASSETS}/ui_kit/btn_settings_normal.webp`}
             pressedSrc={`${ASSETS}/ui_kit/btn_settings_pressed.webp`}
-            label="Cài đặt âm thanh"
+            label={t('Cài đặt âm thanh & ngôn ngữ', 'Audio & language settings')}
             testId="btn-missions-settings"
             onClick={() => {
               soundEngine.playPopupOpen();
@@ -452,7 +489,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
       <div className="relative z-10 flex-1 flex items-stretch gap-[1.1%] px-[1.5%] pb-[2.6%] pt-[0.6%] min-h-0">
         {/* LEFT COLUMN: 4 Vertical Slanted Category Tabs */}
         <nav
-          aria-label="Nhóm nhiệm vụ"
+          aria-label={t('Nhóm nhiệm vụ', 'Mission categories')}
           className="w-[15.5%] flex flex-col gap-[clamp(6px,1.5vh,18px)] pt-[2.2%] shrink-0"
         >
           {tabs.map((tab) => {
@@ -492,7 +529,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                   >
                     <img
                       src={`${ASSETS}/icons/icon_red_dot_badge.webp`}
-                      alt="Có quà mới"
+                      alt={t('Có quà mới', 'Unclaimed rewards')}
                       draggable={false}
                       className="absolute inset-0 w-full h-full object-contain animate-pulse"
                     />
@@ -508,7 +545,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
           {/* Compact EXP Progress Mini-Card below tabs */}
           <div className="mt-auto px-2.5 py-2 rounded-lg bg-[#0B0E18]/85 border-2 border-[#00E5FF]/60 shadow-[3px_3px_0_#0B0E18] space-y-1">
             <div className="flex justify-between text-[clamp(8px,0.75vw,11px)] font-black uppercase">
-              <span className="text-[#FFE600]">CẤP {profile.level}/50</span>
+              <span className="text-[#FFE600]">{t(`CẤP ${profile.level}/50`, `LV.${profile.level}/50`)}</span>
               <span className="font-comic-num text-[#00E5FF]">
                 {profile.level >= ECONOMY.MAX_LEVEL ? 'MAX' : `${profile.exp}/${nextExp}`}
               </span>
@@ -525,12 +562,15 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
               />
             </div>
             <div className="text-[clamp(7.5px,0.68vw,10px)] font-bold text-slate-300 leading-tight">
-              Đăng nhập: <span className="text-[#FFE600]">Ngày {unlockedDays}/7</span>
+              {t('Đăng nhập:', 'Login:')}{' '}
+              <span className="text-[#FFE600]">
+                {t(`Ngày ${unlockedDays}/7`, `Day ${unlockedDays}/7`)}
+              </span>
             </div>
           </div>
         </nav>
 
-        {/* CENTER COLUMN: Activity Bar + 3 Chests (40/70/100) + NHẬN TẤT CẢ + Mission List */}
+        {/* CENTER COLUMN: Activity Bar + 3 Chests (40/70/100) + CLAIM ALL + Mission List */}
         <section className="relative flex-1 min-w-0 flex flex-col overflow-hidden px-[1.9%] pt-[1.5%] pb-[1.6%]">
           <img
             src={`${ASSETS}/ui_kit/panel_missions_frame.webp`}
@@ -545,13 +585,13 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
               <div className="flex-1 min-w-0 pr-2">
                 <div className="flex items-center gap-2.5 mb-1">
                   <span className="font-comic-title italic text-[clamp(11px,min(1.55vw,2.7vh),25px)] text-[#FFE600] tracking-wide uppercase">
-                    ĐIỂM NĂNG ĐỘNG{' '}
+                    {t('ĐIỂM NĂNG ĐỘNG', 'ACTIVITY POINTS')}{' '}
                     <span data-testid="daily-activity-points" className="font-comic-num text-[#FFFDF5]">
                       {Math.min(100, activityPoints)}/100
                     </span>
                   </span>
                   <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-[#0B0E18]/80 border border-[#00E5FF]/50 text-[clamp(8px,0.72vw,11px)] font-bold text-[#00E5FF]">
-                    Làm mới 00:00 mỗi ngày (6/10 nhiệm vụ)
+                    {t('Làm mới 00:00 mỗi ngày (6/10 nhiệm vụ)', 'Resets daily at 00:00 (6/10 quests)')}
                   </span>
                 </div>
 
@@ -588,7 +628,10 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                         key={chest.id}
                         type="button"
                         data-testid={`activity-chest-${chest.required_points}`}
-                        title={`Rương mốc ${chest.required_points} điểm: +${chest.rewards.exp} EXP & +${chest.rewards.kc} KC`}
+                        title={t(
+                          `Rương mốc ${chest.required_points} điểm: +${chest.rewards.exp} EXP & +${chest.rewards.kc} KC`,
+                          `${chest.required_points}-pt Chest: +${chest.rewards.exp} EXP & +${chest.rewards.kc} KC`,
+                        )}
                         onClick={() => {
                           if (ready) {
                             void handleClaimSingle({ kind: 'chest', id: chest.id });
@@ -596,8 +639,14 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                             soundEngine.playClick();
                             showToastFeedback(
                               claimed
-                                ? `Rương mốc ${chest.required_points} đã mở (+${chest.rewards.exp} EXP, +${chest.rewards.kc} KC).`
-                                : `Cần ${chest.required_points} Điểm Năng Động để nhận +${chest.rewards.exp} EXP & +${chest.rewards.kc} KC!`,
+                                ? t(
+                                    `Rương mốc ${chest.required_points} đã mở (+${chest.rewards.exp} EXP, +${chest.rewards.kc} KC).`,
+                                    `${chest.required_points}-pt chest already opened (+${chest.rewards.exp} EXP, +${chest.rewards.kc} KC).`,
+                                  )
+                                : t(
+                                    `Cần ${chest.required_points} Điểm Năng Động để nhận +${chest.rewards.exp} EXP & +${chest.rewards.kc} KC!`,
+                                    `Reach ${chest.required_points} Activity Points to claim +${chest.rewards.exp} EXP & +${chest.rewards.kc} KC!`,
+                                  ),
                             );
                           }
                         }}
@@ -608,7 +657,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                       >
                         <img
                           src={chestImg}
-                          alt={`Rương ${chest.required_points}`}
+                          alt={t(`Rương ${chest.required_points}`, `Chest ${chest.required_points}`)}
                           draggable={false}
                           className="w-[clamp(36px,min(4.6vw,8.4vh),70px)] h-[clamp(36px,min(4.6vw,8.4vh),70px)] shrink-0 object-contain drop-shadow-[0_3px_6px_rgba(0,0,0,0.6)]"
                         />
@@ -628,41 +677,74 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
               <div className="flex-1 min-w-0 pr-2">
                 <div className="font-comic-title italic text-[clamp(12px,min(1.65vw,2.9vh),26px)] text-[#FFE600] uppercase leading-tight">
                   {activeTab === 'weekly'
-                    ? 'NHIỆM VỤ TUẦN • 8 THỬ THÁCH'
+                    ? t('NHIỆM VỤ TUẦN • 8 THỬ THÁCH', 'WEEKLY MISSIONS • 8 CHALLENGES')
                     : activeTab === 'onboarding'
-                      ? `HÀNH TRÌNH TÂN THỦ 7 NGÀY • ĐÃ MỞ NGÀY ${unlockedDays}/7`
-                      : 'THÀNH TỰU VĨNH VIỄN • 3 BẬC ĐỒNG → BẠC → VÀNG'}
+                      ? t(
+                          `HÀNH TRÌNH TÂN THỦ 7 NGÀY • ĐÃ MỞ NGÀY ${unlockedDays}/7`,
+                          `7-DAY ROOKIE JOURNEY • DAY ${unlockedDays}/7 UNLOCKED`,
+                        )
+                      : t('THÀNH TỰU VĨNH VIỄN • 3 BẬC ĐỒNG → BẠC → VÀNG', 'LIFETIME ACHIEVEMENTS • BRONZE → SILVER → GOLD')}
                 </div>
                 <div className="text-[clamp(9px,min(0.95vw,1.8vh),14px)] font-bold text-[#E0F7FF]/90 mt-0.5 truncate">
                   {activeTab === 'weekly'
-                    ? 'Tự động làm mới 00:00 Thứ Hai hàng tuần • Tổng thưởng 450–600 KC & 1.800–2.400 EXP.'
+                    ? t(
+                        'Tự động làm mới 00:00 Thứ Hai hàng tuần • Tổng thưởng 450–600 KC & 1.800–2.400 EXP.',
+                        'Resets Mondays at 00:00 • Total rewards: 450–600 KC & 1,800–2,400 EXP.',
+                      )
                     : activeTab === 'onboarding'
-                      ? 'Mở dần theo từng ngày đăng nhập và không giới hạn thời gian hoàn thành • Tổng thưởng 1.150 KC & 2 Danh hiệu.'
-                      : 'Tự động mở bậc kế tiếp ngay khi nhận thưởng bậc hiện tại.'}
+                      ? t(
+                          'Mở dần theo từng ngày đăng nhập và không giới hạn thời gian hoàn thành • Tổng thưởng 1.150 KC & 2 Danh hiệu.',
+                          'Unlocks each login day with no expiration • Total rewards: 1,150 KC & 2 exclusive Titles.',
+                        )
+                      : t(
+                          'Tự động mở bậc kế tiếp ngay khi nhận thưởng bậc hiện tại.',
+                          'Next tier unlocks automatically as soon as you claim the current tier.',
+                        )}
                 </div>
               </div>
             )}
 
-            {/* Prominent NHẬN TẤT CẢ Sprite Button */}
-            <TactileSpriteBtn
-              normalSrc={`${ASSETS}/ui_kit/btn_nhan_tat_ca_normal.webp`}
-              pressedSrc={`${ASSETS}/ui_kit/btn_nhan_tat_ca_pressed.webp`}
-              disabled={busyKey === 'claim_all'}
-              label="Nhận tất cả"
-              testId="btn-claim-all"
-              onClick={handleClaimAll}
-              className={`h-[clamp(34px,6.4vh,68px)] aspect-[276/86] shrink-0 ${
-                claimableSummary.total > 0
-                  ? 'drop-shadow-[0_0_14px_rgba(255,208,0,0.65)]'
-                  : 'opacity-55 grayscale-[30%]'
-              }`}
-            >
-              {claimableSummary.total > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#FF3B30] border-2 border-[#0B0E18] font-comic-num text-[10px] font-black text-white leading-none shadow-[2px_2px_0_#0B0E18]">
-                  {claimableSummary.total}
-                </span>
-              )}
-            </TactileSpriteBtn>
+            {/* Prominent CLAIM ALL / NHẬN TẤT CẢ Button */}
+            {isEn ? (
+              <button
+                type="button"
+                disabled={busyKey === 'claim_all'}
+                data-testid="btn-claim-all"
+                onClick={handleClaimAll}
+                className={`relative comic-skew-btn h-[clamp(34px,6.2vh,62px)] px-[clamp(14px,1.8vw,28px)] bg-gradient-to-b from-[#FFE600] to-[#F97316] text-[#0B0E18] font-comic-title text-[clamp(11px,1.35vw,20px)] uppercase cursor-pointer shrink-0 ${
+                  claimableSummary.total > 0
+                    ? 'drop-shadow-[0_0_14px_rgba(255,208,0,0.65)]'
+                    : 'opacity-55 grayscale-[30%]'
+                }`}
+              >
+                <span>CLAIM ALL</span>
+                {claimableSummary.total > 0 && (
+                  <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-[#FF3B30] border-2 border-[#0B0E18] font-comic-num text-[10px] font-black text-white leading-none shadow-[2px_2px_0_#0B0E18]">
+                    {claimableSummary.total}
+                  </span>
+                )}
+              </button>
+            ) : (
+              <TactileSpriteBtn
+                normalSrc={`${ASSETS}/ui_kit/btn_nhan_tat_ca_normal.webp`}
+                pressedSrc={`${ASSETS}/ui_kit/btn_nhan_tat_ca_pressed.webp`}
+                disabled={busyKey === 'claim_all'}
+                label="Nhận tất cả"
+                testId="btn-claim-all"
+                onClick={handleClaimAll}
+                className={`h-[clamp(34px,6.4vh,68px)] aspect-[276/86] shrink-0 ${
+                  claimableSummary.total > 0
+                    ? 'drop-shadow-[0_0_14px_rgba(255,208,0,0.65)]'
+                    : 'opacity-55 grayscale-[30%]'
+                }`}
+              >
+                {claimableSummary.total > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#FF3B30] border-2 border-[#0B0E18] font-comic-num text-[10px] font-black text-white leading-none shadow-[2px_2px_0_#0B0E18]">
+                    {claimableSummary.total}
+                  </span>
+                )}
+              </TactileSpriteBtn>
+            )}
           </div>
 
           {/* Scrollable Mission Cards Stack */}
@@ -705,7 +787,9 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                     <p className="text-[clamp(8.5px,min(0.86vw,1.65vh),13px)] font-bold text-[#1E293B] truncate mt-[1px]">
                       {row.desc}
                       {row.bonusTitleName && (
-                        <span className="ml-1.5 text-[#9333EA] font-black">• ★ Danh hiệu: {row.bonusTitleName}</span>
+                        <span className="ml-1.5 text-[#9333EA] font-black">
+                          • ★ {t('Danh hiệu:', 'Title:')} {row.bonusTitleName}
+                        </span>
                       )}
                     </p>
 
@@ -756,31 +840,58 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                     </div>
                   </div>
 
-                  {/* Right: NHẬN / ĐI LÀM / ĐÃ NHẬN / LOCKED Button */}
+                  {/* Right: CLAIM / GO PLAY / CLAIMED / LOCKED Button */}
                   <div className="relative z-10 shrink-0 flex items-center">
                     {row.progress.claimed ? (
-                      <TactileSpriteBtn
-                        normalSrc={`${ASSETS}/ui_kit/btn_da_nhan_disabled.webp`}
-                        pressedSrc={`${ASSETS}/ui_kit/btn_da_nhan_disabled.webp`}
-                        disabledSrc={`${ASSETS}/ui_kit/btn_da_nhan_disabled.webp`}
-                        disabled
-                        label="Đã nhận"
-                        className="h-[clamp(28px,5.6vh,58px)] aspect-[222/84]"
-                      />
+                      isEn ? (
+                        <div className="h-[clamp(28px,5.4vh,52px)] px-4 rounded-md bg-slate-700/90 border-[2.5px] border-[#0B0E18] flex items-center justify-center font-comic-title text-[clamp(10px,1.05vw,15px)] text-slate-300 uppercase">
+                          ✓ CLAIMED
+                        </div>
+                      ) : (
+                        <TactileSpriteBtn
+                          normalSrc={`${ASSETS}/ui_kit/btn_da_nhan_disabled.webp`}
+                          pressedSrc={`${ASSETS}/ui_kit/btn_da_nhan_disabled.webp`}
+                          disabledSrc={`${ASSETS}/ui_kit/btn_da_nhan_disabled.webp`}
+                          disabled
+                          label="Đã nhận"
+                          className="h-[clamp(28px,5.6vh,58px)] aspect-[222/84]"
+                        />
+                      )
                     ) : row.progress.locked ? (
                       <div className="h-[clamp(28px,5.4vh,54px)] px-3 rounded-md bg-[#0B0E18]/85 border-2 border-slate-500 flex items-center justify-center font-comic-title text-[clamp(9px,1vw,14px)] text-slate-300 uppercase">
-                        🔒 NGÀY {row.id.replace('NEW_0', '')}
+                        🔒 {t('NGÀY', 'DAY')} {row.id.replace('NEW_0', '')}
                       </div>
                     ) : ready ? (
-                      <TactileSpriteBtn
-                        normalSrc={`${ASSETS}/ui_kit/btn_nhan_normal.webp`}
-                        pressedSrc={`${ASSETS}/ui_kit/btn_nhan_pressed.webp`}
-                        disabled={busyKey === `${row.kind}:${row.id}`}
-                        label={`Nhận ${row.name}`}
-                        testId={`btn-claim-${row.id}`}
-                        onClick={() => void handleClaimSingle({ kind: row.kind, id: row.id })}
-                        className="h-[clamp(28px,5.6vh,58px)] aspect-[222/84] drop-shadow-[0_0_10px_rgba(249,115,22,0.65)]"
-                      />
+                      isEn ? (
+                        <button
+                          type="button"
+                          disabled={busyKey === `${row.kind}:${row.id}`}
+                          data-testid={`btn-claim-${row.id}`}
+                          onClick={() => void handleClaimSingle({ kind: row.kind, id: row.id })}
+                          className="comic-skew-btn h-[clamp(28px,5.4vh,52px)] px-5 bg-[#F97316] text-white font-comic-title text-[clamp(11px,1.2vw,17px)] uppercase cursor-pointer drop-shadow-[0_0_10px_rgba(249,115,22,0.65)]"
+                        >
+                          <span>CLAIM</span>
+                        </button>
+                      ) : (
+                        <TactileSpriteBtn
+                          normalSrc={`${ASSETS}/ui_kit/btn_nhan_normal.webp`}
+                          pressedSrc={`${ASSETS}/ui_kit/btn_nhan_pressed.webp`}
+                          disabled={busyKey === `${row.kind}:${row.id}`}
+                          label={`Nhận ${row.name}`}
+                          testId={`btn-claim-${row.id}`}
+                          onClick={() => void handleClaimSingle({ kind: row.kind, id: row.id })}
+                          className="h-[clamp(28px,5.6vh,58px)] aspect-[222/84] drop-shadow-[0_0_10px_rgba(249,115,22,0.65)]"
+                        />
+                      )
+                    ) : isEn ? (
+                      <button
+                        type="button"
+                        data-testid={`btn-go-${row.id}`}
+                        onClick={() => void handleGoAction(row.quickNav)}
+                        className="comic-skew-btn h-[clamp(28px,5.4vh,52px)] px-4 bg-[#00E5FF] text-[#0B0E18] font-comic-title text-[clamp(10.5px,1.15vw,16px)] uppercase cursor-pointer"
+                      >
+                        <span>GO PLAY</span>
+                      </button>
                     ) : (
                       <TactileSpriteBtn
                         normalSrc={`${ASSETS}/ui_kit/btn_di_lam_normal.webp`}
@@ -810,7 +921,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
           {/* Panel Header + Unlocked Counter */}
           <div className="relative z-10 flex items-center justify-between gap-2 pb-1 shrink-0">
             <h2 className="font-comic-title italic text-[clamp(11px,min(1.5vw,2.6vh),24px)] text-[#FFE600] uppercase leading-none">
-              THẺ DANH HIỆU
+              {t('THẺ DANH HIỆU', 'PLAYER TITLES')}
             </h2>
             <span className="px-2 py-0.5 rounded bg-[#0B0E18] border border-[#FFD000]/70 font-comic-num text-[clamp(9px,0.9vw,14px)] font-black text-[#FFE600]">
               {unlockedTitlesCount}/{MISSIONS_CONFIG.titles.length}
@@ -851,6 +962,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
               const equipped = profile.equippedTitleId === title.id;
               const rarityStyle = MISSIONS_CONFIG.rarity_styles[title.rarity];
               const secretHidden = title.is_secret && !unlocked;
+              const loc = titleText(title);
 
               return (
                 <div
@@ -884,10 +996,10 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                         color: rarityStyle.text_hex,
                       }}
                     >
-                      {rarityStyle.label}
+                      {rarityLabel(title.rarity)}
                     </span>
                     <span className="text-[clamp(7.5px,0.66vw,10px)] font-bold text-slate-300 truncate">
-                      {title.is_secret ? 'Ẩn' : TITLE_BRANCH_LABELS[title.branch]}
+                      {title.is_secret ? t('Ẩn', 'Secret') : branchLabel(title.branch) || TITLE_BRANCH_LABELS[title.branch]}
                     </span>
                   </div>
 
@@ -897,13 +1009,13 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                       className="font-comic-title italic uppercase text-[clamp(10px,min(1.22vw,2.1vh),19px)] leading-tight truncate"
                       style={{ color: unlocked ? rarityStyle.text_hex : '#E2E8F0' }}
                     >
-                      {title.name}
+                      {loc.name}
                     </div>
                     <p
                       data-testid={`title-desc-${title.id}`}
                       className="text-[clamp(7.5px,min(0.72vw,1.35vh),11px)] font-semibold text-slate-200/95 line-clamp-2 leading-tight mt-0.5"
                     >
-                      {secretHidden ? 'Điều kiện mở khóa bí mật: ???' : title.description}
+                      {secretHidden ? t('Điều kiện mở khóa bí mật: ???', 'Secret unlock condition: ???') : loc.description}
                     </p>
                   </div>
 
@@ -917,7 +1029,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                         onClick={() => void handleClaimSingle({ kind: 'title', id: title.id })}
                         className="relative px-2 py-0.5 rounded bg-[#F97316] border-[1.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-white font-black text-[clamp(7.5px,0.72vw,10.5px)] uppercase cursor-pointer hover:brightness-110 active:scale-95"
                       >
-                        NHẬN +{title.rewards.kc} KC
+                        {t('NHẬN', 'CLAIM')} +{title.rewards.kc} KC
                         <img
                           src={`${ASSETS}/icons/icon_red_dot_badge.webp`}
                           alt=""
@@ -933,26 +1045,48 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
 
                     {unlocked ? (
                       equipped ? (
+                        isEn ? (
+                          <button
+                            type="button"
+                            data-testid={`btn-unequip-${title.id}`}
+                            onClick={() => void handleEquipToggle(title)}
+                            title="Click to unequip title"
+                            className="px-2.5 py-0.5 rounded bg-[#22C55E] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[#0B0E18] font-black text-[clamp(8px,0.78vw,11px)] uppercase cursor-pointer hover:brightness-110 shrink-0"
+                          >
+                            ✓ EQUIPPED
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid={`btn-unequip-${title.id}`}
+                            onClick={() => void handleEquipToggle(title)}
+                            title="Bấm để gỡ danh hiệu"
+                            className="relative h-[clamp(20px,3.4vh,34px)] aspect-[156/50] border-0 bg-transparent p-0 cursor-pointer hover:brightness-110 shrink-0"
+                          >
+                            <img
+                              src={`${ASSETS}/title_cards/badge_dang_dung.webp`}
+                              alt="Đang dùng"
+                              draggable={false}
+                              className="w-full h-full object-contain pointer-events-none"
+                            />
+                          </button>
+                        )
+                      ) : isEn ? (
                         <button
                           type="button"
-                          data-testid={`btn-unequip-${title.id}`}
+                          disabled={busyKey === `equip:${title.id}`}
+                          data-testid={`btn-equip-${title.id}`}
                           onClick={() => void handleEquipToggle(title)}
-                          title="Bấm để gỡ danh hiệu"
-                          className="relative h-[clamp(20px,3.4vh,34px)] aspect-[156/50] border-0 bg-transparent p-0 cursor-pointer hover:brightness-110 shrink-0"
+                          className="px-2.5 py-0.5 rounded bg-[#00E5FF] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[#0B0E18] font-black text-[clamp(8px,0.78vw,11px)] uppercase cursor-pointer hover:brightness-110 shrink-0"
                         >
-                          <img
-                            src={`${ASSETS}/title_cards/badge_dang_dung.webp`}
-                            alt="Đang dùng"
-                            draggable={false}
-                            className="w-full h-full object-contain pointer-events-none"
-                          />
+                          EQUIP
                         </button>
                       ) : (
                         <TactileSpriteBtn
                           normalSrc={`${ASSETS}/title_cards/btn_trang_bi_normal.webp`}
                           pressedSrc={`${ASSETS}/title_cards/btn_trang_bi_pressed.webp`}
                           disabled={busyKey === `equip:${title.id}`}
-                          label={`Trang bị ${title.name}`}
+                          label={`Trang bị ${loc.name}`}
                           testId={`btn-equip-${title.id}`}
                           onClick={() => void handleEquipToggle(title)}
                           className="h-[clamp(20px,3.5vh,35px)] aspect-[156/52] shrink-0"
@@ -960,7 +1094,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                       )
                     ) : (
                       <span className="pr-9 text-[clamp(7.5px,0.68vw,10px)] font-black uppercase text-slate-300">
-                        ĐANG KHÓA
+                        {t('ĐANG KHÓA', 'LOCKED')}
                       </span>
                     )}
                   </div>
@@ -971,12 +1105,14 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
         </aside>
       </div>
 
-      {/* Audio Settings Popup triggered by Top-Right Settings Gear */}
+      {/* Audio & Language Settings Popup triggered by Top-Right Settings Gear */}
       {showAudioSettings && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/80 p-4">
           <div className="comic-panel-lg rounded-2xl p-5 max-w-md w-full bg-[#151B2E] space-y-3.5">
             <div className="flex items-center justify-between">
-              <h3 className="font-comic-title text-lg text-[#FFE600] uppercase">CÀI ĐẶT ÂM THANH</h3>
+              <h3 className="font-comic-title text-lg text-[#FFE600] uppercase">
+                {t('CÀI ĐẶT ÂM THANH & NGÔN NGỮ', 'AUDIO & LANGUAGE SETTINGS')}
+              </h3>
               <button
                 type="button"
                 onClick={() => {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { MISSIONS_CONFIG, TITLE_MAP } from '@shared/missionsConfig';
+import { useLanguage } from '../services/LanguageContext';
 
 interface TitleBadgeProps {
   titleId: string | null | undefined;
@@ -13,10 +14,12 @@ interface TitleBadgeProps {
  * across Profile, Online Lobby, VS Clash / Battle HUD, and Result Screen.
  */
 export const TitleBadge: React.FC<TitleBadgeProps> = ({ titleId, size = 'sm', upright = false, className = '' }) => {
+  const { titleText, rarityLabel } = useLanguage();
   if (!titleId) return null;
   const def = TITLE_MAP[titleId];
   if (!def) return null;
   const style = MISSIONS_CONFIG.rarity_styles[def.rarity];
+  const loc = titleText(def);
 
   const isLegendary = def.rarity === 'legendary';
   const isEpic = def.rarity === 'epic';
@@ -32,7 +35,7 @@ export const TitleBadge: React.FC<TitleBadgeProps> = ({ titleId, size = 'sm', up
   return (
     <span
       data-testid={`equipped-title-${def.id}`}
-      title={`${def.name} (${style.label})`}
+      title={`${loc.name} (${rarityLabel(def.rarity)})`}
       className={`inline-flex items-center font-black uppercase tracking-wide ${upright ? 'rounded-md' : 'comic-skew'} select-none leading-none whitespace-nowrap max-w-full ${sizeClass} ${
         isEpic ? 'comic-halftone' : ''
       } ${className}`}
@@ -53,7 +56,7 @@ export const TitleBadge: React.FC<TitleBadgeProps> = ({ titleId, size = 'sm', up
         {isLegendary && <span className="text-[#FFD000]">⚡</span>}
         {isEpic && <span className="text-[#F0ABFC]">✦</span>}
         {isRare && <span className="text-[#00D4FF]">◆</span>}
-        <span className="truncate">{def.name}</span>
+        <span className="truncate">{loc.name}</span>
       </span>
     </span>
   );

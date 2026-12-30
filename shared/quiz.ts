@@ -129,9 +129,17 @@ export class QuizEngine {
   }
 }
 
-/** Creates an infinite, non-repeating procedural Math QuizEngine (works 100% Offline & Online). */
-export function createMathQuizEngine(seed = Date.now()): QuizEngine {
-  return new QuizEngine({ procedural: generateMathQuestion }, seed);
+import type { Language } from './i18n';
+
+/** Creates an infinite, non-repeating procedural Math QuizEngine (works 100% Offline & Online in VI or EN). */
+export function createMathQuizEngine(seed = Date.now(), lang: Language = 'vi'): QuizEngine {
+  return new QuizEngine(
+    {
+      procedural: (difficulty, rng, usedSignatures, seq) =>
+        generateMathQuestion(difficulty, rng, usedSignatures, seq, lang),
+    },
+    seed,
+  );
 }
 
 export function toPublicQuestion(q: Question): PublicQuestion {

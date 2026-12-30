@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { RoomSnapshot, Side } from '@shared/protocol';
 import { useProfile } from '../services/ProfileContext';
+import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { TitleBadge } from '../components/TitleBadge';
@@ -21,11 +22,18 @@ interface OnlineLobbyScreenProps {
 
 const MODE_ONLINE_BG = '/assets/neo_comic/modes/online.webp';
 
-const QUICK_CHIPS = [
+const QUICK_CHIPS_VI = [
   'Đấu Văn hóa VN nhé?',
   'Thử Khoa học & CN đi!',
   'Đấu Âm nhạc hoặc Điện ảnh?',
   'Sẵn sàng chiến đấu!',
+];
+
+const QUICK_CHIPS_EN = [
+  'How about World History?',
+  'Let’s play Science & Tech!',
+  'Music or Movies?',
+  'Ready to fight!',
 ];
 
 export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
@@ -42,11 +50,13 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   onLeaveRoom,
 }) => {
   const { profile } = useProfile();
+  const { isEn, t } = useLanguage();
   const [joinCode, setJoinCode] = useState('');
   const [chatText, setChatText] = useState('');
   const [copied, setCopied] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const hadP2Ref = useRef(Boolean(room?.members.p2));
+  const quickChips = isEn ? QUICK_CHIPS_EN : QUICK_CHIPS_VI;
 
   useEffect(() => {
     const hasP2 = Boolean(room?.members.p2);
@@ -99,13 +109,16 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
           {/* Header */}
           <div className="text-center pt-0.5 shrink-0">
             <span className="mobile-hide-short inline-block px-[clamp(14px,1.5vw,28px)] py-[clamp(3px,0.45vh,8px)] bg-[#FF2A85] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew text-[clamp(10px,0.9vw,16px)] font-black tracking-[0.16em] text-white uppercase">
-              <span>SẢNH ĐẤU ONLINE • PvP 1VS1</span>
+              <span>{t('SẢNH ĐẤU ONLINE • PvP 1VS1', 'ONLINE LOBBY • 1VS1 PvP')}</span>
             </span>
             <h2 className="font-comic-title text-[clamp(17px,min(2.8vw,5.4vh),54px)] leading-tight text-[#FFE600] comic-stroke-md -skew-x-6 mt-[clamp(2px,0.5vh,12px)] uppercase">
-              TÌM TRẬN NHANH &amp; PHÒNG RIÊNG
+              {t('TÌM TRẬN NHANH & PHÒNG RIÊNG', 'QUICK MATCH & PRIVATE ROOMS')}
             </h2>
             <p className="mobile-hide-short text-[clamp(11px,1.02vw,18px)] font-semibold text-slate-200 mt-0.5">
-              Phòng chờ tích hợp Chat bong bóng thoại • Gộp chung toàn bộ sàn đấu đã mở khóa của cả 2 người chơi!
+              {t(
+                'Phòng chờ tích hợp Chat bong bóng thoại • Gộp chung toàn bộ sàn đấu đã mở khóa của cả 2 người chơi!',
+                'Realtime speech-bubble lobby chat • Unlocked arenas from both players are shared in the room!',
+              )}
             </p>
           </div>
 
@@ -125,16 +138,19 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                   ⚡
                 </div>
                 <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#00E5FF] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-[#0B0E18] uppercase">
-                  <span>⚡ GHÉP CẶP TỰ ĐỘNG</span>
+                  <span>⚡ {t('GHÉP CẶP TỰ ĐỘNG', 'AUTO MATCHMAKING')}</span>
                 </span>
                 <p className="text-[clamp(10.5px,min(1.05vw,2.7vh),19px)] font-semibold text-slate-200 leading-snug max-w-md line-clamp-2 sm:line-clamp-3">
-                  Tự động ghép ngay 2 người chơi đang tìm trận vào cùng phòng đấu thời gian thực.
+                  {t(
+                    'Tự động ghép ngay 2 người chơi đang tìm trận vào cùng phòng đấu thời gian thực.',
+                    'Instantly pair 2 queued players into a realtime 1vs1 match room.',
+                  )}
                 </p>
               </div>
               {queued ? (
                 <div className="space-y-1.5 sm:space-y-2">
                   <div className="px-3 py-[clamp(5px,1vh,16px)] rounded-xl bg-[#00E5FF] border-[3px] border-[#0B0E18] text-[clamp(10.5px,1.05vw,18px)] font-black text-[#0B0E18] text-center animate-pulse">
-                    ĐANG TÌM ĐỐI THỦ 1VS1...
+                    {t('ĐANG TÌM ĐỐI THỦ 1VS1...', 'FINDING 1VS1 OPPONENT...')}
                   </div>
                   <button
                     onClick={() => {
@@ -143,7 +159,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                     }}
                     className="comic-btn-sm w-full py-[clamp(5px,0.8vh,13px)] rounded-lg bg-[#FFFDF5] text-[clamp(10.5px,1vw,16px)] font-black text-[#0B0E18] uppercase cursor-pointer"
                   >
-                    HỦY TÌM TRẬN
+                    {t('HỦY TÌM TRẬN', 'CANCEL QUEUE')}
                   </button>
                 </div>
               ) : (
@@ -155,7 +171,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                   data-testid="btn-quick-match"
                   className="comic-skew-btn w-full py-[clamp(7px,1.3vh,20px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
                 >
-                  <span>⚡ TÌM TRẬN NHANH</span>
+                  <span>⚡ {t('TÌM TRẬN NHANH', 'QUICK MATCH')}</span>
                 </button>
               )}
             </div>
@@ -168,10 +184,13 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                   ★
                 </div>
                 <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#FFE600] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-[#0B0E18] uppercase">
-                  <span>★ PHÒNG RIÊNG CÓ MÃ</span>
+                  <span>★ {t('PHÒNG RIÊNG CÓ MÃ', 'PRIVATE ROOM CODE')}</span>
                 </span>
                 <p className="text-[clamp(10.5px,min(1.05vw,2.7vh),19px)] font-semibold text-slate-200 leading-snug max-w-md line-clamp-2 sm:line-clamp-3">
-                  Sinh mã phòng 6 ký tự (VD: VN8K2P) kèm nút sao chép nhanh gửi bạn bè cùng vào đấu.
+                  {t(
+                    'Sinh mã phòng 6 ký tự (VD: VN8K2P) kèm nút sao chép nhanh gửi bạn bè cùng vào đấu.',
+                    'Generate a 6-character room code (e.g. VN8K2P) with 1-click copy to invite a friend.',
+                  )}
                 </p>
               </div>
               <button
@@ -182,7 +201,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                 data-testid="btn-create-room"
                 className="comic-skew-btn w-full py-[clamp(7px,1.3vh,20px)] bg-[#FFE600] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
               >
-                <span>★ TẠO PHÒNG RIÊNG</span>
+                <span>★ {t('TẠO PHÒNG RIÊNG', 'CREATE ROOM')}</span>
               </button>
             </div>
 
@@ -194,10 +213,13 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                   🔑
                 </div>
                 <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#FF2A85] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-white uppercase">
-                  <span>🔑 VÀO BẰNG MÃ PHÒNG</span>
+                  <span>🔑 {t('VÀO BẰNG MÃ PHÒNG', 'JOIN BY ROOM CODE')}</span>
                 </span>
                 <p className="mobile-hide-short text-[clamp(10.5px,1.05vw,19px)] font-semibold text-slate-200 leading-snug max-w-md">
-                  Nhập mã phòng 6 ký tự của bạn bè để tham gia ngay lập tức.
+                  {t(
+                    'Nhập mã phòng 6 ký tự của bạn bè để tham gia ngay lập tức.',
+                    'Enter your friend’s 6-character room code to join right away.',
+                  )}
                 </p>
               </div>
               <form
@@ -225,7 +247,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                   data-testid="btn-join-room"
                   className="comic-skew-btn w-full py-[clamp(7px,1.2vh,18px)] bg-[#FF2A85] disabled:opacity-45 text-white font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
                 >
-                  <span>VÀO PHÒNG →</span>
+                  <span>{t('VÀO PHÒNG →', 'JOIN ROOM →')}</span>
                 </button>
               </form>
             </div>
@@ -234,10 +256,11 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
           {/* Account Summary Footer */}
           <div className="flex justify-center shrink-0">
             <div className="px-[clamp(10px,1.8vw,34px)] py-[clamp(3px,0.55vh,11px)] rounded-xl bg-[#0B0E18] border-[2px] sm:border-[2.5px] border-[#FFE600]/75 text-center text-[clamp(9.5px,min(0.95vw,2.3vh),17px)] font-bold text-slate-200 truncate max-w-full">
-              Tài khoản: <span className="text-[#FFE600] font-black uppercase">{profile.displayName}</span> (Cấp{' '}
+              {t('Tài khoản:', 'Account:')} <span className="text-[#FFE600] font-black uppercase">{profile.displayName}</span> ({t('Cấp', 'Lv.')}{' '}
               <span className="font-comic-num text-[#00E5FF]">{profile.level}</span>) •{' '}
-              <span className="font-comic-num text-[#FFFDF5]">{profile.unlockedChars.length}</span> Tướng •{' '}
-              <span className="font-comic-num text-[#22C55E]">{profile.unlockedArenas.length}</span> Sàn đấu sẵn sàng góp phòng
+              <span className="font-comic-num text-[#FFFDF5]">{profile.unlockedChars.length}</span> {t('Tướng', 'Fighters')} •{' '}
+              <span className="font-comic-num text-[#22C55E]">{profile.unlockedArenas.length}</span>{' '}
+              {t('Sàn đấu sẵn sàng góp phòng', 'Arenas ready to share')}
             </div>
           </div>
         </div>
@@ -269,7 +292,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
           }}
           className="comic-skew-btn px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-[#FF3B30] text-white font-black text-[10px] sm:text-xs uppercase cursor-pointer"
         >
-          <span>← RỜI PHÒNG</span>
+          <span>← {t('RỜI PHÒNG', 'LEAVE ROOM')}</span>
         </button>
 
         {/* Room Code Sticker */}
@@ -277,7 +300,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex items-center lg:flex-col lg:items-start gap-1.5 lg:gap-0">
               <div className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-[#0B0E18] leading-none">
-                MÃ PHÒNG
+                {t('MÃ PHÒNG', 'ROOM CODE')}
               </div>
               <span
                 data-testid="room-code-display"
@@ -290,7 +313,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
               onClick={handleCopyCode}
               className="comic-btn-sm px-2 sm:px-3 py-0.5 sm:py-1 rounded bg-[#0B0E18] text-[#FFE600] text-[9.5px] sm:text-xs font-black uppercase cursor-pointer"
             >
-              {copied ? '✓ ĐÃ CHÉP' : 'SAO CHÉP'}
+              {copied ? t('✓ ĐÃ CHÉP', '✓ COPIED') : t('SAO CHÉP', 'COPY')}
             </button>
           </div>
         </div>
@@ -301,7 +324,11 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
             p2 ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#00E5FF] text-[#0B0E18]'
           }`}
         >
-          <span>{p2 ? '✓ ĐỦ 2 NGƯỜI — BẤM SẴN SÀNG' : '⏳ CHỜ ĐỐI THỦ VÀO PHÒNG'}</span>
+          <span>
+            {p2
+              ? t('✓ ĐỦ 2 NGƯỜI — BẤM SẴN SÀNG', '✓ 2 PLAYERS READY — PRESS READY')
+              : t('⏳ CHỜ ĐỐI THỦ VÀO PHÒNG', '⏳ WAITING FOR OPPONENT')}
+          </span>
         </div>
       </div>
 
@@ -346,7 +373,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                     isHost ? 'bg-[#00E5FF] text-[#0B0E18]' : 'bg-[#FF2A85] text-white'
                   }`}
                 >
-                  <span>{isHost ? '★ CHỦ PHÒNG • P1' : 'KHÁCH • P2'}</span>
+                  <span>{isHost ? t('★ CHỦ PHÒNG • P1', '★ HOST • P1') : t('KHÁCH • P2', 'GUEST • P2')}</span>
                 </span>
 
                 {member ? (
@@ -361,25 +388,25 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
 
                     <div className="min-w-0 max-w-full flex flex-col items-center gap-0.5">
                       <div className="text-[clamp(11px,min(1.4vw,2.9vh),28px)] font-black text-[#FFFDF5] uppercase tracking-tight comic-stroke-xs truncate max-w-full">
-                        {member.name} {mySlot === slot && <span className="text-[0.72em] text-[#FFE600]">(BẠN)</span>}
+                        {member.name} {mySlot === slot && <span className="text-[0.72em] text-[#FFE600]">({t('BẠN', 'YOU')})</span>}
                       </div>
                       {member.equippedTitleId && (
                         <TitleBadge titleId={member.equippedTitleId} size="xs" />
                       )}
                       <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[clamp(9px,min(0.9vw,2.2vh),16px)] font-bold text-[#0B0E18]">
-                        CẤP {member.level}
+                        {t(`CẤP ${member.level}`, `LV.${member.level}`)}
                       </div>
                     </div>
 
                     <div className="mobile-hide-short w-full grid grid-cols-2 gap-1.5 sm:gap-2.5 pt-0.5">
                       <div className="p-[clamp(4px,0.9vh,16px)] rounded-lg sm:rounded-xl bg-[#0E1322] border-2 border-[#0B0E18]">
-                        <div className="text-[clamp(8px,0.8vw,13px)] text-slate-300 font-black uppercase">TƯỚNG</div>
+                        <div className="text-[clamp(8px,0.8vw,13px)] text-slate-300 font-black uppercase">{t('TƯỚNG', 'FIGHTERS')}</div>
                         <div className="font-comic-num text-[clamp(12px,min(1.4vw,3vh),26px)] font-bold text-[#00E5FF]">
                           {member.unlockedChars.length}
                         </div>
                       </div>
                       <div className="p-[clamp(4px,0.9vh,16px)] rounded-lg sm:rounded-xl bg-[#0E1322] border-2 border-[#0B0E18]">
-                        <div className="text-[clamp(8px,0.8vw,13px)] text-slate-300 font-black uppercase">SÀN ĐẤU</div>
+                        <div className="text-[clamp(8px,0.8vw,13px)] text-slate-300 font-black uppercase">{t('SÀN ĐẤU', 'ARENAS')}</div>
                         <div className="font-comic-num text-[clamp(12px,min(1.4vw,3vh),26px)] font-bold text-[#FFE600]">
                           {member.unlockedArenas.length}
                         </div>
@@ -392,7 +419,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                         member.ready ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#0E1322] text-slate-300'
                       }`}
                     >
-                      {member.ready ? '✓ SẴN SÀNG!' : 'CHƯA SẴN SÀNG'}
+                      {member.ready ? t('✓ SẴN SÀNG!', '✓ READY!') : t('CHƯA SẴN SÀNG', 'NOT READY')}
                     </div>
                   </>
                 ) : (
@@ -401,10 +428,10 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                       ?
                     </div>
                     <div className="text-[clamp(10px,1.2vw,24px)] font-black text-[#FFFDF5] uppercase">
-                      Chờ Đối Thủ
+                      {t('Chờ Đối Thủ', 'Waiting for Opponent')}
                     </div>
                     <div className="text-[clamp(9.5px,0.95vw,18px)] font-semibold text-slate-300">
-                      Mã <span className="font-comic-num text-[#FFE600] font-bold">{room.code}</span>
+                      {t('Mã', 'Code')} <span className="font-comic-num text-[#FFE600] font-bold">{room.code}</span>
                     </div>
                   </div>
                 )}
@@ -416,11 +443,13 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
           <div className="comic-panel rounded-xl px-2.5 sm:px-4 py-1 sm:py-2.5 bg-[#1E2742] flex items-center justify-between gap-2 sm:gap-3 shrink-0">
             <div className="text-[10px] sm:text-xs min-w-0">
               <div className="font-black text-[#00E5FF] uppercase truncate">
-                Kho sàn gộp:{' '}
-                <span className="font-comic-num text-[#FFE600]">{unionTotal}</span> sàn
+                {t('Kho sàn gộp:', 'Shared arenas:')}{' '}
+                <span className="font-comic-num text-[#FFE600]">{unionTotal}</span> {t('sàn', 'arenas')}
               </div>
               <div className="mobile-hide-short text-[11px] font-semibold text-slate-200 truncate">
-                {p2 ? 'Cả 2 người cùng bấm SẴN SÀNG để Chủ phòng chọn lĩnh vực.' : 'Đợi người chơi thứ 2 vào phòng.'}
+                {p2
+                  ? t('Cả 2 người cùng bấm SẴN SÀNG để Chủ phòng chọn lĩnh vực.', 'Both players press READY so the Host can choose a field.')
+                  : t('Đợi người chơi thứ 2 vào phòng.', 'Waiting for player 2 to join the room.')}
               </div>
             </div>
 
@@ -437,7 +466,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                 me?.ready ? 'bg-[#FFE600] text-[#0B0E18]' : 'bg-[#22C55E] text-[#0B0E18]'
               }`}
             >
-              <span>{me?.ready ? '✕ HỦY SẴN SÀNG' : '✓ SẴN SÀNG!'}</span>
+              <span>{me?.ready ? t('✕ HỦY SẴN SÀNG', '✕ UNREADY') : t('✓ SẴN SÀNG!', '✓ READY!')}</span>
             </button>
           </div>
         </div>
@@ -446,7 +475,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
         <div className="col-span-12 min-[560px]:col-span-5 comic-panel rounded-xl sm:rounded-2xl bg-[#151B2E] flex flex-col overflow-hidden min-h-0">
           <div className="px-3 py-1 sm:py-2 bg-[#FFE600] border-b-[2px] sm:border-b-[3px] border-[#0B0E18] text-center shrink-0">
             <h3 className="font-comic-title text-[10.5px] sm:text-sm text-[#0B0E18] uppercase">
-              💬 CHAT BÀN LUẬN CHỦ ĐỀ
+              💬 {t('CHAT BÀN LUẬN CHỦ ĐỀ', 'LOBBY TOPIC CHAT')}
             </h3>
           </div>
 
@@ -471,7 +500,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                       isP1 ? 'text-[#00E5FF]' : 'text-[#FF2A85]'
                     }`}
                   >
-                    {m.senderName} {isP1 ? '(Chủ phòng)' : '(Khách)'}
+                    {m.senderName} {isP1 ? t('(Chủ phòng)', '(Host)') : t('(Khách)', '(Guest)')}
                   </span>
                   <div
                     className={`max-w-[88%] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-2xl border-[2px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[10.5px] sm:text-xs font-semibold text-[#0B0E18] break-words ${
@@ -490,7 +519,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
 
           {/* Quick Topic Comic Chips — single horizontal row on mobile so Chat & Input never clip */}
           <div className="px-2 pt-1 pb-1 flex flex-nowrap lg:flex-wrap overflow-x-auto custom-scroll gap-1 border-t-[2px] sm:border-t-[3px] border-[#0B0E18] bg-[#151B2E] shrink-0">
-            {QUICK_CHIPS.map((chip) => (
+            {quickChips.map((chip) => (
               <button
                 key={chip}
                 type="button"
@@ -510,7 +539,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               maxLength={240}
-              placeholder="Nhập tin nhắn..."
+              placeholder={t('Nhập tin nhắn...', 'Type a message...')}
               data-testid="input-room-chat"
               className="flex-1 min-w-0 px-2.5 py-1 sm:py-2 rounded-lg bg-[#FFFDF5] border-[2px] sm:border-[3px] border-[#0B0E18] outline-none text-[11px] sm:text-xs font-semibold text-[#0B0E18] placeholder:text-slate-500"
             />
@@ -519,7 +548,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
               data-testid="btn-send-chat"
               className="comic-btn-sm px-2.5 sm:px-4 py-1 sm:py-2 rounded-lg bg-[#00E5FF] text-[#0B0E18] font-black text-[10.5px] sm:text-xs uppercase cursor-pointer shrink-0"
             >
-              GỬI →
+              {t('GỬI →', 'SEND →')}
             </button>
           </form>
         </div>

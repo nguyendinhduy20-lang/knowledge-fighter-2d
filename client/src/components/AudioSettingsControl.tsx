@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { soundEngine } from '../engine/SoundEngine';
+import { useLanguage } from '../services/LanguageContext';
+import { LanguageToggle } from './LanguageToggle';
 
 interface AudioSettingsControlProps {
   compact?: boolean;
 }
 
 /**
- * Reusable Neo-Comic audio mixer control (BGM & SFX independent channels)
- * synced live with SoundEngine and localStorage (`kf_audio_settings_v1`).
+ * Reusable Neo-Comic settings control (BGM & SFX independent channels + Language switcher)
+ * synced live with SoundEngine and localStorage.
  */
 export const AudioSettingsControl: React.FC<AudioSettingsControlProps> = ({ compact = false }) => {
+  const { t } = useLanguage();
   const [bgmVol, setBgmVol] = useState(() => soundEngine.getBgmVolume());
   const [sfxVol, setSfxVol] = useState(() => soundEngine.getSfxVolume());
   const [bgmMuted, setBgmMuted] = useState(() => soundEngine.isBgmMuted());
@@ -44,7 +47,7 @@ export const AudioSettingsControl: React.FC<AudioSettingsControlProps> = ({ comp
     >
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-black text-[#FFE600] uppercase tracking-wider">
-          🔊 CÀI ĐẶT ÂM THANH (TỰ ĐỘNG LƯU)
+          🔊 {t('CÀI ĐẶT ÂM THANH & NGÔN NGỮ', 'AUDIO & LANGUAGE SETTINGS')}
         </span>
       </div>
 
@@ -61,7 +64,7 @@ export const AudioSettingsControl: React.FC<AudioSettingsControlProps> = ({ comp
             bgmMuted ? 'bg-[#FF3B30] text-white' : 'bg-[#00E5FF] text-[#0B0E18]'
           }`}
         >
-          {bgmMuted ? '🔇 NHẠC NỀN' : '🎵 NHẠC NỀN'}
+          {bgmMuted ? `🔇 ${t('NHẠC NỀN', 'MUSIC')}` : `🎵 ${t('NHẠC NỀN', 'MUSIC')}`}
         </button>
         <input
           type="range"
@@ -69,7 +72,7 @@ export const AudioSettingsControl: React.FC<AudioSettingsControlProps> = ({ comp
           max={100}
           step={5}
           value={bgmMuted ? 0 : Math.round(bgmVol * 100)}
-          aria-label="Âm lượng nhạc nền"
+          aria-label={t('Âm lượng nhạc nền', 'Music volume')}
           data-testid="settings-slider-bgm"
           onChange={(e) => handleBgmChange(Number(e.target.value) / 100)}
           className="flex-1 accent-[#00E5FF] cursor-pointer h-2"
@@ -92,7 +95,7 @@ export const AudioSettingsControl: React.FC<AudioSettingsControlProps> = ({ comp
             sfxMuted ? 'bg-[#FF3B30] text-white' : 'bg-[#FFE600] text-[#0B0E18]'
           }`}
         >
-          {sfxMuted ? '🔇 HIỆU ỨNG' : '💥 HIỆU ỨNG'}
+          {sfxMuted ? `🔇 ${t('HIỆU ỨNG', 'SFX')}` : `💥 ${t('HIỆU ỨNG', 'SFX')}`}
         </button>
         <input
           type="range"
@@ -100,7 +103,7 @@ export const AudioSettingsControl: React.FC<AudioSettingsControlProps> = ({ comp
           max={100}
           step={5}
           value={sfxMuted ? 0 : Math.round(sfxVol * 100)}
-          aria-label="Âm lượng hiệu ứng"
+          aria-label={t('Âm lượng hiệu ứng', 'Sound effects volume')}
           data-testid="settings-slider-sfx"
           onChange={(e) => handleSfxChange(Number(e.target.value) / 100)}
           className="flex-1 accent-[#FFE600] cursor-pointer h-2"
@@ -108,6 +111,14 @@ export const AudioSettingsControl: React.FC<AudioSettingsControlProps> = ({ comp
         <span className="font-comic-num text-xs font-bold text-[#FFE600] w-9 text-right shrink-0">
           {sfxMuted ? '0%' : `${Math.round(sfxVol * 100)}%`}
         </span>
+      </div>
+
+      {/* Language Row */}
+      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/15">
+        <span className="text-[10.5px] font-black text-slate-200 uppercase">
+          🌐 {t('NGÔN NGỮ TRÒ CHƠI', 'GAME LANGUAGE')}
+        </span>
+        <LanguageToggle compact={compact} testId="settings-language-toggle" />
       </div>
     </div>
   );

@@ -931,7 +931,7 @@
       "name": "Học Sinh Gương Mẫu",
       "rarity": "rare",
       "is_secret": false,
-      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Học Đường (THPT).",
+      "description": "Trả lời đúng 50 câu và thắng 10 trận thuộc chủ đề Học Đường.",
       "condition": {
         "theme_id": "01_hoc_duong",
         "correct_answers": 50,
@@ -949,7 +949,7 @@
       "name": "Thủ Khoa Học Đường",
       "rarity": "epic",
       "is_secret": false,
-      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Học Đường (THPT).",
+      "description": "Trả lời đúng 250 câu (độ chính xác từ 75%) và thắng 40 trận thuộc chủ đề Học Đường.",
       "condition": {
         "theme_id": "01_hoc_duong",
         "correct_answers": 250,

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { FIELD_IDS, isProceduralField, type FieldId } from '../shared/fields';
+import type { Language } from '../shared/i18n';
 import { bucketQuestionsByDifficulty, type QuestionBuckets } from '../shared/quiz';
 import type { Catalog, CharStats, Question } from '../shared/types';
 
@@ -20,7 +21,7 @@ export class ServerDataStore {
   public readonly catalog: Catalog;
   private readonly dataDir: string;
   private readonly charMap = new Map<string, Catalog['characters'][number]>();
-  private readonly bucketsByField = new Map<FieldId, QuestionBuckets>();
+  private readonly bucketsByKey = new Map<string, QuestionBuckets>();
   private readonly countsByField = new Map<FieldId, number>();
   private totalQuestionsCached = 0;
 
@@ -44,30 +45,41 @@ export class ServerDataStore {
       this.totalQuestionsCached = meta.totalQuestions || 0;
     } else {
       for (const f of FIELD_IDS) {
-        if (!isProceduralField(f)) this.loadField(f);
+        if (!isProceduralField(f)) this.loadField(f, 'vi');
       }
     }
   }
 
-  private loadField(field: FieldId): QuestionBuckets {
-    const existing = this.bucketsByField.get(field);
+  private loadField(field: FieldId, lang: Language = 'vi'): QuestionBuckets {
+    const cacheKey = `${lang}:${field}`;
+    const existing = this.bucketsByKey.get(cacheKey);
     if (existing) return existing;
 
     if (isProceduralField(field)) {
       const empty: QuestionBuckets = { easy: [], medium: [], hard: [] };
-      this.bucketsByField.set(field, empty);
+      this.bucketsByKey.set(cacheKey, empty);
       return empty;
     }
 
-    const qBase = path.join(this.dataDir, 'questions', `${field}.json`);
+    const subDir = lang === 'en' ? 'questions_en' : 'questions';
+    const qBase = path.join(this.dataDir, subDir, `${field}.json`);
     const gzPath = `${qBase}.gz`;
-    const rawText = fs.existsSync(gzPath)
-      ? zlib.gunzipSync(fs.readFileSync(gzPath)).toString('utf8')
-      : fs.readFileSync(qBase, 'utf8');
+    let rawText: string | null = null;
+    if (fs.existsSync(gzPath)) {
+      rawText = zlib.gunzipSync(fs.readFileSync(gzPath)).toString('utf8');
+    } else if (fs.existsSync(qBase)) {
+      rawText = fs.readFileSync(qBase, 'utf8');
+    } else if (lang === 'en') {
+      // Graceful fallback to Vietnamese bank if English bank has not been packaged yet
+      return this.loadField(field, 'vi');
+    } else {
+      throw new Error(`Missing question bank for field ${field}`);
+    }
+
     const qs = JSON.parse(rawText) as Question[];
     const buckets = bucketQuestionsByDifficulty(qs);
-    this.bucketsByField.set(field, buckets);
-    this.countsByField.set(field, qs.length);
+    this.bucketsByKey.set(cacheKey, buckets);
+    if (lang === 'vi') this.countsByField.set(field, qs.length);
     return buckets;
   }
 
@@ -75,8 +87,8 @@ export class ServerDataStore {
     return this.charMap.get(charId)?.stats ?? { atk: 80, def: 80, spd: 80, iq: 80 };
   }
 
-  getQuestionBuckets(field: FieldId): QuestionBuckets {
-    return this.loadField(field);
+  getQuestionBuckets(field: FieldId, lang: Language = 'vi'): QuestionBuckets {
+    return this.loadField(field, lang);
   }
 
   getTotalQuestions(): number {

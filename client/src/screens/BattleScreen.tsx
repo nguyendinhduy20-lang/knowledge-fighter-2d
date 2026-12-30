@@ -27,6 +27,7 @@ import {
   type DamagePopup,
 } from '../components/CombatCallouts';
 import { getOnlineSocket } from '../services/OnlineClient';
+import { useLanguage } from '../services/LanguageContext';
 import { AudioSettingsControl } from '../components/AudioSettingsControl';
 import { TitleBadge } from '../components/TitleBadge';
 
@@ -75,7 +76,11 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   onFinish,
   onForfeit,
 }) => {
+  const { lang, t, fieldText } = useLanguage();
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const fieldDef = FIELD_MAP[field];
+  const fieldTexts = fieldText(fieldDef);
   const controller = useMemo(() => new CombatAIController(), []);
 
   const [p1, setP1] = useState<FighterState>(() => createFighterState('p1', p1Char.id));
@@ -88,7 +93,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   const [round, setRound] = useState(1);
   const roundRef = useRef(1);
   const [roundTimeLeft, setRoundTimeLeft] = useState<number>(COMBAT_CONFIG.ROUND_TIME_SEC);
-  const [countdownLabel, setCountdownLabel] = useState<string | null>('HIỆP 1');
+  const [countdownLabel, setCountdownLabel] = useState<string | null>(() => (lang === 'en' ? 'ROUND 1' : 'HIỆP 1'));
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   pausedRef.current = paused;
@@ -335,11 +340,11 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       }
 
       const steps: [string, number, boolean][] = [
-        [`HIỆP ${roundNumber}`, 0, false],
+        [langRef.current === 'en' ? `ROUND ${roundNumber}` : `HIỆP ${roundNumber}`, 0, false],
         ['3', 650, false],
         ['2', 1300, false],
         ['1', 1950, false],
-        ['CHIẾN!', 2550, true],
+        [langRef.current === 'en' ? 'FIGHT!' : 'CHIẾN!', 2550, true],
       ];
       steps.forEach(([lbl, at, isFight]) => {
         schedule(() => {
@@ -429,7 +434,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     activeFullQRef.current = q;
     qStartRef.current = Date.now();
     qDeadlineRef.current = qStartRef.current + limit;
-    setTurnNum((t) => t + 1);
+    setTurnNum((tNum) => tNum + 1);
     setTimeLimitMs(limit);
     setTimeRemainingMs(limit);
     setSelectedIndex(null);
@@ -507,12 +512,13 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     let alive = true;
     setOfflineLoadError(null);
     matchStartRef.current = Date.now();
+    const initialLang = langRef.current;
     if (isProceduralField(field)) {
-      quizRef.current = createMathQuizEngine(Date.now());
+      quizRef.current = createMathQuizEngine(Date.now(), initialLang);
       runCountdownSequenceRef.current(1, () => drawOfflineQuestionRef.current());
     } else {
       assetLoader
-        .loadQuestions(field)
+        .loadQuestions(field, initialLang)
         .then((qs) => {
           if (!alive) return;
           quizRef.current = new QuizEngine(qs, Date.now());
@@ -522,7 +528,11 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           if (!alive) return;
           console.error('Offline question load error:', err);
           setCountdownLabel(null);
-          setOfflineLoadError('Không thể tải bộ câu hỏi của lĩnh vực này. Hãy bấm Thử lại để vào trận.');
+          setOfflineLoadError(
+            langRef.current === 'en'
+              ? 'Could not load questions for this field. Press Retry to enter the match.'
+              : 'Không thể tải bộ câu hỏi của lĩnh vực này. Hãy bấm Thử lại để vào trận.',
+          );
         });
     }
 
@@ -557,6 +567,28 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       clearInterval(secTimer);
     };
   }, [mode, field, offlineRetry, schedule]);
+
+  // Hot-swap offline quiz bank if player toggles language mid-match in Pause Settings (preserves HP/rounds!)
+  const loadedOfflineLangRef = useRef(lang);
+  useEffect(() => {
+    if (mode !== 'offline' || loadedOfflineLangRef.current === lang) return;
+    loadedOfflineLangRef.current = lang;
+    let alive = true;
+    if (isProceduralField(field)) {
+      quizRef.current = createMathQuizEngine(Date.now(), lang);
+    } else {
+      assetLoader
+        .loadQuestions(field, lang)
+        .then((qs) => {
+          if (!alive) return;
+          quizRef.current = new QuizEngine(qs, Date.now());
+        })
+        .catch(() => {});
+    }
+    return () => {
+      alive = false;
+    };
+  }, [mode, field, lang]);
 
   // =================== ONLINE MODE PRIVATE QUIZ STREAM ===================
   useEffect(() => {
@@ -596,8 +628,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       playResolution(resolution, isMyTurn);
     };
 
-    const onRoundTick = ({ roundTimeLeft: t }: { roundTimeLeft: number }) => {
-      setRoundTimeLeft(t);
+    const onRoundTick = ({ roundTimeLeft: tLeft }: { roundTimeLeft: number }) => {
+      setRoundTimeLeft(tLeft);
     };
 
     socket.on('match:countdown', onCountdown);
@@ -703,8 +735,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         <div className="absolute top-[15.5%] left-1/2 -translate-x-1/2 z-40 pointer-events-none px-4 py-1 bg-[#FFE600] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew text-xs font-black text-[#0B0E18] animate-pulse">
           <span>
             {reconnecting
-              ? '🔄 ĐANG TỰ ĐỘNG KẾT NỐI LẠI PHÒNG ĐẤU...'
-              : '⏳ ĐỐI THỦ ĐANG KẾT NỐI LẠI (CHỜ TỐI ĐA 60 GIÂY)...'}
+              ? t('🔄 ĐANG TỰ ĐỘNG KẾT NỐI LẠI PHÒNG ĐẤU...', '🔄 RECONNECTING TO MATCH ROOM...')
+              : t('⏳ ĐỐI THỦ ĐANG KẾT NỐI LẠI (CHỜ TỐI ĐA 60 GIÂY)...', '⏳ OPPONENT RECONNECTING (UP TO 60s)...')}
           </span>
         </div>
       )}
@@ -712,7 +744,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       {/* Layer 3: Paper Cream Neo-Comic Quiz Overlay (Overlaps Fighters for Focus, Slides Away on Strike) */}
       <QuizOverlay
         question={question}
-        fieldName={fieldDef.name}
+        fieldName={fieldTexts.name}
         accentColor={fieldDef.accent}
         timeRemainingMs={timeRemainingMs}
         timeLimitMs={timeLimitMs}
@@ -735,7 +767,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       />
 
       {/* Pre-Battle VS Matchup Card during Round 1 Intro Countdown (100% upright 0° tilt, symmetrical Neo-Comic style) */}
-      {round === 1 && (countdownLabel === 'HIỆP 1' || countdownLabel === '3' || countdownLabel === '2') && (
+      {round === 1 && (countdownLabel === 'HIỆP 1' || countdownLabel === 'ROUND 1' || countdownLabel === '3' || countdownLabel === '2') && (
         <div
           data-testid="vs-matchup-banner"
           className="absolute bottom-[5%] left-1/2 -translate-x-1/2 z-40 pointer-events-none w-[min(88%,820px)] flex items-center justify-center gap-2 sm:gap-3.5"
@@ -804,20 +836,20 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/85 p-4">
           <div className="comic-panel-lg rounded-2xl p-6 max-w-sm w-full text-center space-y-4 bg-[#151B2E]">
             <h3 className="font-comic-title text-lg text-[#FF3B30] comic-stroke-sm uppercase">
-              LỖI TẢI BỘ CÂU HỎI
+              {t('LỖI TẢI BỘ CÂU HỎI', 'QUESTION BANK ERROR')}
             </h3>
             <p className="text-xs font-semibold text-slate-200">{offlineLoadError}</p>
             <div className="flex flex-col gap-2.5">
               <button
                 onClick={() => {
                   soundEngine.playSelect();
-                  setCountdownLabel('HIỆP 1');
+                  setCountdownLabel(t('HIỆP 1', 'ROUND 1'));
                   setOfflineLoadError(null);
                   setOfflineRetry((r) => r + 1);
                 }}
                 className="comic-skew-btn w-full py-2.5 bg-[#FFE600] text-[#0B0E18] font-black text-sm uppercase cursor-pointer"
               >
-                <span>THỬ TẢI LẠI</span>
+                <span>{t('THỬ TẢI LẠI', 'RETRY')}</span>
               </button>
               <button
                 onClick={() => {
@@ -827,7 +859,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                 }}
                 className="comic-skew-btn w-full py-2.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-sm uppercase cursor-pointer"
               >
-                <span>VỀ SẢNH CHÍNH</span>
+                <span>{t('VỀ SẢNH CHÍNH', 'MAIN LOBBY')}</span>
               </button>
             </div>
           </div>
@@ -839,12 +871,12 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/82 p-4">
           <div className="comic-panel-lg rounded-2xl p-5 max-w-md w-full text-center space-y-3.5 bg-[#151B2E]">
             <h3 className="font-comic-title text-xl text-[#FFE600] comic-stroke-sm uppercase">
-              {mode === 'offline' ? 'TẠM DỪNG & CÀI ĐẶT' : 'CÀI ĐẶT & RỜI TRẬN?'}
+              {mode === 'offline' ? t('TẠM DỪNG & CÀI ĐẶT', 'PAUSED & SETTINGS') : t('CÀI ĐẶT & RỜI TRẬN?', 'SETTINGS & LEAVE?')}
             </h3>
             <p className="text-xs font-semibold text-slate-200">
               {mode === 'offline'
-                ? 'Điều chỉnh âm lượng hoặc tiếp tục trận đấu của bạn.'
-                : 'Trận đấu Online vẫn đang tiếp diễn. Rời trận sẽ tính thua cuộc.'}
+                ? t('Điều chỉnh âm lượng, ngôn ngữ hoặc tiếp tục trận đấu của bạn.', 'Adjust audio, language, or resume your match.')
+                : t('Trận đấu Online vẫn đang tiếp diễn. Rời trận sẽ tính thua cuộc.', 'The Online match is still running. Leaving counts as a defeat.')}
             </p>
             <div className="text-left">
               <AudioSettingsControl compact />
@@ -857,7 +889,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                 }}
                 className="comic-skew-btn w-full py-2.5 bg-[#FFE600] text-[#0B0E18] font-black text-sm uppercase cursor-pointer"
               >
-                <span>TIẾP TỤC CHIẾN ĐẤU</span>
+                <span>{t('TIẾP TỤC CHIẾN ĐẤU', 'RESUME BATTLE')}</span>
               </button>
               <button
                 onClick={() => {
@@ -867,7 +899,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                 }}
                 className="comic-skew-btn w-full py-2.5 bg-[#FF3B30] text-white font-black text-sm uppercase cursor-pointer"
               >
-                <span>RỜI TRẬN VỀ SẢNH</span>
+                <span>{t('RỜI TRẬN VỀ SẢNH', 'LEAVE TO LOBBY')}</span>
               </button>
             </div>
           </div>
