@@ -4,7 +4,7 @@ const APP_NAME_VI = 'Đấu Trường Tri Thức';
 const APP_NAME_EN = 'Knowledge Arena';
 const PACKAGE_ID = 'com.knowfight.arena2d';
 const DEVELOPER_NAME = 'KnowFight Studio';
-const SUPPORT_EMAIL = 'nguyendinhduy20@gmail.com';
+const SUPPORT_EMAIL = 'knowfightonline@gmail.com';
 const EFFECTIVE_DATE = '2026-12-30';
 const DEFAULT_UPLOAD_SHA256 =
   '43:63:F1:EC:43:B9:1B:0B:98:C8:C5:8D:F0:D5:F7:C9:86:43:D2:C5:CA:8E:78:1E:1E:55:95:B4:36:32:64:AB';

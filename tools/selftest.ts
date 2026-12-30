@@ -1249,6 +1249,8 @@ async function testBrowserE2E() {
     assert.equal(r.status, 200, `Expected HTTP 200 for ${legalPath}`);
     const html = await r.text();
     assert.ok(html.includes('com.knowfight.arena2d') || html.includes('KnowFight'), `${legalPath} must identify Knowledge Arena app`);
+    assert.ok(html.includes('knowfightonline@gmail.com'), `${legalPath} must show official support email knowfightonline@gmail.com`);
+    assert.ok(!html.includes('nguyendinhduy20@gmail.com'), `${legalPath} must not show old personal email`);
   }
   const alResp = await fetch(`${BASE_URL}/.well-known/assetlinks.json`);
   assert.equal(alResp.status, 200, 'Expected HTTP 200 for /.well-known/assetlinks.json');
