@@ -69,11 +69,11 @@
   "titles": {
     "TITLE_THEME_01_T1": {
       "name": "Model Students",
-      "description": "Answer 50 questions correctly and win 10 matches on the topic School (High School)."
+      "description": "Answer 50 questions correctly and win 10 matches on the School theme."
     },
     "TITLE_THEME_01_T2": {
       "name": "School Valedictorian",
-      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the topic of School (High School)."
+      "description": "Answer 250 questions correctly (accuracy from 75%) and win 40 matches on the topic of School."
     },
     "TITLE_THEME_02_T1": {
       "name": "Vietnamese Soul Keeper",

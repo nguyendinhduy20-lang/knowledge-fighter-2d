@@ -161,6 +161,8 @@ export const THEME_ID_TO_FIELD: Record<string, FieldId> = {
   '15_dia_ly_ky_quan': 'geo',
   '16_game_anime_truyen_tranh': 'anime',
   '17_van_hoc_kinh_dien_the_gioi': 'literature',
+  '18_hoi_hoa_my_thuat_thoi_trang': 'fashion',
+  '19_phuong_tien_hang_khong_toc_do': 'vehicles',
 };
 
 export const FIELD_TO_THEME_ID: Record<FieldId, string> = Object.fromEntries(

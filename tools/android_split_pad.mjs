@@ -92,9 +92,13 @@ required = [
     'asset_pack_media/assets/public/assets/fields/history/chars/c04.webp',
     'asset_pack_media/assets/public/assets/fields/anime/chars/c01.webp',
     'asset_pack_media/assets/public/assets/fields/literature/chars/c01.webp',
+    'asset_pack_media/assets/public/assets/fields/fashion/chars/c01.webp',
+    'asset_pack_media/assets/public/assets/fields/vehicles/chars/c01.webp',
     'asset_pack_media/assets/public/assets/music/lobby.mp3',
     'asset_pack_media/assets/public/assets/music/anime.mp3',
     'asset_pack_media/assets/public/assets/music/literature.mp3',
+    'asset_pack_media/assets/public/assets/music/fashion.mp3',
+    'asset_pack_media/assets/public/assets/music/vehicles.mp3',
 ]
 missing = [r for r in required if r not in entries]
 print(f"AAB_BASE_MIB={base_comp/1048576:.2f} (raw {base_raw/1048576:.2f} MiB)")

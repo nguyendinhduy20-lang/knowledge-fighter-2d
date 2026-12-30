@@ -1,4 +1,4 @@
-/** 17 knowledge fields – 16 curated 5,000-question banks (80,000 questions) + Math infinite procedural generator, each with fighters, arenas, and studio BGM. */
+/** 19 knowledge fields – 18 curated 5,000-question banks (90,000 questions) + Math infinite procedural generator, each with fighters, arenas, and studio BGM. */
 export type FieldId =
   | 'school'
   | 'vietnam'
@@ -16,7 +16,9 @@ export type FieldId =
   | 'history'
   | 'geo'
   | 'anime'
-  | 'literature';
+  | 'literature'
+  | 'fashion'
+  | 'vehicles';
 
 import type { Language } from './i18n';
 
@@ -180,6 +182,22 @@ export const FIELDS: FieldDef[] = [
     tagline: 'Sử thi, kiệt tác kinh điển, trinh thám, Nobel & văn học VN',
     taglineEn: 'Epics, timeless classics, mystery, Nobel laureates & poetry',
     bgm: { bpm: 120, root: 50, scale: [0, 2, 3, 7, 8], wave: 'triangle' },
+  },
+  {
+    id: 'fashion', name: 'Hội Họa, Mỹ Thuật & Thời Trang Kinh Điển', nameEn: 'Fine Arts & Classic Fashion', short: 'Mỹ Thuật & Thời Trang', shortEn: 'Art & Fashion', accent: '#BE185D', accent2: '#FDE68A',
+    driveFolder: 'fasion', questionFolder: 'fasion',
+    icon: `${NEO_ICONS}/fashion.webp`, card: `${NEO_COVERS}/fashion.webp`,
+    tagline: 'Phục hưng, ấn tượng, điêu khắc, haute couture & áo dài kinh điển',
+    taglineEn: 'Renaissance, Impressionism, sculpture, haute couture & iconic style',
+    bgm: { bpm: 122, root: 53, scale: [0, 2, 4, 7, 9], wave: 'triangle' },
+  },
+  {
+    id: 'vehicles', name: 'Thế Giới Phương Tiện, Hàng Không & Tốc Độ', nameEn: 'Vehicles, Aviation & Speed', short: 'Phương Tiện & Tốc Độ', shortEn: 'Vehicles & Speed', accent: '#EA580C', accent2: '#38BDF8',
+    driveFolder: 'giaothong', questionFolder: 'giaothong',
+    icon: `${NEO_ICONS}/vehicles.webp`, card: `${NEO_COVERS}/vehicles.webp`,
+    tagline: 'Siêu xe, F1, MotoGP, hàng không siêu âm, tàu cao tốc & xe điện',
+    taglineEn: 'Supercars, F1, MotoGP, supersonic jets, bullet trains & EVs',
+    bgm: { bpm: 140, root: 57, scale: [0, 3, 5, 7, 10], wave: 'sawtooth' },
   },
 ];
 

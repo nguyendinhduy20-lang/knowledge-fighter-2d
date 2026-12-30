@@ -10335,6 +10335,1176 @@
         "/assets/fields/literature/vfx/basic_15.webp",
         "/assets/fields/literature/vfx/ult_15.webp"
       ]
+    },
+    {
+      "id": "fashion:c01",
+      "field": "fashion",
+      "name": "Họa Sĩ Xưởng Vẽ Phục Hưng",
+      "title": "Đấu Sĩ Cân Bằng • Thời Kỳ Phục Hưng & Bậc Thầy Sơn Dầu Ý",
+      "bio": "Chiến binh đại diện cho Thời Kỳ Phục Hưng & Bậc Thầy Sơn Dầu Ý theo phong cách mỹ thuật Sơn Dầu Phục Hưng (Renaissance Chiaroscuro), làm chủ chiêu thức Vệt Sơn Sáng Tối và tuyệt kỹ Hào Quang Phục Hưng Toàn Thịnh.",
+      "image": "assets/fields/fashion/chars/c01.webp",
+      "avatar": "assets/fields/fashion/avatars/c01.webp",
+      "stats": {
+        "atk": 85,
+        "def": 81,
+        "spd": 88,
+        "iq": 83
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Vệt Sơn Sáng Tối",
+      "ultimate": "Hào Quang Phục Hưng Toàn Thịnh",
+      "moveset": [
+        "Vệt Sơn Sáng Tối",
+        "Nét Cọ Thời Kỳ Phục Hưng",
+        "Họa Kiệt Tác",
+        "Hào Quang Phục Hưng Toàn Thịnh"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Tỷ Lệ Vàng Phục Hưng",
+          "desc": "Tăng 10% uy lực chiêu thức khi duy trì chuỗi Combo ≥ 2."
+        },
+        "tactical": {
+          "name": "Ánh Sáng Chiaroscuro",
+          "desc": "Nạp thêm 6% thanh Nộ mỗi lượt trả lời đúng liên tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_01.webp",
+        "/assets/fields/fashion/vfx/ult_01.webp"
+      ]
+    },
+    {
+      "id": "fashion:c02",
+      "field": "fashion",
+      "name": "Nữ Họa Sĩ Vườn Hoa Nắng",
+      "title": "Tốc Độ & Linh Hoạt • Hội Họa Ấn Tượng Ngoài Trời Paris",
+      "bio": "Chiến binh đại diện cho Hội Họa Ấn Tượng Ngoài Trời Paris theo phong cách mỹ thuật Tranh Ấn Tượng (Impressionist Brushstroke), làm chủ chiêu thức Cánh Hoa Chấm Cọ và tuyệt kỹ Vũ Khúc Ánh Nắng Ấn Tượng.",
+      "image": "assets/fields/fashion/chars/c02.webp",
+      "avatar": "assets/fields/fashion/avatars/c02.webp",
+      "stats": {
+        "atk": 92,
+        "def": 86,
+        "spd": 82,
+        "iq": 86
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Cánh Hoa Chấm Cọ",
+      "ultimate": "Vũ Khúc Ánh Nắng Ấn Tượng",
+      "moveset": [
+        "Cánh Hoa Chấm Cọ",
+        "Nét Cọ Hội Họa Ấn Tượng Ngoài Trời Paris",
+        "Nữ Kiệt Tác",
+        "Vũ Khúc Ánh Nắng Ấn Tượng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Nắng Mai Sắc Cọ",
+          "desc": "Tăng tốc độ tích Nộ thêm 8% khi trả lời nhanh dưới 35% thời gian."
+        },
+        "tactical": {
+          "name": "Mưa Cánh Hoa Súng",
+          "desc": "Chuỗi Combo x3 cộng thêm 12% sát thương liên kích."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_02.webp",
+        "/assets/fields/fashion/vfx/ult_02.webp"
+      ]
+    },
+    {
+      "id": "fashion:c03",
+      "field": "fashion",
+      "name": "Nghệ Sĩ Đêm Sao Xoáy Màu",
+      "title": "Sát Thương Bùng Nổ • Hậu Ấn Tượng & Cơn Lốc Sắc Màu Đêm",
+      "bio": "Chiến binh đại diện cho Hậu Ấn Tượng & Cơn Lốc Sắc Màu Đêm theo phong cách mỹ thuật Hậu Ấn Tượng Xoáy Màu (Post-Impressionist Impasto), làm chủ chiêu thức Xoáy Sơn Vàng Lam và tuyệt kỹ Bão Đêm Đầy Sao Rực Rỡ.",
+      "image": "assets/fields/fashion/chars/c03.webp",
+      "avatar": "assets/fields/fashion/avatars/c03.webp",
+      "stats": {
+        "atk": 82,
+        "def": 91,
+        "spd": 93,
+        "iq": 89
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Xoáy Sơn Vàng Lam",
+      "ultimate": "Bão Đêm Đầy Sao Rực Rỡ",
+      "moveset": [
+        "Xoáy Sơn Vàng Lam",
+        "Nét Cọ Hậu Ấn Tượng",
+        "Nghệ Kiệt Tác",
+        "Bão Đêm Đầy Sao Rực Rỡ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Vòng Xoáy Đêm Sao",
+          "desc": "Tăng 12% sát thương chí mạng khi kích hoạt đòn PERFECT."
+        },
+        "tactical": {
+          "name": "Sóng Màu Cuồng Nhiệt",
+          "desc": "Đòn trọng kích mức Khó cộng thêm 10% thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_03.webp",
+        "/assets/fields/fashion/vfx/ult_03.webp"
+      ]
+    },
+    {
+      "id": "fashion:c04",
+      "field": "fashion",
+      "name": "Nàng Thơ Hoa Văn Vàng Kim",
+      "title": "Khống Chế & Mềm Dẻo • Nghệ Thuật Trang Trí Hữu Cơ Cuối Thế Kỷ XIX",
+      "bio": "Chiến binh đại diện cho Nghệ Thuật Trang Trí Hữu Cơ Cuối Thế Kỷ XIX theo phong cách mỹ thuật Tân Nghệ Thuật (Art Nouveau), làm chủ chiêu thức Dải Dây Leo Vàng Kim và tuyệt kỹ Vòng Nguyệt Quế Tân Nghệ Thuật.",
+      "image": "assets/fields/fashion/chars/c04.webp",
+      "avatar": "assets/fields/fashion/avatars/c04.webp",
+      "stats": {
+        "atk": 89,
+        "def": 79,
+        "spd": 87,
+        "iq": 92
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Dải Dây Leo Vàng Kim",
+      "ultimate": "Vòng Nguyệt Quế Tân Nghệ Thuật",
+      "moveset": [
+        "Dải Dây Leo Vàng Kim",
+        "Nét Cọ Nghệ Thuật Trang Trí Hữu Cơ Cuối Thế Kỷ XIX",
+        "Nàng Kiệt Tác",
+        "Vòng Nguyệt Quế Tân Nghệ Thuật"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Đường Cong Vàng Son",
+          "desc": "Giảm 12% sát thương nhận vào từ các đòn phản công."
+        },
+        "tactical": {
+          "name": "Khung Tranh Kim Sắc",
+          "desc": "Tăng khả năng phá phòng thủ ở câu hỏi mức Trung Bình."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_04.webp",
+        "/assets/fields/fashion/vfx/ult_04.webp"
+      ]
+    },
+    {
+      "id": "fashion:c05",
+      "field": "fashion",
+      "name": "Quý Ông Thời Trang Hoàng Kim",
+      "title": "Kiểm Soát Nhịp Độ • Thập Niên Hoàng Kim & Thiết Kế Hình Học 1920",
+      "bio": "Chiến binh đại diện cho Thập Niên Hoàng Kim & Thiết Kế Hình Học 1920 theo phong cách mỹ thuật Trang Trí Hình Học (Art Deco 1920s), làm chủ chiêu thức Tia Hình Học Vàng Đồng và tuyệt kỹ Đỉnh Cao Hoàng Kim Đối Xứng.",
+      "image": "assets/fields/fashion/chars/c05.webp",
+      "avatar": "assets/fields/fashion/avatars/c05.webp",
+      "stats": {
+        "atk": 79,
+        "def": 84,
+        "spd": 81,
+        "iq": 95
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Tia Hình Học Vàng Đồng",
+      "ultimate": "Đỉnh Cao Hoàng Kim Đối Xứng",
+      "moveset": [
+        "Tia Hình Học Vàng Đồng",
+        "Nét Cọ Thập Niên Hoàng Kim",
+        "Quý Kiệt Tác",
+        "Đỉnh Cao Hoàng Kim Đối Xứng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Phong Thái Hoàng Kim",
+          "desc": "Tăng 12% sát thương chí mạng khi đối thủ còn trên 50% HP."
+        },
+        "tactical": {
+          "name": "Cắt May Đế Chế",
+          "desc": "Đòn PERFECT xuyên thủng hoàn toàn lớp phòng thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_05.webp",
+        "/assets/fields/fashion/vfx/ult_05.webp"
+      ]
+    },
+    {
+      "id": "fashion:c06",
+      "field": "fashion",
+      "name": "Kiến Tạo Gia Mảng Khối Lập Thể",
+      "title": "Biến Hóa & Gây Nhiễu • Cách Mạng Hình Khối & Đa Chiều Thế Kỷ XX",
+      "bio": "Chiến binh đại diện cho Cách Mạng Hình Khối & Đa Chiều Thế Kỷ XX theo phong cách mỹ thuật Lập Thể Đa Diện (Geometric Cubism), làm chủ chiêu thức Mảnh Vỡ Đa Diện và tuyệt kỹ Phân Rã Không Gian Lập Thể.",
+      "image": "assets/fields/fashion/chars/c06.webp",
+      "avatar": "assets/fields/fashion/avatars/c06.webp",
+      "stats": {
+        "atk": 86,
+        "def": 89,
+        "spd": 92,
+        "iq": 82
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Mảnh Vỡ Đa Diện",
+      "ultimate": "Phân Rã Không Gian Lập Thể",
+      "moveset": [
+        "Mảnh Vỡ Đa Diện",
+        "Nét Cọ Cách Mạng Hình Khối",
+        "Kiến Kiệt Tác",
+        "Phân Rã Không Gian Lập Thể"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Góc Cạnh Lập Thể",
+          "desc": "Tăng 10% uy lực xuyên giáp trên mọi đòn đánh tầm trung."
+        },
+        "tactical": {
+          "name": "Phân Mảnh Không Gian",
+          "desc": "Mỗi lượt đúng liên tiếp tích thêm 4% uy lực đòn kế tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_06.webp",
+        "/assets/fields/fashion/vfx/ult_06.webp"
+      ]
+    },
+    {
+      "id": "fashion:c07",
+      "field": "fashion",
+      "name": "Nhà Mộng Du Giữa Mây Trời",
+      "title": "Phép Thuật & Ảo Ảnh • Tiềm Thức & Không Gian Siêu Thực",
+      "bio": "Chiến binh đại diện cho Tiềm Thức & Không Gian Siêu Thực theo phong cách mỹ thuật Siêu Thực Mộng Ảo (Surrealism Painterly), làm chủ chiêu thức Sóng Thời Gian Tan Chảy và tuyệt kỹ Cánh Cổng Giấc Mơ Siêu Thực.",
+      "image": "assets/fields/fashion/chars/c07.webp",
+      "avatar": "assets/fields/fashion/avatars/c07.webp",
+      "stats": {
+        "atk": 93,
+        "def": 77,
+        "spd": 86,
+        "iq": 85
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Thời Gian Tan Chảy",
+      "ultimate": "Cánh Cổng Giấc Mơ Siêu Thực",
+      "moveset": [
+        "Sóng Thời Gian Tan Chảy",
+        "Nét Cọ Tiềm Thức",
+        "Nhà Kiệt Tác",
+        "Cánh Cổng Giấc Mơ Siêu Thực"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Cơn Mơ Phi Thời Gian",
+          "desc": "Hóa giải một phần sát thương chí mạng khi HP dưới 60%."
+        },
+        "tactical": {
+          "name": "Đồng Hồ Tan Chảy",
+          "desc": "Đảo nhịp phản kích, tăng 12% sát thương đòn kế tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_07.webp",
+        "/assets/fields/fashion/vfx/ult_07.webp"
+      ]
+    },
+    {
+      "id": "fashion:c08",
+      "field": "fashion",
+      "name": "Biểu Tượng Sắc Màu Pop Art",
+      "title": "Áp Sát & Đột Kích • Văn Hóa Đại Chúng & Nghệ Thuật Chấm Tram",
+      "bio": "Chiến binh đại diện cho Văn Hóa Đại Chúng & Nghệ Thuật Chấm Tram theo phong cách mỹ thuật Pop Art Chấm Tram (Comic Pop Art / Halftone), làm chủ chiêu thức Tia Chấm Tram Sắc Đỏ và tuyệt kỹ Siêu Bùng Nổ Sắc Màu Đại Chúng.",
+      "image": "assets/fields/fashion/chars/c08.webp",
+      "avatar": "assets/fields/fashion/avatars/c08.webp",
+      "stats": {
+        "atk": 83,
+        "def": 82,
+        "spd": 80,
+        "iq": 88
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Tia Chấm Tram Sắc Đỏ",
+      "ultimate": "Siêu Bùng Nổ Sắc Màu Đại Chúng",
+      "moveset": [
+        "Tia Chấm Tram Sắc Đỏ",
+        "Nét Cọ Văn Hóa Đại Chúng",
+        "Biểu Kiệt Tác",
+        "Siêu Bùng Nổ Sắc Màu Đại Chúng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Chấm Tram Bùng Nổ",
+          "desc": "Tăng 12% sát thương đòn đánh nhanh và tốc độ nạp Nộ."
+        },
+        "tactical": {
+          "name": "Khung Truyện Sắc Màu",
+          "desc": "Đòn PERFECT cộng thêm 12% điểm thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_08.webp",
+        "/assets/fields/fashion/vfx/ult_08.webp"
+      ]
+    },
+    {
+      "id": "fashion:c09",
+      "field": "fashion",
+      "name": "Nghệ Nhân Bản Khắc Sóng Xanh",
+      "title": "Phản Đòn & Sắc Bén • Tranh Khắc Gỗ Cổ Điển Đông Á",
+      "bio": "Chiến binh đại diện cho Tranh Khắc Gỗ Cổ Điển Đông Á theo phong cách mỹ thuật Tranh Khắc Gỗ Cổ Điển (Ukiyo-e Woodblock), làm chủ chiêu thức Lưỡi Sóng Chàm Phổ và tuyệt kỹ Đại Hồng Thủy Bản Khắc Gỗ.",
+      "image": "assets/fields/fashion/chars/c09.webp",
+      "avatar": "assets/fields/fashion/avatars/c09.webp",
+      "stats": {
+        "atk": 90,
+        "def": 87,
+        "spd": 91,
+        "iq": 91
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Lưỡi Sóng Chàm Phổ",
+      "ultimate": "Đại Hồng Thủy Bản Khắc Gỗ",
+      "moveset": [
+        "Lưỡi Sóng Chàm Phổ",
+        "Nét Cọ Tranh Khắc Gỗ Cổ Điển Đông Á",
+        "Nghệ Kiệt Tác",
+        "Đại Hồng Thủy Bản Khắc Gỗ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bản Khắc Sóng Thần",
+          "desc": "Tăng 12% uy lực chiêu thức khi giải đúng câu hỏi mức Khó."
+        },
+        "tactical": {
+          "name": "Mực Chàm Đại Dương",
+          "desc": "Đòn trọng kích gây thêm chấn động phá giáp mạnh."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_09.webp",
+        "/assets/fields/fashion/vfx/ult_09.webp"
+      ]
+    },
+    {
+      "id": "fashion:c10",
+      "field": "fashion",
+      "name": "Nghệ Nhân Sơn Mài Dát Vàng",
+      "title": "Nội Công & Bền Bỉ • Mỹ Thuật Sơn Mài & Tranh Lụa Việt Nam",
+      "bio": "Chiến binh đại diện cho Mỹ Thuật Sơn Mài & Tranh Lụa Việt Nam theo phong cách mỹ thuật Sơn Mài & Lụa Việt Nam (Vietnamese Lacquer & Silk), làm chủ chiêu thức Lá Vàng Sơn Then và tuyệt kỹ Kiệt Tác Sơn Son Thếp Vàng.",
+      "image": "assets/fields/fashion/chars/c10.webp",
+      "avatar": "assets/fields/fashion/avatars/c10.webp",
+      "stats": {
+        "atk": 80,
+        "def": 92,
+        "spd": 85,
+        "iq": 94
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Lá Vàng Sơn Then",
+      "ultimate": "Kiệt Tác Sơn Son Thếp Vàng",
+      "moveset": [
+        "Lá Vàng Sơn Then",
+        "Nét Cọ Mỹ Thuật Sơn Mài",
+        "Nghệ Kiệt Tác",
+        "Kiệt Tác Sơn Son Thếp Vàng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Sơn Mài Dát Vàng",
+          "desc": "Phòng thủ kiên cố, giảm 12% sát thương nhận vào suốt trận."
+        },
+        "tactical": {
+          "name": "Lớp Son Đỏ Cổ Truyền",
+          "desc": "Hồi phục tinh thần và tăng lực phản đòn sắc bén."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_10.webp",
+        "/assets/fields/fashion/vfx/ult_10.webp"
+      ]
+    },
+    {
+      "id": "fashion:c11",
+      "field": "fashion",
+      "name": "Mặc Khách Cuộn Tranh Thủy Mặc",
+      "title": "Linh Hoạt & Tầm Xa • Hội Họa Thủy Mặc & Màu Nước Phương Đông",
+      "bio": "Chiến binh đại diện cho Hội Họa Thủy Mặc & Màu Nước Phương Đông theo phong cách mỹ thuật Thủy Mặc & Màu Nước (Ink-Wash & Watercolor), làm chủ chiêu thức Giọt Mực Loang Sương và tuyệt kỹ Sơn Thủy Hữu Tình Cuộn Trào.",
+      "image": "assets/fields/fashion/chars/c11.webp",
+      "avatar": "assets/fields/fashion/avatars/c11.webp",
+      "stats": {
+        "atk": 87,
+        "def": 80,
+        "spd": 79,
+        "iq": 81
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Giọt Mực Loang Sương",
+      "ultimate": "Sơn Thủy Hữu Tình Cuộn Trào",
+      "moveset": [
+        "Giọt Mực Loang Sương",
+        "Nét Cọ Hội Họa Thủy Mặc",
+        "Mặc Kiệt Tác",
+        "Sơn Thủy Hữu Tình Cuộn Trào"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Thủy Mặc Tĩnh Tâm",
+          "desc": "Giữ độ chính xác cao sẽ tăng 12% sát thương kiếm mực."
+        },
+        "tactical": {
+          "name": "Điệu Múa Bút Lông",
+          "desc": "Chuỗi Combo x3 gây thêm sát thương xuyên giáp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_11.webp",
+        "/assets/fields/fashion/vfx/ult_11.webp"
+      ]
+    },
+    {
+      "id": "fashion:c12",
+      "field": "fashion",
+      "name": "Nhà Thiết Kế Sàn Diễn Kinh Đô",
+      "title": "Chí Mạng & Chính Xác • Thời Trang Cao Cấp & Sàn Diễn Paris–Milan",
+      "bio": "Chiến binh đại diện cho Thời Trang Cao Cấp & Sàn Diễn Paris–Milan theo phong cách mỹ thuật Phác Thảo Thời Trang Cao Cấp (Haute Couture Sketch), làm chủ chiêu thức Dải Lụa Phác Thảo và tuyệt kỹ Bộ Sưu Tập Ánh Đèn Rực Rỡ.",
+      "image": "assets/fields/fashion/chars/c12.webp",
+      "avatar": "assets/fields/fashion/avatars/c12.webp",
+      "stats": {
+        "atk": 94,
+        "def": 85,
+        "spd": 90,
+        "iq": 84
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Dải Lụa Phác Thảo",
+      "ultimate": "Bộ Sưu Tập Ánh Đèn Rực Rỡ",
+      "moveset": [
+        "Dải Lụa Phác Thảo",
+        "Nét Cọ Thời Trang Cao Cấp",
+        "Nhà Kiệt Tác",
+        "Bộ Sưu Tập Ánh Đèn Rực Rỡ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Đường Kim Kinh Đô",
+          "desc": "Tăng 10% tốc độ ra đòn và ổn định sát thương mọi lượt."
+        },
+        "tactical": {
+          "name": "Ánh Đèn Sàn Diễn",
+          "desc": "Trả lời nhanh dưới 30% thời gian tăng mạnh sát thương."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_12.webp",
+        "/assets/fields/fashion/vfx/ult_12.webp"
+      ]
+    },
+    {
+      "id": "fashion:c13",
+      "field": "fashion",
+      "name": "Bậc Thầy Bố Cục Tối Giản",
+      "title": "Chiến Thuật & Đỡ Đòn • Trường Phái Thiết Kế Hiện Đại & Đồ Họa Phẳng",
+      "bio": "Chiến binh đại diện cho Trường Phái Thiết Kế Hiện Đại & Đồ Họa Phẳng theo phong cách mỹ thuật Đồ Họa Tối Giản Bauhaus (Bauhaus Modernist Vector), làm chủ chiêu thức Xung Kích Tam Nguyên và tuyệt kỹ Chuẩn Mực Bố Cục Toàn Năng.",
+      "image": "assets/fields/fashion/chars/c13.webp",
+      "avatar": "assets/fields/fashion/avatars/c13.webp",
+      "stats": {
+        "atk": 84,
+        "def": 90,
+        "spd": 84,
+        "iq": 87
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Xung Kích Tam Nguyên",
+      "ultimate": "Chuẩn Mực Bố Cục Toàn Năng",
+      "moveset": [
+        "Xung Kích Tam Nguyên",
+        "Nét Cọ Trường Phái Thiết Kế Hiện Đại",
+        "Bậc Kiệt Tác",
+        "Chuẩn Mực Bố Cục Toàn Năng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Tối Giản Chuẩn Xác",
+          "desc": "Tăng 12% sát thương khi trả lời đúng câu hỏi mức Vừa & Khó."
+        },
+        "tactical": {
+          "name": "Lưới Hình Học Bauhaus",
+          "desc": "Nạp thêm 8% Nộ mỗi khi phá chuỗi Combo đối thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_13.webp",
+        "/assets/fields/fashion/vfx/ult_13.webp"
+      ]
+    },
+    {
+      "id": "fashion:c14",
+      "field": "fashion",
+      "name": "Người Giữ Hồn Kính Màu",
+      "title": "Sát Thương Dồn & Hỗ Trợ • Nghệ Thuật Kính Màu & Khảm Đá Cổ Điển",
+      "bio": "Chiến binh đại diện cho Nghệ Thuật Kính Màu & Khảm Đá Cổ Điển theo phong cách mỹ thuật Kính Màu & Khảm Mosaic (Stained Glass & Mosaic), làm chủ chiêu thức Mảnh Kính Cầu Vồng và tuyệt kỹ Bình Minh Ngàn Mảnh Kính Màu.",
+      "image": "assets/fields/fashion/chars/c14.webp",
+      "avatar": "assets/fields/fashion/avatars/c14.webp",
+      "stats": {
+        "atk": 91,
+        "def": 78,
+        "spd": 78,
+        "iq": 90
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Mảnh Kính Cầu Vồng",
+      "ultimate": "Bình Minh Ngàn Mảnh Kính Màu",
+      "moveset": [
+        "Mảnh Kính Cầu Vồng",
+        "Nét Cọ Nghệ Thuật Kính Màu",
+        "Người Kiệt Tác",
+        "Bình Minh Ngàn Mảnh Kính Màu"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Phản Chiếu Kính Màu",
+          "desc": "Phản xạ ánh sáng, giảm 12% sát thương nhận vào khi HP thấp."
+        },
+        "tactical": {
+          "name": "Lăng Kính Thánh Đường",
+          "desc": "Đòn PERFECT cộng thêm sát thương chí mạng rực rỡ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_14.webp",
+        "/assets/fields/fashion/vfx/ult_14.webp"
+      ]
+    },
+    {
+      "id": "fashion:c15",
+      "field": "fashion",
+      "name": "Điêu Khắc Gia Cẩm Thạch",
+      "title": "Đấu Sĩ Sức Mạnh & Phòng Thủ • Nghệ Thuật Điêu Khắc Tượng Đá & Gốm Men Rạn",
+      "bio": "Chiến binh đại diện cho Nghệ Thuật Điêu Khắc Tượng Đá & Gốm Men Rạn theo phong cách mỹ thuật Điêu Khắc & Gốm Men Rạn (Marble Sculpture & Ceramic), làm chủ chiêu thức Chấn Động Đá Cẩm Thạch và tuyệt kỹ Tượng Đài Vĩnh Cửu Khai Thiên.",
+      "image": "assets/fields/fashion/chars/c15.webp",
+      "avatar": "assets/fields/fashion/avatars/c15.webp",
+      "stats": {
+        "atk": 81,
+        "def": 83,
+        "spd": 89,
+        "iq": 93
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Chấn Động Đá Cẩm Thạch",
+      "ultimate": "Tượng Đài Vĩnh Cửu Khai Thiên",
+      "moveset": [
+        "Chấn Động Đá Cẩm Thạch",
+        "Nét Cọ Nghệ Thuật Điêu Khắc Tượng Đá",
+        "Điêu Kiệt Tác",
+        "Tượng Đài Vĩnh Cửu Khai Thiên"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Khối Đá Cẩm Thạch",
+          "desc": "Sức chống chịu bền bỉ, tăng 15% uy lực đòn Tuyệt chiêu."
+        },
+        "tactical": {
+          "name": "Nhát Đục Bất Hủ",
+          "desc": "Đòn trọng kích gây thêm lực đẩy và phá vỡ thế thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/fashion/vfx/basic_15.webp",
+        "/assets/fields/fashion/vfx/ult_15.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c01",
+      "field": "vehicles",
+      "name": "Kỹ Sư Động Cơ Hơi Nước",
+      "title": "Đấu Sĩ Cân Bằng • Cách Mạng Công Nghiệp & Bản Vẽ Cơ Khí Đầu Tiên",
+      "bio": "Chiến binh đại diện cho Cách Mạng Công Nghiệp & Bản Vẽ Cơ Khí Đầu Tiên theo phong cách mỹ thuật Bản Vẽ Kỹ Thuật Blueprint, làm chủ chiêu thức Tia Lưới Bản Vẽ Xanh và tuyệt kỹ Siêu Thiết Kế Áp Suất Toàn Phần.",
+      "image": "assets/fields/vehicles/chars/c01.webp",
+      "avatar": "assets/fields/vehicles/avatars/c01.webp",
+      "stats": {
+        "atk": 85,
+        "def": 81,
+        "spd": 88,
+        "iq": 83
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Tia Lưới Bản Vẽ Xanh",
+      "ultimate": "Siêu Thiết Kế Áp Suất Toàn Phần",
+      "moveset": [
+        "Tia Lưới Bản Vẽ Xanh",
+        "Bứt Tốc Cách Mạng Công Nghiệp",
+        "Kỹ Siêu Thanh",
+        "Siêu Thiết Kế Áp Suất Toàn Phần"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Áp Suất Bản Vẽ Xanh",
+          "desc": "Tăng 10% uy lực chiêu thức khi duy trì chuỗi Combo ≥ 2."
+        },
+        "tactical": {
+          "name": "Van Xả Hơi Chính Xác",
+          "desc": "Nạp thêm 6% thanh Nộ mỗi lượt trả lời đúng liên tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_01.webp",
+        "/assets/fields/vehicles/vfx/ult_01.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c02",
+      "field": "vehicles",
+      "name": "Cơ Trưởng Tàu Hơi Nước",
+      "title": "Sức Mạnh & Chống Chịu • Kỷ Nguyên Đầu Máy Hơi Nước & Bánh Răng Đồng Thau",
+      "bio": "Chiến binh đại diện cho Kỷ Nguyên Đầu Máy Hơi Nước & Bánh Răng Đồng Thau theo phong cách mỹ thuật Steampunk Đồng Thau Cơ Khí, làm chủ chiêu thức Luồng Hơi Nóng Áp Lực và tuyệt kỹ Đoàn Tàu Hơi Nước Bộc Phá.",
+      "image": "assets/fields/vehicles/chars/c02.webp",
+      "avatar": "assets/fields/vehicles/avatars/c02.webp",
+      "stats": {
+        "atk": 92,
+        "def": 86,
+        "spd": 82,
+        "iq": 86
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Luồng Hơi Nóng Áp Lực",
+      "ultimate": "Đoàn Tàu Hơi Nước Bộc Phá",
+      "moveset": [
+        "Luồng Hơi Nóng Áp Lực",
+        "Bứt Tốc Kỷ Nguyên Đầu Máy Hơi Nước",
+        "Cơ Siêu Thanh",
+        "Đoàn Tàu Hơi Nước Bộc Phá"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bánh Răng Đồng Thau",
+          "desc": "Giảm 12% sát thương nhận vào từ các đòn phản công."
+        },
+        "tactical": {
+          "name": "Đầu Máy Tăng Áp",
+          "desc": "Đòn trọng kích mức Khó gây thêm lực phá giáp mạnh."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_02.webp",
+        "/assets/fields/vehicles/vfx/ult_02.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c03",
+      "field": "vehicles",
+      "name": "Phi Công Máy Bay Cánh Kép",
+      "title": "Linh Hoạt & Tấn Công • Thời Kỳ Hoàng Kim Của Hàng Không Thập Niên 1930",
+      "bio": "Chiến binh đại diện cho Thời Kỳ Hoàng Kim Của Hàng Không Thập Niên 1930 theo phong cách mỹ thuật Áp Phích Vintage 1930s, làm chủ chiêu thức Xoáy Gió Cánh Quạt Cổ và tuyệt kỹ Phi Đội Vượt Mây Bình Minh.",
+      "image": "assets/fields/vehicles/chars/c03.webp",
+      "avatar": "assets/fields/vehicles/avatars/c03.webp",
+      "stats": {
+        "atk": 82,
+        "def": 91,
+        "spd": 93,
+        "iq": 89
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Xoáy Gió Cánh Quạt Cổ",
+      "ultimate": "Phi Đội Vượt Mây Bình Minh",
+      "moveset": [
+        "Xoáy Gió Cánh Quạt Cổ",
+        "Bứt Tốc Thời Kỳ Hoàng Kim Của Hàng Không Thập Niên 1930",
+        "Phi Siêu Thanh",
+        "Phi Đội Vượt Mây Bình Minh"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Đôi Cánh Kinh Điển",
+          "desc": "Tăng 10% tốc độ ra đòn và tích Nộ nhanh hơn 8%."
+        },
+        "tactical": {
+          "name": "Nhào Lộn Không Trung",
+          "desc": "Trả lời dưới 35% thời gian cộng thêm sát thương xuyên giáp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_03.webp",
+        "/assets/fields/vehicles/vfx/ult_03.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c04",
+      "field": "vehicles",
+      "name": "Tay Đua Đường Đèo Đêm",
+      "title": "Tốc Độ & Liên Hoàn • Văn Hóa Đua Xe Đêm & Nghệ Thuật Ôm Cua Drift",
+      "bio": "Chiến binh đại diện cho Văn Hóa Đua Xe Đêm & Nghệ Thuật Ôm Cua Drift theo phong cách mỹ thuật Cel-Shaded Anime Tốc Độ, làm chủ chiêu thức Vệt Đèn Pha Xé Gió và tuyệt kỹ Cú Trượt Đèo Xuyên Màn Đêm.",
+      "image": "assets/fields/vehicles/chars/c04.webp",
+      "avatar": "assets/fields/vehicles/avatars/c04.webp",
+      "stats": {
+        "atk": 89,
+        "def": 79,
+        "spd": 87,
+        "iq": 92
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Vệt Đèn Pha Xé Gió",
+      "ultimate": "Cú Trượt Đèo Xuyên Màn Đêm",
+      "moveset": [
+        "Vệt Đèn Pha Xé Gió",
+        "Bứt Tốc Văn Hóa Đua Xe Đêm",
+        "Tay Siêu Thanh",
+        "Cú Trượt Đèo Xuyên Màn Đêm"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Vào Cua Đường Đèo",
+          "desc": "Tăng 12% sát thương chí mạng khi kích hoạt đòn PERFECT."
+        },
+        "tactical": {
+          "name": "Drift Ánh Đèn Pha",
+          "desc": "Chuỗi Combo x3 cộng thêm 12% sát thương liên kích."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_04.webp",
+        "/assets/fields/vehicles/vfx/ult_04.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c05",
+      "field": "vehicles",
+      "name": "Lái Tàu Siêu Tốc Ánh Bạc",
+      "title": "Kiểm Soát Nhịp Độ • Đoàn Tàu Streamliner & Kiến Trúc Ga Hoàng Kim",
+      "bio": "Chiến binh đại diện cho Đoàn Tàu Streamliner & Kiến Trúc Ga Hoàng Kim theo phong cách mỹ thuật Art Deco Khí Động Học, làm chủ chiêu thức Tia Khí Động Ánh Bạc và tuyệt kỹ Đoàn Tàu Hoàng Kim Xuyên Ray.",
+      "image": "assets/fields/vehicles/chars/c05.webp",
+      "avatar": "assets/fields/vehicles/avatars/c05.webp",
+      "stats": {
+        "atk": 79,
+        "def": 84,
+        "spd": 81,
+        "iq": 95
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Tia Khí Động Ánh Bạc",
+      "ultimate": "Đoàn Tàu Hoàng Kim Xuyên Ray",
+      "moveset": [
+        "Tia Khí Động Ánh Bạc",
+        "Bứt Tốc Đoàn Tàu Streamliner",
+        "Lái Siêu Thanh",
+        "Đoàn Tàu Hoàng Kim Xuyên Ray"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Khí Động Học Ánh Bạc",
+          "desc": "Tăng 12% uy lực trên các câu hỏi mức Trung Bình & Khó."
+        },
+        "tactical": {
+          "name": "Đường Ray Siêu Tốc",
+          "desc": "Đòn PERFECT cộng thêm 12% điểm thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_05.webp",
+        "/assets/fields/vehicles/vfx/ult_05.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c06",
+      "field": "vehicles",
+      "name": "Điều Phối Viên Hàng Không",
+      "title": "Chiến Thuật & Chính Xác • Sân Bay Quốc Tế & Hệ Thống Kiểm Soát Không Lưu",
+      "bio": "Chiến binh đại diện cho Sân Bay Quốc Tế & Hệ Thống Kiểm Soát Không Lưu theo phong cách mỹ thuật Đồ Họa Vector Phẳng Hiện Đại, làm chủ chiêu thức Sóng Tín Hiệu Radar và tuyệt kỹ Luồng Không Lưu Toàn Cầu.",
+      "image": "assets/fields/vehicles/chars/c06.webp",
+      "avatar": "assets/fields/vehicles/avatars/c06.webp",
+      "stats": {
+        "atk": 86,
+        "def": 89,
+        "spd": 92,
+        "iq": 82
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Tín Hiệu Radar",
+      "ultimate": "Luồng Không Lưu Toàn Cầu",
+      "moveset": [
+        "Sóng Tín Hiệu Radar",
+        "Bứt Tốc Sân Bay Quốc Tế",
+        "Điều Siêu Thanh",
+        "Luồng Không Lưu Toàn Cầu"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Ra-đa Dẫn Đường",
+          "desc": "Đọc trước thế trận, giảm 12% sát thương chí mạng nhận vào."
+        },
+        "tactical": {
+          "name": "Tín Hiệu Cất Cánh",
+          "desc": "Nạp thêm 8% Nộ mỗi khi giải đúng câu hỏi mức Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_06.webp",
+        "/assets/fields/vehicles/vfx/ult_06.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c07",
+      "field": "vehicles",
+      "name": "Thuyền Trưởng Siêu Tàu Thủy",
+      "title": "Phòng Thủ & Áp Đảo • Đại Dương Lớn & Các Siêu Tàu Viễn Dương",
+      "bio": "Chiến binh đại diện cho Đại Dương Lớn & Các Siêu Tàu Viễn Dương theo phong cách mỹ thuật Tranh Sơn Dầu Hàng Hải, làm chủ chiêu thức Sóng Rẽ Mũi Tàu Lớn và tuyệt kỹ Hải Lưu Bão Táp Hoàng Hôn.",
+      "image": "assets/fields/vehicles/chars/c07.webp",
+      "avatar": "assets/fields/vehicles/avatars/c07.webp",
+      "stats": {
+        "atk": 93,
+        "def": 77,
+        "spd": 86,
+        "iq": 85
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Rẽ Mũi Tàu Lớn",
+      "ultimate": "Hải Lưu Bão Táp Hoàng Hôn",
+      "moveset": [
+        "Sóng Rẽ Mũi Tàu Lớn",
+        "Bứt Tốc Đại Dương Lớn",
+        "Thuyền Siêu Thanh",
+        "Hải Lưu Bão Táp Hoàng Hôn"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Thân Tàu Phá Sóng",
+          "desc": "Phòng thủ kiên cố, giảm 12% sát thương nhận vào suốt trận."
+        },
+        "tactical": {
+          "name": "Hải Trình Vượt Bão",
+          "desc": "Càng về cuối hiệp, uy lực đòn đánh càng bùng nổ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_07.webp",
+        "/assets/fields/vehicles/vfx/ult_07.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c08",
+      "field": "vehicles",
+      "name": "Tay Đua F1 Hộp Đỏ",
+      "title": "Sát Thương Bùng Nổ • Đường Đua Công Thức 1 & Sắc Đỏ Cổ Điển",
+      "bio": "Chiến binh đại diện cho Đường Đua Công Thức 1 & Sắc Đỏ Cổ Điển theo phong cách mỹ thuật Pop Art Đường Đua Retro, làm chủ chiêu thức Vệt Lốp Đỏ Chấm Tram và tuyệt kỹ Bùng Nổ Cờ Đích Tốc Độ.",
+      "image": "assets/fields/vehicles/chars/c08.webp",
+      "avatar": "assets/fields/vehicles/avatars/c08.webp",
+      "stats": {
+        "atk": 83,
+        "def": 82,
+        "spd": 80,
+        "iq": 88
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Vệt Lốp Đỏ Chấm Tram",
+      "ultimate": "Bùng Nổ Cờ Đích Tốc Độ",
+      "moveset": [
+        "Vệt Lốp Đỏ Chấm Tram",
+        "Bứt Tốc Đường Đua Công Thức 1",
+        "Tay Siêu Thanh",
+        "Bùng Nổ Cờ Đích Tốc Độ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Tốc Độ Hộp Đỏ F1",
+          "desc": "Tăng 14% sát thương chí mạng khi trả lời siêu tốc PERFECT."
+        },
+        "tactical": {
+          "name": "Vòng Pit Tia Chớp",
+          "desc": "Mỗi lượt đúng liên tiếp tăng 4% uy lực đòn kế tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_08.webp",
+        "/assets/fields/vehicles/vfx/ult_08.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c09",
+      "field": "vehicles",
+      "name": "Kỵ Sĩ Mô Tô Quang Học",
+      "title": "Áp Sát & Đột Kích • Xa Lộ Đô Thị Tương Lai & Ánh Sáng Neon",
+      "bio": "Chiến binh đại diện cho Xa Lộ Đô Thị Tương Lai & Ánh Sáng Neon theo phong cách mỹ thuật Cyberpunk Neon Tương Lai, làm chủ chiêu thức Dải Quang Học Xanh Tím và tuyệt kỹ Cơn Lốc Ánh Sáng Siêu Đô Thị.",
+      "image": "assets/fields/vehicles/chars/c09.webp",
+      "avatar": "assets/fields/vehicles/avatars/c09.webp",
+      "stats": {
+        "atk": 90,
+        "def": 87,
+        "spd": 91,
+        "iq": 91
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Dải Quang Học Xanh Tím",
+      "ultimate": "Cơn Lốc Ánh Sáng Siêu Đô Thị",
+      "moveset": [
+        "Dải Quang Học Xanh Tím",
+        "Bứt Tốc Xa Lộ Đô Thị Tương Lai",
+        "Kỵ Siêu Thanh",
+        "Cơn Lốc Ánh Sáng Siêu Đô Thị"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Động Cơ Quang Học",
+          "desc": "Tăng 12% tốc độ tích Nộ khi giữ vững chuỗi Combo."
+        },
+        "tactical": {
+          "name": "Vệt Sáng Xa Lộ Neon",
+          "desc": "Đòn PERFECT xuyên thủng hoàn toàn lớp phòng thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_09.webp",
+        "/assets/fields/vehicles/vfx/ult_09.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c10",
+      "field": "vehicles",
+      "name": "Người Lái Khinh Khí Cầu",
+      "title": "Hỗ Trợ & Tầm Xa • Thám Hiểm Bầu Trời & Những Chuyến Bay Lặng Gió",
+      "bio": "Chiến binh đại diện cho Thám Hiểm Bầu Trời & Những Chuyến Bay Lặng Gió theo phong cách mỹ thuật Tranh Màu Nước Hành Trình, làm chủ chiêu thức Làn Gió Màu Nước Sớm và tuyệt kỹ Hải Trình Mây Trời Bất Tận.",
+      "image": "assets/fields/vehicles/chars/c10.webp",
+      "avatar": "assets/fields/vehicles/avatars/c10.webp",
+      "stats": {
+        "atk": 80,
+        "def": 92,
+        "spd": 85,
+        "iq": 94
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Làn Gió Màu Nước Sớm",
+      "ultimate": "Hải Trình Mây Trời Bất Tận",
+      "moveset": [
+        "Làn Gió Màu Nước Sớm",
+        "Bứt Tốc Thám Hiểm Bầu Trời",
+        "Người Siêu Thanh",
+        "Hải Trình Mây Trời Bất Tận"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Thuận Chiều Gió Sớm",
+          "desc": "Cân bằng công thủ và tăng độ ổn định sát thương mọi lượt."
+        },
+        "tactical": {
+          "name": "Lửa Ấm Khinh Khí Cầu",
+          "desc": "Hồi phục nhẹ tinh thần và gia tăng khả năng chống chịu."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_10.webp",
+        "/assets/fields/vehicles/vfx/ult_10.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c11",
+      "field": "vehicles",
+      "name": "Tay Đua Địa Hình Sa Mạc",
+      "title": "Bền Bỉ & Càn Quét • Giải Đua Rally Vượt Hoang Mạc & Địa Hình Khắc Nghiệt",
+      "bio": "Chiến binh đại diện cho Giải Đua Rally Vượt Hoang Mạc & Địa Hình Khắc Nghiệt theo phong cách mỹ thuật Khối Đa Giác Low-Poly Sắc Nét, làm chủ chiêu thức Sóng Cát Khối Đa Giác và tuyệt kỹ Bão Cát Sa Mạc Cuộn Trào.",
+      "image": "assets/fields/vehicles/chars/c11.webp",
+      "avatar": "assets/fields/vehicles/avatars/c11.webp",
+      "stats": {
+        "atk": 87,
+        "def": 80,
+        "spd": 79,
+        "iq": 81
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Cát Khối Đa Giác",
+      "ultimate": "Bão Cát Sa Mạc Cuộn Trào",
+      "moveset": [
+        "Sóng Cát Khối Đa Giác",
+        "Bứt Tốc Giải Đua Rally Vượt Hoang Mạc",
+        "Tay Siêu Thanh",
+        "Bão Cát Sa Mạc Cuộn Trào"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bánh Gai Vượt Cát",
+          "desc": "Tăng 12% sát thương phá phòng thủ ở câu hỏi mức Vừa."
+        },
+        "tactical": {
+          "name": "Bứt Phá Cồn Cát",
+          "desc": "Đòn trọng kích gây thêm chấn động phá vỡ thế thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_11.webp",
+        "/assets/fields/vehicles/vfx/ult_11.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c12",
+      "field": "vehicles",
+      "name": "Chuyên Gia Siêu Xe Thể Thao",
+      "title": "Chí Mạng & Chính Xác • Thiết Kế Khí Động Học & Kỷ Nguyên Siêu Xe",
+      "bio": "Chiến binh đại diện cho Thiết Kế Khí Động Học & Kỷ Nguyên Siêu Xe theo phong cách mỹ thuật Minh Họa Tạp Chí Cơ Khí 3D, làm chủ chiêu thức Luồng Khí Áp Suất Cao và tuyệt kỹ Gia Tốc Hầm Gió Siêu Thanh.",
+      "image": "assets/fields/vehicles/chars/c12.webp",
+      "avatar": "assets/fields/vehicles/avatars/c12.webp",
+      "stats": {
+        "atk": 94,
+        "def": 85,
+        "spd": 90,
+        "iq": 84
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Luồng Khí Áp Suất Cao",
+      "ultimate": "Gia Tốc Hầm Gió Siêu Thanh",
+      "moveset": [
+        "Luồng Khí Áp Suất Cao",
+        "Bứt Tốc Thiết Kế Khí Động Học",
+        "Chuyên Siêu Thanh",
+        "Gia Tốc Hầm Gió Siêu Thanh"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Hầm Gió Siêu Xe",
+          "desc": "Tăng 12% uy lực chiêu thức khi đối thủ còn nhiều máu."
+        },
+        "tactical": {
+          "name": "Tăng Áp Turbo Đôi",
+          "desc": "Đòn đánh đạt Combo x3 tăng mạnh sát thương dồn."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_12.webp",
+        "/assets/fields/vehicles/vfx/ult_12.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c13",
+      "field": "vehicles",
+      "name": "Phi Công Thủy Phi Cơ Viễn Chinh",
+      "title": "Khống Chế & Cơ Động • Chuyến Bay Thám Hiểm Hải Đảo & Đường Bay Biển",
+      "bio": "Chiến binh đại diện cho Chuyến Bay Thám Hiểm Hải Đảo & Đường Bay Biển theo phong cách mỹ thuật Tranh Truyện Franco-Belgian Ligne Claire, làm chủ chiêu thức Vệt Sóng Bọt Nước Trắng và tuyệt kỹ Đường Bay Viễn Chinh Qua Vịnh.",
+      "image": "assets/fields/vehicles/chars/c13.webp",
+      "avatar": "assets/fields/vehicles/avatars/c13.webp",
+      "stats": {
+        "atk": 84,
+        "def": 90,
+        "spd": 84,
+        "iq": 87
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Vệt Sóng Bọt Nước Trắng",
+      "ultimate": "Đường Bay Viễn Chinh Qua Vịnh",
+      "moveset": [
+        "Vệt Sóng Bọt Nước Trắng",
+        "Bứt Tốc Chuyến Bay Thám Hiểm Hải Đảo",
+        "Phi Siêu Thanh",
+        "Đường Bay Viễn Chinh Qua Vịnh"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Cất Cánh Mặt Biển",
+          "desc": "Tăng 10% tốc độ ra đòn và phản công sắc bén khi HP thấp."
+        },
+        "tactical": {
+          "name": "Lướt Sóng Thủy Phi Cơ",
+          "desc": "Tăng thêm điểm Nộ khi trả lời chính xác câu hỏi Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_13.webp",
+        "/assets/fields/vehicles/vfx/ult_13.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c14",
+      "field": "vehicles",
+      "name": "Vận Động Viên Xe Điện Siêu Tốc",
+      "title": "Tốc Độ & Phản Đòn • Đường Đua Năng Lượng Sạch & Động Lực Học Vị Lai",
+      "bio": "Chiến binh đại diện cho Đường Đua Năng Lượng Sạch & Động Lực Học Vị Lai theo phong cách mỹ thuật Futurism Ý Động Lực Học, làm chủ chiêu thức Tia Điện Động Lực Học và tuyệt kỹ Xung Kích Ánh Sáng Không Phanh.",
+      "image": "assets/fields/vehicles/chars/c14.webp",
+      "avatar": "assets/fields/vehicles/avatars/c14.webp",
+      "stats": {
+        "atk": 91,
+        "def": 78,
+        "spd": 78,
+        "iq": 90
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Tia Điện Động Lực Học",
+      "ultimate": "Xung Kích Ánh Sáng Không Phanh",
+      "moveset": [
+        "Tia Điện Động Lực Học",
+        "Bứt Tốc Đường Đua Năng Lượng Sạch",
+        "Vận Siêu Thanh",
+        "Xung Kích Ánh Sáng Không Phanh"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Mô-men Xoắn Tức Thì",
+          "desc": "Bứt tốc ngay lập tức, tăng 12% sát thương đòn đánh đầu tiên."
+        },
+        "tactical": {
+          "name": "Xung Điện Siêu Tốc",
+          "desc": "Trả lời nhanh liên tiếp nạp đầy thanh Nộ nhanh hơn."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_14.webp",
+        "/assets/fields/vehicles/vfx/ult_14.webp"
+      ]
+    },
+    {
+      "id": "vehicles:c15",
+      "field": "vehicles",
+      "name": "Phi Công Tiêm Kích Siêu Âm",
+      "title": "Đỉnh Cao Sát Thương • Tầng Bình Lưu & Cột Mốc Vượt Bức Tường Âm Thanh",
+      "bio": "Chiến binh đại diện cho Tầng Bình Lưu & Cột Mốc Vượt Bức Tường Âm Thanh theo phong cách mỹ thuật Đồ Họa Siêu Thanh Sci-Fi Sạch, làm chủ chiêu thức Vòng Sóng Xung Kích Âm và tuyệt kỹ Phá Vỡ Bức Tường Âm Thanh.",
+      "image": "assets/fields/vehicles/chars/c15.webp",
+      "avatar": "assets/fields/vehicles/avatars/c15.webp",
+      "stats": {
+        "atk": 81,
+        "def": 83,
+        "spd": 89,
+        "iq": 93
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Vòng Sóng Xung Kích Âm",
+      "ultimate": "Phá Vỡ Bức Tường Âm Thanh",
+      "moveset": [
+        "Vòng Sóng Xung Kích Âm",
+        "Bứt Tốc Tầng Bình Lưu",
+        "Phi Siêu Thanh",
+        "Phá Vỡ Bức Tường Âm Thanh"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Vượt Bức Tường Âm",
+          "desc": "Tăng 15% uy lực đòn Tuyệt chiêu khi thanh Nộ đầy 100%."
+        },
+        "tactical": {
+          "name": "Đốt Đuôi Siêu Thanh",
+          "desc": "Đòn PERFECT gây thêm sóng xung kích xuyên giáp mạnh."
+        }
+      },
+      "vfx": [
+        "/assets/fields/vehicles/vfx/basic_15.webp",
+        "/assets/fields/vehicles/vfx/ult_15.webp"
+      ]
     }
   ],
   "arenas": [
@@ -13394,6 +14564,306 @@
       "thumb": "assets/fields/literature/arenas/a15_thumb.webp",
       "free": false,
       "price": 250
+    },
+    {
+      "id": "fashion:a01",
+      "field": "fashion",
+      "name": "Xưởng Sơn Dầu Ánh Nến",
+      "desc": "Đấu trường Xưởng Sơn Dầu Ánh Nến tái hiện thế giới Thời Kỳ Phục Hưng & Bậc Thầy Sơn Dầu Ý theo phong cách Sơn Dầu Phục Hưng (Renaissance Chiaroscuro).",
+      "image": "assets/fields/fashion/arenas/a01.webp",
+      "thumb": "assets/fields/fashion/arenas/a01_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "fashion:a02",
+      "field": "fashion",
+      "name": "Cầu Gỗ Hồ Súng Mùa Hè",
+      "desc": "Đấu trường Cầu Gỗ Hồ Súng Mùa Hè tái hiện thế giới Hội Họa Ấn Tượng Ngoài Trời Paris theo phong cách Tranh Ấn Tượng (Impressionist Brushstroke).",
+      "image": "assets/fields/fashion/arenas/a02.webp",
+      "thumb": "assets/fields/fashion/arenas/a02_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "fashion:a03",
+      "field": "fashion",
+      "name": "Đồi Bách Tùng Dưới Trời Sao",
+      "desc": "Đấu trường Đồi Bách Tùng Dưới Trời Sao tái hiện thế giới Hậu Ấn Tượng & Cơn Lốc Sắc Màu Đêm theo phong cách Hậu Ấn Tượng Xoáy Màu (Post-Impressionist Impasto).",
+      "image": "assets/fields/fashion/arenas/a03.webp",
+      "thumb": "assets/fields/fashion/arenas/a03_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "fashion:a04",
+      "field": "fashion",
+      "name": "Đại Sảnh Kính Cong Vàng Son",
+      "desc": "Đấu trường Đại Sảnh Kính Cong Vàng Son tái hiện thế giới Nghệ Thuật Trang Trí Hữu Cơ Cuối Thế Kỷ XIX theo phong cách Tân Nghệ Thuật (Art Nouveau).",
+      "image": "assets/fields/fashion/arenas/a04.webp",
+      "thumb": "assets/fields/fashion/arenas/a04_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "fashion:a05",
+      "field": "fashion",
+      "name": "Sàn Diễn Đại Sảnh Vàng Đen",
+      "desc": "Đấu trường Sàn Diễn Đại Sảnh Vàng Đen tái hiện thế giới Thập Niên Hoàng Kim & Thiết Kế Hình Học 1920 theo phong cách Trang Trí Hình Học (Art Deco 1920s).",
+      "image": "assets/fields/fashion/arenas/a05.webp",
+      "thumb": "assets/fields/fashion/arenas/a05_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a06",
+      "field": "fashion",
+      "name": "Phòng Trưng Bày Khối Hình Học",
+      "desc": "Đấu trường Phòng Trưng Bày Khối Hình Học tái hiện thế giới Cách Mạng Hình Khối & Đa Chiều Thế Kỷ XX theo phong cách Lập Thể Đa Diện (Geometric Cubism).",
+      "image": "assets/fields/fashion/arenas/a06.webp",
+      "thumb": "assets/fields/fashion/arenas/a06_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a07",
+      "field": "fashion",
+      "name": "Bờ Biển Đồng Hồ Mộng Ảo",
+      "desc": "Đấu trường Bờ Biển Đồng Hồ Mộng Ảo tái hiện thế giới Tiềm Thức & Không Gian Siêu Thực theo phong cách Siêu Thực Mộng Ảo (Surrealism Painterly).",
+      "image": "assets/fields/fashion/arenas/a07.webp",
+      "thumb": "assets/fields/fashion/arenas/a07_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a08",
+      "field": "fashion",
+      "name": "Triển Lãm Sắc Màu Bùng Nổ",
+      "desc": "Đấu trường Triển Lãm Sắc Màu Bùng Nổ tái hiện thế giới Văn Hóa Đại Chúng & Nghệ Thuật Chấm Tram theo phong cách Pop Art Chấm Tram (Comic Pop Art / Halftone).",
+      "image": "assets/fields/fashion/arenas/a08.webp",
+      "thumb": "assets/fields/fashion/arenas/a08_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a09",
+      "field": "fashion",
+      "name": "Bến Sóng Gỗ Khắc Hoàng Hôn",
+      "desc": "Đấu trường Bến Sóng Gỗ Khắc Hoàng Hôn tái hiện thế giới Tranh Khắc Gỗ Cổ Điển Đông Á theo phong cách Tranh Khắc Gỗ Cổ Điển (Ukiyo-e Woodblock).",
+      "image": "assets/fields/fashion/arenas/a09.webp",
+      "thumb": "assets/fields/fashion/arenas/a09_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a10",
+      "field": "fashion",
+      "name": "Gian Trưng Bày Sơn Mài Phố Cổ",
+      "desc": "Đấu trường Gian Trưng Bày Sơn Mài Phố Cổ tái hiện thế giới Mỹ Thuật Sơn Mài & Tranh Lụa Việt Nam theo phong cách Sơn Mài & Lụa Việt Nam (Vietnamese Lacquer & Silk).",
+      "image": "assets/fields/fashion/arenas/a10.webp",
+      "thumb": "assets/fields/fashion/arenas/a10_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a11",
+      "field": "fashion",
+      "name": "Vườn Lan Sương Mờ Ánh Trăng",
+      "desc": "Đấu trường Vườn Lan Sương Mờ Ánh Trăng tái hiện thế giới Hội Họa Thủy Mặc & Màu Nước Phương Đông theo phong cách Thủy Mặc & Màu Nước (Ink-Wash & Watercolor).",
+      "image": "assets/fields/fashion/arenas/a11.webp",
+      "thumb": "assets/fields/fashion/arenas/a11_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a12",
+      "field": "fashion",
+      "name": "Sàn Diễn Ánh Đèn Kinh Đô",
+      "desc": "Đấu trường Sàn Diễn Ánh Đèn Kinh Đô tái hiện thế giới Thời Trang Cao Cấp & Sàn Diễn Paris–Milan theo phong cách Phác Thảo Thời Trang Cao Cấp (Haute Couture Sketch).",
+      "image": "assets/fields/fashion/arenas/a12.webp",
+      "thumb": "assets/fields/fashion/arenas/a12_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a13",
+      "field": "fashion",
+      "name": "Xưởng Thiết Kế Hình Khối Phẳng",
+      "desc": "Đấu trường Xưởng Thiết Kế Hình Khối Phẳng tái hiện thế giới Trường Phái Thiết Kế Hiện Đại & Đồ Họa Phẳng theo phong cách Đồ Họa Tối Giản Bauhaus (Bauhaus Modernist Vector).",
+      "image": "assets/fields/fashion/arenas/a13.webp",
+      "thumb": "assets/fields/fashion/arenas/a13_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a14",
+      "field": "fashion",
+      "name": "Vòm Đại Sảnh Kính Màu Rực Sáng",
+      "desc": "Đấu trường Vòm Đại Sảnh Kính Màu Rực Sáng tái hiện thế giới Nghệ Thuật Kính Màu & Khảm Đá Cổ Điển theo phong cách Kính Màu & Khảm Mosaic (Stained Glass & Mosaic).",
+      "image": "assets/fields/fashion/arenas/a14.webp",
+      "thumb": "assets/fields/fashion/arenas/a14_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "fashion:a15",
+      "field": "fashion",
+      "name": "Quảng Trường Tượng Đá Bình Minh",
+      "desc": "Đấu trường Quảng Trường Tượng Đá Bình Minh tái hiện thế giới Nghệ Thuật Điêu Khắc Tượng Đá & Gốm Men Rạn theo phong cách Điêu Khắc & Gốm Men Rạn (Marble Sculpture & Ceramic).",
+      "image": "assets/fields/fashion/arenas/a15.webp",
+      "thumb": "assets/fields/fashion/arenas/a15_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a01",
+      "field": "vehicles",
+      "name": "Nhà Xưởng Bản Vẽ Xanh",
+      "desc": "Đấu trường Nhà Xưởng Bản Vẽ Xanh tái hiện thế giới Cách Mạng Công Nghiệp & Bản Vẽ Cơ Khí Đầu Tiên theo phong cách Bản Vẽ Kỹ Thuật Blueprint.",
+      "image": "assets/fields/vehicles/arenas/a01.webp",
+      "thumb": "assets/fields/vehicles/arenas/a01_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "vehicles:a02",
+      "field": "vehicles",
+      "name": "Nhà Ga Đồng Thau Khói Trắng",
+      "desc": "Đấu trường Nhà Ga Đồng Thau Khói Trắng tái hiện thế giới Kỷ Nguyên Đầu Máy Hơi Nước & Bánh Răng Đồng Thau theo phong cách Steampunk Đồng Thau Cơ Khí.",
+      "image": "assets/fields/vehicles/arenas/a02.webp",
+      "thumb": "assets/fields/vehicles/arenas/a02_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "vehicles:a03",
+      "field": "vehicles",
+      "name": "Đường Băng Cổ Điển Bình Minh",
+      "desc": "Đấu trường Đường Băng Cổ Điển Bình Minh tái hiện thế giới Thời Kỳ Hoàng Kim Của Hàng Không Thập Niên 1930 theo phong cách Áp Phích Vintage 1930s.",
+      "image": "assets/fields/vehicles/arenas/a03.webp",
+      "thumb": "assets/fields/vehicles/arenas/a03_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "vehicles:a04",
+      "field": "vehicles",
+      "name": "Khúc Cua Đèo Ánh Đèn Pha",
+      "desc": "Đấu trường Khúc Cua Đèo Ánh Đèn Pha tái hiện thế giới Văn Hóa Đua Xe Đêm & Nghệ Thuật Ôm Cua Drift theo phong cách Cel-Shaded Anime Tốc Độ.",
+      "image": "assets/fields/vehicles/arenas/a04.webp",
+      "thumb": "assets/fields/vehicles/arenas/a04_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "vehicles:a05",
+      "field": "vehicles",
+      "name": "Đại Sảnh Ga Tàu Hoàng Kim",
+      "desc": "Đấu trường Đại Sảnh Ga Tàu Hoàng Kim tái hiện thế giới Đoàn Tàu Streamliner & Kiến Trúc Ga Hoàng Kim theo phong cách Art Deco Khí Động Học.",
+      "image": "assets/fields/vehicles/arenas/a05.webp",
+      "thumb": "assets/fields/vehicles/arenas/a05_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a06",
+      "field": "vehicles",
+      "name": "Đài Kiểm Soát Không Lưu Kính",
+      "desc": "Đấu trường Đài Kiểm Soát Không Lưu Kính tái hiện thế giới Sân Bay Quốc Tế & Hệ Thống Kiểm Soát Không Lưu theo phong cách Đồ Họa Vector Phẳng Hiện Đại.",
+      "image": "assets/fields/vehicles/arenas/a06.webp",
+      "thumb": "assets/fields/vehicles/arenas/a06_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a07",
+      "field": "vehicles",
+      "name": "Cảng Biển Sóng Lớn Hoàng Hôn",
+      "desc": "Đấu trường Cảng Biển Sóng Lớn Hoàng Hôn tái hiện thế giới Đại Dương Lớn & Các Siêu Tàu Viễn Dương theo phong cách Tranh Sơn Dầu Hàng Hải.",
+      "image": "assets/fields/vehicles/arenas/a07.webp",
+      "thumb": "assets/fields/vehicles/arenas/a07_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a08",
+      "field": "vehicles",
+      "name": "Đường Đua Cờ Ca Rô Rực Rỡ",
+      "desc": "Đấu trường Đường Đua Cờ Ca Rô Rực Rỡ tái hiện thế giới Đường Đua Công Thức 1 & Sắc Đỏ Cổ Điển theo phong cách Pop Art Đường Đua Retro.",
+      "image": "assets/fields/vehicles/arenas/a08.webp",
+      "thumb": "assets/fields/vehicles/arenas/a08_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a09",
+      "field": "vehicles",
+      "name": "Xa Lộ Trên Không Đêm Neon",
+      "desc": "Đấu trường Xa Lộ Trên Không Đêm Neon tái hiện thế giới Xa Lộ Đô Thị Tương Lai & Ánh Sáng Neon theo phong cách Cyberpunk Neon Tương Lai.",
+      "image": "assets/fields/vehicles/arenas/a09.webp",
+      "thumb": "assets/fields/vehicles/arenas/a09_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a10",
+      "field": "vehicles",
+      "name": "Thung Lũng Gió Sớm Mây Bay",
+      "desc": "Đấu trường Thung Lũng Gió Sớm Mây Bay tái hiện thế giới Thám Hiểm Bầu Trời & Những Chuyến Bay Lặng Gió theo phong cách Tranh Màu Nước Hành Trình.",
+      "image": "assets/fields/vehicles/arenas/a10.webp",
+      "thumb": "assets/fields/vehicles/arenas/a10_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a11",
+      "field": "vehicles",
+      "name": "Cồn Cát Đường Đua Đa Giác",
+      "desc": "Đấu trường Cồn Cát Đường Đua Đa Giác tái hiện thế giới Giải Đua Rally Vượt Hoang Mạc & Địa Hình Khắc Nghiệt theo phong cách Khối Đa Giác Low-Poly Sắc Nét.",
+      "image": "assets/fields/vehicles/arenas/a11.webp",
+      "thumb": "assets/fields/vehicles/arenas/a11_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a12",
+      "field": "vehicles",
+      "name": "Hầm Gió Kiểm Định Khí Động",
+      "desc": "Đấu trường Hầm Gió Kiểm Định Khí Động tái hiện thế giới Thiết Kế Khí Động Học & Kỷ Nguyên Siêu Xe theo phong cách Minh Họa Tạp Chí Cơ Khí 3D.",
+      "image": "assets/fields/vehicles/arenas/a12.webp",
+      "thumb": "assets/fields/vehicles/arenas/a12_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a13",
+      "field": "vehicles",
+      "name": "Vịnh Đá Thủy Phi Cơ Nắng Gió",
+      "desc": "Đấu trường Vịnh Đá Thủy Phi Cơ Nắng Gió tái hiện thế giới Chuyến Bay Thám Hiểm Hải Đảo & Đường Bay Biển theo phong cách Tranh Truyện Franco-Belgian Ligne Claire.",
+      "image": "assets/fields/vehicles/arenas/a13.webp",
+      "thumb": "assets/fields/vehicles/arenas/a13_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a14",
+      "field": "vehicles",
+      "name": "Đường Hầm Ánh Sáng Tốc Độ",
+      "desc": "Đấu trường Đường Hầm Ánh Sáng Tốc Độ tái hiện thế giới Đường Đua Năng Lượng Sạch & Động Lực Học Vị Lai theo phong cách Futurism Ý Động Lực Học.",
+      "image": "assets/fields/vehicles/arenas/a14.webp",
+      "thumb": "assets/fields/vehicles/arenas/a14_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "vehicles:a15",
+      "field": "vehicles",
+      "name": "Tầng Bình Lưu Vượt Bức Tường Âm",
+      "desc": "Đấu trường Tầng Bình Lưu Vượt Bức Tường Âm tái hiện thế giới Tầng Bình Lưu & Cột Mốc Vượt Bức Tường Âm Thanh theo phong cách Đồ Họa Siêu Thanh Sci-Fi Sạch.",
+      "image": "assets/fields/vehicles/arenas/a15.webp",
+      "thumb": "assets/fields/vehicles/arenas/a15_thumb.webp",
+      "free": false,
+      "price": 250
     }
   ],
   "vfx": {
@@ -15929,6 +17399,310 @@
         "file": "/assets/fields/literature/vfx/ult_15.webp",
         "shape": "beam",
         "color": "#EC4899"
+      }
+    ],
+    "fashion": [
+      {
+        "file": "/assets/fields/fashion/vfx/basic_01.webp",
+        "shape": "slash",
+        "color": "#B45309"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_01.webp",
+        "shape": "beam",
+        "color": "#B45309"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_02.webp",
+        "shape": "slash",
+        "color": "#EC4899"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_02.webp",
+        "shape": "beam",
+        "color": "#EC4899"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_03.webp",
+        "shape": "slash",
+        "color": "#2563EB"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_03.webp",
+        "shape": "beam",
+        "color": "#2563EB"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_04.webp",
+        "shape": "slash",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_04.webp",
+        "shape": "beam",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_05.webp",
+        "shape": "slash",
+        "color": "#EAB308"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_05.webp",
+        "shape": "beam",
+        "color": "#EAB308"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_06.webp",
+        "shape": "slash",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_06.webp",
+        "shape": "beam",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_07.webp",
+        "shape": "slash",
+        "color": "#6366F1"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_07.webp",
+        "shape": "beam",
+        "color": "#6366F1"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_08.webp",
+        "shape": "slash",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_08.webp",
+        "shape": "beam",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_09.webp",
+        "shape": "slash",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_09.webp",
+        "shape": "beam",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_10.webp",
+        "shape": "slash",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_10.webp",
+        "shape": "beam",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_11.webp",
+        "shape": "slash",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_11.webp",
+        "shape": "beam",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_12.webp",
+        "shape": "slash",
+        "color": "#DB2777"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_12.webp",
+        "shape": "beam",
+        "color": "#DB2777"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_13.webp",
+        "shape": "slash",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_13.webp",
+        "shape": "beam",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_14.webp",
+        "shape": "slash",
+        "color": "#8B5CF6"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_14.webp",
+        "shape": "beam",
+        "color": "#8B5CF6"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/basic_15.webp",
+        "shape": "slash",
+        "color": "#14B8A6"
+      },
+      {
+        "file": "/assets/fields/fashion/vfx/ult_15.webp",
+        "shape": "beam",
+        "color": "#14B8A6"
+      }
+    ],
+    "vehicles": [
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_01.webp",
+        "shape": "slash",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_01.webp",
+        "shape": "beam",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_02.webp",
+        "shape": "slash",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_02.webp",
+        "shape": "beam",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_03.webp",
+        "shape": "slash",
+        "color": "#EA580C"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_03.webp",
+        "shape": "beam",
+        "color": "#EA580C"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_04.webp",
+        "shape": "slash",
+        "color": "#E11D48"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_04.webp",
+        "shape": "beam",
+        "color": "#E11D48"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_05.webp",
+        "shape": "slash",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_05.webp",
+        "shape": "beam",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_06.webp",
+        "shape": "slash",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_06.webp",
+        "shape": "beam",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_07.webp",
+        "shape": "slash",
+        "color": "#1D4ED8"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_07.webp",
+        "shape": "beam",
+        "color": "#1D4ED8"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_08.webp",
+        "shape": "slash",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_08.webp",
+        "shape": "beam",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_09.webp",
+        "shape": "slash",
+        "color": "#EC4899"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_09.webp",
+        "shape": "beam",
+        "color": "#EC4899"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_10.webp",
+        "shape": "slash",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_10.webp",
+        "shape": "beam",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_11.webp",
+        "shape": "slash",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_11.webp",
+        "shape": "beam",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_12.webp",
+        "shape": "slash",
+        "color": "#FACC15"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_12.webp",
+        "shape": "beam",
+        "color": "#FACC15"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_13.webp",
+        "shape": "slash",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_13.webp",
+        "shape": "beam",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_14.webp",
+        "shape": "slash",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_14.webp",
+        "shape": "beam",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/basic_15.webp",
+        "shape": "slash",
+        "color": "#6366F1"
+      },
+      {
+        "file": "/assets/fields/vehicles/vfx/ult_15.webp",
+        "shape": "beam",
+        "color": "#6366F1"
       }
     ]
   }

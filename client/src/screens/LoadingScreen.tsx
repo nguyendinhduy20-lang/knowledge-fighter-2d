@@ -13,7 +13,7 @@ interface LoadingThemeSlide {
   tipEn: string;
 }
 
-const ASSET_VER = 'v=10';
+const ASSET_VER = 'v=11';
 
 const LOADING_THEMES: LoadingThemeSlide[] = [
   {
@@ -40,8 +40,8 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     nameEn: 'CINEMA & STAGE',
     accent: '#C026D3',
     image: `/assets/update2/loading/themes/loading_03_dien_anh_19x9.webp?${ASSET_VER}`,
-    tip: '17 lĩnh vực tri thức đa dạng từ khoa học, lịch sử, văn học, anime đến Toán tự sinh vô hạn!',
-    tipEn: 'Explore 17 knowledge arenas from Science, Literature & Anime to infinite Mental Math!',
+    tip: '19 lĩnh vực tri thức đa dạng từ mỹ thuật, tốc độ, văn học, anime đến Toán tự sinh vô hạn!',
+    tipEn: 'Explore 19 knowledge arenas from Fine Arts, Speed & Anime to infinite Mental Math!',
   },
   {
     slug: '04_am_nhac',
@@ -58,8 +58,8 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     nameEn: 'CULINARY & F&B',
     accent: '#F97316',
     image: `/assets/update2/loading/themes/loading_05_am_thuc_19x9.webp?${ASSET_VER}`,
-    tip: 'Tích lũy Know Coin từ chiến thắng, lên cấp và nhiệm vụ để mở khóa toàn bộ 255 võ sĩ!',
-    tipEn: 'Earn Know Coins from victories, level-ups, and missions to unlock all 255 fighters!',
+    tip: 'Tích lũy Know Coin từ chiến thắng, lên cấp và nhiệm vụ để mở khóa toàn bộ 285 võ sĩ!',
+    tipEn: 'Earn Know Coins from victories, level-ups, and missions to unlock all 285 fighters!',
   },
   {
     slug: '06_the_thao',
@@ -112,8 +112,8 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     nameEn: 'MYTHOLOGY & LEGENDS',
     accent: '#A855F7',
     image: `/assets/update2/loading/themes/loading_11_than_thoai_19x9.webp?${ASSET_VER}`,
-    tip: 'Tài khoản mới được tặng sẵn 68 võ sĩ và 68 sàn đấu miễn phí trên cả 17 lĩnh vực!',
-    tipEn: 'New accounts start with 68 fighters and 68 arenas unlocked free across all 17 fields!',
+    tip: 'Tài khoản mới được tặng sẵn 76 võ sĩ và 76 sàn đấu miễn phí trên cả 19 lĩnh vực!',
+    tipEn: 'New accounts start with 76 fighters and 76 arenas unlocked free across all 19 fields!',
   },
   {
     slug: '12_tai_chinh',
@@ -169,6 +169,24 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     tip: 'Bước vào 15 đấu trường văn chương kinh điển từ Đồi Cối Xay Gió đến Con Phố Sương Mù London!',
     tipEn: 'Step into 15 iconic literary arenas from Don Quixote’s Windmills to foggy London streets!',
   },
+  {
+    slug: '18_hoi_hoa_my_thuat_thoi_trang',
+    name: 'HỘI HỌA, MỸ THUẬT & THỜI TRANG KINH ĐIỂN',
+    nameEn: 'FINE ARTS & CLASSIC FASHION',
+    accent: '#BE185D',
+    image: `/assets/update2/loading/themes/loading_18_my_thuat_thoi_trang_19x9.webp?${ASSET_VER}`,
+    tip: 'Tranh tài nghệ thuật qua xưởng vẽ Phục hưng, sàn diễn Paris và 15 võ sĩ hội họa – thời trang!',
+    tipEn: 'Duel across Renaissance ateliers, Paris runways & 15 iconic fine arts and fashion fighters!',
+  },
+  {
+    slug: '19_phuong_tien_hang_khong_toc_do',
+    name: 'THẾ GIỚI PHƯƠNG TIỆN, HÀNG KHÔNG & TỐC ĐỘ',
+    nameEn: 'VEHICLES, AVIATION & SPEED',
+    accent: '#EA580C',
+    image: `/assets/update2/loading/themes/loading_19_phuong_tien_toc_do_19x9.webp?${ASSET_VER}`,
+    tip: 'Bứt tốc trên đường đua F1, đường băng tiêm kích siêu âm và 15 đấu trường cơ khí – hàng không!',
+    tipEn: 'Blast through F1 circuits, supersonic runways & 15 thrilling vehicles and aviation arenas!',
+  },
 ];
 
 // Assets preloaded silently during the 10-15s startup loading sequence so Main Menu appears instantaneously
@@ -209,23 +227,23 @@ const BAR_FILL_LEFT_PCT = (82 / 1600) * 100; // 5.125%
 const BAR_FILL_WIDTH_PCT = (1371 / 1600) * 100; // 85.6875%
 
 const MILESTONES = [
-  { threshold: 0.22, leftPct: 16, label: '17 LĨNH VỰC TRI THỨC', labelEn: '17 KNOWLEDGE FIELDS' },
-  { threshold: 0.48, leftPct: 40, label: '255 VÕ SĨ TRI THỨC', labelEn: '255 FIGHTERS' },
-  { threshold: 0.74, leftPct: 64, label: '249 SÀN ĐẤU 19:9', labelEn: '249 19:9 ARENAS' },
+  { threshold: 0.22, leftPct: 16, label: '19 LĨNH VỰC TRI THỨC', labelEn: '19 KNOWLEDGE FIELDS' },
+  { threshold: 0.48, leftPct: 40, label: '285 VÕ SĨ TRI THỨC', labelEn: '285 FIGHTERS' },
+  { threshold: 0.74, leftPct: 64, label: '279 SÀN ĐẤU 19:9', labelEn: '279 19:9 ARENAS' },
   { threshold: 0.98, leftPct: 88, label: 'SẴN SÀNG CHIẾN ĐẤU', labelEn: 'READY FOR BATTLE' },
 ];
 
 function getStatusMessage(pct: number, isEn: boolean): string {
   if (isEn) {
-    if (pct < 24) return 'Initializing Knowledge Arena & loading 17 knowledge fields...';
-    if (pct < 50) return 'Summoning 255 unique fighters & combat VFX systems...';
-    if (pct < 76) return 'Syncing bilingual quiz libraries, Math generator & 249 19:9 arenas...';
+    if (pct < 24) return 'Initializing Knowledge Arena & loading 19 knowledge fields...';
+    if (pct < 50) return 'Summoning 285 unique fighters & combat VFX systems...';
+    if (pct < 76) return 'Syncing bilingual quiz libraries, Math generator & 279 19:9 arenas...';
     if (pct < 98) return 'Finalizing Main Menu & 3-tier arena audio engine...';
     return 'All assets loaded! Welcome to Knowledge Arena!';
   }
-  if (pct < 24) return 'Đang khởi tạo Đấu Trường Tri Thức & nạp dữ liệu 17 lĩnh vực...';
-  if (pct < 50) return 'Đang triệu hồi 255 võ sĩ đa phong cách & hệ thống hiệu ứng chiến đấu...';
-  if (pct < 76) return 'Đang đồng bộ thư viện câu hỏi song ngữ, bộ sinh Toán & 249 sàn đấu 19:9...';
+  if (pct < 24) return 'Đang khởi tạo Đấu Trường Tri Thức & nạp dữ liệu 19 lĩnh vực...';
+  if (pct < 50) return 'Đang triệu hồi 285 võ sĩ đa phong cách & hệ thống hiệu ứng chiến đấu...';
+  if (pct < 76) return 'Đang đồng bộ thư viện câu hỏi song ngữ, bộ sinh Toán & 279 sàn đấu 19:9...';
   if (pct < 98) return 'Đang hoàn thiện sảnh chính & bộ âm thanh đấu trường...';
   return 'Hoàn tất tải tài nguyên! Chào mừng đến với Đấu Trường Tri Thức!';
 }

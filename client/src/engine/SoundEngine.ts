@@ -31,6 +31,8 @@ export const BGM_TRACKS: Record<BGMTrackKey, string> = {
   geo: '/assets/music/geo.mp3',
   anime: '/assets/music/anime.mp3',
   literature: '/assets/music/literature.mp3',
+  fashion: '/assets/music/fashion.mp3',
+  vehicles: '/assets/music/vehicles.mp3',
 };
 
 const LOBBY_BGM_VOL = 0.28;
