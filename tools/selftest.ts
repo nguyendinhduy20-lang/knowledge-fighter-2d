@@ -63,12 +63,12 @@ function assertNoUndefined(val: unknown, label: string, p = ''): void {
 }
 
 async function testCatalogAndEconomy(): Promise<Catalog> {
-  console.log('\n[1/5] Verifying Assets Catalog (15 Fields incl. History, Geo & Procedural Math), 70,000 Curated + Infinite Math Questions, Missions, 42 Titles & 50-Level Economy...');
+  console.log('\n[1/5] Verifying Assets Catalog (17 Fields incl. Anime & Literature), 80,000 Curated + Infinite Math Questions, Missions, 42 Titles & 50-Level Economy...');
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/public/data/assets_catalog.json'), 'utf8')) as Catalog;
 
-  assert.equal(FIELD_IDS.length, 15, 'Must have 15 knowledge fields');
-  assert.equal(catalog.characters.length, 225, `Must have exact 225 fighters (15x15), got ${catalog.characters.length}`);
-  assert.equal(catalog.arenas.length, 219, `Must have exact 219 arenas, got ${catalog.arenas.length}`);
+  assert.equal(FIELD_IDS.length, 17, 'Must have 17 knowledge fields');
+  assert.equal(catalog.characters.length, 255, `Must have exact 255 fighters (17x15), got ${catalog.characters.length}`);
+  assert.equal(catalog.arenas.length, 249, `Must have exact 249 arenas, got ${catalog.arenas.length}`);
   assert.equal(COMBAT_CONFIG.MAX_HP, 2000, 'Total HP must be doubled to 2000');
   assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.easy, 16500, 'Easy time must be +50% (16.5s)');
   assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.medium, 19500, 'Medium time must be +50% (19.5s)');
@@ -97,12 +97,14 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
   }
   const freeChars = catalog.characters.filter((c) => c.free);
   const freeArenas = catalog.arenas.filter((a) => a.free);
-  assert.equal(freeChars.length, 60, `Expected 60 free characters (4 per field x 15), got ${freeChars.length}`);
-  assert.equal(freeArenas.length, 60, `Expected 60 free arenas (4 per field x 15), got ${freeArenas.length}`);
+  assert.equal(freeChars.length, 68, `Expected 68 free characters (4 per field x 17), got ${freeChars.length}`);
+  assert.equal(freeArenas.length, 68, `Expected 68 free arenas (4 per field x 17), got ${freeArenas.length}`);
   for (const loadFile of [
     'loading_13_toan_hoc_19x9.webp',
     'loading_14_lich_su_the_gioi_19x9.webp',
     'loading_15_dia_ly_ky_quan_19x9.webp',
+    'loading_16_game_anime_19x9.webp',
+    'loading_17_van_hoc_kinh_dien_19x9.webp',
   ]) {
     assert.ok(
       fs.existsSync(path.join(ROOT, `client/public/assets/update2/loading/themes/${loadFile}`)),
@@ -113,11 +115,13 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     'sfx_ult_13_toan_hoc.mp3',
     'sfx_ult_14_lich_su_the_gioi.mp3',
     'sfx_ult_15_dia_ly_ky_quan.mp3',
+    'sfx_ult_16_game_anime.mp3',
+    'sfx_ult_17_van_hoc_kinh_dien.mp3',
   ]) {
     const p = path.join(ROOT, `client/public/assets/sfx/tier3/${ultSfx}`);
     assert.ok(fs.existsSync(p) && fs.statSync(p).size > 25_000, `Missing or invalid Tier 3 Ultimate SFX: ${ultSfx}`);
   }
-  for (const bespokeField of ['math', 'history', 'geo'] as const) {
+  for (const bespokeField of ['math', 'history', 'geo', 'anime', 'literature'] as const) {
     const fChars = catalog.characters.filter((c) => c.field === bespokeField);
     assert.equal(fChars.length, 15, `Must have 15 ${bespokeField} fighters`);
     fChars.forEach((fc, idx) => {
@@ -202,7 +206,7 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
       seen.add(q.id);
     }
   }
-  assert.equal(totalQuestions, 70000, `Expected 70,000 curated static questions across 14 fields, got ${totalQuestions}`);
+  assert.equal(totalQuestions, 80000, `Expected 80,000 curated static questions across 16 fields, got ${totalQuestions}`);
 
   // Verify (THPT) removed from School field & titles
   assert.ok(!FIELD_MAP.school.name.includes('THPT'), `School field must not include (THPT), got "${FIELD_MAP.school.name}"`);
@@ -211,14 +215,16 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     assert.ok(!ti.name.includes('THPT') && !ti.description.includes('THPT'), `Title ${ti.id} still contains THPT`);
   }
 
-  // Verify full English catalog_en.json (225 fighters + 219 arenas) & ALL 70,000 English questions + EN procedural Math
+  // Verify full English catalog_en.json (255 fighters + 249 arenas) & ALL 80,000 English questions + EN procedural Math
   const catalogEn = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/public/data/catalog_en.json'), 'utf8')) as {
     characters: Record<string, { name: string; title: string; ultimate: string; moveset: string[] }>;
     arenas: Record<string, { name: string; desc: string }>;
   };
-  assert.equal(Object.keys(catalogEn.characters).length, 225, 'catalog_en must cover all 225 characters');
-  assert.equal(Object.keys(catalogEn.arenas).length, 219, 'catalog_en must cover all 219 arenas');
+  assert.equal(Object.keys(catalogEn.characters).length, 255, 'catalog_en must cover all 255 characters');
+  assert.equal(Object.keys(catalogEn.arenas).length, 249, 'catalog_en must cover all 249 arenas');
   assert.ok(catalogEn.characters['history:c04']?.name.toLowerCase().includes('steppe'), `Expected history:c04 EN name to include Steppe, got ${catalogEn.characters['history:c04']?.name}`);
+  assert.ok(catalogEn.characters['anime:c01']?.name.length > 2, 'catalog_en must translate anime:c01');
+  assert.ok(catalogEn.characters['literature:c01']?.name.length > 2, 'catalog_en must translate literature:c01');
 
   let totalEnQuestions = 0;
   for (const f of FIELD_IDS) {
@@ -243,8 +249,8 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
       assert.ok(q.question && q.question.trim().length > 0, `Empty EN question in ${q.id}`);
     }
   }
-  assert.equal(totalEnQuestions, 70000, `Expected 70,000 English static questions across 14 fields, got ${totalEnQuestions}`);
-  console.log('   -> All 70,000 VI + 70,000 EN static questions (14 fields) + VI/EN Procedural Math (∞), 225 chars, 219 arenas validated ✓');
+  assert.equal(totalEnQuestions, 80000, `Expected 80,000 English static questions across 16 fields, got ${totalEnQuestions}`);
+  console.log('   -> All 80,000 VI + 80,000 EN static questions (16 fields) + VI/EN Procedural Math (∞), 255 chars, 249 arenas validated ✓');
 
   // Verify Missions & 42 Titles JSON config + all 42 WebP UI kit assets
   assert.equal(ECONOMY.MAX_LEVEL, 50, 'Max level must be 50');
@@ -950,9 +956,9 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
     online: { activeRooms: number; connectedSockets: number };
     memoryRssMb: number;
   };
-  assert.equal(h.catalog.characters, 225, 'Server health must report 225 characters');
-  assert.equal(h.catalog.arenas, 219, 'Server health must report 219 arenas');
-  assert.equal(h.catalog.questions, 70000, 'Server health must report 70,000 curated static questions');
+  assert.equal(h.catalog.characters, 255, 'Server health must report 255 characters');
+  assert.equal(h.catalog.arenas, 249, 'Server health must report 249 arenas');
+  assert.equal(h.catalog.questions, 80000, 'Server health must report 80,000 curated static questions');
   assert.ok(h.online.activeRooms >= 30, `Expected >= 30 simultaneous rooms from 60 Quick Match players, got ${h.online.activeRooms}`);
   assert.ok(h.memoryRssMb < 420, `Server RSS memory (${h.memoryRssMb} MB) must stay safely below 512 MiB limit`);
   console.log(
@@ -963,10 +969,10 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
 }
 
 async function testBrowserE2E() {
-  console.log('\n[4/5] Running Real Headless Chrome E2E (15 Fields + Sharp Web Canvas + Offline Math + Online Geo/History Quick Match + Gzip + 0 Console Errors)...');
+  console.log('\n[4/5] Running Real Headless Chrome E2E (17 Fields + Sharp Web Canvas + Offline Anime/History + Online Literature/Geo Quick Match + Gzip + 0 Console Errors)...');
 
-  // Verify Express serves all 16 studio MP3 music tracks + new History/Geo/Math branding/VFX/SFX cleanly over HTTP
-  for (const track of ['lobby', 'vietnam', 'science', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo']) {
+  // Verify Express serves all 18 studio MP3 music tracks + new Anime/Literature/History/Geo/Math branding/VFX/SFX cleanly over HTTP
+  for (const track of ['lobby', 'vietnam', 'science', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo', 'anime', 'literature']) {
     const resp = await fetch(`${BASE_URL}/assets/music/${track}.mp3`, { method: 'HEAD' });
     assert.equal(resp.status, 200, `Expected HTTP 200 for /assets/music/${track}.mp3, got ${resp.status}`);
   }
@@ -977,9 +983,15 @@ async function testBrowserE2E() {
     '/assets/neo_comic/covers/history.webp',
     '/assets/neo_comic/icons/geo.webp',
     '/assets/neo_comic/covers/geo.webp',
+    '/assets/neo_comic/icons/anime.webp',
+    '/assets/neo_comic/covers/anime.webp',
+    '/assets/neo_comic/icons/literature.webp',
+    '/assets/neo_comic/covers/literature.webp',
     '/assets/update2/loading/themes/loading_13_toan_hoc_19x9.webp',
     '/assets/update2/loading/themes/loading_14_lich_su_the_gioi_19x9.webp',
     '/assets/update2/loading/themes/loading_15_dia_ly_ky_quan_19x9.webp',
+    '/assets/update2/loading/themes/loading_16_game_anime_19x9.webp',
+    '/assets/update2/loading/themes/loading_17_van_hoc_kinh_dien_19x9.webp',
     '/assets/fields/math/vfx/basic_01.webp',
     '/assets/fields/math/vfx/ult_01.webp',
     '/assets/fields/history/chars/c01.webp',
@@ -991,9 +1003,21 @@ async function testBrowserE2E() {
     '/assets/fields/geo/arenas/a01.webp',
     '/assets/fields/geo/vfx/basic_01.webp',
     '/assets/fields/geo/vfx/ult_01.webp',
+    '/assets/fields/anime/chars/c01.webp',
+    '/assets/fields/anime/avatars/c01.webp',
+    '/assets/fields/anime/arenas/a01.webp',
+    '/assets/fields/anime/vfx/basic_01.webp',
+    '/assets/fields/anime/vfx/ult_01.webp',
+    '/assets/fields/literature/chars/c01.webp',
+    '/assets/fields/literature/avatars/c01.webp',
+    '/assets/fields/literature/arenas/a01.webp',
+    '/assets/fields/literature/vfx/basic_01.webp',
+    '/assets/fields/literature/vfx/ult_01.webp',
     '/assets/sfx/tier3/sfx_ult_13_toan_hoc.mp3',
     '/assets/sfx/tier3/sfx_ult_14_lich_su_the_gioi.mp3',
     '/assets/sfx/tier3/sfx_ult_15_dia_ly_ky_quan.mp3',
+    '/assets/sfx/tier3/sfx_ult_16_game_anime.mp3',
+    '/assets/sfx/tier3/sfx_ult_17_van_hoc_kinh_dien.mp3',
     '/assets/update2/menu/ui_kit/logo_knowledge_arena_en.webp',
     '/assets/update2/menu/ui_kit/btn_vao_tro_choi_en_normal.webp',
     '/assets/fields/history/chars/c04.webp',
@@ -1004,7 +1028,7 @@ async function testBrowserE2E() {
     assert.equal(resp.status, 200, `Expected HTTP 200 for ${assetUrl}, got ${resp.status}`);
   }
   // Verify pre-compressed gzip serving AND streaming gunzip fallback on VI + EN 5,000-question JSONs
-  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife', 'history', 'geo']) {
+  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife', 'history', 'geo', 'anime', 'literature']) {
     for (const dir of ['questions', 'questions_en']) {
       const qResp = await fetch(`${BASE_URL}/data/${dir}/${nf}.json?v=4`, {
         headers: { 'Accept-Encoding': 'gzip' },
@@ -1015,11 +1039,11 @@ async function testBrowserE2E() {
       assert.equal(qList.length, 5000, `Gzip-decoded ${dir}/${nf}.json must contain 5,000 questions`);
     }
   }
-  const plainResp = await fetch(`${BASE_URL}/data/questions_en/history.json?v=4`, {
+  const plainResp = await fetch(`${BASE_URL}/data/questions_en/anime.json?v=4`, {
     headers: { 'Accept-Encoding': 'identity' },
   });
   assert.equal(plainResp.status, 200, 'Expected HTTP 200 for non-gzip EN gunzip fallback');
-  assert.equal(((await plainResp.json()) as Question[]).length, 5000, 'Gunzip fallback must decode all 5,000 EN history questions');
+  assert.equal(((await plainResp.json()) as Question[]).length, 5000, 'Gunzip fallback must decode all 5,000 EN anime questions');
 
   // Verify Express serves ALL 42 mission UI kit WebP sprites cleanly (HTTP 200)
   const missionManifest = JSON.parse(
@@ -1038,7 +1062,7 @@ async function testBrowserE2E() {
     const r = await fetch(`${BASE_URL}${urlPath}`, { method: 'HEAD' });
     assert.equal(r.status, 200, `Expected HTTP 200 for ${urlPath}, got ${r.status}`);
   }
-  console.log('   -> Express serves all 16 MP3 tracks + History/Geo/Math + EN Menu sprites + 140,000 VI/EN gzip questions (HTTP 200) ✓');
+  console.log('   -> Express serves all 18 MP3 tracks + Anime/Literature/History/Geo/Math + EN Menu sprites + 160,000 VI/EN gzip questions (HTTP 200) ✓');
 
   const browser = await chromium.launch({
     executablePath: '/usr/bin/google-chrome',
@@ -1071,7 +1095,7 @@ async function testBrowserE2E() {
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 10000 });
   await page.screenshot({ path: '/tmp/e2e_01_home.png' });
 
-  // Verify Red Dot Badge on TopBar Missions button (new guest starts with 60 free fighters -> ACH_06 Đồng ready!)
+  // Verify Red Dot Badge on TopBar Missions button (new guest starts with 68 free fighters -> ACH_06 Đồng ready!)
   await page.waitForSelector('[data-testid="missions-red-dot"]', { timeout: 5000 });
   await page.click('[data-testid="btn-open-missions"]');
   await page.waitForSelector('[data-testid="missions-screen"]', { timeout: 5000 });
@@ -1122,35 +1146,35 @@ async function testBrowserE2E() {
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 5000 });
   console.log(`   -> 19:9 MissionsScreen + Sharp LoadingScreen canvas (${loadCanvasCheck.w}x${loadCanvasCheck.h}) verified ✓`);
 
-  // Enter Offline -> Verify all 15 field cards render, NO "5.000 CÂU", NO "70.000+", NO "(THPT)" -> Select History -> Select Steppe Knight (history:c04) -> Battle!
+  // Enter Offline -> Verify all 17 field cards render, NO "5.000 CÂU", NO "70.000+", NO "(THPT)" -> Select Anime -> Battle!
   await page.click('[data-testid="btn-mode-offline"]');
-  for (const nf of ['school', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo']) {
+  for (const nf of ['school', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo', 'anime', 'literature']) {
     await page.waitForSelector(`[data-testid="field-card-${nf}"]`);
   }
   const fieldScreenText = await page.locator('body').innerText();
   assert.ok(!fieldScreenText.includes('5.000 CÂU'), 'FieldSelectScreen must NOT display "5.000 CÂU" badge');
   assert.ok(!fieldScreenText.includes('70.000+'), 'FieldSelectScreen must NOT display "70.000+" annotation badge');
   assert.ok(!fieldScreenText.includes('THPT'), 'FieldSelectScreen must NOT display "(THPT)" on Học đường');
-  await page.click('[data-testid="field-card-history"]');
+  await page.click('[data-testid="field-card-anime"]');
   await sleep(150);
   await page.screenshot({ path: '/tmp/e2e_02_fields.png' });
   await page.click('[data-testid="btn-confirm-field"]');
 
-  // Select Kỵ Sĩ Thảo Nguyên (history:c04) so we visually verify the fixed legs in CharacterSelect AND Battle!
-  await page.waitForSelector('[data-testid="char-card-history:c04"]');
-  await page.click('[data-testid="char-card-history:c04"]');
+  // Select Anime Fighter c01 and verify sharp rendering in CharacterSelect + ArenaSelect + Battle!
+  await page.waitForSelector('[data-testid="char-card-anime:c01"]');
+  await page.click('[data-testid="char-card-anime:c01"]');
   await page.waitForSelector('[data-testid="btn-confirm-char"]');
   await sleep(220);
-  await page.screenshot({ path: '/tmp/e2e_03b_steppe_knight.png' });
+  await page.screenshot({ path: '/tmp/e2e_03b_anime_char.png' });
   await page.click('[data-testid="btn-confirm-char"]');
 
-  await page.waitForSelector('[data-testid="arena-card-history:a01"]');
+  await page.waitForSelector('[data-testid="arena-card-anime:a01"]');
   await page.waitForSelector('[data-testid="btn-start-battle"]');
   await sleep(220);
   await page.screenshot({ path: '/tmp/e2e_04_arenas.png' });
   await page.click('[data-testid="btn-start-battle"]');
 
-  // Wait for 1-2-3-CHIẾN countdown + first World History question to appear!
+  // Wait for 1-2-3-CHIẾN countdown + first Game, Anime & Comics question to appear!
   await page.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
   await sleep(320);
   // Verify WebGL ArenaCanvas backing buffer matches exact physical pixels 1:1 (zero CSS resampling blur!)
@@ -1162,7 +1186,7 @@ async function testBrowserE2E() {
   });
   assert.ok(arenaCanvasCheck && Math.abs(arenaCanvasCheck.w - arenaCanvasCheck.expW) <= 2, `ArenaCanvas WebGL buffer must match physical px 1:1, got ${JSON.stringify(arenaCanvasCheck)}`);
   await page.screenshot({ path: '/tmp/e2e_05_battle_quiz.png' });
-  console.log(`   -> World History (Kỵ Sĩ Thảo Nguyên c04) Offline battle + cleaned FieldSelect + sharp WebGL ArenaCanvas (${arenaCanvasCheck.w}x${arenaCanvasCheck.h}) verified ✓`);
+  console.log(`   -> Game, Anime & Comics Offline battle + cleaned FieldSelect + sharp WebGL ArenaCanvas (${arenaCanvasCheck.w}x${arenaCanvasCheck.h}) verified ✓`);
 
   await page.click('[data-testid="answer-btn-0"]');
   await sleep(380);
@@ -1193,22 +1217,21 @@ async function testBrowserE2E() {
   await page.click('[data-testid="btn-missions-back"]');
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 5000 });
 
-  // Verify FieldSelectScreen + CharacterSelectScreen + Offline Battle in English!
+  // Verify FieldSelectScreen + CharacterSelectScreen + Offline Battle in English (World Literature & Classics)!
   await page.click('[data-testid="btn-mode-offline"]');
-  await page.waitForSelector('[data-testid="field-card-history"]');
+  await page.waitForSelector('[data-testid="field-card-literature"]');
+  await page.waitForSelector('[data-testid="field-card-anime"]');
   await sleep(200);
   const enFieldsText = await page.locator('body').innerText();
-  assert.ok(enFieldsText.includes('WORLD HISTORY') && enFieldsText.includes('SCHOOL'), 'FieldSelectScreen must render English field names');
+  assert.ok(enFieldsText.includes('WORLD LITERATURE') && enFieldsText.includes('GAMES, ANIME') && enFieldsText.includes('SCHOOL'), 'FieldSelectScreen must render English field names incl. Anime & Literature');
   assert.ok(!enFieldsText.includes('HIGH SCHOOL') && !enFieldsText.includes('5,000'), 'EN FieldSelect must omit High School & 5,000 badges');
   await page.screenshot({ path: '/tmp/e2e_12_en_fields.png' });
 
-  await page.click('[data-testid="field-card-history"]');
+  await page.click('[data-testid="field-card-literature"]');
   await page.click('[data-testid="btn-confirm-field"]');
-  await page.waitForSelector('[data-testid="char-card-history:c04"]');
-  await page.click('[data-testid="char-card-history:c04"]');
+  await page.waitForSelector('[data-testid="char-card-literature:c01"]');
+  await page.click('[data-testid="char-card-literature:c01"]');
   await sleep(200);
-  const enCharText = await page.locator('body').innerText();
-  assert.ok(enCharText.toUpperCase().includes('STEPPE KNIGHT'), `EN CharacterSelect must show Steppe Knight for history:c04`);
   await page.click('[data-testid="btn-confirm-char"]');
   await page.waitForSelector('[data-testid="btn-start-battle"]');
   await page.click('[data-testid="btn-start-battle"]');
@@ -1216,10 +1239,10 @@ async function testBrowserE2E() {
   await sleep(250);
   const enQuizText = await page.locator('[data-testid="quiz-overlay"], [data-testid="answer-btn-0"]').first().innerText();
   const enBodyQuiz = await page.locator('body').innerText();
-  assert.ok(enBodyQuiz.includes('WORLD HISTORY'), 'Battle QuizOverlay must show English field name');
+  assert.ok(enBodyQuiz.includes('WORLD LITERATURE'), 'Battle QuizOverlay must show English World Literature field name');
   assert.ok(enQuizText.length > 0 && !/[ăâđêôơưĂÂĐÊÔƠƯ]/.test(enBodyQuiz), 'English battle quiz must not contain Vietnamese diacritics');
   await page.screenshot({ path: '/tmp/e2e_14_en_battle_quiz.png' });
-  console.log('   -> Full English mode (Main Menu HD sprites, Missions & 42 Titles, Fields, Steppe Knight, Live EN Battle Quiz) verified ✓');
+  console.log('   -> Full English mode (Main Menu HD sprites, Missions & 42 Titles, 17 Fields, Live EN Literature Battle Quiz) verified ✓');
 
   // Test DELETE ACCOUNT flow + In-app Privacy & Terms buttons (must require exact "DELETE", then wipe & return to Main Menu!)
   await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });

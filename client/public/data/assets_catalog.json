@@ -9165,6 +9165,1176 @@
         "/assets/fields/geo/vfx/basic_15.webp",
         "/assets/fields/geo/vfx/ult_15.webp"
       ]
+    },
+    {
+      "id": "anime:c01",
+      "field": "anime",
+      "name": "Dũng Sĩ Thùng Arcade",
+      "title": "Đấu Sĩ Cân Bằng • Kỷ Nguyên Game Thùng 8-Bit / 16-Bit",
+      "bio": "Chiến binh đại diện cho Kỷ Nguyên Game Thùng 8-Bit / 16-Bit theo phong cách mỹ thuật Pixel Art, làm chủ chiêu thức Đạn Điểm Ảnh 8-Bit và tuyệt kỹ Combo Phá Đảo Bảng Vàng.",
+      "image": "assets/fields/anime/chars/c01.webp",
+      "avatar": "assets/fields/anime/avatars/c01.webp",
+      "stats": {
+        "atk": 85,
+        "def": 81,
+        "spd": 87,
+        "iq": 83
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Đạn Điểm Ảnh 8-Bit",
+      "ultimate": "Combo Phá Đảo Bảng Vàng",
+      "moveset": [
+        "Đạn Điểm Ảnh 8-Bit",
+        "Liên Kích Kỷ Nguyên Game Thùng 8-Bit / 16-Bit",
+        "Dũng Bùng Nổ",
+        "Combo Phá Đảo Bảng Vàng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Xu Thùng Bất Bại",
+          "desc": "Tăng 10% sát thương đòn đánh khi giữ chuỗi Combo ≥ 2."
+        },
+        "tactical": {
+          "name": "Nút Bấm Tốc Độ",
+          "desc": "Nạp thêm 6% thanh Nộ mỗi lượt trả lời đúng liên tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_01.webp",
+        "/assets/fields/anime/vfx/ult_01.webp"
+      ]
+    },
+    {
+      "id": "anime:c02",
+      "field": "anime",
+      "name": "Kiếm Sĩ Nhật Ký Phiêu Lưu",
+      "title": "Tốc Đánh / Linh Hoạt • Truyện Tranh Phiêu Lưu Cổ Điển",
+      "bio": "Chiến binh đại diện cho Truyện Tranh Phiêu Lưu Cổ Điển theo phong cách mỹ thuật Hand-Drawn 2D, làm chủ chiêu thức Nét Chì Xung Kích và tuyệt kỹ Trang Truyện Phiêu Lưu Bất Tận.",
+      "image": "assets/fields/anime/chars/c02.webp",
+      "avatar": "assets/fields/anime/avatars/c02.webp",
+      "stats": {
+        "atk": 92,
+        "def": 86,
+        "spd": 81,
+        "iq": 86
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Nét Chì Xung Kích",
+      "ultimate": "Trang Truyện Phiêu Lưu Bất Tận",
+      "moveset": [
+        "Nét Chì Xung Kích",
+        "Liên Kích Truyện Tranh Phiêu Lưu Cổ Điển",
+        "Kiếm Bùng Nổ",
+        "Trang Truyện Phiêu Lưu Bất Tận"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Ý Chí Phiêu Lưu",
+          "desc": "Tăng 10% tốc độ phản xạ và độ ổn định sát thương."
+        },
+        "tactical": {
+          "name": "Trang Truyện Mở Lối",
+          "desc": "Trả lời nhanh dưới 35% thời gian tăng thêm sát thương."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_02.webp",
+        "/assets/fields/anime/vfx/ult_02.webp"
+      ]
+    },
+    {
+      "id": "anime:c03",
+      "field": "anime",
+      "name": "Nhà Vô Địch Tay Cầm Lò Xo",
+      "title": "Né Tránh / Phản Đòn • Hoạt Hình Cổ Điển & Game Nền Tảng",
+      "bio": "Chiến binh đại diện cho Hoạt Hình Cổ Điển & Game Nền Tảng theo phong cách mỹ thuật Rubber Hose 1930s, làm chủ chiêu thức Cú Đấm Nút Bấm Lò Xo và tuyệt kỹ Điệu Nhảy Điểm Thưởng Cổ Điển.",
+      "image": "assets/fields/anime/chars/c03.webp",
+      "avatar": "assets/fields/anime/avatars/c03.webp",
+      "stats": {
+        "atk": 82,
+        "def": 91,
+        "spd": 92,
+        "iq": 89
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Cú Đấm Nút Bấm Lò Xo",
+      "ultimate": "Điệu Nhảy Điểm Thưởng Cổ Điển",
+      "moveset": [
+        "Cú Đấm Nút Bấm Lò Xo",
+        "Liên Kích Hoạt Hình Cổ Điển",
+        "Nhà Bùng Nổ",
+        "Điệu Nhảy Điểm Thưởng Cổ Điển"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Nhịp Điệu Cao Su",
+          "desc": "Giảm 12% sát thương nhận vào từ đòn phản công."
+        },
+        "tactical": {
+          "name": "Bật Nảy Loài Cổ",
+          "desc": "Tăng lực phá giáp khi giải đúng câu hỏi mức Trung Bình."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_03.webp",
+        "/assets/fields/anime/vfx/ult_03.webp"
+      ]
+    },
+    {
+      "id": "anime:c04",
+      "field": "anime",
+      "name": "Tuyển Thủ Đấu Trường Điện Tử",
+      "title": "Xạ Thủ / Tốc Độ • Thể Thao Điện Tử (Esports)",
+      "bio": "Chiến binh đại diện cho Thể Thao Điện Tử (Esports) theo phong cách mỹ thuật Vector & Flat Art, làm chủ chiêu thức Tia Mục Tiêu Chớp Nhoáng và tuyệt kỹ Quét Sạch Đội Hình Năm Người.",
+      "image": "assets/fields/anime/chars/c04.webp",
+      "avatar": "assets/fields/anime/avatars/c04.webp",
+      "stats": {
+        "atk": 89,
+        "def": 79,
+        "spd": 86,
+        "iq": 92
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Tia Mục Tiêu Chớp Nhoáng",
+      "ultimate": "Quét Sạch Đội Hình Năm Người",
+      "moveset": [
+        "Tia Mục Tiêu Chớp Nhoáng",
+        "Liên Kích Thể Thao Điện Tử",
+        "Tuyển Bùng Nổ",
+        "Quét Sạch Đội Hình Năm Người"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Phản Xạ Esports",
+          "desc": "Tăng 12% sát thương chí mạng khi trả lời siêu tốc PERFECT."
+        },
+        "tactical": {
+          "name": "Kêu Gọi Giao Tranh",
+          "desc": "Tích thêm 8% Nộ sau mỗi câu hỏi mức Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_04.webp",
+        "/assets/fields/anime/vfx/ult_04.webp"
+      ]
+    },
+    {
+      "id": "anime:c05",
+      "field": "anime",
+      "name": "Họa Sĩ Mực Truyện Tranh",
+      "title": "Đột Kích Chí Mạng • Manga Hành Động & Comic Phá Khung",
+      "bio": "Chiến binh đại diện cho Manga Hành Động & Comic Phá Khung theo phong cách mỹ thuật Comic / Persona 5, làm chủ chiêu thức Đường Bút Phá Khung và tuyệt kỹ Đòn Kết Liễu Trang Đôi.",
+      "image": "assets/fields/anime/chars/c05.webp",
+      "avatar": "assets/fields/anime/avatars/c05.webp",
+      "stats": {
+        "atk": 79,
+        "def": 84,
+        "spd": 80,
+        "iq": 95
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Đường Bút Phá Khung",
+      "ultimate": "Đòn Kết Liễu Trang Đôi",
+      "moveset": [
+        "Đường Bút Phá Khung",
+        "Liên Kích Manga Hành Động",
+        "Họa Bùng Nổ",
+        "Đòn Kết Liễu Trang Đôi"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Mực Đậm Phá Khung",
+          "desc": "Mỗi lượt đúng tích thêm 4% uy lực cho đòn kế tiếp."
+        },
+        "tactical": {
+          "name": "Chuyển Cảnh Bất Ngờ",
+          "desc": "Đòn đánh đạt Combo x3 gây thêm sát thương xuyên giáp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_05.webp",
+        "/assets/fields/anime/vfx/ult_05.webp"
+      ]
+    },
+    {
+      "id": "anime:c06",
+      "field": "anime",
+      "name": "Kiếm Khách Tranh Thủy Mặc",
+      "title": "Khống Chế / Phản Công • Truyện Tranh Võ Hiệp & Giả Tưởng Á Đông",
+      "bio": "Chiến binh đại diện cho Truyện Tranh Võ Hiệp & Giả Tưởng Á Đông theo phong cách mỹ thuật Watercolor & Ink-Wash, làm chủ chiêu thức Vệt Mực Tùng Hạc và tuyệt kỹ Họa Quyển Kiếm Khí Trăm Hoa.",
+      "image": "assets/fields/anime/chars/c06.webp",
+      "avatar": "assets/fields/anime/avatars/c06.webp",
+      "stats": {
+        "atk": 86,
+        "def": 89,
+        "spd": 91,
+        "iq": 82
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Vệt Mực Tùng Hạc",
+      "ultimate": "Họa Quyển Kiếm Khí Trăm Hoa",
+      "moveset": [
+        "Vệt Mực Tùng Hạc",
+        "Liên Kích Truyện Tranh Võ Hiệp",
+        "Kiếm Bùng Nổ",
+        "Họa Quyển Kiếm Khí Trăm Hoa"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Thủy Mặc Tĩnh Tâm",
+          "desc": "Phản đòn sắc bén, tăng 12% sát thương khi máu dưới 60%."
+        },
+        "tactical": {
+          "name": "Vẽ Nét Kiếm Khí",
+          "desc": "Hóa giải một phần phòng thủ đối thủ ở câu hỏi Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_06.webp",
+        "/assets/fields/anime/vfx/ult_06.webp"
+      ]
+    },
+    {
+      "id": "anime:c07",
+      "field": "anime",
+      "name": "Chiến Binh Khung Hình Anime",
+      "title": "Tiên Phong Bùng Nổ • Anime Nhiệt Huyết (Shonen)",
+      "bio": "Chiến binh đại diện cho Anime Nhiệt Huyết (Shonen) theo phong cách mỹ thuật Cel-Shading / Anime 3D, làm chủ chiêu thức Cú Đấm Hào Quang Nhiệt Huyết và tuyệt kỹ Tia Năng Lượng Vượt Giới Hạn.",
+      "image": "assets/fields/anime/chars/c07.webp",
+      "avatar": "assets/fields/anime/avatars/c07.webp",
+      "stats": {
+        "atk": 93,
+        "def": 77,
+        "spd": 85,
+        "iq": 85
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Cú Đấm Hào Quang Nhiệt Huyết",
+      "ultimate": "Tia Năng Lượng Vượt Giới Hạn",
+      "moveset": [
+        "Cú Đấm Hào Quang Nhiệt Huyết",
+        "Liên Kích Anime Nhiệt Huyết",
+        "Chiến Bùng Nổ",
+        "Tia Năng Lượng Vượt Giới Hạn"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Nhiệt Huyết Shonen",
+          "desc": "Càng giữ chuỗi Combo dài, tốc độ tích Nộ càng tăng mạnh."
+        },
+        "tactical": {
+          "name": "Bộc Phát Giới Hạn",
+          "desc": "Tăng 15% sát thương đòn Tuyệt chiêu khi Nộ đầy 100%."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_07.webp",
+        "/assets/fields/anime/vfx/ult_07.webp"
+      ]
+    },
+    {
+      "id": "anime:c08",
+      "field": "anime",
+      "name": "Hiệp Sĩ Thế Giới Nhập Vai",
+      "title": "Phòng Thủ / Giáp Cứng • Game Nhập Vai Giả Tưởng (RPG)",
+      "bio": "Chiến binh đại diện cho Game Nhập Vai Giả Tưởng (RPG) theo phong cách mỹ thuật Stylized PBR 3D, làm chủ chiêu thức Khiên Chắn Cổ Ngữ và tuyệt kỹ Thánh Kiếm Cấp Độ Tối Đa.",
+      "image": "assets/fields/anime/chars/c08.webp",
+      "avatar": "assets/fields/anime/avatars/c08.webp",
+      "stats": {
+        "atk": 83,
+        "def": 82,
+        "spd": 79,
+        "iq": 88
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Khiên Chắn Cổ Ngữ",
+      "ultimate": "Thánh Kiếm Cấp Độ Tối Đa",
+      "moveset": [
+        "Khiên Chắn Cổ Ngữ",
+        "Liên Kích Game Nhập Vai Giả Tưởng",
+        "Hiệp Bùng Nổ",
+        "Thánh Kiếm Cấp Độ Tối Đa"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Giáp Thánh Nhiệm Vụ",
+          "desc": "Giảm 12% sát thương nhận vào trong suốt trận đấu."
+        },
+        "tactical": {
+          "name": "Hào Quang Hộ Mệnh",
+          "desc": "Hồi phục nhẹ tinh thần và gia tăng sức chống chịu."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_08.webp",
+        "/assets/fields/anime/vfx/ult_08.webp"
+      ]
+    },
+    {
+      "id": "anime:c09",
+      "field": "anime",
+      "name": "Nhà Thám Hiểm Đa Giác",
+      "title": "Hỗ Trợ / Phá Giáp • Game 3D Thế Hệ Đầu (Low-Poly Retro)",
+      "bio": "Chiến binh đại diện cho Game 3D Thế Hệ Đầu (Low-Poly Retro) theo phong cách mỹ thuật Low Poly 3D, làm chủ chiêu thức Mảnh Vỡ Đa Giác Xanh và tuyệt kỹ Cơn Lốc Khung Dây Ba Chiều.",
+      "image": "assets/fields/anime/chars/c09.webp",
+      "avatar": "assets/fields/anime/avatars/c09.webp",
+      "stats": {
+        "atk": 90,
+        "def": 87,
+        "spd": 90,
+        "iq": 91
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Mảnh Vỡ Đa Giác Xanh",
+      "ultimate": "Cơn Lốc Khung Dây Ba Chiều",
+      "moveset": [
+        "Mảnh Vỡ Đa Giác Xanh",
+        "Liên Kích Game 3D Thế Hệ Đầu",
+        "Nhà Bùng Nổ",
+        "Cơn Lốc Khung Dây Ba Chiều"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Cấu Trúc Đa Giác",
+          "desc": "Tăng 10% khả năng xuyên giáp trên mọi đòn tầm trung."
+        },
+        "tactical": {
+          "name": "Xoay Góc Máy 3D",
+          "desc": "Đòn PERFECT cộng thêm 12% điểm thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_09.webp",
+        "/assets/fields/anime/vfx/ult_09.webp"
+      ]
+    },
+    {
+      "id": "anime:c10",
+      "field": "anime",
+      "name": "Thợ Xây Thế Giới Khối Vuông",
+      "title": "Hạng Nặng / Bền Bỉ • Game Sinh Tồn & Xây Dựng Khối Vuông",
+      "bio": "Chiến binh đại diện cho Game Sinh Tồn & Xây Dựng Khối Vuông theo phong cách mỹ thuật Voxel Art 3D, làm chủ chiêu thức Cú Đập Cuốc Kim Cương và tuyệt kỹ Lâu Đài Khối Vuông Giáng Trần.",
+      "image": "assets/fields/anime/chars/c10.webp",
+      "avatar": "assets/fields/anime/avatars/c10.webp",
+      "stats": {
+        "atk": 80,
+        "def": 92,
+        "spd": 84,
+        "iq": 94
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Cú Đập Cuốc Kim Cương",
+      "ultimate": "Lâu Đài Khối Vuông Giáng Trần",
+      "moveset": [
+        "Cú Đập Cuốc Kim Cương",
+        "Liên Kích Game Sinh Tồn",
+        "Thợ Bùng Nổ",
+        "Lâu Đài Khối Vuông Giáng Trần"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Khối Vuông Vững Chắc",
+          "desc": "Phòng thủ kiên cố, giảm mạnh sát thương chí mạng nhận vào."
+        },
+        "tactical": {
+          "name": "Đặt Khối Chiến Thuật",
+          "desc": "Đòn trọng kích mức Khó gây thêm chấn động phá giáp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_10.webp",
+        "/assets/fields/anime/vfx/ult_10.webp"
+      ]
+    },
+    {
+      "id": "anime:c11",
+      "field": "anime",
+      "name": "Quân Sư Bàn Cờ Chiến Thuật",
+      "title": "Chiến Thuật / Bẫy Sát Thương • Game Chiến Thuật Theo Lượt & Thẻ Bài",
+      "bio": "Chiến binh đại diện cho Game Chiến Thuật Theo Lượt & Thẻ Bài theo phong cách mỹ thuật Isometric 2.5D, làm chủ chiêu thức Lá Bài Triệu Hồi Xung Kích và tuyệt kỹ Thế Trận Chiếu Tướng Toàn Bàn.",
+      "image": "assets/fields/anime/chars/c11.webp",
+      "avatar": "assets/fields/anime/avatars/c11.webp",
+      "stats": {
+        "atk": 87,
+        "def": 80,
+        "spd": 78,
+        "iq": 81
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Lá Bài Triệu Hồi Xung Kích",
+      "ultimate": "Thế Trận Chiếu Tướng Toàn Bàn",
+      "moveset": [
+        "Lá Bài Triệu Hồi Xung Kích",
+        "Liên Kích Game Chiến Thuật Theo Lượt",
+        "Quân Bùng Nổ",
+        "Thế Trận Chiếu Tướng Toàn Bàn"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Tính Toán Lượt Đi",
+          "desc": "Tăng 12% uy lực khi giải đúng câu hỏi mức Trung Bình & Khó."
+        },
+        "tactical": {
+          "name": "Bẫy Thẻ Bài",
+          "desc": "Tích thêm Nộ mỗi khi phá vỡ chuỗi Combo của đối thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_11.webp",
+        "/assets/fields/anime/vfx/ult_11.webp"
+      ]
+    },
+    {
+      "id": "anime:c12",
+      "field": "anime",
+      "name": "Người Hành Hùng Thành Phố Đêm",
+      "title": "Sức Mạnh / Áp Đảo • Truyện Tranh Siêu Anh Hùng & Game Hành Động AAA",
+      "bio": "Chiến binh đại diện cho Truyện Tranh Siêu Anh Hùng & Game Hành Động AAA theo phong cách mỹ thuật Photorealism (UE5), làm chủ chiêu thức Sóng Xung Kích Giáp Công Nghệ và tuyệt kỹ Cú Đáp Thiên Thạch Công Lý.",
+      "image": "assets/fields/anime/chars/c12.webp",
+      "avatar": "assets/fields/anime/avatars/c12.webp",
+      "stats": {
+        "atk": 94,
+        "def": 85,
+        "spd": 89,
+        "iq": 84
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Xung Kích Giáp Công Nghệ",
+      "ultimate": "Cú Đáp Thiên Thạch Công Lý",
+      "moveset": [
+        "Sóng Xung Kích Giáp Công Nghệ",
+        "Liên Kích Truyện Tranh Siêu Anh Hùng",
+        "Người Bùng Nổ",
+        "Cú Đáp Thiên Thạch Công Lý"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Áo Choàng Đêm Đen",
+          "desc": "Tăng 12% sát thương chí mạng khi đối thủ còn nhiều máu."
+        },
+        "tactical": {
+          "name": "Nhảy Tầng Công Lý",
+          "desc": "Đòn PERFECT xuyên thủng hoàn toàn lớp phòng thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_12.webp",
+        "/assets/fields/anime/vfx/ult_12.webp"
+      ]
+    },
+    {
+      "id": "anime:c13",
+      "field": "anime",
+      "name": "Phi Công Người Máy Không Gian",
+      "title": "Pháp Sư Năng Lượng / Tầm Xa • Anime Người Máy (Mecha) & Sci-Fi",
+      "bio": "Chiến binh đại diện cho Anime Người Máy (Mecha) & Sci-Fi theo phong cách mỹ thuật Semi-Realistic 3D, làm chủ chiêu thức Pháo Plasma Cánh Đẩy và tuyệt kỹ Đại Pháo Hạt Quang Toàn Năng.",
+      "image": "assets/fields/anime/chars/c13.webp",
+      "avatar": "assets/fields/anime/avatars/c13.webp",
+      "stats": {
+        "atk": 84,
+        "def": 90,
+        "spd": 83,
+        "iq": 87
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Pháo Plasma Cánh Đẩy",
+      "ultimate": "Đại Pháo Hạt Quang Toàn Năng",
+      "moveset": [
+        "Pháo Plasma Cánh Đẩy",
+        "Liên Kích Anime Người Máy",
+        "Phi Bùng Nổ",
+        "Đại Pháo Hạt Quang Toàn Năng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Lò Phản Ứng Mecha",
+          "desc": "Tích tụ năng lượng plasma tăng dần 5% công kích mỗi lượt."
+        },
+        "tactical": {
+          "name": "Khóa Mục Tiêu Quỹ Đạo",
+          "desc": "Tăng mạnh uy lực đòn tầm xa và Tuyệt chiêu."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_13.webp",
+        "/assets/fields/anime/vfx/ult_13.webp"
+      ]
+    },
+    {
+      "id": "anime:c14",
+      "field": "anime",
+      "name": "Bóng Ma Game Độc Lập",
+      "title": "Sát Thủ Tốc Độ • Game Indie Nghệ Thuật & Bóng Đổ",
+      "bio": "Chiến binh đại diện cho Game Indie Nghệ Thuật & Bóng Đổ theo phong cách mỹ thuật Minimalism & Silhouette, làm chủ chiêu thức Lưỡi Hái Bóng Tối Tối Giản và tuyệt kỹ Nhát Chém Đèn Lồng Linh Hồn.",
+      "image": "assets/fields/anime/chars/c14.webp",
+      "avatar": "assets/fields/anime/avatars/c14.webp",
+      "stats": {
+        "atk": 91,
+        "def": 78,
+        "spd": 77,
+        "iq": 90
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Lưỡi Hái Bóng Tối Tối Giản",
+      "ultimate": "Nhát Chém Đèn Lồng Linh Hồn",
+      "moveset": [
+        "Lưỡi Hái Bóng Tối Tối Giản",
+        "Liên Kích Game Indie Nghệ Thuật",
+        "Bóng Bùng Nổ",
+        "Nhát Chém Đèn Lồng Linh Hồn"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bước Chân Bóng Đổ",
+          "desc": "Tăng 10% tốc độ ra đòn và sát thương liên hoàn."
+        },
+        "tactical": {
+          "name": "Lồng Đèn Dẫn Lối",
+          "desc": "Trả lời nhanh liên tiếp nạp đầy thanh Nộ nhanh hơn."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_14.webp",
+        "/assets/fields/anime/vfx/ult_14.webp"
+      ]
+    },
+    {
+      "id": "anime:c15",
+      "field": "anime",
+      "name": "Kiến Trúc Sư Đa Vũ Trụ Game",
+      "title": "Trùm Cuối / Toàn Năng • Người Sáng Tạo Game, Anime & Truyện Tranh",
+      "bio": "Chiến binh đại diện cho Người Sáng Tạo Game, Anime & Truyện Tranh theo phong cách mỹ thuật Tactile Craft / Claymation, làm chủ chiêu thức Mảnh Ghép Ý Tưởng Thủ Công và tuyệt kỹ Hợp Lưu Đa Vũ Trụ Sáng Tạo.",
+      "image": "assets/fields/anime/chars/c15.webp",
+      "avatar": "assets/fields/anime/avatars/c15.webp",
+      "stats": {
+        "atk": 81,
+        "def": 83,
+        "spd": 88,
+        "iq": 93
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Mảnh Ghép Ý Tưởng Thủ Công",
+      "ultimate": "Hợp Lưu Đa Vũ Trụ Sáng Tạo",
+      "moveset": [
+        "Mảnh Ghép Ý Tưởng Thủ Công",
+        "Liên Kích Người Sáng Tạo Game, Anime",
+        "Kiến Bùng Nổ",
+        "Hợp Lưu Đa Vũ Trụ Sáng Tạo"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bàn Tay Sáng Tạo",
+          "desc": "Cân bằng toàn diện công, thủ, tốc độ và trí tuệ."
+        },
+        "tactical": {
+          "name": "Hợp Lưu Đa Vũ Trụ",
+          "desc": "Tăng 15% sát thương đòn Tuyệt chiêu cuối cùng."
+        }
+      },
+      "vfx": [
+        "/assets/fields/anime/vfx/basic_15.webp",
+        "/assets/fields/anime/vfx/ult_15.webp"
+      ]
+    },
+    {
+      "id": "literature:c01",
+      "field": "literature",
+      "name": "Người Kể Chuyện Thư Viện 8-Bit",
+      "title": "Đấu Sĩ Cân Bằng • Kho Lưu Trữ Văn Chương Số Hóa",
+      "bio": "Chiến binh đại diện cho Kho Lưu Trữ Văn Chương Số Hóa theo phong cách mỹ thuật Pixel Art, làm chủ chiêu thức Đạn Chữ Cái Điểm Ảnh và tuyệt kỹ Cơn Lốc Bách Khoa 8-Bit.",
+      "image": "assets/fields/literature/chars/c01.webp",
+      "avatar": "assets/fields/literature/avatars/c01.webp",
+      "stats": {
+        "atk": 85,
+        "def": 81,
+        "spd": 87,
+        "iq": 83
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Đạn Chữ Cái Điểm Ảnh",
+      "ultimate": "Cơn Lốc Bách Khoa 8-Bit",
+      "moveset": [
+        "Đạn Chữ Cái Điểm Ảnh",
+        "Chương Hồi Kho Lưu Trữ Văn Chương Số Hóa",
+        "Người Kinh Điển",
+        "Cơn Lốc Bách Khoa 8-Bit"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Ký Ức Thư Viện",
+          "desc": "Tăng 10% uy lực chiêu thức khi duy trì chuỗi Combo ≥ 2."
+        },
+        "tactical": {
+          "name": "Mục Lục Điểm Ảnh",
+          "desc": "Nạp thêm 6% thanh Nộ mỗi lượt trả lời đúng liên tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_01.webp",
+        "/assets/fields/literature/vfx/ult_01.webp"
+      ]
+    },
+    {
+      "id": "literature:c02",
+      "field": "literature",
+      "name": "Thi Sĩ Du Hành Khăn Đỏ",
+      "title": "Tốc Độ & Linh Hoạt • Châu Âu Lãng Mạn & Bút Ký Du Hành",
+      "bio": "Chiến binh đại diện cho Châu Âu Lãng Mạn & Bút Ký Du Hành theo phong cách mỹ thuật Hand-Drawn 2D, làm chủ chiêu thức Làn Gió Vần Thơ và tuyệt kỹ Trường Ca Cánh Đồng Vàng.",
+      "image": "assets/fields/literature/chars/c02.webp",
+      "avatar": "assets/fields/literature/avatars/c02.webp",
+      "stats": {
+        "atk": 92,
+        "def": 86,
+        "spd": 81,
+        "iq": 86
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Làn Gió Vần Thơ",
+      "ultimate": "Trường Ca Cánh Đồng Vàng",
+      "moveset": [
+        "Làn Gió Vần Thơ",
+        "Chương Hồi Châu Âu Lãng Mạn",
+        "Thi Kinh Điển",
+        "Trường Ca Cánh Đồng Vàng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Vần Thơ Lãng Du",
+          "desc": "Tăng tốc độ tích Nộ thêm 8% sau mỗi lượt trả lời nhanh."
+        },
+        "tactical": {
+          "name": "Khúc Ca Mùa Gió",
+          "desc": "Chuỗi Combo x3 cộng thêm 12% sát thương liên kích."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_02.webp",
+        "/assets/fields/literature/vfx/ult_02.webp"
+      ]
+    },
+    {
+      "id": "literature:c03",
+      "field": "literature",
+      "name": "Kịch Sĩ Hài Kịch Lò Xo",
+      "title": "Biến Hóa & Gây Nhiễu • Sân Khấu Hài Kịch & Ngụ Ngôn Cổ Điển",
+      "bio": "Chiến binh đại diện cho Sân Khấu Hài Kịch & Ngụ Ngôn Cổ Điển theo phong cách mỹ thuật Rubber Hose 1930s, làm chủ chiêu thức Cú Tung Mặt Nạ Cười và tuyệt kỹ Hạ Màn Đại Náo Sân Khấu.",
+      "image": "assets/fields/literature/chars/c03.webp",
+      "avatar": "assets/fields/literature/avatars/c03.webp",
+      "stats": {
+        "atk": 82,
+        "def": 91,
+        "spd": 92,
+        "iq": 89
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Cú Tung Mặt Nạ Cười",
+      "ultimate": "Hạ Màn Đại Náo Sân Khấu",
+      "moveset": [
+        "Cú Tung Mặt Nạ Cười",
+        "Chương Hồi Sân Khấu Hài Kịch",
+        "Kịch Kinh Điển",
+        "Hạ Màn Đại Náo Sân Khấu"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Mặt Nạ Hai Sắc",
+          "desc": "Giảm 12% sát thương nhận vào và ổn định thế thủ."
+        },
+        "tactical": {
+          "name": "Đảo Chiều Kịch Bản",
+          "desc": "Tăng khả năng phá giáp ở các câu hỏi mức Trung Bình."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_03.webp",
+        "/assets/fields/literature/vfx/ult_03.webp"
+      ]
+    },
+    {
+      "id": "literature:c04",
+      "field": "literature",
+      "name": "Biên Tập Viên Tòa Soạn Cổ Điển",
+      "title": "Kiểm Soát Nhịp Độ • Văn Học Hiện Thực & Báo Chí Thế Kỷ XX",
+      "bio": "Chiến binh đại diện cho Văn Học Hiện Thực & Báo Chí Thế Kỷ XX theo phong cách mỹ thuật Vector & Flat Art, làm chủ chiêu thức Sóng Phím Chữ Chì và tuyệt kỹ Ấn Bản Đặc Biệt Bùng Nổ.",
+      "image": "assets/fields/literature/chars/c04.webp",
+      "avatar": "assets/fields/literature/avatars/c04.webp",
+      "stats": {
+        "atk": 89,
+        "def": 79,
+        "spd": 86,
+        "iq": 92
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Sóng Phím Chữ Chì",
+      "ultimate": "Ấn Bản Đặc Biệt Bùng Nổ",
+      "moveset": [
+        "Sóng Phím Chữ Chì",
+        "Chương Hồi Văn Học Hiện Thực",
+        "Biên Kinh Điển",
+        "Ấn Bản Đặc Biệt Bùng Nổ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Ngòi Bút Hiện Thực",
+          "desc": "Tăng 12% sát thương khi giải đúng câu hỏi độ khó Khó."
+        },
+        "tactical": {
+          "name": "Bản In Độc Quyền",
+          "desc": "Đòn đánh PERFECT cộng thêm sát thương chí mạng."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_04.webp",
+        "/assets/fields/literature/vfx/ult_04.webp"
+      ]
+    },
+    {
+      "id": "literature:c05",
+      "field": "literature",
+      "name": "Siêu Đạo Chích Mặt Nạ Bóng Đêm",
+      "title": "Ám Sát & Đột Kích • Tiểu Thuyết Trinh Thám & Kỳ Bí Paris",
+      "bio": "Chiến binh đại diện cho Tiểu Thuyết Trinh Thám & Kỳ Bí Paris theo phong cách mỹ thuật Comic / Persona 5, làm chủ chiêu thức Thẻ Triệu Hồi Sắc Đỏ và tuyệt kỹ Màn Đánh Cắp Hào Quang.",
+      "image": "assets/fields/literature/chars/c05.webp",
+      "avatar": "assets/fields/literature/avatars/c05.webp",
+      "stats": {
+        "atk": 79,
+        "def": 84,
+        "spd": 80,
+        "iq": 95
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Thẻ Triệu Hồi Sắc Đỏ",
+      "ultimate": "Màn Đánh Cắp Hào Quang",
+      "moveset": [
+        "Thẻ Triệu Hồi Sắc Đỏ",
+        "Chương Hồi Tiểu Thuyết Trinh Thám",
+        "Siêu Kinh Điển",
+        "Màn Đánh Cắp Hào Quang"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Áo Choàng Bóng Đêm",
+          "desc": "Tăng 12% tỷ lệ chí mạng khi trả lời dưới 30% thời gian."
+        },
+        "tactical": {
+          "name": "Thẻ Bài Đánh Cắp",
+          "desc": "Xuyên thủng phòng thủ đối thủ sau đòn PERFECT."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_05.webp",
+        "/assets/fields/literature/vfx/ult_05.webp"
+      ]
+    },
+    {
+      "id": "literature:c06",
+      "field": "literature",
+      "name": "Nho Sĩ Bút Lông Đường Thi",
+      "title": "Nội Công & Phản Đòn • Thi Ca Đông Á & Văn Học Trung Đại",
+      "bio": "Chiến binh đại diện cho Thi Ca Đông Á & Văn Học Trung Đại theo phong cách mỹ thuật Watercolor & Ink-Wash, làm chủ chiêu thức Nét Mực Thủy Mặc và tuyệt kỹ Thiên Địa Cuộn Tranh Thơ.",
+      "image": "assets/fields/literature/chars/c06.webp",
+      "avatar": "assets/fields/literature/avatars/c06.webp",
+      "stats": {
+        "atk": 86,
+        "def": 89,
+        "spd": 91,
+        "iq": 82
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Nét Mực Thủy Mặc",
+      "ultimate": "Thiên Địa Cuộn Tranh Thơ",
+      "moveset": [
+        "Nét Mực Thủy Mặc",
+        "Chương Hồi Thi Ca Đông Á",
+        "Nho Kinh Điển",
+        "Thiên Địa Cuộn Tranh Thơ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Thi Họa Giao Hòa",
+          "desc": "Giữ độ chính xác cao sẽ tăng 12% uy lực kiếm mực."
+        },
+        "tactical": {
+          "name": "Đường Thi Phản Kích",
+          "desc": "Tăng sức sát thương phản công khi bị ép góc."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_06.webp",
+        "/assets/fields/literature/vfx/ult_06.webp"
+      ]
+    },
+    {
+      "id": "literature:c07",
+      "field": "literature",
+      "name": "Pháp Sư Trang Sách Kỳ Ảo",
+      "title": "Sát Thương Phép Thuật • Tiểu Thuyết Giả Tưởng & Xứ Sở Thần Tiên",
+      "bio": "Chiến binh đại diện cho Tiểu Thuyết Giả Tưởng & Xứ Sở Thần Tiên theo phong cách mỹ thuật Cel-Shading / Anime 3D, làm chủ chiêu thức Tia Sáng Cổ Ngữ và tuyệt kỹ Khải Huyền Vạn Trang Sách.",
+      "image": "assets/fields/literature/chars/c07.webp",
+      "avatar": "assets/fields/literature/avatars/c07.webp",
+      "stats": {
+        "atk": 93,
+        "def": 77,
+        "spd": 85,
+        "iq": 85
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Tia Sáng Cổ Ngữ",
+      "ultimate": "Khải Huyền Vạn Trang Sách",
+      "moveset": [
+        "Tia Sáng Cổ Ngữ",
+        "Chương Hồi Tiểu Thuyết Giả Tưởng",
+        "Pháp Kinh Điển",
+        "Khải Huyền Vạn Trang Sách"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Ấn Ký Trang Sách",
+          "desc": "Tăng 12% công kích phép thuật trên câu hỏi Vừa & Khó."
+        },
+        "tactical": {
+          "name": "Triệu Hồi Cổ Ngữ",
+          "desc": "Mỗi lượt đúng liên tiếp cộng thêm 8% điểm Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_07.webp",
+        "/assets/fields/literature/vfx/ult_07.webp"
+      ]
+    },
+    {
+      "id": "literature:c08",
+      "field": "literature",
+      "name": "Hiệp Sĩ Cối Xay Gió",
+      "title": "Đỡ Đòn & Xung Phong • Sử Thi Hiệp Sĩ & Tiểu Thuyết Phục Hưng",
+      "bio": "Chiến binh đại diện cho Sử Thi Hiệp Sĩ & Tiểu Thuyết Phục Hưng theo phong cách mỹ thuật Stylized PBR 3D, làm chủ chiêu thức Xung Kích Khiên Sắt và tuyệt kỹ Lời Thề Kỵ Sĩ Lãng Du.",
+      "image": "assets/fields/literature/chars/c08.webp",
+      "avatar": "assets/fields/literature/avatars/c08.webp",
+      "stats": {
+        "atk": 83,
+        "def": 82,
+        "spd": 79,
+        "iq": 88
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Xung Kích Khiên Sắt",
+      "ultimate": "Lời Thề Kỵ Sĩ Lãng Du",
+      "moveset": [
+        "Xung Kích Khiên Sắt",
+        "Chương Hồi Sử Thi Hiệp Sĩ",
+        "Hiệp Kinh Điển",
+        "Lời Thề Kỵ Sĩ Lãng Du"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Lời Thề Hiệp Sĩ",
+          "desc": "Giảm 12% sát thương nhận vào khi HP xuống dưới 50%."
+        },
+        "tactical": {
+          "name": "Xung Phong Cối Xay",
+          "desc": "Đòn trọng kích gây thêm hiệu ứng phá giáp mạnh."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_08.webp",
+        "/assets/fields/literature/vfx/ult_08.webp"
+      ]
+    },
+    {
+      "id": "literature:c09",
+      "field": "literature",
+      "name": "Hoàng Tử Hành Tinh Hoa Hồng",
+      "title": "Hỗ Trợ & Bền Bỉ • Văn Học Thiếu Nhi & Triết Lý Mộng Mơ",
+      "bio": "Chiến binh đại diện cho Văn Học Thiếu Nhi & Triết Lý Mộng Mơ theo phong cách mỹ thuật Low Poly 3D, làm chủ chiêu thức Cánh Hoa Sao Băng và tuyệt kỹ Vũ Điệu Ngàn Vì Sao.",
+      "image": "assets/fields/literature/chars/c09.webp",
+      "avatar": "assets/fields/literature/avatars/c09.webp",
+      "stats": {
+        "atk": 90,
+        "def": 87,
+        "spd": 90,
+        "iq": 91
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Cánh Hoa Sao Băng",
+      "ultimate": "Vũ Điệu Ngàn Vì Sao",
+      "moveset": [
+        "Cánh Hoa Sao Băng",
+        "Chương Hồi Văn Học Thiếu Nhi",
+        "Hoàng Kinh Điển",
+        "Vũ Điệu Ngàn Vì Sao"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Hoa Hồng Tinh Tú",
+          "desc": "Cân bằng công thủ và giữ vững chuỗi Combo ổn định."
+        },
+        "tactical": {
+          "name": "Ánh Sao Dẫn Đường",
+          "desc": "Tăng thêm điểm Nộ khi trả lời chính xác câu hỏi Khó."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_09.webp",
+        "/assets/fields/literature/vfx/ult_09.webp"
+      ]
+    },
+    {
+      "id": "literature:c10",
+      "field": "literature",
+      "name": "Thủ Thư Thành Cổ Khối Vuông",
+      "title": "Phòng Thủ & Kiến Tạo • Thư Viện Khổng Lồ & Hệ Thống Phân Loại",
+      "bio": "Chiến binh đại diện cho Thư Viện Khổng Lồ & Hệ Thống Phân Loại theo phong cách mỹ thuật Voxel Art 3D, làm chủ chiêu thức Khối Sách Rơi Chấn Động và tuyệt kỹ Pháo Đài Tri Thức Khối Vuông.",
+      "image": "assets/fields/literature/chars/c10.webp",
+      "avatar": "assets/fields/literature/avatars/c10.webp",
+      "stats": {
+        "atk": 80,
+        "def": 92,
+        "spd": 84,
+        "iq": 94
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Khối Sách Rơi Chấn Động",
+      "ultimate": "Pháo Đài Tri Thức Khối Vuông",
+      "moveset": [
+        "Khối Sách Rơi Chấn Động",
+        "Chương Hồi Thư Viện Khổng Lồ",
+        "Thủ Kinh Điển",
+        "Pháo Đài Tri Thức Khối Vuông"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Kho Tàng Xếp Lớp",
+          "desc": "Phòng thủ kiên cố, chống đỡ hiệu quả đòn phản công."
+        },
+        "tactical": {
+          "name": "Bức Tường Sách Cổ",
+          "desc": "Tăng 10% sát thương phá phòng thủ ở đòn tầm trung."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_10.webp",
+        "/assets/fields/literature/vfx/ult_10.webp"
+      ]
+    },
+    {
+      "id": "literature:c11",
+      "field": "literature",
+      "name": "Nhà Thám Hiểm Khinh Khí Cầu",
+      "title": "Chiến Thuật & Tầm Xa • Khoa Học Viễn Tưởng Cổ Điển Thế Kỷ XIX",
+      "bio": "Chiến binh đại diện cho Khoa Học Viễn Tưởng Cổ Điển Thế Kỷ XIX theo phong cách mỹ thuật Isometric 2.5D, làm chủ chiêu thức Luồng Hơi Nước Áp Suất và tuyệt kỹ Hành Trình Vòng Quanh Địa Cầu.",
+      "image": "assets/fields/literature/chars/c11.webp",
+      "avatar": "assets/fields/literature/avatars/c11.webp",
+      "stats": {
+        "atk": 87,
+        "def": 80,
+        "spd": 78,
+        "iq": 81
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Luồng Hơi Nước Áp Suất",
+      "ultimate": "Hành Trình Vòng Quanh Địa Cầu",
+      "moveset": [
+        "Luồng Hơi Nước Áp Suất",
+        "Chương Hồi Khoa Học Viễn Tưởng Cổ Điển Thế Kỷ XIX",
+        "Nhà Kinh Điển",
+        "Hành Trình Vòng Quanh Địa Cầu"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Khinh Khí Phiêu Lưu",
+          "desc": "Tăng 10% tốc độ ra đòn và ổn định sát thương mọi lượt."
+        },
+        "tactical": {
+          "name": "Hơi Nước Viễn Chinh",
+          "desc": "Trả lời siêu tốc < 30% thời gian tăng mạnh sát thương."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_11.webp",
+        "/assets/fields/literature/vfx/ult_11.webp"
+      ]
+    },
+    {
+      "id": "literature:c12",
+      "field": "literature",
+      "name": "Thám Tử Phố Sương Mù",
+      "title": "Suy Luận & Chí Mạng • Trinh Thám Kinh Điển London Thế Kỷ XIX",
+      "bio": "Chiến binh đại diện cho Trinh Thám Kinh Điển London Thế Kỷ XIX theo phong cách mỹ thuật Photorealism (UE5), làm chủ chiêu thức Tia Sáng Suy Luận và tuyệt kỹ Phá Án Trong Màn Sương.",
+      "image": "assets/fields/literature/chars/c12.webp",
+      "avatar": "assets/fields/literature/avatars/c12.webp",
+      "stats": {
+        "atk": 94,
+        "def": 85,
+        "spd": 89,
+        "iq": 84
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Tia Sáng Suy Luận",
+      "ultimate": "Phá Án Trong Màn Sương",
+      "moveset": [
+        "Tia Sáng Suy Luận",
+        "Chương Hồi Trinh Thám Kinh Điển London Thế Kỷ XIX",
+        "Thám Kinh Điển",
+        "Phá Án Trong Màn Sương"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Óc Suy Luận Sắc Bén",
+          "desc": "Phát hiện điểm yếu đối thủ, tăng 14% sát thương chí mạng."
+        },
+        "tactical": {
+          "name": "Kính Lúp Phá Án",
+          "desc": "Câu hỏi mức Khó gây thêm sát thương xuyên giáp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_12.webp",
+        "/assets/fields/literature/vfx/ult_12.webp"
+      ]
+    },
+    {
+      "id": "literature:c13",
+      "field": "literature",
+      "name": "Thuyền Trưởng Hải Trình Sóng Dữ",
+      "title": "Đấu Sĩ Sức Mạnh • Tiểu Thuyết Phiêu Lưu Đại Dương",
+      "bio": "Chiến binh đại diện cho Tiểu Thuyết Phiêu Lưu Đại Dương theo phong cách mỹ thuật Semi-Realistic 3D, làm chủ chiêu thức Cú Đánh Sóng Ngầm và tuyệt kỹ Cơn Thịnh Nộ Đại Dương.",
+      "image": "assets/fields/literature/chars/c13.webp",
+      "avatar": "assets/fields/literature/avatars/c13.webp",
+      "stats": {
+        "atk": 84,
+        "def": 90,
+        "spd": 83,
+        "iq": 87
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Cú Đánh Sóng Ngầm",
+      "ultimate": "Cơn Thịnh Nộ Đại Dương",
+      "moveset": [
+        "Cú Đánh Sóng Ngầm",
+        "Chương Hồi Tiểu Thuyết Phiêu Lưu Đại Dương",
+        "Thuyền Kinh Điển",
+        "Cơn Thịnh Nộ Đại Dương"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Bản Lĩnh Đại Dương",
+          "desc": "Càng về cuối hiệp, sức mạnh đòn đánh càng bùng nổ."
+        },
+        "tactical": {
+          "name": "Sóng Thần Hải Trình",
+          "desc": "Tăng mạnh uy lực trọng kích và khả năng đẩy lùi."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_13.webp",
+        "/assets/fields/literature/vfx/ult_13.webp"
+      ]
+    },
+    {
+      "id": "literature:c14",
+      "field": "literature",
+      "name": "Bóng Ma Lâu Đài Gothic",
+      "title": "Ẩn Thân & Sát Thương Dồn • Văn Học Gothic & Huyền Bí Châu Âu",
+      "bio": "Chiến binh đại diện cho Văn Học Gothic & Huyền Bí Châu Âu theo phong cách mỹ thuật Minimalism & Silhouette, làm chủ chiêu thức Làn Khói Bóng Trăng và tuyệt kỹ Bản Giao Hưởng Đêm Huyền Bí.",
+      "image": "assets/fields/literature/chars/c14.webp",
+      "avatar": "assets/fields/literature/avatars/c14.webp",
+      "stats": {
+        "atk": 91,
+        "def": 78,
+        "spd": 77,
+        "iq": 90
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Làn Khói Bóng Trăng",
+      "ultimate": "Bản Giao Hưởng Đêm Huyền Bí",
+      "moveset": [
+        "Làn Khói Bóng Trăng",
+        "Chương Hồi Văn Học Gothic",
+        "Bóng Kinh Điển",
+        "Bản Giao Hưởng Đêm Huyền Bí"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Màn Đêm Gothic",
+          "desc": "Tăng 12% sát thương dồn khi chuỗi Combo đạt mốc x3."
+        },
+        "tactical": {
+          "name": "Khúc Dạ Hành",
+          "desc": "Nạp thêm 10% Nộ mỗi khi kích hoạt đòn PERFECT."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_14.webp",
+        "/assets/fields/literature/vfx/ult_14.webp"
+      ]
+    },
+    {
+      "id": "literature:c15",
+      "field": "literature",
+      "name": "Nghệ Nhân Rối Truyện Cổ Tích",
+      "title": "Điều Khiển & Triệu Hồi • Kho Tàng Cổ Tích & Ngụ Ngôn Nhân Loại",
+      "bio": "Chiến binh đại diện cho Kho Tàng Cổ Tích & Ngụ Ngôn Nhân Loại theo phong cách mỹ thuật Tactile Craft / Claymation, làm chủ chiêu thức Sợi Chỉ Cổ Tích và tuyệt kỹ Khúc Khải Hoàn Hộp Nhạc.",
+      "image": "assets/fields/literature/chars/c15.webp",
+      "avatar": "assets/fields/literature/avatars/c15.webp",
+      "stats": {
+        "atk": 81,
+        "def": 83,
+        "spd": 88,
+        "iq": 93
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sợi Chỉ Cổ Tích",
+      "ultimate": "Khúc Khải Hoàn Hộp Nhạc",
+      "moveset": [
+        "Sợi Chỉ Cổ Tích",
+        "Chương Hồi Kho Tàng Cổ Tích",
+        "Nghệ Kinh Điển",
+        "Khúc Khải Hoàn Hộp Nhạc"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Sợi Chỉ Cổ Tích",
+          "desc": "Cân bằng toàn diện giữa tấn công, phòng thủ và trí tuệ."
+        },
+        "tactical": {
+          "name": "Hộp Nhạc Khải Hoàn",
+          "desc": "Tăng 15% uy lực đòn Tuyệt chiêu khi Nộ đầy 100%."
+        }
+      },
+      "vfx": [
+        "/assets/fields/literature/vfx/basic_15.webp",
+        "/assets/fields/literature/vfx/ult_15.webp"
+      ]
     }
   ],
   "arenas": [
@@ -11924,6 +13094,306 @@
       "thumb": "assets/fields/geo/arenas/a15_thumb.webp",
       "free": false,
       "price": 250
+    },
+    {
+      "id": "anime:a01",
+      "field": "anime",
+      "name": "Phòng Máy Thùng Neon 8-Bit",
+      "desc": "Đấu trường Phòng Máy Thùng Neon 8-Bit tái hiện thế giới Kỷ Nguyên Game Thùng 8-Bit / 16-Bit theo phong cách Pixel Art.",
+      "image": "assets/fields/anime/arenas/a01.webp",
+      "thumb": "assets/fields/anime/arenas/a01_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "anime:a02",
+      "field": "anime",
+      "name": "Thảo Nguyên Bìa Truyện Cổ Điển",
+      "desc": "Đấu trường Thảo Nguyên Bìa Truyện Cổ Điển tái hiện thế giới Truyện Tranh Phiêu Lưu Cổ Điển theo phong cách Hand-Drawn 2D.",
+      "image": "assets/fields/anime/arenas/a02.webp",
+      "thumb": "assets/fields/anime/arenas/a02_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "anime:a03",
+      "field": "anime",
+      "name": "Sân Khấu Hoạt Hình Cuộn Phim",
+      "desc": "Đấu trường Sân Khấu Hoạt Hình Cuộn Phim tái hiện thế giới Hoạt Hình Cổ Điển & Game Nền Tảng theo phong cách Rubber Hose 1930s.",
+      "image": "assets/fields/anime/arenas/a03.webp",
+      "thumb": "assets/fields/anime/arenas/a03_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "anime:a04",
+      "field": "anime",
+      "name": "Nhà Thi Đấu Chung Kết Esports",
+      "desc": "Đấu trường Nhà Thi Đấu Chung Kết Esports tái hiện thế giới Thể Thao Điện Tử (Esports) theo phong cách Vector & Flat Art.",
+      "image": "assets/fields/anime/arenas/a04.webp",
+      "thumb": "assets/fields/anime/arenas/a04_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "anime:a05",
+      "field": "anime",
+      "name": "Xưởng Vẽ Trang Truyện Nửa Đêm",
+      "desc": "Đấu trường Xưởng Vẽ Trang Truyện Nửa Đêm tái hiện thế giới Manga Hành Động & Comic Phá Khung theo phong cách Comic / Persona 5.",
+      "image": "assets/fields/anime/arenas/a05.webp",
+      "thumb": "assets/fields/anime/arenas/a05_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a06",
+      "field": "anime",
+      "name": "Đỉnh Trúc Bút Mực Sương Mù",
+      "desc": "Đấu trường Đỉnh Trúc Bút Mực Sương Mù tái hiện thế giới Truyện Tranh Võ Hiệp & Giả Tưởng Á Đông theo phong cách Watercolor & Ink-Wash.",
+      "image": "assets/fields/anime/arenas/a06.webp",
+      "thumb": "assets/fields/anime/arenas/a06_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a07",
+      "field": "anime",
+      "name": "Sân Thượng Học Viện Hoàng Hôn",
+      "desc": "Đấu trường Sân Thượng Học Viện Hoàng Hôn tái hiện thế giới Anime Nhiệt Huyết (Shonen) theo phong cách Cel-Shading / Anime 3D.",
+      "image": "assets/fields/anime/arenas/a07.webp",
+      "thumb": "assets/fields/anime/arenas/a07_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a08",
+      "field": "anime",
+      "name": "Thành Trì Pha Lê Nhiệm Vụ Chính",
+      "desc": "Đấu trường Thành Trì Pha Lê Nhiệm Vụ Chính tái hiện thế giới Game Nhập Vai Giả Tưởng (RPG) theo phong cách Stylized PBR 3D.",
+      "image": "assets/fields/anime/arenas/a08.webp",
+      "thumb": "assets/fields/anime/arenas/a08_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a09",
+      "field": "anime",
+      "name": "Hòn Đảo Nổi Thế Giới Đa Giác",
+      "desc": "Đấu trường Hòn Đảo Nổi Thế Giới Đa Giác tái hiện thế giới Game 3D Thế Hệ Đầu (Low-Poly Retro) theo phong cách Low Poly 3D.",
+      "image": "assets/fields/anime/arenas/a09.webp",
+      "thumb": "assets/fields/anime/arenas/a09_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a10",
+      "field": "anime",
+      "name": "Pháo Đài Khối Vuông Bình Minh",
+      "desc": "Đấu trường Pháo Đài Khối Vuông Bình Minh tái hiện thế giới Game Sinh Tồn & Xây Dựng Khối Vuông theo phong cách Voxel Art 3D.",
+      "image": "assets/fields/anime/arenas/a10.webp",
+      "thumb": "assets/fields/anime/arenas/a10_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a11",
+      "field": "anime",
+      "name": "Bàn Cờ Ma Pháp Ô Vuông 2.5D",
+      "desc": "Đấu trường Bàn Cờ Ma Pháp Ô Vuông 2.5D tái hiện thế giới Game Chiến Thuật Theo Lượt & Thẻ Bài theo phong cách Isometric 2.5D.",
+      "image": "assets/fields/anime/arenas/a11.webp",
+      "thumb": "assets/fields/anime/arenas/a11_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a12",
+      "field": "anime",
+      "name": "Đỉnh Tháp Đèn Chiếu Thành Phố Đêm",
+      "desc": "Đấu trường Đỉnh Tháp Đèn Chiếu Thành Phố Đêm tái hiện thế giới Truyện Tranh Siêu Anh Hùng & Game Hành Động AAA theo phong cách Photorealism (UE5).",
+      "image": "assets/fields/anime/arenas/a12.webp",
+      "thumb": "assets/fields/anime/arenas/a12_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a13",
+      "field": "anime",
+      "name": "Xưởng Phóng Người Máy Quỹ Đạo",
+      "desc": "Đấu trường Xưởng Phóng Người Máy Quỹ Đạo tái hiện thế giới Anime Người Máy (Mecha) & Sci-Fi theo phong cách Semi-Realistic 3D.",
+      "image": "assets/fields/anime/arenas/a13.webp",
+      "thumb": "assets/fields/anime/arenas/a13_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a14",
+      "field": "anime",
+      "name": "Khu Rừng Bóng Đêm Ánh Đèn Lồng",
+      "desc": "Đấu trường Khu Rừng Bóng Đêm Ánh Đèn Lồng tái hiện thế giới Game Indie Nghệ Thuật & Bóng Đổ theo phong cách Minimalism & Silhouette.",
+      "image": "assets/fields/anime/arenas/a14.webp",
+      "thumb": "assets/fields/anime/arenas/a14_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "anime:a15",
+      "field": "anime",
+      "name": "Xưởng Phim Thủ Công Đa Vũ Trụ",
+      "desc": "Đấu trường Xưởng Phim Thủ Công Đa Vũ Trụ tái hiện thế giới Người Sáng Tạo Game, Anime & Truyện Tranh theo phong cách Tactile Craft / Claymation.",
+      "image": "assets/fields/anime/arenas/a15.webp",
+      "thumb": "assets/fields/anime/arenas/a15_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a01",
+      "field": "literature",
+      "name": "Thư Viện Đèn Dầu 8-Bit",
+      "desc": "Đấu trường Thư Viện Đèn Dầu 8-Bit tái hiện thế giới Kho Lưu Trữ Văn Chương Số Hóa theo phong cách Pixel Art.",
+      "image": "assets/fields/literature/arenas/a01.webp",
+      "thumb": "assets/fields/literature/arenas/a01_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "literature:a02",
+      "field": "literature",
+      "name": "Đồi Cối Xay Gió Trang Sách Cổ",
+      "desc": "Đấu trường Đồi Cối Xay Gió Trang Sách Cổ tái hiện thế giới Châu Âu Lãng Mạn & Bút Ký Du Hành theo phong cách Hand-Drawn 2D.",
+      "image": "assets/fields/literature/arenas/a02.webp",
+      "thumb": "assets/fields/literature/arenas/a02_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "literature:a03",
+      "field": "literature",
+      "name": "Sân Khấu Rèm Nhung Đen Trắng",
+      "desc": "Đấu trường Sân Khấu Rèm Nhung Đen Trắng tái hiện thế giới Sân Khấu Hài Kịch & Ngụ Ngôn Cổ Điển theo phong cách Rubber Hose 1930s.",
+      "image": "assets/fields/literature/arenas/a03.webp",
+      "thumb": "assets/fields/literature/arenas/a03_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "literature:a04",
+      "field": "literature",
+      "name": "Tòa Soạn Báo Máy Đánh Chữ",
+      "desc": "Đấu trường Tòa Soạn Báo Máy Đánh Chữ tái hiện thế giới Văn Học Hiện Thực & Báo Chí Thế Kỷ XX theo phong cách Vector & Flat Art.",
+      "image": "assets/fields/literature/arenas/a04.webp",
+      "thumb": "assets/fields/literature/arenas/a04_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "literature:a05",
+      "field": "literature",
+      "name": "Mái Nhà Nhà Hát Lớn Nửa Đêm",
+      "desc": "Đấu trường Mái Nhà Nhà Hát Lớn Nửa Đêm tái hiện thế giới Tiểu Thuyết Trinh Thám & Kỳ Bí Paris theo phong cách Comic / Persona 5.",
+      "image": "assets/fields/literature/arenas/a05.webp",
+      "thumb": "assets/fields/literature/arenas/a05_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a06",
+      "field": "literature",
+      "name": "Đình Ngắm Trăng Bến Sông Sương",
+      "desc": "Đấu trường Đình Ngắm Trăng Bến Sông Sương tái hiện thế giới Thi Ca Đông Á & Văn Học Trung Đại theo phong cách Watercolor & Ink-Wash.",
+      "image": "assets/fields/literature/arenas/a06.webp",
+      "thumb": "assets/fields/literature/arenas/a06_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a07",
+      "field": "literature",
+      "name": "Đại Sảnh Sách Bay Lơ Lửng",
+      "desc": "Đấu trường Đại Sảnh Sách Bay Lơ Lửng tái hiện thế giới Tiểu Thuyết Giả Tưởng & Xứ Sở Thần Tiên theo phong cách Cel-Shading / Anime 3D.",
+      "image": "assets/fields/literature/arenas/a07.webp",
+      "thumb": "assets/fields/literature/arenas/a07_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a08",
+      "field": "literature",
+      "name": "Lâu Đài Hiệp Sĩ Chạng Vạng",
+      "desc": "Đấu trường Lâu Đài Hiệp Sĩ Chạng Vạng tái hiện thế giới Sử Thi Hiệp Sĩ & Tiểu Thuyết Phục Hưng theo phong cách Stylized PBR 3D.",
+      "image": "assets/fields/literature/arenas/a08.webp",
+      "thumb": "assets/fields/literature/arenas/a08_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a09",
+      "field": "literature",
+      "name": "Tiểu Hành Tinh Hoàng Hôn Đa Giác",
+      "desc": "Đấu trường Tiểu Hành Tinh Hoàng Hôn Đa Giác tái hiện thế giới Văn Học Thiếu Nhi & Triết Lý Mộng Mơ theo phong cách Low Poly 3D.",
+      "image": "assets/fields/literature/arenas/a09.webp",
+      "thumb": "assets/fields/literature/arenas/a09_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a10",
+      "field": "literature",
+      "name": "Tháp Sách Khối Vuông Bình Minh",
+      "desc": "Đấu trường Tháp Sách Khối Vuông Bình Minh tái hiện thế giới Thư Viện Khổng Lồ & Hệ Thống Phân Loại theo phong cách Voxel Art 3D.",
+      "image": "assets/fields/literature/arenas/a10.webp",
+      "thumb": "assets/fields/literature/arenas/a10_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a11",
+      "field": "literature",
+      "name": "Boong Khinh Khí Cầu Cổ Điển",
+      "desc": "Đấu trường Boong Khinh Khí Cầu Cổ Điển tái hiện thế giới Khoa Học Viễn Tưởng Cổ Điển Thế Kỷ XIX theo phong cách Isometric 2.5D.",
+      "image": "assets/fields/literature/arenas/a11.webp",
+      "thumb": "assets/fields/literature/arenas/a11_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a12",
+      "field": "literature",
+      "name": "Con Phố Đá Cuội Đèn Khí Ga",
+      "desc": "Đấu trường Con Phố Đá Cuội Đèn Khí Ga tái hiện thế giới Trinh Thám Kinh Điển London Thế Kỷ XIX theo phong cách Photorealism (UE5).",
+      "image": "assets/fields/literature/arenas/a12.webp",
+      "thumb": "assets/fields/literature/arenas/a12_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a13",
+      "field": "literature",
+      "name": "Boong Tàu Hải Trình Bão Tố",
+      "desc": "Đấu trường Boong Tàu Hải Trình Bão Tố tái hiện thế giới Tiểu Thuyết Phiêu Lưu Đại Dương theo phong cách Semi-Realistic 3D.",
+      "image": "assets/fields/literature/arenas/a13.webp",
+      "thumb": "assets/fields/literature/arenas/a13_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a14",
+      "field": "literature",
+      "name": "Hành Lang Kính Màu Ánh Trăng",
+      "desc": "Đấu trường Hành Lang Kính Màu Ánh Trăng tái hiện thế giới Văn Học Gothic & Huyền Bí Châu Âu theo phong cách Minimalism & Silhouette.",
+      "image": "assets/fields/literature/arenas/a14.webp",
+      "thumb": "assets/fields/literature/arenas/a14_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "literature:a15",
+      "field": "literature",
+      "name": "Nhà Hát Hộp Nhạc Thủ Công",
+      "desc": "Đấu trường Nhà Hát Hộp Nhạc Thủ Công tái hiện thế giới Kho Tàng Cổ Tích & Ngụ Ngôn Nhân Loại theo phong cách Tactile Craft / Claymation.",
+      "image": "assets/fields/literature/arenas/a15.webp",
+      "thumb": "assets/fields/literature/arenas/a15_thumb.webp",
+      "free": false,
+      "price": 250
     }
   ],
   "vfx": {
@@ -14155,6 +15625,310 @@
         "file": "/assets/fields/geo/vfx/ult_15.webp",
         "shape": "beam",
         "color": "#14B8A6"
+      }
+    ],
+    "anime": [
+      {
+        "file": "/assets/fields/anime/vfx/basic_01.webp",
+        "shape": "slash",
+        "color": "#EC4899"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_01.webp",
+        "shape": "beam",
+        "color": "#EC4899"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_02.webp",
+        "shape": "slash",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_02.webp",
+        "shape": "beam",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_03.webp",
+        "shape": "slash",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_03.webp",
+        "shape": "beam",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_04.webp",
+        "shape": "slash",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_04.webp",
+        "shape": "beam",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_05.webp",
+        "shape": "slash",
+        "color": "#E11D48"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_05.webp",
+        "shape": "beam",
+        "color": "#E11D48"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_06.webp",
+        "shape": "slash",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_06.webp",
+        "shape": "beam",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_07.webp",
+        "shape": "slash",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_07.webp",
+        "shape": "beam",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_08.webp",
+        "shape": "slash",
+        "color": "#3B82F6"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_08.webp",
+        "shape": "beam",
+        "color": "#3B82F6"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_09.webp",
+        "shape": "slash",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_09.webp",
+        "shape": "beam",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_10.webp",
+        "shape": "slash",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_10.webp",
+        "shape": "beam",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_11.webp",
+        "shape": "slash",
+        "color": "#8B5CF6"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_11.webp",
+        "shape": "beam",
+        "color": "#8B5CF6"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_12.webp",
+        "shape": "slash",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_12.webp",
+        "shape": "beam",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_13.webp",
+        "shape": "slash",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_13.webp",
+        "shape": "beam",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_14.webp",
+        "shape": "slash",
+        "color": "#A855F7"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_14.webp",
+        "shape": "beam",
+        "color": "#A855F7"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/basic_15.webp",
+        "shape": "slash",
+        "color": "#FACC15"
+      },
+      {
+        "file": "/assets/fields/anime/vfx/ult_15.webp",
+        "shape": "beam",
+        "color": "#FACC15"
+      }
+    ],
+    "literature": [
+      {
+        "file": "/assets/fields/literature/vfx/basic_01.webp",
+        "shape": "slash",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_01.webp",
+        "shape": "beam",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_02.webp",
+        "shape": "slash",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_02.webp",
+        "shape": "beam",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_03.webp",
+        "shape": "slash",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_03.webp",
+        "shape": "beam",
+        "color": "#F59E0B"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_04.webp",
+        "shape": "slash",
+        "color": "#3B82F6"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_04.webp",
+        "shape": "beam",
+        "color": "#3B82F6"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_05.webp",
+        "shape": "slash",
+        "color": "#E11D48"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_05.webp",
+        "shape": "beam",
+        "color": "#E11D48"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_06.webp",
+        "shape": "slash",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_06.webp",
+        "shape": "beam",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_07.webp",
+        "shape": "slash",
+        "color": "#8B5CF6"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_07.webp",
+        "shape": "beam",
+        "color": "#8B5CF6"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_08.webp",
+        "shape": "slash",
+        "color": "#EA580C"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_08.webp",
+        "shape": "beam",
+        "color": "#EA580C"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_09.webp",
+        "shape": "slash",
+        "color": "#F43F5E"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_09.webp",
+        "shape": "beam",
+        "color": "#F43F5E"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_10.webp",
+        "shape": "slash",
+        "color": "#14B8A6"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_10.webp",
+        "shape": "beam",
+        "color": "#14B8A6"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_11.webp",
+        "shape": "slash",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_11.webp",
+        "shape": "beam",
+        "color": "#0EA5E9"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_12.webp",
+        "shape": "slash",
+        "color": "#6366F1"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_12.webp",
+        "shape": "beam",
+        "color": "#6366F1"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_13.webp",
+        "shape": "slash",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_13.webp",
+        "shape": "beam",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_14.webp",
+        "shape": "slash",
+        "color": "#7C3AED"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_14.webp",
+        "shape": "beam",
+        "color": "#7C3AED"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/basic_15.webp",
+        "shape": "slash",
+        "color": "#EC4899"
+      },
+      {
+        "file": "/assets/fields/literature/vfx/ult_15.webp",
+        "shape": "beam",
+        "color": "#EC4899"
       }
     ]
   }

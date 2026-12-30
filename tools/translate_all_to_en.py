@@ -249,8 +249,14 @@ def tr(s: str) -> str:
 
 def translate_catalog() -> None:
     cat = json.load(open(CATALOG_VI, encoding="utf-8"))
+    existing_en = json.load(open(CATALOG_EN, encoding="utf-8")) if os.path.exists(CATALOG_EN) else {"characters": {}, "arenas": {}}
+    existing_chars = existing_en.get("characters", {})
+    existing_arenas = existing_en.get("arenas", {})
+
     strings: list[str] = []
     for ch in cat["characters"]:
+        if ch["id"] in existing_chars:
+            continue
         for k in ("name", "title", "bio", "skill", "ultimate"):
             if ch.get(k):
                 strings.append(ch[k])
@@ -264,15 +270,20 @@ def translate_catalog() -> None:
                 if sk[subk].get("desc"):
                     strings.append(sk[subk]["desc"])
     for ar in cat["arenas"]:
+        if ar["id"] in existing_arenas:
+            continue
         if ar.get("name"):
             strings.append(ar["name"])
         if ar.get("desc"):
             strings.append(ar["desc"])
 
-    translate_unique_strings(strings, "catalog", workers=8)
+    translate_unique_strings(strings, "catalog", workers=4)
 
     out = {"characters": {}, "arenas": {}}
     for ch in cat["characters"]:
+        if ch["id"] in existing_chars:
+            out["characters"][ch["id"]] = existing_chars[ch["id"]]
+            continue
         entry: dict[str, object] = {
             "name": tr(ch.get("name", "")),
             "title": tr(ch.get("title", "")),
@@ -295,6 +306,9 @@ def translate_catalog() -> None:
         out["characters"][ch["id"]] = entry
 
     for ar in cat["arenas"]:
+        if ar["id"] in existing_arenas:
+            out["arenas"][ar["id"]] = existing_arenas[ar["id"]]
+            continue
         out["arenas"][ar["id"]] = {
             "name": tr(ar.get("name", "")),
             "desc": tr(ar.get("desc", "")),
@@ -331,7 +345,7 @@ def translate_missions() -> None:
         if isinstance(st, dict) and isinstance(st.get("label"), str):
             strings.append(st["label"])
 
-    translate_unique_strings(strings, "missions+titles", workers=8)
+    translate_unique_strings(strings, "missions+titles", workers=4)
 
     out = {
         "missions": {},
@@ -389,16 +403,27 @@ def translate_missions() -> None:
     print(f"Wrote {MISSIONS_EN} ({len(out['missions'])} missions, {len(out['titles'])} titles)", flush=True)
 
 
-def translate_questions() -> None:
+def translate_questions(only_fields: set[str] | None = None) -> None:
     files = sorted(glob.glob(os.path.join(QUESTIONS_VI_DIR, "*.json")))
-    print(f"Found {len(files)} question banks to translate -> {QUESTIONS_EN_DIR}", flush=True)
+    print(f"Found {len(files)} question banks -> {QUESTIONS_EN_DIR}", flush=True)
 
     for fp in files:
         fname = os.path.basename(fp)
         field = fname[:-5]
+        if only_fields and field not in only_fields:
+            continue
         out_fp = os.path.join(QUESTIONS_EN_DIR, fname)
 
         qs = json.load(open(fp, encoding="utf-8"))
+        if not only_fields and os.path.exists(out_fp):
+            try:
+                existing = json.load(open(out_fp, encoding="utf-8"))
+                if isinstance(existing, list) and len(existing) == len(qs):
+                    print(f"  [skip] {out_fp} already complete ({len(existing):,} EN questions)", flush=True)
+                    continue
+            except Exception:
+                pass
+
         strings: list[str] = []
         for q in qs:
             if q.get("subject_name"):
@@ -415,7 +440,6 @@ def translate_questions() -> None:
         en_qs = []
         for q in qs:
             opts_en = [tr(o) for o in (q.get("options") or [])]
-            # Safety guard: preserve original option if translation ever returned empty
             for i, o in enumerate(opts_en):
                 if not o:
                     opts_en[i] = str(q["options"][i])
@@ -446,9 +470,11 @@ def translate_questions() -> None:
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if mode in ("all", "meta"):
+    only = set(sys.argv[2].split(",")) if len(sys.argv) > 2 and sys.argv[2] else None
+    if mode in ("all", "meta", "catalog"):
         translate_catalog()
+    if mode in ("all", "meta"):
         translate_missions()
     if mode in ("all", "questions"):
-        translate_questions()
+        translate_questions(only)
     print("ALL TRANSLATIONS COMPLETE!", flush=True)

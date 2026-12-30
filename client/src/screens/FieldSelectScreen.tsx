@@ -71,8 +71,8 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
         )}
       </div>
 
-      {/* Responsive Comic Panel Grid of 15 Knowledge Fields (exact 5x3 on desktop!) */}
-      <div className="relative z-10 flex-1 grid grid-cols-3 min-[660px]:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 py-0.5 min-h-0">
+      {/* Responsive Comic Panel Grid of 17 Knowledge Fields (6x3 on desktop, scrollable on compact mobile) */}
+      <div className="relative z-10 flex-1 grid grid-cols-3 min-[660px]:grid-cols-4 xl:grid-cols-6 auto-rows-[minmax(116px,1fr)] sm:auto-rows-[minmax(136px,1fr)] gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 py-0.5 min-h-0">
         {FIELDS.map((f) => {
           const isSelected = selectedField === f.id;
           const ft = fieldText(f);
@@ -104,7 +104,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
                 onConfirm();
               }}
               data-testid={`field-card-${f.id}`}
-              className={`comic-btn group relative rounded-xl sm:rounded-2xl overflow-hidden text-left flex flex-col justify-between p-2 sm:p-2.5 bg-[#151B2E] min-h-[104px] sm:min-h-[122px] ${
+              className={`comic-btn group relative rounded-xl sm:rounded-2xl overflow-hidden text-left flex flex-col justify-between p-2 sm:p-2.5 bg-[#151B2E] ${
                 isSelected ? 'comic-sticker -translate-y-0.5' : ''
               } ${canSelect ? 'cursor-pointer' : 'cursor-default'}`}
               style={{

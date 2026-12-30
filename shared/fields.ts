@@ -1,4 +1,4 @@
-/** 15 knowledge fields – 14 curated 5,000-question banks (70,000 questions) + Math infinite procedural generator, each with fighters, arenas, and studio BGM. */
+/** 17 knowledge fields – 16 curated 5,000-question banks (80,000 questions) + Math infinite procedural generator, each with fighters, arenas, and studio BGM. */
 export type FieldId =
   | 'school'
   | 'vietnam'
@@ -14,7 +14,9 @@ export type FieldId =
   | 'wildlife'
   | 'math'
   | 'history'
-  | 'geo';
+  | 'geo'
+  | 'anime'
+  | 'literature';
 
 import type { Language } from './i18n';
 
@@ -162,6 +164,22 @@ export const FIELDS: FieldDef[] = [
     tagline: 'Châu lục, thủ đô, sông núi, đại dương & 7 kỳ quan thế giới',
     taglineEn: 'Continents, capitals, landmarks & the 7 World Wonders',
     bgm: { bpm: 126, root: 53, scale: [0, 2, 4, 7, 9], wave: 'triangle' },
+  },
+  {
+    id: 'anime', name: 'Game, Anime & Truyện Tranh', nameEn: 'Games, Anime & Comics', short: 'Game & Anime', shortEn: 'Games & Anime', accent: '#EC4899', accent2: '#38BDF8',
+    driveFolder: 'anime', questionFolder: 'anime',
+    icon: `${NEO_ICONS}/anime.webp`, card: `${NEO_COVERS}/anime.webp`,
+    tagline: 'Game kinh điển, Esports, Manga, Anime & Siêu anh hùng',
+    taglineEn: 'Classic games, Esports, Manga, Anime & Superheroes',
+    bgm: { bpm: 138, root: 55, scale: [0, 3, 5, 7, 10], wave: 'square' },
+  },
+  {
+    id: 'literature', name: 'Văn Học & Kinh Điển Thế Giới', nameEn: 'World Literature & Classics', short: 'Văn học TG', shortEn: 'Literature', accent: '#B45309', accent2: '#FDE68A',
+    driveFolder: 'vanhoc', questionFolder: 'vanhoc',
+    icon: `${NEO_ICONS}/literature.webp`, card: `${NEO_COVERS}/literature.webp`,
+    tagline: 'Sử thi, kiệt tác kinh điển, trinh thám, Nobel & văn học VN',
+    taglineEn: 'Epics, timeless classics, mystery, Nobel laureates & poetry',
+    bgm: { bpm: 120, root: 50, scale: [0, 2, 3, 7, 8], wave: 'triangle' },
   },
 ];
 
