@@ -1,0 +1,10 @@
+plugins {
+    id 'com.android.asset-pack'
+}
+
+assetPack {
+    packName = "asset_pack_media"
+    dynamicDelivery {
+        deliveryType = "install-time"
+    }
+}

@@ -290,3 +290,42 @@ export async function signInWithGooglePopup(): Promise<
 export async function signOutGoogle(): Promise<void> {
   await fbSignOut(auth);
 }
+
+/**
+ * Permanently deletes the signed-in user's Firestore profile, match history, and Firebase Auth account
+ * via the server-authoritative `/api/player/delete-account` endpoint after explicit `DELETE` confirmation.
+ */
+export async function deleteRemoteAccount(
+  confirmation: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const fbUser = auth.currentUser;
+  if (!fbUser) {
+    return { ok: false, error: 'Chưa đăng nhập tài khoản Google.' };
+  }
+  if (confirmation.trim() !== 'DELETE') {
+    return { ok: false, error: 'Vui lòng nhập chính xác DELETE để xác nhận xóa tài khoản.' };
+  }
+  const baseUrl = (getApiBaseUrl() || '').replace(/\/+$/, '');
+  const endpoint = `${baseUrl}/api/player/delete-account`;
+  try {
+    const token = await fbUser.getIdToken(true);
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ confirmation: 'DELETE' }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.error || `HTTP ${res.status}` };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Không thể xóa tài khoản lúc này.',
+    };
+  }
+}

@@ -180,6 +180,11 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public boolean openExternalAuth(String url) {
+            return openExternalUrl(url);
+        }
+
+        @JavascriptInterface
+        public boolean openExternalUrl(String url) {
             if (url == null || !url.startsWith("https://")) return false;
             runOnUiThread(() -> {
                 try {

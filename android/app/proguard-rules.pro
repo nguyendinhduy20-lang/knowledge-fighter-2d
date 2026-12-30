@@ -1,21 +1,17 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# ProGuard / R8 rules for Knowledge Arena (Đấu Trường Tri Thức) Release AAB/APK
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Preserve Capacitor Bridge, Plugins, and WebView JavaScript interfaces
+-keep class com.getcapacitor.** { *; }
+-keep class com.knowfight.arena2d.MainActivity { *; }
+-keep class com.knowfight.arena2d.MainActivity$KnowFightNativeBridge { *; }
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Preserve JavaScript annotations and readable stack traces for Play Console
+-keepattributes JavascriptInterface,SourceFile,LineNumberTable,*Annotation*
+-renamesourcefileattribute SourceFile
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Avoid warnings for optional Cordova/Capacitor reflective classes
+-dontwarn org.apache.cordova.**
+-dontwarn com.getcapacitor.**

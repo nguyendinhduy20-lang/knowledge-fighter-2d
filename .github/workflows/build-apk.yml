@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK & Play Store AAB
 
 on:
   push:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build Đấu Trường Tri Thức APK
+    name: Build Đấu Trường Tri Thức APK & Signed Release AAB (API 36 + PAD)
     runs-on: ubuntu-latest
 
     steps:
@@ -33,14 +33,14 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Configure preinstalled Android SDK (API 35)
+      - name: Configure preinstalled Android SDK (API 36)
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
           SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -48,9 +48,9 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-v36-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
-            gradle-${{ runner.os }}-
+            gradle-v36-${{ runner.os }}-
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -69,44 +69,69 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
-      - name: Build Debug APK (installable on any Android device)
+      - name: Build Standalone Debug APK (for direct Android sideloading)
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Build Signed Release APK (when keystore secrets are configured)
-        working-directory: android
+      - name: Build Signed Release AAB with Play Asset Delivery (Base <= 200 MB) & Release APK
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "No release keystore secret configured; skipping signed release APK (installable Debug APK already built)."
+            echo "No release keystore secret configured; skipping signed release AAB/APK."
             exit 0
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/release.keystore
-          ./gradlew assembleRelease --no-daemon \
+
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          trap 'rm -f android/app/release.keystore; node tools/android_split_pad.mjs --restore || true' EXIT
+
+          # 1. Build Signed Release APK (standalone offline APK with all assets embedded)
+          (cd android && ./gradlew assembleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$PWD/app/release.keystore" \
             -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
-          rm -f app/release.keystore
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD")
 
-      - name: Prepare APK output files
+          # 2. Split heavy media (fields/ + music/) into Play Asset Delivery install-time pack
+          node tools/android_split_pad.mjs --split
+
+          # 3. Build Google Play Store Signed Release AAB (API 36, R8 minified, Base Module <= 200 MB)
+          (cd android && ./gradlew bundleRelease -PenablePad=true --no-daemon \
+            -Pandroid.injected.signing.store.file="$PWD/app/release.keystore" \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD")
+
+          # 4. Verify AAB Base Module <= 195 MiB and PAD install-time pack integrity
+          node tools/android_split_pad.mjs --verify-aab android/app/build/outputs/bundle/release/app-release.aab
+
+          # 5. Verify jarsigner signature on the signed AAB
+          jarsigner -verify -certs android/app/build/outputs/bundle/release/app-release.aab | tail -n 10
+
+      - name: Prepare Release output files (AAB + APK + R8 Mapping)
         run: |
           mkdir -p apk-out
           cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/DauTruongTriThuc.apk
           if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
             cp android/app/build/outputs/apk/release/app-release.apk apk-out/DauTruongTriThuc-release.apk
           fi
+          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then
+            cp android/app/build/outputs/bundle/release/app-release.aab apk-out/DauTruongTriThuc-release.aab
+          fi
+          if [ -f android/app/build/outputs/mapping/release/mapping.txt ]; then
+            cp android/app/build/outputs/mapping/release/mapping.txt apk-out/proguard-mapping.txt
+          fi
           ls -lh apk-out/
 
-      - name: Upload APK artifact
+      - name: Upload Play Store AAB & APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: DauTruongTriThuc-APK
-          path: apk-out/*.apk
+          name: DauTruongTriThuc-Android-Release
+          path: apk-out/*
           retention-days: 30
 
       - name: Publish GitHub Release on version tag
@@ -114,18 +139,17 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          name: "Đấu Trường Tri Thức ${{ github.ref_name }} (Android APK)"
+          name: "Đấu Trường Tri Thức ${{ github.ref_name }} (Play Store AAB + Android APK)"
           body: |
-            ## Đấu Trường Tri Thức — Phiên bản Android (${{ github.ref_name }})
+            ## Đấu Trường Tri Thức / Knowledge Arena — Phiên bản Android (${{ github.ref_name }})
 
-            - **Mặc định xoay màn hình ngang** (`sensorLandscape`) & toàn màn hình tràn viền (Immersive Fullscreen + Notch support).
-            - **12 lĩnh vực kiến thức · 60.000 câu hỏi** tích hợp sẵn trong APK — chơi **Offline (Đấu với Máy)** không cần mạng!
-            - **180 võ sĩ** với bộ ảnh đại diện Neo-Comic sắc nét & **174 sàn đấu** kèm **13 bản nhạc nền**.
-            - **Chế độ Online PvP 1vs1 thời gian thực** tự động kết nối tới máy chủ `https://knowfightonline.cloud.run`.
+            - **Google Play Store Ready (`.aab`)**: File **`DauTruongTriThuc-release.aab`** đã ký Upload Keystore, nâng chuẩn **Android 16 (API 36)**, bật tối ưu R8/ProGuard và tích hợp **Play Asset Delivery (`install-time`)** giúp **Base Module < 60 MB** (dưới mức giới hạn 200 MB của Google Play).
+            - **An toàn & Chính sách Google Play**: Bổ sung trang công khai **Privacy Policy (`/privacy`)**, **Terms of Service (`/terms`)**, **Web Account Deletion (`/delete-account`)**, và hệ thống kiểm duyệt **UGC Chat** (bộ lọc từ ngữ nhạy cảm Việt/Anh + nút Báo cáo & Chặn người chơi).
+            - **15 lĩnh vực · 70.000+ câu hỏi song ngữ Việt/Anh & Toán tự sinh · 225 võ sĩ · 219 sàn đấu · 16 bản nhạc nền**.
+            - **Online PvP 1vs1 thời gian thực** kết nối bảo mật HTTPS tới `https://knowfightonline.cloud.run`.
 
-            ### Hướng dẫn cài đặt trên điện thoại Android
-            1. Tải file **`DauTruongTriThuc.apk`** ở mục **Assets** bên dưới.
-            2. Mở file APK trên điện thoại → cấp quyền *Cài đặt ứng dụng từ nguồn này* (nếu được hỏi) → nhấn **Cài đặt**.
-            3. Mở ứng dụng **Đấu Trường Tri Thức** và xoay ngang trải nghiệm!
+            ### Hướng dẫn sử dụng các tệp trong mục Assets
+            1. **Tải lên Google Play Console**: Dùng file **`DauTruongTriThuc-release.aab`** (kèm `proguard-mapping.txt` nếu muốn đính kèm file deobfuscation).
+            2. **Cài trực tiếp trên điện thoại Android**: Tải file **`DauTruongTriThuc-release.apk`** (hoặc `DauTruongTriThuc.apk`) → mở và nhấn **Cài đặt**.
           files: |
-            apk-out/*.apk
+            apk-out/*

@@ -8,6 +8,7 @@ import type { ClientToServerEvents, ServerToClientEvents } from '../shared/proto
 import { ServerDataStore } from './dataStore';
 import { OnlineRoomManager } from './OnlineRoomManager';
 import { registerPlayerApi } from './playerApi';
+import { registerLegalPages } from './legalPages';
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -48,8 +49,9 @@ const io = new SocketIOServer<ClientToServerEvents, ServerToClientEvents>(server
 });
 
 const store = new ServerDataStore();
-const roomManager = new OnlineRoomManager(io, store);
-registerPlayerApi(app, store);
+const { persistUgcReport } = registerPlayerApi(app, store);
+const roomManager = new OnlineRoomManager(io, store, persistUgcReport);
+registerLegalPages(app);
 
 io.on('connection', (socket) => {
   roomManager.attachSocket(socket);

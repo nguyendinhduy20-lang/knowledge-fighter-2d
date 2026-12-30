@@ -7,6 +7,7 @@ import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { soundEngine } from '../engine/SoundEngine';
+import { getPublicPageUrl, openExternalUrl } from '../services/nativeAndroid';
 import { AudioSettingsControl } from './AudioSettingsControl';
 import { TitleBadge } from './TitleBadge';
 
@@ -301,6 +302,32 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Legal & Play Store Policy Links (Privacy Policy / Terms) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0E1322] border-2 border-[#0B0E18] text-[10.5px] font-black">
+              <button
+                type="button"
+                data-testid="btn-open-privacy"
+                onClick={() => {
+                  soundEngine.playClick();
+                  openExternalUrl(getPublicPageUrl('/privacy'));
+                }}
+                className="text-[#00E5FF] hover:underline uppercase cursor-pointer bg-transparent border-0 p-0"
+              >
+                🔒 {t('Chính sách bảo mật', 'Privacy Policy')}
+              </button>
+              <button
+                type="button"
+                data-testid="btn-open-terms"
+                onClick={() => {
+                  soundEngine.playClick();
+                  openExternalUrl(getPublicPageUrl('/terms'));
+                }}
+                className="text-slate-300 hover:text-white hover:underline uppercase cursor-pointer bg-transparent border-0 p-0"
+              >
+                📜 {t('Điều khoản', 'Terms')}
+              </button>
             </div>
           </div>
 

@@ -34,6 +34,7 @@ import { MISSIONS_CONFIG } from '../shared/missionsConfig';
 import { COMBAT_CONFIG, createFighterState, resolveTurn } from '../shared/combat';
 import { FIELD_IDS, FIELD_MAP, isProceduralField } from '../shared/fields';
 import { createMathQuizEngine, QuizEngine } from '../shared/quiz';
+import { moderateChatMessage, sanitizeDisplayName } from '../shared/moderation';
 import type { ClientToServerEvents, RoomSnapshot, ServerToClientEvents } from '../shared/protocol';
 import type { Catalog, Question } from '../shared/types';
 
@@ -526,6 +527,47 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
   assert.equal(ultTurn.events[0].kind, 'ultimate', 'Full 100 Rage must auto-trigger Ultimate');
   assert.equal(ultTurn.p1.rage, 0, 'Ultimate must consume Rage back to 0');
   console.log('   -> Combat rules (PERFECT, Miss->Counter, Auto-Ultimate, Union Arenas) ✓');
+
+  // Verify Bilingual VI/EN UGC Chat Moderation & Display Name Sanitization (0 false positives on normal quiz words!)
+  const cleanMessages = [
+    'Đấu Thế giới hoang dã đi! Các bạn lớn rồi, buổi sáng vui vẻ nhé',
+    'Đủ 2 người rồi, qua đèo Hải Vân thôi!',
+    "Let's play World History! Charles Dickens, classic assassin class",
+    'Sẵn sàng chiến đấu chủ đề Văn hóa Việt Nam!',
+  ];
+  for (const msg of cleanMessages) {
+    const res = moderateChatMessage(msg, 'vi');
+    assert.equal(res.action, 'allow', `Clean message falsely flagged: "${msg}" -> ${JSON.stringify(res)}`);
+    assert.equal(res.text, msg);
+  }
+  const maskedCases: Array<[string, 'vi' | 'en']> = [
+    ['đm đánh nhanh lên', 'vi'],
+    ['vcl quá bro', 'vi'],
+    ['what the fuck man', 'en'],
+    ['holy sh1t', 'en'],
+    ['f.u.c.k off', 'en'],
+  ];
+  for (const [msg, lang] of maskedCases) {
+    const res = moderateChatMessage(msg, lang);
+    assert.equal(res.action, 'masked', `Mild profanity must be masked: "${msg}" -> ${JSON.stringify(res)}`);
+    assert.ok(res.text.includes('***'), `Masked output must contain ***: "${res.text}"`);
+  }
+  const blockedCases: Array<[string, 'vi' | 'en']> = [
+    ['Vào https://scam-kc.xyz/free nhận xu', 'vi'],
+    ['hack kc free tại bit.ly/123', 'vi'],
+    ['go kill yourself right now', 'en'],
+    ['mày tự tử đi', 'vi'],
+    ['đồ súc vật chó đẻ', 'vi'],
+    ['you nigger', 'en'],
+  ];
+  for (const [msg, lang] of blockedCases) {
+    const res = moderateChatMessage(msg, lang);
+    assert.equal(res.action, 'blocked', `Severe message must be blocked: "${msg}" -> ${JSON.stringify(res)}`);
+  }
+  assert.equal(sanitizeDisplayName('Steppe Knight'), 'Steppe Knight');
+  assert.equal(sanitizeDisplayName('https://scam.xyz'), 'Võ Sĩ Tri Thức');
+  assert.equal(sanitizeDisplayName('fuck'), 'Võ Sĩ Tri Thức');
+  console.log('   -> Bilingual VI/EN UGC moderation & display name sanitizer verified (0 false positives) ✓');
   return catalog;
 }
 
@@ -583,15 +625,76 @@ async function testOnlineTwoClients(catalog: Catalog) {
   );
   assert.ok(joined.ok, 'P2 join failed');
 
-  // 3. Real-time chat exchange
+  // 3. Real-time chat exchange + live UGC moderation (mask, block, report, user block)
   const chatReceived = new Promise<string>((res) => {
-    c2.on('room:chat', (m) => {
-      if (m.senderSlot === 'p1') res(m.text);
-    });
+    const h = (m: RoomSnapshot['chat'][number]) => {
+      if (m.senderSlot === 'p1') {
+        c2.off('room:chat', h);
+        res(m.text);
+      }
+    };
+    c2.on('room:chat', h);
   });
   c1.emit('room:chat', 'Đấu chủ đề Khoa học nha!');
   assert.equal(await chatReceived, 'Đấu chủ đề Khoa học nha!', 'Chat message must arrive live');
-  console.log('   -> Real-time room chat verified ✓');
+
+  // 3b. Mild profanity -> masked with "***" & warning notice to sender
+  const warnPromise = new Promise<{ level: string; message: string }>((res) => c1.once('room:moderation_notice', res));
+  const maskedMsgPromise = new Promise<RoomSnapshot['chat'][number]>((res) => {
+    const h = (m: RoomSnapshot['chat'][number]) => {
+      if (m.senderSlot === 'p1') {
+        c2.off('room:chat', h);
+        res(m);
+      }
+    };
+    c2.on('room:chat', h);
+  });
+  c1.emit('room:chat', 'đm đánh nhanh lên');
+  const [warnNotice, maskedMsg] = await Promise.all([warnPromise, maskedMsgPromise]);
+  assert.equal(warnNotice.level, 'warn', 'Mild profanity must send warn notice to sender');
+  assert.equal(maskedMsg.text, '*** đánh nhanh lên', 'Mild profanity must be masked before broadcast');
+  assert.equal(maskedMsg.censored, true, 'Masked chat message must flag censored=true');
+  assert.equal(maskedMsg.senderUid, p1Profile.uid, 'Chat message must attach senderUid');
+
+  // 3c. Severe scam URL -> blocked outright (never delivered to opponent)
+  let p2SawBlocked = false;
+  const blockedSpy = (m: RoomSnapshot['chat'][number]) => {
+    if (m.text.includes('scam.xyz')) p2SawBlocked = true;
+  };
+  c2.on('room:chat', blockedSpy);
+  const blockNoticePromise = new Promise<{ level: string; message: string }>((res) => c1.once('room:moderation_notice', res));
+  c1.emit('room:chat', 'Vào https://scam.xyz nhận KC');
+  const blockNotice = await blockNoticePromise;
+  await sleep(120);
+  c2.off('room:chat', blockedSpy);
+  assert.equal(blockNotice.level, 'blocked', 'Scam URL must send blocked notice to sender');
+  assert.equal(p2SawBlocked, false, 'Blocked message must NEVER be delivered to opponent');
+
+  // 3d. UGC Report via Socket.IO
+  const reportRes = await new Promise<{ ok: true; reportId: string } | { ok: false; error: string }>((res) =>
+    c2.emit(
+      'room:report_user',
+      { targetUid: p1Profile.uid, targetName: p1Profile.name, reason: 'profanity', messageId: maskedMsg.id, messageText: maskedMsg.text },
+      res,
+    ),
+  );
+  assert.ok(reportRes.ok && reportRes.reportId.length > 0, 'room:report_user must return ok + reportId');
+
+  // 3e. Server-side room:block_user skips delivering messages from blocked sender
+  let p2SawWhileBlocked = false;
+  const blockFilterSpy = (m: RoomSnapshot['chat'][number]) => {
+    if (m.text === 'Tin nhắn khi bị chặn') p2SawWhileBlocked = true;
+  };
+  c2.on('room:chat', blockFilterSpy);
+  c2.emit('room:block_user', { targetUid: p1Profile.uid, blocked: true });
+  await sleep(80);
+  c1.emit('room:chat', 'Tin nhắn khi bị chặn');
+  await sleep(120);
+  c2.off('room:chat', blockFilterSpy);
+  assert.equal(p2SawWhileBlocked, false, 'Server must skip chat delivery from blocked sender');
+  c2.emit('room:block_user', { targetUid: p1Profile.uid, blocked: false });
+  await sleep(60);
+  console.log('   -> Real-time room chat + VI/EN UGC moderation (mask/block/report/block_user) verified ✓');
 
   let latestRoom: RoomSnapshot = joined.room;
   c1.on('room:update', (r) => { latestRoom = r; });
@@ -1118,12 +1221,14 @@ async function testBrowserE2E() {
   await page.screenshot({ path: '/tmp/e2e_14_en_battle_quiz.png' });
   console.log('   -> Full English mode (Main Menu HD sprites, Missions & 42 Titles, Fields, Steppe Knight, Live EN Battle Quiz) verified ✓');
 
-  // Test DELETE ACCOUNT flow (must require exact "DELETE", then wipe & return to Main Menu!)
+  // Test DELETE ACCOUNT flow + In-app Privacy & Terms buttons (must require exact "DELETE", then wipe & return to Main Menu!)
   await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 10000 });
   await page.click('[data-testid="btn-enter-game"]');
   await page.waitForSelector('[data-testid="btn-open-profile"]', { timeout: 10000 });
   await page.click('[data-testid="btn-open-profile"]');
+  await page.waitForSelector('[data-testid="btn-open-privacy"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="btn-open-terms"]', { timeout: 5000 });
   await page.waitForSelector('[data-testid="btn-delete-account"]', { timeout: 5000 });
   await page.click('[data-testid="btn-delete-account"]');
   await page.waitForSelector('[data-testid="delete-account-modal"]', { timeout: 5000 });
@@ -1136,13 +1241,55 @@ async function testBrowserE2E() {
   await page.screenshot({ path: '/tmp/e2e_15_delete_account_modal.png' });
   await confirmBtn.click();
   await page.waitForSelector('[data-testid="main-menu-screen"]', { timeout: 10000 });
-  console.log('   -> Delete Account flow (typed "DELETE" guard -> wipe -> auto-return to Main Menu) verified ✓');
+  console.log('   -> Delete Account flow + ProfileModal Privacy/Terms buttons verified ✓');
 
-  // Switch back to Vietnamese before running 2-Tab Quick Match UI Walkthrough
+  // Verify Play Store public legal & account deletion HTTP endpoints + interactive /?web_delete=1 + POST /api/ugc/report
+  for (const legalPath of ['/privacy', '/terms', '/delete-account']) {
+    const r = await fetch(`${BASE_URL}${legalPath}`);
+    assert.equal(r.status, 200, `Expected HTTP 200 for ${legalPath}`);
+    const html = await r.text();
+    assert.ok(html.includes('com.knowfight.arena2d') || html.includes('KnowFight'), `${legalPath} must identify Knowledge Arena app`);
+  }
+  const alResp = await fetch(`${BASE_URL}/.well-known/assetlinks.json`);
+  assert.equal(alResp.status, 200, 'Expected HTTP 200 for /.well-known/assetlinks.json');
+  const alJson = (await alResp.json()) as Array<{ target?: { package_name?: string; sha256_cert_fingerprints?: string[] } }>;
+  assert.equal(alJson[0]?.target?.package_name, 'com.knowfight.arena2d', 'assetlinks must bind com.knowfight.arena2d');
+  assert.ok((alJson[0]?.target?.sha256_cert_fingerprints?.length ?? 0) >= 1, 'assetlinks must include Upload Key SHA-256');
+
+  const httpReportResp = await fetch(`${BASE_URL}/api/ugc/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      reporterUid: 'e2e-http-reporter',
+      reporterName: 'E2E Reporter',
+      targetUid: 'e2e-target',
+      targetName: 'BadPlayer',
+      reason: 'spam_scam',
+      messageText: 'https://scam.xyz',
+    }),
+  });
+  assert.equal(httpReportResp.status, 200, 'POST /api/ugc/report must return HTTP 200');
+  const httpReportJson = (await httpReportResp.json()) as { ok?: boolean; reportId?: string };
+  assert.ok(httpReportJson.ok && httpReportJson.reportId, 'POST /api/ugc/report must return ok + reportId');
+
+  // Visually capture /privacy & interactive /?web_delete=1 in Chrome
+  await page.goto(`${BASE_URL}/privacy`, { waitUntil: 'networkidle' });
+  const privacyText = await page.locator('body').innerText();
+  assert.ok(privacyText.includes('PRIVACY POLICY') || privacyText.includes('CHÍNH SÁCH QUYỀN RIÊNG TƯ'), 'Privacy page must render title');
+  await page.screenshot({ path: '/tmp/e2e_16_privacy.png' });
+
+  await page.goto(`${BASE_URL}/?web_delete=1`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-testid="web-delete-account-page"]', { timeout: 10000 });
+  await page.screenshot({ path: '/tmp/e2e_17_delete_web.png' });
+  console.log('   -> Play Store /privacy, /terms, /delete-account, /.well-known/assetlinks.json, /?web_delete=1 & POST /api/ugc/report verified ✓');
+
+  // Reload game cleanly & switch back to Vietnamese before running 2-Tab Quick Match UI Walkthrough
+  await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-testid="main-menu-screen"]', { timeout: 10000 });
   await page.click('[data-testid="btn-lang-vi"]');
   await sleep(150);
 
-  // 2-Tab Quick Match UI Walkthrough on Geography & Wonders (`geo`): pair -> Online Char & Arena Unlock UI -> live Geo PvP battle -> ResultScreen!
+  // 2-Tab Quick Match UI Walkthrough on Geography & Wonders (`geo`): pair -> Online UGC Filter/Report/Block -> Online Char & Arena Unlock UI -> live Geo PvP battle -> ResultScreen!
   await page.click('[data-testid="btn-enter-game"]');
   await page.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 10000 });
   await page.click('[data-testid="btn-mode-online"]');
@@ -1168,6 +1315,33 @@ async function testBrowserE2E() {
   await page.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
   await page2.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
   await page.screenshot({ path: '/tmp/e2e_07_online_room.png' });
+
+  // Live Browser UGC Chat Moderation + Report Modal + Block Toggle check!
+  await page2.fill('[data-testid="input-room-chat"]', 'what the fuck man');
+  await page2.click('[data-testid="btn-send-chat"]');
+  await page2.waitForSelector('[data-testid="chat-moderation-notice"]', { timeout: 5000 });
+  await page.waitForSelector('text=what the *** man', { timeout: 5000 });
+
+  await page2.fill('[data-testid="input-room-chat"]', 'Vào https://free-kc.xyz');
+  await page2.click('[data-testid="btn-send-chat"]');
+  await sleep(250);
+  const p1LobbyTextAfterScam = await page.locator('body').innerText();
+  assert.ok(!p1LobbyTextAfterScam.includes('free-kc.xyz'), 'Blocked scam link must never appear on P1 screen');
+
+  // P1 opens Report Modal for opponent, submits report, screenshots, blocks opponent, then unblocks!
+  await page.click('[data-testid="btn-report-opponent"]');
+  await page.waitForSelector('[data-testid="ugc-report-modal"]', { timeout: 5000 });
+  await page.click('[data-testid="report-reason-spam_scam"]');
+  await page.click('[data-testid="btn-submit-report"]');
+  await page.waitForSelector('[data-testid="ugc-report-success"]', { timeout: 5000 });
+  await page.screenshot({ path: '/tmp/e2e_18_online_ugc.png' });
+  await page.click('[data-testid="btn-report-also-block"]');
+  await page.waitForSelector('[data-testid="chat-blocked-banner"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="chat-hidden-blocked-msg"]', { timeout: 5000 });
+  // Unblock cleanly before continuing to match
+  await page.click('[data-testid="btn-block-opponent"]');
+  await sleep(120);
+  console.log('   -> Online Lobby UGC UI (masked profanity, blocked scam link, Report Modal + Block/Unblock) verified ✓');
 
   // Both Ready -> Host picks new Geography & Wonders field -> Online Character Select
   await page.click('[data-testid="btn-room-ready"]');

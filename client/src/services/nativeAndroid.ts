@@ -17,6 +17,7 @@ interface KnowFightNativeBridge {
   enterFullscreen?: () => void;
   exitApp?: () => void;
   openExternalAuth?: (url: string) => boolean;
+  openExternalUrl?: (url: string) => boolean;
   consumePendingAuthPayload?: () => string;
 }
 
@@ -59,6 +60,16 @@ export function getApiBaseUrl(): string {
   return '';
 }
 
+export function getPublicPageUrl(routePath: string): string {
+  const clean = routePath.startsWith('/') ? routePath : `/${routePath}`;
+  const base = getApiBaseUrl();
+  if (base) return `${base}${clean}`;
+  if (typeof window !== 'undefined' && window.location.origin.startsWith('http')) {
+    return `${window.location.origin}${clean}`;
+  }
+  return `${DEFAULT_PRODUCTION_SERVER_URL}${clean}`;
+}
+
 export function requestNativeFullscreen(): void {
   try {
     window.KnowFightNative?.enterFullscreen?.();
@@ -75,8 +86,11 @@ export function exitNativeAndroidApp(): void {
   }
 }
 
-export function openNativeExternalAuth(url: string): boolean {
+export function openExternalUrl(url: string): boolean {
   try {
+    if (window.KnowFightNative?.openExternalUrl) {
+      return Boolean(window.KnowFightNative.openExternalUrl(url));
+    }
     if (window.KnowFightNative?.openExternalAuth) {
       return Boolean(window.KnowFightNative.openExternalAuth(url));
     }
@@ -89,6 +103,10 @@ export function openNativeExternalAuth(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function openNativeExternalAuth(url: string): boolean {
+  return openExternalUrl(url);
 }
 
 export function consumeNativePendingAuth(): NativeAuthPayload | null {

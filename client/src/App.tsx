@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { applyMatchResult, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
 import type { FieldId } from '@shared/fields';
 import type { QuickNavDestination } from '@shared/missionsConfig';
-import type { OnlineMatchEndEvent, OnlineQuestionEvent, RoomSnapshot, Side } from '@shared/protocol';
+import type { OnlineMatchEndEvent, OnlineQuestionEvent, RoomSnapshot, Side, UgcReportPayload } from '@shared/protocol';
 import type { Catalog } from '@shared/types';
 import { assetLoader } from './engine/AssetLoader';
 import { soundEngine } from './engine/SoundEngine';
 import { ProfileProvider, useProfile } from './services/ProfileContext';
 import { LanguageProvider, useLanguage } from './services/LanguageContext';
 import { getOnlineSocket } from './services/OnlineClient';
-import { exitNativeAndroidApp, requestNativeFullscreen } from './services/nativeAndroid';
+import { exitNativeAndroidApp, getApiBaseUrl, requestNativeFullscreen } from './services/nativeAndroid';
 import { TopBar } from './components/TopBar';
 import { ProfileModal } from './components/ProfileModal';
 import { TitleUnlockToast } from './components/TitleUnlockToast';
@@ -24,6 +24,21 @@ import { OnlineLobbyScreen } from './screens/OnlineLobbyScreen';
 import { LoadingScreen } from './screens/LoadingScreen';
 import { MainMenuScreen } from './screens/MainMenuScreen';
 import { MobileAuthBridge } from './components/MobileAuthBridge';
+import { WebAccountDeletePage } from './components/WebAccountDeletePage';
+
+const BLOCKED_UIDS_STORAGE_KEY = 'kf_blocked_uids_v1';
+
+function loadBlockedUids(): string[] {
+  try {
+    const raw = window.localStorage.getItem(BLOCKED_UIDS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(new Set(parsed.filter((v): v is string => typeof v === 'string' && v.trim().length > 0))).slice(0, 200);
+  } catch {
+    return [];
+  }
+}
 
 type OfflineScreen = 'main_menu' | 'home' | 'offline_field' | 'offline_char' | 'offline_arena' | 'offline_battle' | 'result';
 type Screen = OfflineScreen | 'online';
@@ -54,6 +69,9 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
   const [onlineError, setOnlineError] = useState<string | null>(null);
   const [reconnecting, setReconnecting] = useState(false);
   const [recoveredQuestion, setRecoveredQuestion] = useState<OnlineQuestionEvent | null>(null);
+  const [blockedUids, setBlockedUids] = useState<string[]>(() => loadBlockedUids());
+  const [moderationNotice, setModerationNotice] = useState<{ id: number; level: 'warn' | 'blocked'; message: string } | null>(null);
+  const moderationTimerRef = useRef<number | null>(null);
 
   const roomRef = useRef<RoomSnapshot | null>(room);
   roomRef.current = room;
@@ -198,6 +216,12 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     const onChat = (msg: RoomSnapshot['chat'][number]) => {
       setRoom((prev) => (prev ? { ...prev, chat: [...prev.chat.slice(-49), msg] } : prev));
     };
+    const onModerationNotice = (payload: { level: 'warn' | 'blocked'; message: string }) => {
+      if (payload.level === 'blocked') soundEngine.playLocked();
+      setModerationNotice({ id: Date.now(), level: payload.level, message: payload.message });
+      if (moderationTimerRef.current) window.clearTimeout(moderationTimerRef.current);
+      moderationTimerRef.current = window.setTimeout(() => setModerationNotice(null), 6500);
+    };
     const onErr = (msg: string) => setOnlineError(msg);
 
     const onDisconnect = () => {
@@ -235,6 +259,7 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     socket.on('room:matched', onMatched);
     socket.on('match:end', onMatchEnd);
     socket.on('room:chat', onChat);
+    socket.on('room:moderation_notice', onModerationNotice);
     socket.on('room:error', onErr);
     socket.on('disconnect', onDisconnect);
     socket.on('connect', onConnect);
@@ -244,11 +269,82 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
       socket.off('room:matched', onMatched);
       socket.off('match:end', onMatchEnd);
       socket.off('room:chat', onChat);
+      socket.off('room:moderation_notice', onModerationNotice);
       socket.off('room:error', onErr);
       socket.off('disconnect', onDisconnect);
       socket.off('connect', onConnect);
     };
   }, [onlineActive, finalizeOnlineMatch]);
+
+  // Persist blocked player UIDs locally and sync them to the active online room
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(BLOCKED_UIDS_STORAGE_KEY, JSON.stringify(blockedUids));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [blockedUids]);
+
+  useEffect(() => {
+    if (!room?.code || blockedUids.length === 0) return;
+    const socket = getOnlineSocket();
+    for (const uid of blockedUids) {
+      socket.emit('room:block_user', { targetUid: uid, blocked: true });
+    }
+  }, [room?.code, blockedUids]);
+
+  const handleToggleBlockUser = useCallback((targetUid: string, blocked: boolean) => {
+    const cleanUid = targetUid.trim();
+    if (!cleanUid) return;
+    setBlockedUids((prev) => {
+      const next = blocked ? Array.from(new Set([...prev, cleanUid])).slice(-200) : prev.filter((id) => id !== cleanUid);
+      return next;
+    });
+    if (roomRef.current) {
+      getOnlineSocket().emit('room:block_user', { targetUid: cleanUid, blocked });
+    }
+  }, []);
+
+  const handleReportUser = useCallback(
+    async (payload: UgcReportPayload): Promise<{ ok: true; reportId: string } | { ok: false; error: string }> => {
+      const socket = getOnlineSocket();
+      if (roomRef.current && socket.connected) {
+        return new Promise((resolve) => {
+          let settled = false;
+          const timer = window.setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              resolve({ ok: false, error: langRef.current === 'en' ? 'Report request timed out.' : 'Yêu cầu báo cáo quá thời gian chờ.' });
+            }
+          }, 8000);
+          socket.emit('room:report_user', payload, (res) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timer);
+            resolve(res);
+          });
+        });
+      }
+      try {
+        const res = await fetch(`${getApiBaseUrl()}/api/ugc/report`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...payload,
+            reporterUid: profileRef.current.uid,
+            reporterName: profileRef.current.displayName,
+            roomCode: roomRef.current?.code,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.ok) return { ok: true, reportId: String(data.reportId || 'rep') };
+        return { ok: false, error: data?.error || `HTTP ${res.status}` };
+      } catch {
+        return { ok: false, error: langRef.current === 'en' ? 'Could not submit report.' : 'Không thể gửi báo cáo lúc này.' };
+      }
+    },
+    [],
+  );
 
   // Safety belt: if RoomSnapshot enters phase === 'result' via any path (including Quick Match / rejoin), ensure ResultScreen opens
   useEffect(() => {
@@ -305,6 +401,7 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     setMySlot(null);
     setQueued(false);
     setOnlineError(null);
+    setModerationNotice(null);
     setReconnecting(false);
     setRecoveredQuestion(null);
   }, []);
@@ -340,6 +437,11 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
           mySlot={mySlot}
           queued={queued}
           error={onlineError}
+          blockedUids={blockedUids}
+          moderationNotice={moderationNotice}
+          onDismissModerationNotice={() => setModerationNotice(null)}
+          onToggleBlockUser={handleToggleBlockUser}
+          onReportUser={handleReportUser}
           onQuickMatch={() => {
             soundEngine.unlock();
             setOnlineError(null);
@@ -826,6 +928,7 @@ const AppInner: React.FC = () => {
   const { t } = useLanguage();
   const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const isMobileAuthBridge = searchParams?.get('mobile_auth') === '1';
+  const isWebDeletePage = searchParams?.get('web_delete') === '1';
   const skipLoading = searchParams?.get('skip_loading') === '1';
 
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -833,13 +936,13 @@ const AppInner: React.FC = () => {
   const [loadingComplete, setLoadingComplete] = useState(skipLoading);
 
   useEffect(() => {
-    if (isMobileAuthBridge) return;
+    if (isMobileAuthBridge || isWebDeletePage) return;
     void soundEngine.preloadAllSfx();
     assetLoader
       .loadCatalog()
       .then((c) => setCatalog(c))
       .catch((e) => setLoadErr(String(e)));
-  }, [isMobileAuthBridge]);
+  }, [isMobileAuthBridge, isWebDeletePage]);
 
   const handleLoadingDone = useCallback(() => {
     setLoadingComplete(true);
@@ -847,6 +950,10 @@ const AppInner: React.FC = () => {
 
   if (isMobileAuthBridge) {
     return <MobileAuthBridge />;
+  }
+
+  if (isWebDeletePage) {
+    return <WebAccountDeletePage />;
   }
 
   if (loadErr) {

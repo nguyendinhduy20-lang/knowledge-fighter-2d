@@ -2,6 +2,8 @@ import type { FighterState, Side, TurnResolution } from './combat';
 export type { Side };
 import type { FieldId } from './fields';
 import type { Language } from './i18n';
+import type { UgcReportReason } from './moderation';
+export type { UgcReportReason };
 import type { PublicQuestion } from './types';
 
 export type RoomPhase =
@@ -32,9 +34,20 @@ export interface RoomMember {
 export interface ChatMessage {
   id: string;
   senderSlot: Side | 'system';
+  senderUid?: string;
   senderName: string;
   text: string;
+  censored?: boolean;
   ts: number;
+}
+
+export interface UgcReportPayload {
+  targetUid: string;
+  targetName: string;
+  reason: UgcReportReason;
+  messageId?: string;
+  messageText?: string;
+  details?: string;
 }
 
 export interface RoomSnapshot {
@@ -115,6 +128,11 @@ export interface ClientToServerEvents {
   'room:select_arena': (payload: { arenaId: string; confirmed?: boolean }) => void;
   'room:sync_unlocks': (payload: { unlockedChars: string[]; unlockedArenas: string[]; equippedTitleId?: string | null; lang?: Language }) => void;
   'room:set_lang': (lang: Language) => void;
+  'room:block_user': (payload: { targetUid: string; blocked: boolean }) => void;
+  'room:report_user': (
+    payload: UgcReportPayload,
+    cb: (res: { ok: true; reportId: string } | { ok: false; error: string }) => void,
+  ) => void;
   'match:answer': (payload: { turn: number; choice: number }) => void;
   'room:rematch': () => void;
 }
@@ -123,6 +141,7 @@ export interface ServerToClientEvents {
   'room:update': (room: RoomSnapshot) => void;
   'room:matched': (payload: { room: RoomSnapshot; slot: Side }) => void;
   'room:chat': (msg: ChatMessage) => void;
+  'room:moderation_notice': (payload: { level: 'warn' | 'blocked'; message: string }) => void;
   'room:error': (msg: string) => void;
   'match:countdown': (payload: { round: number; startsInMs: number }) => void;
   'match:question': (payload: OnlineQuestionEvent) => void;

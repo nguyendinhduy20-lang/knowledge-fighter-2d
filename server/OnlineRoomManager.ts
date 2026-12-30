@@ -11,6 +11,7 @@ import {
 import { computeUnionArenas } from '../shared/economy';
 import { isFieldId, isProceduralField, type FieldId } from '../shared/fields';
 import { normalizeLanguage, type Language } from '../shared/i18n';
+import { moderateChatMessage, sanitizeDisplayName } from '../shared/moderation';
 import type {
   ChatMessage,
   ClientToServerEvents,
@@ -24,16 +25,21 @@ import type {
 import { createMathQuizEngine, QuizEngine, toPublicQuestion } from '../shared/quiz';
 import type { Question } from '../shared/types';
 import type { ServerDataStore } from './dataStore';
+import type { PersistUgcReportFn } from './playerApi';
 
 type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type GameIO = Server<ClientToServerEvents, ServerToClientEvents>;
 
 const DISCONNECT_GRACE_MS = 60_000;
 const IDLE_ROOM_TTL_MS = 15 * 60_000;
+const CHAT_RATE_WINDOW_MS = 10_000;
+const CHAT_RATE_MAX_MSGS = 6;
 
 interface MemberInternal extends RoomMember {
   socketId: string;
   disconnectTimer?: NodeJS.Timeout;
+  blockedUids: Set<string>;
+  chatHistoryMs: number[];
 }
 
 interface PlayerTurn {
@@ -97,6 +103,7 @@ export class OnlineRoomManager {
   constructor(
     private readonly io: GameIO,
     private readonly store: ServerDataStore,
+    private readonly persistUgcReport?: PersistUgcReportFn,
   ) {
     // Periodic cleanup of disconnected queue entries & idle/abandoned rooms so 500+ concurrent rooms stay lean in 512 MiB RAM
     const janitor = setInterval(() => this.pruneIdleResources(), 60_000);
@@ -318,16 +325,109 @@ export class OnlineRoomManager {
     socket.on('room:chat', (rawText) => {
       const ctx = this.getContext(socket.id);
       if (!ctx) return;
-      const text = String(rawText || '').trim().slice(0, 240);
-      if (!text) return;
+
+      const now = Date.now();
+      const lang = ctx.member.lang ?? 'vi';
+      ctx.member.chatHistoryMs = ctx.member.chatHistoryMs.filter((ts) => now - ts < CHAT_RATE_WINDOW_MS);
+      if (ctx.member.chatHistoryMs.length >= CHAT_RATE_MAX_MSGS) {
+        socket.emit('room:moderation_notice', {
+          level: 'blocked',
+          message:
+            lang === 'en'
+              ? 'You are sending messages too fast. Please wait a few seconds.'
+              : 'Bạn đang gửi tin nhắn quá nhanh. Vui lòng chờ vài giây!',
+        });
+        return;
+      }
+
+      const mod = moderateChatMessage(String(rawText || ''), lang);
+      if (mod.action === 'blocked') {
+        socket.emit('room:moderation_notice', {
+          level: 'blocked',
+          message:
+            mod.notice ||
+            (lang === 'en'
+              ? 'Message blocked for violating Community Guidelines.'
+              : 'Tin nhắn bị chặn do vi phạm Tiêu chuẩn Cộng đồng.'),
+        });
+        return;
+      }
+
+      if (!mod.text) return;
+      ctx.member.chatHistoryMs.push(now);
+
+      if (mod.action === 'masked' && mod.notice) {
+        socket.emit('room:moderation_notice', {
+          level: 'warn',
+          message: mod.notice,
+        });
+      }
+
       const msg: ChatMessage = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: `${now}-${Math.random().toString(36).slice(2, 6)}`,
         senderSlot: ctx.slot,
+        senderUid: ctx.member.uid,
         senderName: ctx.member.name,
-        text,
-        ts: Date.now(),
+        text: mod.text,
+        ...(mod.action === 'masked' ? { censored: true } : {}),
+        ts: now,
       };
       this.pushChat(ctx.room, msg);
+    });
+
+    socket.on('room:block_user', (payload) => {
+      const ctx = this.getContext(socket.id);
+      if (!ctx || !payload) return;
+      const targetUid = String(payload.targetUid || '').trim().slice(0, 64);
+      if (!targetUid || targetUid === ctx.member.uid) return;
+      if (payload.blocked) {
+        if (ctx.member.blockedUids.size >= 200) {
+          const oldest = ctx.member.blockedUids.values().next().value;
+          if (oldest) ctx.member.blockedUids.delete(oldest);
+        }
+        ctx.member.blockedUids.add(targetUid);
+      } else {
+        ctx.member.blockedUids.delete(targetUid);
+      }
+    });
+
+    socket.on('room:report_user', async (payload, cb) => {
+      const reply = typeof cb === 'function' ? cb : () => {};
+      const ctx = this.getContext(socket.id);
+      if (!ctx || !payload) {
+        reply({ ok: false, error: 'Bạn không ở trong phòng đấu nào.' });
+        return;
+      }
+      const targetUid = String(payload.targetUid || '').trim().slice(0, 64);
+      if (!targetUid) {
+        reply({ ok: false, error: 'Thiếu thông tin người chơi bị báo cáo.' });
+        return;
+      }
+      const input = {
+        reporterUid: ctx.member.uid,
+        reporterName: ctx.member.name,
+        targetUid,
+        targetName: String(payload.targetName || 'Player').trim().slice(0, 40),
+        reason: payload.reason,
+        roomCode: ctx.room.code,
+        messageId: payload.messageId,
+        messageText: payload.messageText,
+        details: payload.details,
+        source: 'socket' as const,
+      };
+      try {
+        if (this.persistUgcReport) {
+          const res = await this.persistUgcReport(input);
+          reply(res);
+          return;
+        }
+        reply({ ok: true, reportId: `rep-${Date.now()}` });
+      } catch (err) {
+        reply({
+          ok: false,
+          error: err instanceof Error ? err.message : 'Không thể gửi báo cáo lúc này.',
+        });
+      }
     });
 
     socket.on('room:ready', (ready) => {
@@ -858,7 +958,7 @@ export class OnlineRoomManager {
       slot,
       socketId,
       uid: String(p.uid || socketId).slice(0, 64),
-      name: String(p.name || 'Võ Sĩ').trim().slice(0, 32) || 'Võ Sĩ',
+      name: sanitizeDisplayName(String(p.name || 'Võ Sĩ'), 'Võ Sĩ'),
       avatar: String(p.avatar || '').slice(0, 512),
       level: Math.max(1, Math.min(50, Number(p.level) || 1)),
       lang: normalizeLanguage(p.lang),
@@ -869,6 +969,8 @@ export class OnlineRoomManager {
       unlockedChars: Array.isArray(p.unlockedChars) ? p.unlockedChars : [],
       unlockedArenas: Array.isArray(p.unlockedArenas) ? p.unlockedArenas : [],
       connected: true,
+      blockedUids: new Set<string>(),
+      chatHistoryMs: [],
     };
   }
 
@@ -876,7 +978,17 @@ export class OnlineRoomManager {
     room.lastActivityAt = Date.now();
     room.chat.push(msg);
     if (room.chat.length > 60) room.chat.shift();
-    this.io.to(room.code).emit('room:chat', msg);
+    if (msg.senderSlot === 'system' || !msg.senderUid) {
+      this.io.to(room.code).emit('room:chat', msg);
+      return;
+    }
+    const members = [room.members.p1, room.members.p2].filter((m): m is MemberInternal => Boolean(m && m.connected));
+    for (const recipient of members) {
+      if (recipient.uid !== msg.senderUid && recipient.blockedUids.has(msg.senderUid)) {
+        continue;
+      }
+      this.io.to(recipient.socketId).emit('room:chat', msg);
+    }
   }
 
   private sysMsg(text: string): ChatMessage {
@@ -885,7 +997,7 @@ export class OnlineRoomManager {
 
   private snapshot(room: RoomInternal): RoomSnapshot {
     const strip = (m: MemberInternal): RoomMember => {
-      const { socketId: _s, disconnectTimer: _t, ...pub } = m;
+      const { socketId: _s, disconnectTimer: _t, blockedUids: _b, chatHistoryMs: _c, ...pub } = m;
       return pub;
     };
     return {

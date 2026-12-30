@@ -27,6 +27,7 @@ import {
   type MatchSummary,
   type UserProfile,
 } from '@shared/economy';
+import { sanitizeDisplayName } from '@shared/moderation';
 import type { Catalog } from '@shared/types';
 import {
   auth,
@@ -618,7 +619,7 @@ export const ProfileProvider: React.FC<{ catalog: Catalog; children: React.React
   );
 
   const updateDisplayProfile = useCallback(async (name: string, avatar: string) => {
-    const cleanName = name.trim().slice(0, 40) || profileRef.current.displayName;
+    const cleanName = sanitizeDisplayName(name, profileRef.current.displayName || 'Võ Sĩ Tri Thức');
     const cleanAvatar = avatar.slice(0, 512) || profileRef.current.avatar;
     const updatedAt = Date.now();
     setProfile((prev) => ({ ...prev, displayName: cleanName, avatar: cleanAvatar, updatedAt }));

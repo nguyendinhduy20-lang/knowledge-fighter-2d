@@ -19,7 +19,23 @@ import {
   type UserProfile,
 } from '../shared/economy';
 import { isFieldId } from '../shared/fields';
+import { sanitizeDisplayName, type UgcReportReason } from '../shared/moderation';
 import type { ServerDataStore } from './dataStore';
+
+export interface StoredUgcReportInput {
+  reporterUid: string;
+  reporterName: string;
+  targetUid: string;
+  targetName: string;
+  reason: UgcReportReason;
+  roomCode?: string;
+  messageId?: string;
+  messageText?: string;
+  details?: string;
+  source: 'socket' | 'http';
+}
+
+export type PersistUgcReportFn = (input: StoredUgcReportInput) => Promise<{ ok: true; reportId: string } | { ok: false; error: string }>;
 
 interface FirebaseAppletConfig {
   projectId: string;
@@ -58,7 +74,7 @@ function stripUndefinedDeep<T>(value: T): T {
 function toFirestorePlayerDoc(p: UserProfile) {
   return stripUndefinedDeep({
     uid: p.uid,
-    displayName: p.displayName.slice(0, 40) || 'Võ Sĩ Tri Thức',
+    displayName: sanitizeDisplayName(p.displayName, 'Võ Sĩ Tri Thức'),
     avatar: p.avatar.slice(0, 512),
     level: Math.max(1, Math.min(50, Math.round(p.level))),
     exp: Math.max(0, Math.round(p.exp)),
@@ -620,4 +636,119 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
       customToken: entry.customToken || undefined,
     });
   });
+
+  // -------------------------------------------------------------------------
+  // UGC Abuse Reporting (Play Store UGC Policy Compliance)
+  // Persists reports to Firestore `/ugc_reports` (server Admin SDK only) with
+  // per-reporter rate-limiting and local fallback when running offline.
+  // -------------------------------------------------------------------------
+  const VALID_UGC_REASONS = new Set<UgcReportReason>(['profanity', 'hate_speech', 'spam_scam', 'inappropriate_name']);
+  const reportRateLimit = new Map<string, number[]>();
+  const localReportFallback: Array<Record<string, unknown>> = [];
+
+  const checkReportRateLimit = (key: string): boolean => {
+    const now = Date.now();
+    const recent = (reportRateLimit.get(key) || []).filter((ts) => now - ts < 60_000);
+    if (recent.length >= 6) return false;
+    recent.push(now);
+    reportRateLimit.set(key, recent);
+    if (reportRateLimit.size > 500) {
+      const oldest = reportRateLimit.keys().next().value;
+      if (oldest) reportRateLimit.delete(oldest);
+    }
+    return true;
+  };
+
+  const persistUgcReport: PersistUgcReportFn = async (input) => {
+    if (!VALID_UGC_REASONS.has(input.reason)) {
+      return { ok: false, error: 'Lý do báo cáo không hợp lệ.' };
+    }
+    const targetUid = String(input.targetUid || '').trim().slice(0, 64);
+    const reporterUid = String(input.reporterUid || 'guest').trim().slice(0, 64);
+    if (!targetUid) {
+      return { ok: false, error: 'Thiếu thông tin người chơi bị báo cáo.' };
+    }
+    if (!checkReportRateLimit(reporterUid)) {
+      return { ok: false, error: 'Bạn đã gửi quá nhiều báo cáo trong thời gian ngắn. Vui lòng thử lại sau 1 phút.' };
+    }
+
+    const docData = stripUndefinedDeep({
+      reporterUid,
+      reporterName: String(input.reporterName || 'Player').trim().slice(0, 40),
+      targetUid,
+      targetName: String(input.targetName || 'Player').trim().slice(0, 40),
+      reason: input.reason,
+      roomCode: input.roomCode ? String(input.roomCode).trim().slice(0, 12) : undefined,
+      messageId: input.messageId ? String(input.messageId).trim().slice(0, 64) : undefined,
+      messageText: input.messageText ? String(input.messageText).trim().slice(0, 260) : undefined,
+      details: input.details ? String(input.details).trim().slice(0, 400) : undefined,
+      source: input.source,
+      status: 'open',
+      createdAt: Date.now(),
+    });
+
+    const hasFirestoreAdc = Boolean(
+      process.env.K_SERVICE || process.env.GOOGLE_APPLICATION_CREDENTIALS || process.env.FIRESTORE_EMULATOR_HOST,
+    );
+    if (adminDb && hasFirestoreAdc) {
+      try {
+        const ref = await adminDb.collection('ugc_reports').add(docData);
+        return { ok: true, reportId: ref.id };
+      } catch (err) {
+        console.warn('ugc_reports Firestore write fell back to local log:', err instanceof Error ? err.message : err);
+      }
+    }
+
+    const fallbackId = `rep-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+    localReportFallback.push({ id: fallbackId, ...docData });
+    if (localReportFallback.length > 200) localReportFallback.shift();
+    return { ok: true, reportId: fallbackId };
+  };
+
+  app.post('/api/ugc/report', async (req, res) => {
+    let reporterUid = typeof req.body?.reporterUid === 'string' ? req.body.reporterUid.trim().slice(0, 64) : '';
+    let reporterName = typeof req.body?.reporterName === 'string' ? req.body.reporterName.trim().slice(0, 40) : 'Guest';
+
+    // If a Firebase Bearer token is attached, trust its verified UID
+    const header = req.headers.authorization || '';
+    if (adminAuth && header.startsWith('Bearer ')) {
+      const token = header.slice(7).trim();
+      if (token) {
+        try {
+          const decoded = await adminAuth.verifyIdToken(token);
+          reporterUid = decoded.uid;
+          if (decoded.name) reporterName = String(decoded.name).slice(0, 40);
+        } catch {
+          // fall back to guest/body reporterUid if token expired
+        }
+      }
+    }
+
+    if (!reporterUid) {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'anon').split(',')[0].trim();
+      reporterUid = `anon-${crypto.createHash('sha256').update(ip).digest('hex').slice(0, 12)}`;
+    }
+
+    const reason = req.body?.reason as UgcReportReason;
+    const result = await persistUgcReport({
+      reporterUid,
+      reporterName,
+      targetUid: String(req.body?.targetUid || ''),
+      targetName: String(req.body?.targetName || ''),
+      reason,
+      roomCode: typeof req.body?.roomCode === 'string' ? req.body.roomCode : undefined,
+      messageId: typeof req.body?.messageId === 'string' ? req.body.messageId : undefined,
+      messageText: typeof req.body?.messageText === 'string' ? req.body.messageText : undefined,
+      details: typeof req.body?.details === 'string' ? req.body.details : undefined,
+      source: 'http',
+    });
+
+    if (!result.ok) {
+      res.status(400).json(result);
+      return;
+    }
+    res.json(result);
+  });
+
+  return { persistUgcReport };
 }
