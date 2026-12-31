@@ -35,7 +35,19 @@ import { COMBAT_CONFIG, createFighterState, resolveTurn } from '../shared/combat
 import { FIELD_IDS, FIELD_MAP, isProceduralField } from '../shared/fields';
 import { createMathQuizEngine, QuizEngine } from '../shared/quiz';
 import { moderateChatMessage, sanitizeDisplayName } from '../shared/moderation';
-import type { ClientToServerEvents, RoomSnapshot, ServerToClientEvents } from '../shared/protocol';
+import {
+  ALL_RANK_TITLES,
+  applyRankedMatchResult,
+  calculateKnowledgePoints,
+  getCurrentSeasonInfo,
+  getRankTier,
+  normalizeRankingState,
+  RANK_TIERS,
+  RANKING_RULES,
+  SEASON_1_START_MS,
+  SEASON_DURATION_MS,
+} from '../shared/ranking';
+import type { ClientToServerEvents, OnlineMatchEndEvent, RoomSnapshot, ServerToClientEvents } from '../shared/protocol';
 import type { Catalog, Question } from '../shared/types';
 
 type TSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
@@ -580,6 +592,266 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
   assert.equal(sanitizeDisplayName('https://scam.xyz'), 'Võ Sĩ Tri Thức');
   assert.equal(sanitizeDisplayName('fuck'), 'Võ Sĩ Tri Thức');
   console.log('   -> Bilingual VI/EN UGC moderation & display name sanitizer verified (0 false positives) ✓');
+
+  // --- Online Ranking, Knowledge Point (KP), Hidden ELO & 90-Day Season Unit Verification ---
+  assert.equal(RANK_TIERS.length, 5, 'Must have exactly 5 major Rank Tiers');
+  assert.equal(ALL_RANK_TITLES.length, 25, 'Must have exactly 25 Rank Mastery Titles (5 tiers x 5 titles)');
+  assert.equal(RANK_TIERS[0].nameEn, 'NOVICE');
+  assert.equal(RANK_TIERS[0].nameVi, 'Người mới');
+  assert.equal(RANK_TIERS[0].titles[0].nameEn, 'Awareness');
+  assert.equal(RANK_TIERS[0].titles[0].nameVi, 'Nhận thức');
+  assert.equal(RANK_TIERS[4].nameEn, 'SAGE');
+  assert.equal(RANK_TIERS[4].nameVi, 'Hiền triết');
+  assert.equal(RANK_TIERS[4].titles[4].nameEn, 'Apotheosis');
+  assert.equal(RANK_TIERS[4].titles[4].nameVi, 'Thần thánh hóa');
+
+  // Verify KP formula rewards difficulty, accuracy, speed, and awards KP on BOTH Win & Loss
+  const kpEasySlowLoss = calculateKnowledgePoints({
+    matchId: 'kp-1',
+    easyCorrect: 4,
+    mediumCorrect: 0,
+    hardCorrect: 0,
+    totalAnswered: 8,
+    totalCorrect: 4,
+    avgSpeedRatio: 0.2,
+    opponentHiddenElo: 1200,
+    totalMatchTurns: 12,
+    selfForfeit: false,
+    won: false,
+  });
+  const kpHardFastLoss = calculateKnowledgePoints({
+    matchId: 'kp-2',
+    easyCorrect: 0,
+    mediumCorrect: 2,
+    hardCorrect: 5,
+    totalAnswered: 8,
+    totalCorrect: 7,
+    avgSpeedRatio: 0.85,
+    opponentHiddenElo: 1200,
+    totalMatchTurns: 12,
+    selfForfeit: false,
+    won: false,
+  });
+  assert.ok(kpEasySlowLoss.totalKp > 0, 'Loss with valid quiz answers must still earn >0 Knowledge Points (KP)');
+  assert.ok(
+    kpHardFastLoss.totalKp > kpEasySlowLoss.totalKp * 2,
+    `Hard + fast + high-accuracy performance (${kpHardFastLoss.totalKp} KP) must greatly outscore easy slow (${kpEasySlowLoss.totalKp} KP)`,
+  );
+
+  // Verify 5 cumulative wins -> master title #1 (Awareness); loss -> -1 clamped at 0 (NEVER demotes tier or mastered titles!)
+  let rState = normalizeRankingState(undefined, SEASON_1_START_MS + 1000);
+  const startElo = rState.hiddenElo;
+  for (let w = 1; w <= 5; w++) {
+    const res = applyRankedMatchResult(
+      rState,
+      {
+        matchId: `win-${w}`,
+        easyCorrect: 3,
+        mediumCorrect: 1,
+        hardCorrect: 0,
+        totalAnswered: 5,
+        totalCorrect: 4,
+        avgSpeedRatio: 0.5,
+        opponentHiddenElo: 1200,
+        totalMatchTurns: 10,
+        selfForfeit: false,
+        won: true,
+      },
+      SEASON_1_START_MS + w * 60_000,
+    );
+    rState = res.ranking;
+    if (w === 5) {
+      assert.equal(res.outcome.titlesMasteredByWins, 1, '5th cumulative win must master a new Rank Title');
+      assert.equal(rState.masteredCount, 1, 'Should have mastered 1 title (Awareness)');
+      assert.equal(rState.winsInTitle, 0, 'winsInTitle must reset to 0 after mastering');
+    }
+  }
+  assert.ok(rState.hiddenElo > startElo, 'Winning ranked matches must increase hidden ELO');
+
+  // Losing at winsInTitle=0 must protect masteredCount & Rank Tier (protectedFromDemotion=true) while STILL earning KP!
+  const kpBeforeLoss = rState.kpBuffer;
+  const lossAtZero = applyRankedMatchResult(
+    rState,
+    {
+      matchId: 'loss-prot-1',
+      easyCorrect: 2,
+      mediumCorrect: 2,
+      hardCorrect: 1,
+      totalAnswered: 6,
+      totalCorrect: 5,
+      avgSpeedRatio: 0.6,
+      opponentHiddenElo: 1200,
+      totalMatchTurns: 10,
+      selfForfeit: false,
+      won: false,
+    },
+    SEASON_1_START_MS + 600_000,
+  );
+  assert.equal(lossAtZero.outcome.protectedFromDemotion, true, 'Loss at 0 wins must trigger demotion protection');
+  assert.equal(lossAtZero.ranking.masteredCount, 1, 'Loss must NEVER lose already-mastered titles');
+  assert.ok(lossAtZero.ranking.kpBuffer > kpBeforeLoss, 'Loss must STILL award Knowledge Points (KP)');
+  assert.ok(lossAtZero.ranking.hiddenElo < rState.hiddenElo, 'Loss must lower hidden ELO');
+
+  // Accumulating 1,000 KP auto-converts into mastering a new title (and promotes from Novice -> Scholar at 5/5)!
+  const nearScholar = normalizeRankingState(
+    {
+      seasonNumber: 1,
+      masteredCount: 4,
+      peakMasteredCount: 4,
+      winsInTitle: 2,
+      kpBuffer: 950,
+      seasonKpTotal: 3950,
+      hiddenElo: 1400,
+      seasonMatches: 20,
+      seasonWins: 14,
+      seasonLosses: 6,
+      recentMatchIds: [],
+    },
+    SEASON_1_START_MS + 700_000,
+  );
+  const kpPromo = applyRankedMatchResult(
+    nearScholar,
+    {
+      matchId: 'kp-promo-scholar',
+      easyCorrect: 1,
+      mediumCorrect: 2,
+      hardCorrect: 2,
+      totalAnswered: 6,
+      totalCorrect: 5,
+      avgSpeedRatio: 0.7,
+      opponentHiddenElo: 1400,
+      totalMatchTurns: 10,
+      selfForfeit: false,
+      won: false, // Even on a LOSS, hitting 1,000 KP masters the 5th Novice title & promotes to SCHOLAR!
+    },
+    SEASON_1_START_MS + 750_000,
+  );
+  assert.equal(kpPromo.outcome.titlesMasteredByKp, 1, 'Reaching 1,000 KP must convert into 1 newly mastered title');
+  assert.equal(kpPromo.ranking.masteredCount, 5, 'Mastering 5th Novice title moves masteredCount to 5');
+  assert.equal(kpPromo.outcome.promotedTier?.id, 'scholar', 'Mastering all 5 Novice titles must promote to SCHOLAR');
+  assert.equal(kpPromo.ranking.winsInTitle, 1, 'Loss still decrements winsInTitle from 2 -> 1');
+
+  // Verify 90-day Season Reset drops 2 major Rank Tiers (Sage -> Expert, Master -> Scholar, Expert -> Novice) & compresses ELO
+  const season2Now = SEASON_1_START_MS + SEASON_DURATION_MS + 5_000;
+  assert.equal(getCurrentSeasonInfo(season2Now).seasonNumber, 2, '90 days after Season 1 start must be Season 2');
+  const sageBeforeReset = normalizeRankingState(
+    {
+      seasonNumber: 1,
+      masteredCount: 22, // Sage (tier 4)
+      peakMasteredCount: 22,
+      winsInTitle: 3,
+      kpBuffer: 600,
+      seasonKpTotal: 15000,
+      hiddenElo: 2100,
+      seasonMatches: 80,
+      seasonWins: 62,
+      seasonLosses: 18,
+      recentMatchIds: [],
+    },
+    season2Now,
+  );
+  assert.equal(sageBeforeReset.seasonNumber, 2, 'Season rollover must update seasonNumber to 2');
+  assert.equal(getRankTier(sageBeforeReset.masteredCount).id, 'expert', 'Sage (tier 4) - 2 tiers must reset to Expert (tier 2)');
+  assert.equal(sageBeforeReset.masteredCount, 10, 'Expert tier start must be masteredCount=10');
+  assert.ok(sageBeforeReset.hiddenElo < 2100 && sageBeforeReset.hiddenElo > 1200, 'Hidden ELO must compress gracefully on season reset');
+
+  // Verify strict eligibility gating in applyMatchResult: Guest, Private Room & Rematch NEVER earn Ranked progress!
+  const guestProf = createDefaultProfile('guest-rank-test', 'Guest Rank', '', '', catalog, true);
+  const gmailProf = createDefaultProfile('gmail-rank-test', 'Gmail Rank', 'a@gmail.com', '', catalog, false);
+  const basePerf = {
+    matchId: 'gate-1',
+    easyCorrect: 3,
+    mediumCorrect: 2,
+    hardCorrect: 1,
+    totalAnswered: 6,
+    totalCorrect: 6,
+    avgSpeedRatio: 0.75,
+    opponentHiddenElo: 1200,
+    totalMatchTurns: 10,
+    selfForfeit: false,
+    won: true,
+  };
+  const guestAttempt = applyMatchResult(
+    guestProf,
+    {
+      field: 'vietnam',
+      mode: 'online',
+      won: true,
+      answered: 6,
+      correct: 6,
+      maxCombo: 6,
+      perfectHits: 2,
+      ultimatesUsed: 1,
+      roundsWon: 2,
+      roundsLost: 0,
+      charId: 'vietnam:c01',
+      opponentCharId: 'vietnam:c02',
+      arenaId: 'vietnam:a01',
+      opponentName: 'Opp',
+      durationSec: 60,
+      isPrivateRoom: false,
+      isRankedMatch: true,
+      rankPerf: basePerf,
+    },
+    catalog,
+  );
+  assert.equal(guestAttempt.rewards.rankedOutcome, undefined, 'Guest accounts must NEVER earn Rank/KP');
+
+  const privateAttempt = applyMatchResult(
+    gmailProf,
+    {
+      field: 'vietnam',
+      mode: 'online',
+      won: true,
+      answered: 6,
+      correct: 6,
+      maxCombo: 6,
+      perfectHits: 2,
+      ultimatesUsed: 1,
+      roundsWon: 2,
+      roundsLost: 0,
+      charId: 'vietnam:c01',
+      opponentCharId: 'vietnam:c02',
+      arenaId: 'vietnam:a01',
+      opponentName: 'Opp',
+      durationSec: 60,
+      isPrivateRoom: true,
+      isRankedMatch: true,
+      rankPerf: basePerf,
+    },
+    catalog,
+  );
+  assert.equal(privateAttempt.rewards.rankedOutcome, undefined, 'Private Room must NEVER earn Rank/KP');
+
+  const rankedQuickAttempt = applyMatchResult(
+    gmailProf,
+    {
+      field: 'vietnam',
+      mode: 'online',
+      won: true,
+      answered: 6,
+      correct: 6,
+      maxCombo: 6,
+      perfectHits: 2,
+      ultimatesUsed: 1,
+      roundsWon: 2,
+      roundsLost: 0,
+      charId: 'vietnam:c01',
+      opponentCharId: 'vietnam:c02',
+      arenaId: 'vietnam:a01',
+      opponentName: 'Opp',
+      durationSec: 60,
+      isPrivateRoom: false,
+      isRankedMatch: true,
+      rankPerf: basePerf,
+    },
+    catalog,
+  );
+  assert.ok(rankedQuickAttempt.rewards.rankedOutcome?.applied, 'Gmail Quick Match #1 must apply Ranked progress & KP');
+  assert.equal(rankedQuickAttempt.profile.ranking?.winsInTitle, 1);
+  assert.ok((rankedQuickAttempt.profile.ranking?.kpBuffer || 0) > 0);
+  assert.equal(RANKING_RULES.QUEUE_AI_PROMPT_SECONDS, 120, 'Queue AI fallback threshold must be 120s (2 minutes)');
+  console.log('   -> 5 Rank Tiers x 25 Mastery Titles, Knowledge Point (KP), demotion shield, 90-day reset & Gmail/QuickMatch gating verified ✓');
   return catalog;
 }
 
@@ -870,21 +1142,23 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
   let p2LastResult: RoomSnapshot['lastMatchResult'];
 
   const bothEnded = Promise.all([
-    new Promise<number>((res) =>
+    new Promise<OnlineMatchEndEvent>((res) =>
       q1.once('match:end', (ev) => {
         p1Events.push('match:end');
-        res(ev.matchSeq);
+        res(ev);
       }),
     ),
-    new Promise<number>((res) =>
+    new Promise<OnlineMatchEndEvent>((res) =>
       q2.once('match:end', (ev) => {
         p2Events.push('match:end');
-        res(ev.matchSeq);
+        res(ev);
       }),
     ),
   ]);
 
+  let latestQmRoom: RoomSnapshot = m1.room;
   q1.on('room:update', (r) => {
+    latestQmRoom = r;
     if (r.phase === 'result') {
       p1Events.push('room:result');
       p1LastResult = r.lastMatchResult;
@@ -907,6 +1181,7 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
   });
 
   // Ready -> Confirm Field -> Confirm Chars -> Start Battle
+  assert.equal(m1.room.isRankedMatch, true, 'Fresh Quick Match room must be marked isRankedMatch=true');
   q1.emit('room:ready', true);
   q2.emit('room:ready', true);
   await sleep(120);
@@ -917,18 +1192,150 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
   await sleep(120);
   q1.emit('room:select_arena', { arenaId: 'vietnam:a01', confirmed: true });
 
-  const [seq1, seq2] = await bothEnded;
+  const [ev1, ev2] = await bothEnded;
   await sleep(150);
-  assert.equal(seq1, 1, 'P1 must receive match:end with matchSeq=1');
-  assert.equal(seq2, 1, 'P2 must receive match:end with matchSeq=1');
+  assert.equal(ev1.matchSeq, 1, 'P1 must receive match:end with matchSeq=1');
+  assert.equal(ev2.matchSeq, 1, 'P2 must receive match:end with matchSeq=1');
+  assert.equal(ev1.isRankedMatch, true, 'Quick Match #1 must emit isRankedMatch=true');
+  assert.ok(ev1.rankPerf?.p1 && ev1.rankPerf?.p2, 'Quick Match #1 must attach authoritative rankPerf for both slots');
+  assert.ok(ev1.rankProofs?.p1 && ev1.rankProofs?.p2, 'Quick Match #1 must attach HMAC rankProofs for both slots');
   assert.equal(p1Events[0], 'match:end', `P1 must receive match:end before room:result, got ${p1Events.join(' -> ')}`);
   assert.equal(p2Events[0], 'match:end', `P2 must receive match:end before room:result, got ${p2Events.join(' -> ')}`);
   assert.ok(p1LastResult && p1LastResult.winner === 'p1', 'P1 room:update must persist lastMatchResult');
   assert.ok(p2LastResult && p2LastResult.winner === 'p1', 'P2 room:update must persist lastMatchResult');
-  console.log('   -> Quick Match BOTH P1 & P2 received match:end BEFORE room:result + persistent lastMatchResult ✓');
+
+  // Trigger room:rematch -> MUST convert Quick Match room into an unranked friendly rematch (`isRankedMatch === false`)!
+  q1.emit('room:rematch');
+  await sleep(150);
+  assert.equal(latestQmRoom.phase, 'waiting', 'Rematch must return room to waiting lobby');
+  assert.equal(latestQmRoom.isRankedMatch, false, 'Quick Match rematch must switch isRankedMatch to false (anti win-trading)');
+  console.log('   -> Quick Match #1 Ranked + HMAC proofs + Rematch unranked transition verified ✓');
 
   q1.disconnect();
   q2.disconnect();
+
+  // Hidden ELO Matchmaking verification:
+  // (a) 4 simultaneous players with ELO (900, 1780, 920, 1800) MUST pair (900 <-> 920) and (1780 <-> 1800)!
+  const eloSpecs = [
+    { uid: 'elo-low-1', name: 'Low1', debugElo: 900 },
+    { uid: 'elo-high-1', name: 'High1', debugElo: 1780 },
+    { uid: 'elo-low-2', name: 'Low2', debugElo: 920 },
+    { uid: 'elo-high-2', name: 'High2', debugElo: 1800 },
+  ];
+  const eloSocks: TSocket[] = eloSpecs.map(() => io(BASE_URL, { transports: ['websocket'] }));
+  await Promise.all(eloSocks.map((s) => new Promise<void>((res) => s.once('connect', res))));
+  const eloRooms = new Map<string, RoomSnapshot>();
+  eloSocks.forEach((s, idx) => {
+    s.on('room:matched', ({ room }) => eloRooms.set(eloSpecs[idx].uid, room));
+  });
+  for (let i = 0; i < eloSpecs.length; i++) {
+    const spec = eloSpecs[i];
+    await new Promise<void>((res, rej) => {
+      eloSocks[i].emit(
+        'room:quick_match',
+        {
+          profile: {
+            uid: spec.uid,
+            name: spec.name,
+            avatar: '',
+            level: 5,
+            unlockedChars: freeChars,
+            unlockedArenas: freeArenas,
+            ...( { debugElo: spec.debugElo } as Record<string, unknown> ),
+          },
+        },
+        (ack) => {
+          if (!ack.ok) return rej(new Error(ack.error));
+          if (ack.status === 'matched' && ack.room) eloRooms.set(spec.uid, ack.room);
+          res();
+        },
+      );
+    });
+  }
+  await sleep(300);
+  assert.equal(eloRooms.size, 4, 'All 4 ELO test players must be matched');
+  assert.equal(
+    eloRooms.get('elo-low-1')?.code,
+    eloRooms.get('elo-low-2')?.code,
+    'Hidden ELO must pair 900 with 920 rather than 1780',
+  );
+  assert.equal(
+    eloRooms.get('elo-high-1')?.code,
+    eloRooms.get('elo-high-2')?.code,
+    'Hidden ELO must pair 1780 with 1800',
+  );
+  assert.notEqual(eloRooms.get('elo-low-1')?.code, eloRooms.get('elo-high-1')?.code);
+  // Ensure hiddenElo is NEVER leaked in RoomSnapshot!
+  assert.equal(
+    'hiddenElo' in (eloRooms.get('elo-low-1')!.members.p1 as unknown as Record<string, unknown>),
+    false,
+    'RoomSnapshot must NEVER leak hiddenElo to clients',
+  );
+  for (const s of eloSocks) s.disconnect();
+  await sleep(120);
+
+  // (b) Low-population ELO bypass: ONLY 2 isolated players (900 vs 1800) must still pair automatically within ~3.5s!
+  const isoA: TSocket = io(BASE_URL, { transports: ['websocket'] });
+  const isoB: TSocket = io(BASE_URL, { transports: ['websocket'] });
+  await Promise.all([
+    new Promise<void>((res) => isoA.once('connect', res)),
+    new Promise<void>((res) => isoB.once('connect', res)),
+  ]);
+  const isoMatched = Promise.all([
+    new Promise<RoomSnapshot>((res) => isoA.once('room:matched', ({ room }) => res(room))),
+    new Promise<RoomSnapshot>((res) => isoB.once('room:matched', ({ room }) => res(room))),
+  ]);
+  for (const [sock, uid, elo] of [
+    [isoA, 'iso-low', 900] as const,
+    [isoB, 'iso-high', 1800] as const,
+  ]) {
+    await new Promise<void>((res, rej) => {
+      sock.emit(
+        'room:quick_match',
+        {
+          profile: {
+            uid,
+            name: uid,
+            avatar: '',
+            level: 3,
+            unlockedChars: freeChars,
+            unlockedArenas: freeArenas,
+            ...( { debugElo: elo } as Record<string, unknown> ),
+          },
+        },
+        (ack) => (ack.ok ? res() : rej(new Error(ack.error))),
+      );
+    });
+  }
+  const [isoRoomA, isoRoomB] = await Promise.race([
+    isoMatched,
+    sleep(5000).then(() => {
+      throw new Error('Low-population ELO bypass failed to pair 2 isolated players within 5s');
+    }),
+  ]);
+  assert.equal(isoRoomA.code, isoRoomB.code, '2 isolated players must pair despite large ELO gap');
+  isoA.disconnect();
+  isoB.disconnect();
+  await sleep(120);
+  console.log('   -> Hidden ELO pairing (900↔920, 1780↔1800) + low-population bypass (900↔1800) + zero ELO leak verified ✓');
+
+  // Verify Ranking Season & Daily Top 100 Leaderboard HTTP APIs
+  const seasonResp = await fetch(`${BASE_URL}/api/ranking/season`);
+  assert.equal(seasonResp.status, 200, 'GET /api/ranking/season must return HTTP 200');
+  const seasonJson = (await seasonResp.json()) as { ok?: boolean; season?: { seasonNumber: number; daysRemaining: number } };
+  assert.ok(seasonJson.ok && seasonJson.season && seasonJson.season.seasonNumber >= 1 && seasonJson.season.daysRemaining <= 90);
+
+  const lbResp = await fetch(`${BASE_URL}/api/ranking/leaderboard`);
+  assert.equal(lbResp.status, 200, 'GET /api/ranking/leaderboard must return HTTP 200');
+  const lbJson = (await lbResp.json()) as {
+    ok?: boolean;
+    leaderboard?: { dateKey: string; nextRefreshDateKey: string; entries: unknown[]; season: { seasonNumber: number } };
+  };
+  assert.ok(
+    lbJson.ok && lbJson.leaderboard && lbJson.leaderboard.dateKey && Array.isArray(lbJson.leaderboard.entries),
+    'GET /api/ranking/leaderboard must return valid daily snapshot',
+  );
+  console.log(`   -> GET /api/ranking/season & /api/ranking/leaderboard (date=${lbJson.leaderboard.dateKey}, S${lbJson.leaderboard.season.seasonNumber}) verified ✓`);
 
   // High-concurrency stress check: 60 simultaneous Quick Match players (30 parallel rooms!)
   const sockets: TSocket[] = [];
@@ -1335,13 +1742,46 @@ async function testBrowserE2E() {
   await page.screenshot({ path: '/tmp/e2e_17_delete_web.png' });
   console.log('   -> Play Store /privacy, /terms, /delete-account, /.well-known/assetlinks.json, /?web_delete=1 & POST /api/ugc/report verified ✓');
 
-  // Reload game cleanly & switch back to Vietnamese before running 2-Tab Quick Match UI Walkthrough
-  await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
+  // Reload cleanly with `?queue_warn_sec=2` to verify Ranking Leaderboard Modal (both tabs) + Live Queue Timer + 2-Minute AI Fallback!
+  await page.goto(`${BASE_URL}/?skip_loading=1&queue_warn_sec=2`, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-testid="main-menu-screen"]', { timeout: 10000 });
   await page.click('[data-testid="btn-lang-vi"]');
   await sleep(150);
+  await page.click('[data-testid="btn-enter-game"]');
+  await page.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 10000 });
+  await page.click('[data-testid="btn-mode-online"]');
+  await page.waitForSelector('[data-testid="btn-open-leaderboard"]', { timeout: 5000 });
 
-  // 2-Tab Quick Match UI Walkthrough on Geography & Wonders (`geo`): pair -> Online UGC Filter/Report/Block -> Online Char & Arena Unlock UI -> live Geo PvP battle -> ResultScreen!
+  // Open Top 100 Daily Leaderboard Modal + 5 Rank Tiers Roadmap Tab & capture screenshots
+  await page.click('[data-testid="btn-open-leaderboard"]');
+  await page.waitForSelector('[data-testid="ranking-leaderboard-modal"]', { timeout: 5000 });
+  await sleep(350);
+  await page.screenshot({ path: '/tmp/e2e_19_ranking_leaderboard.png' });
+  await page.click('[data-testid="tab-rank-roadmap"]');
+  await page.waitForSelector('[data-testid="ranking-tiers-roadmap"]', { timeout: 5000 });
+  const roadmapText = await page.locator('[data-testid="ranking-tiers-roadmap"]').innerText();
+  assert.ok(
+    roadmapText.includes('NOVICE') && roadmapText.includes('SAGE') && roadmapText.includes('Apotheosis'),
+    'Ranking roadmap must display all 5 tiers from NOVICE to SAGE / Apotheosis',
+  );
+  await sleep(220);
+  await page.screenshot({ path: '/tmp/e2e_19b_ranking_roadmap.png' });
+  await page.click('[data-testid="btn-close-leaderboard"]');
+  await sleep(120);
+
+  // Start Quick Match alone -> verify live queue timer -> wait 2.5s (simulated 2-min threshold) -> verify AI fallback prompt -> switch straight to VS AI!
+  await page.click('[data-testid="btn-quick-match"]');
+  await page.waitForSelector('[data-testid="queue-timer"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="queue-timeout-prompt"]', { timeout: 6000 });
+  await sleep(200);
+  await page.screenshot({ path: '/tmp/e2e_20_queue_ai_prompt.png' });
+  await page.click('[data-testid="btn-queue-switch-ai"]');
+  await page.waitForSelector('[data-testid="field-card-vietnam"]', { timeout: 6000 });
+  console.log('   -> Ranking Top 100 Modal, 5-Tier Roadmap, Live Queue Timer & 2-Minute VS AI Fallback switch verified ✓');
+
+  // Return to Online Lobby cleanly for 2-Tab Quick Match UI Walkthrough on Geography & Wonders (`geo`)
+  await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 10000 });
   await page.click('[data-testid="btn-enter-game"]');
   await page.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 10000 });
   await page.click('[data-testid="btn-mode-online"]');
@@ -1363,9 +1803,11 @@ async function testBrowserE2E() {
   await page2.waitForSelector('[data-testid="btn-quick-match"]');
   await page2.click('[data-testid="btn-quick-match"]');
 
-  // Both tabs matched into the same Quick Match room!
+  // Both tabs matched into the same Ranked Quick Match room!
   await page.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
   await page2.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
+  const rankedStamp = await page.locator('[data-testid="room-ranked-badge"]').innerText();
+  assert.ok(rankedStamp.includes('XẾP HẠNG') || rankedStamp.includes('RANKED'), `Quick Match room must display Ranked badge, got "${rankedStamp}"`);
   await page.screenshot({ path: '/tmp/e2e_07_online_room.png' });
 
   // Live Browser UGC Chat Moderation + Report Modal + Block Toggle check!
@@ -1454,7 +1896,7 @@ async function main() {
 
   const srv = spawn('node', ['dist/server/index.mjs'], {
     cwd: ROOT,
-    env: { ...process.env, PORT: String(PORT) },
+    env: { ...process.env, PORT: String(PORT), ALLOW_TEST_ELO: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   srv.stderr.on('data', (d) => process.stderr.write(d));

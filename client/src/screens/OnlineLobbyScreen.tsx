@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { UGC_REPORT_REASONS, type UgcReportReason } from '@shared/moderation';
 import type { RoomSnapshot, Side, UgcReportPayload } from '@shared/protocol';
+import { getCurrentSeasonInfo, normalizeRankingState, RANKING_RULES } from '@shared/ranking';
 import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
+import { RankBadge } from '../components/RankBadge';
 import { TitleBadge } from '../components/TitleBadge';
 
 interface OnlineLobbyScreenProps {
@@ -19,6 +21,8 @@ interface OnlineLobbyScreenProps {
   onReportUser: (payload: UgcReportPayload) => Promise<{ ok: true; reportId: string } | { ok: false; error: string }>;
   onQuickMatch: () => void;
   onCancelQueue: () => void;
+  onSwitchToOffline: () => void;
+  onOpenLeaderboard: (tab?: 'leaderboard' | 'roadmap') => void;
   onCreateRoom: () => void;
   onJoinRoom: (code: string) => void;
   onSendChat: (text: string) => void;
@@ -61,13 +65,15 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   onReportUser,
   onQuickMatch,
   onCancelQueue,
+  onSwitchToOffline,
+  onOpenLeaderboard,
   onCreateRoom,
   onJoinRoom,
   onSendChat,
   onToggleReady,
   onLeaveRoom,
 }) => {
-  const { profile } = useProfile();
+  const { profile, isGuest } = useProfile();
   const { isEn, t } = useLanguage();
   const [joinCode, setJoinCode] = useState('');
   const [chatText, setChatText] = useState('');
@@ -77,10 +83,42 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   const [reportDetails, setReportDetails] = useState('');
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportResult, setReportResult] = useState<{ ok: true; reportId: string } | { ok: false; error: string } | null>(null);
+  const [queueElapsedSec, setQueueElapsedSec] = useState(0);
+  const [timeoutPromptDismissed, setTimeoutPromptDismissed] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const hadP2Ref = useRef(Boolean(room?.members.p2));
   const quickChips = isEn ? QUICK_CHIPS_EN : QUICK_CHIPS_VI;
   const blockedSet = useMemo(() => new Set(blockedUids), [blockedUids]);
+  const myRanking = useMemo(() => normalizeRankingState(profile.ranking), [profile.ranking]);
+  const season = useMemo(() => getCurrentSeasonInfo(), []);
+
+  // Production threshold = 120s (2 minutes); supports `?queue_warn_sec=N` query param for automated E2E testing
+  const queueWarnThresholdSec = useMemo(() => {
+    if (typeof window === 'undefined') return RANKING_RULES.QUEUE_AI_PROMPT_SECONDS;
+    const raw = Number(new URLSearchParams(window.location.search).get('queue_warn_sec'));
+    if (Number.isFinite(raw) && raw >= 1 && raw <= RANKING_RULES.QUEUE_AI_PROMPT_SECONDS) {
+      return Math.floor(raw);
+    }
+    return RANKING_RULES.QUEUE_AI_PROMPT_SECONDS;
+  }, []);
+
+  useEffect(() => {
+    if (!queued) {
+      setQueueElapsedSec(0);
+      setTimeoutPromptDismissed(false);
+      return;
+    }
+    const startedAt = Date.now();
+    setQueueElapsedSec(0);
+    setTimeoutPromptDismissed(false);
+    const id = window.setInterval(() => {
+      setQueueElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [queued]);
+
+  const queueMmSs = `${String(Math.floor(queueElapsedSec / 60)).padStart(2, '0')}:${String(queueElapsedSec % 60).padStart(2, '0')}`;
+  const showQueueAiPrompt = queued && queueElapsedSec >= queueWarnThresholdSec && !timeoutPromptDismissed;
 
   useEffect(() => {
     const hasP2 = Boolean(room?.members.p2);
@@ -150,10 +188,10 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
     else soundEngine.playLocked();
   };
 
-  // Phase 1: Online Matchmaking Hub (Quick Match / Create Room / Join by Code)
+  // Phase 1: Online Matchmaking Hub (Quick Match Ranked / Create Room Friendly / Join by Code Friendly)
   if (!room) {
     return (
-      <div className="relative flex-1 flex flex-col items-center justify-center px-[2%] sm:px-[3%] py-[1.2%] sm:py-[2%] overflow-hidden bg-[#151B2E]">
+      <div className="relative flex-1 flex flex-col items-center justify-center px-[2%] sm:px-[3%] py-[1%] sm:py-[1.6%] overflow-hidden bg-[#151B2E]">
         <img
           src={MODE_ONLINE_BG}
           alt=""
@@ -161,23 +199,66 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
         />
         <div className="absolute inset-0 bg-[#151B2E]/68 comic-halftone pointer-events-none" />
 
-        <div className="relative z-10 w-full h-full comic-panel-lg rounded-xl sm:rounded-2xl px-[clamp(10px,2.4vw,48px)] py-[clamp(8px,1.8vh,40px)] flex flex-col justify-between gap-[clamp(6px,1.4vh,28px)] overflow-hidden">
+        <div className="relative z-10 w-full h-full comic-panel-lg rounded-xl sm:rounded-2xl px-[clamp(10px,2.2vw,42px)] py-[clamp(6px,1.5vh,30px)] flex flex-col justify-between gap-[clamp(5px,1.1vh,20px)] overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2.5 bg-[#FF2A85] border-b-[2px] sm:border-b-[3px] border-[#0B0E18]" />
 
-          {/* Header */}
-          <div className="text-center pt-0.5 shrink-0">
-            <span className="mobile-hide-short inline-block px-[clamp(14px,1.5vw,28px)] py-[clamp(3px,0.45vh,8px)] bg-[#FF2A85] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew text-[clamp(10px,0.9vw,16px)] font-black tracking-[0.16em] text-white uppercase">
-              <span>{t('SẢNH ĐẤU ONLINE • PvP 1VS1', 'ONLINE LOBBY • 1VS1 PvP')}</span>
-            </span>
-            <h2 className="font-comic-title text-[clamp(17px,min(2.8vw,5.4vh),54px)] leading-tight text-[#FFE600] comic-stroke-md -skew-x-6 mt-[clamp(2px,0.5vh,12px)] uppercase">
-              {t('TÌM TRẬN NHANH & PHÒNG RIÊNG', 'QUICK MATCH & PRIVATE ROOMS')}
-            </h2>
-            <p className="mobile-hide-short text-[clamp(11px,1.02vw,18px)] font-semibold text-slate-200 mt-0.5">
-              {t(
-                'Phòng chờ tích hợp Chat bong bóng thoại • Gộp chung toàn bộ sàn đấu đã mở khóa của cả 2 người chơi!',
-                'Realtime speech-bubble lobby chat • Unlocked arenas from both players are shared in the room!',
-              )}
-            </p>
+          {/* Header + Season Rank & Top 100 Strip */}
+          <div className="flex flex-col gap-[clamp(4px,0.7vh,10px)] pt-0.5 shrink-0">
+            <div className="text-center">
+              <span className="mobile-hide-short inline-block px-[clamp(12px,1.4vw,26px)] py-[clamp(2px,0.4vh,6px)] bg-[#FF2A85] border-[2.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew text-[clamp(9.5px,0.85vw,15px)] font-black tracking-[0.16em] text-white uppercase">
+                <span>{t('SẢNH ĐẤU ONLINE • XẾP HẠNG & GIAO HỮU 1VS1', 'ONLINE LOBBY • RANKED & FRIENDLY 1VS1')}</span>
+              </span>
+              <h2 className="font-comic-title text-[clamp(16px,min(2.6vw,4.8vh),48px)] leading-tight text-[#FFE600] comic-stroke-md -skew-x-6 mt-[clamp(2px,0.4vh,8px)] uppercase">
+                {t('TÌM TRẬN NHANH & PHÒNG RIÊNG', 'QUICK MATCH & PRIVATE ROOMS')}
+              </h2>
+            </div>
+
+            {/* Compact Season Ranking & Top 100 Leaderboard Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#0E1322]/95 border-[2.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18]">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                {isGuest ? (
+                  <span className="text-[10px] sm:text-xs font-extrabold text-slate-200 truncate">
+                    🔒{' '}
+                    {t(
+                      'Đăng nhập Gmail để tính Bậc Xếp Hạng, Điểm Tri Thức (KP) & lên Top 100!',
+                      'Sign in with Gmail to earn Rank, Knowledge Points (KP) & Top 100!',
+                    )}
+                  </span>
+                ) : (
+                  <>
+                    <RankBadge masteredCount={myRanking.masteredCount} size="xs" showCount />
+                    <span className="px-2 py-0.5 rounded bg-[#1E2742] border border-[#0B0E18] font-comic-num text-[10px] sm:text-xs font-bold text-[#22C55E]">
+                      ⚔ {myRanking.winsInTitle}/{RANKING_RULES.WINS_PER_TITLE} {t('thắng', 'W')}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#1E2742] border border-[#0B0E18] font-comic-num text-[10px] sm:text-xs font-bold text-[#00E5FF]">
+                      ✦ {myRanking.kpBuffer}/{RANKING_RULES.KP_PER_TITLE} KP
+                    </span>
+                  </>
+                )}
+                <span className="hidden lg:inline-block px-2 py-0.5 rounded bg-[#FFE600]/15 border border-[#FFE600]/50 font-comic-num text-[10px] font-bold text-[#FFE600]">
+                  {t(`MÙA ${season.seasonNumber} • CÒN ${season.daysRemaining} NGÀY`, `S${season.seasonNumber} • ${season.daysRemaining}D LEFT`)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-testid="btn-open-rank-roadmap"
+                  onClick={() => onOpenLeaderboard('roadmap')}
+                  className="comic-btn-sm px-2.5 sm:px-3 py-1 rounded-lg bg-[#1E2742] hover:bg-[#2A375D] text-[#00E5FF] font-black text-[9.5px] sm:text-[11px] uppercase cursor-pointer"
+                >
+                  📜 {t('5 BẬC RANK', 'RANK TIERS')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="btn-open-leaderboard"
+                  onClick={() => onOpenLeaderboard('leaderboard')}
+                  className="comic-btn-sm px-2.5 sm:px-3.5 py-1 rounded-lg bg-[#FFE600] text-[#0B0E18] font-black text-[9.5px] sm:text-[11px] uppercase cursor-pointer"
+                >
+                  🏆 {t('TOP 100 XẾP HẠNG', 'TOP 100')}
+                </button>
+              </div>
+            </div>
           </div>
 
           {error && (
@@ -188,95 +269,120 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
 
           {/* 3 Large Spacious Neo-Comic Action Panels */}
           <div className="flex-1 grid grid-cols-1 min-[560px]:grid-cols-3 gap-[clamp(8px,1.8vw,34px)] items-stretch min-h-0">
-            {/* Quick Match */}
-            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,2vw,34px)] py-[clamp(8px,1.5vh,32px)] bg-[#1E2742] comic-halftone-cyan flex flex-col justify-between gap-[clamp(5px,1vh,22px)] relative overflow-hidden">
+            {/* Quick Match (RANKED) */}
+            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,1.9vw,32px)] py-[clamp(8px,1.4vh,28px)] bg-[#1E2742] comic-halftone-cyan flex flex-col justify-between gap-[clamp(5px,0.9vh,18px)] relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 bg-[#00E5FF] border-b-2 border-[#0B0E18]" />
-              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(4px,0.9vh,16px)]">
-                <div className="mobile-hide-short w-[clamp(36px,6vh,82px)] h-[clamp(36px,6vh,82px)] rounded-xl sm:rounded-2xl bg-[#00E5FF] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(18px,3vh,42px)] -rotate-3 shrink-0">
+              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(3px,0.75vh,14px)]">
+                <div className="mobile-hide-short w-[clamp(34px,5.4vh,74px)] h-[clamp(34px,5.4vh,74px)] rounded-xl sm:rounded-2xl bg-[#00E5FF] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(17px,2.8vh,38px)] -rotate-3 shrink-0">
                   ⚡
                 </div>
-                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#00E5FF] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-[#0B0E18] uppercase">
-                  <span>⚡ {t('GHÉP CẶP TỰ ĐỘNG', 'AUTO MATCHMAKING')}</span>
+                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.35vh,6px)] bg-[#00E5FF] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.5vh),15.5px)] font-black text-[#0B0E18] uppercase">
+                  <span>🏆 {t('XẾP HẠNG • ELO ẨN & KP', 'RANKED • HIDDEN ELO & KP')}</span>
                 </span>
-                <p className="text-[clamp(10.5px,min(1.05vw,2.7vh),19px)] font-semibold text-slate-200 leading-snug max-w-md line-clamp-2 sm:line-clamp-3">
+                <p className="text-[clamp(10px,min(1vw,2.5vh),17.5px)] font-semibold text-slate-200 leading-snug max-w-md line-clamp-2 sm:line-clamp-3">
                   {t(
-                    'Tự động ghép ngay 2 người chơi đang tìm trận vào cùng phòng đấu thời gian thực.',
-                    'Instantly pair 2 queued players into a realtime 1vs1 match room.',
+                    'Ghép cặp tự động theo ELO ẩn cân bằng thực lực. Tích lũy 5 trận thắng hoặc 1.000 Điểm Tri Thức (KP) để lĩnh hội danh hiệu mới!',
+                    'Auto-matches players by balanced Hidden ELO. Earn 5 wins or 1,000 Knowledge Points (KP) to master new rank titles!',
                   )}
                 </p>
               </div>
               {queued ? (
                 <div className="space-y-1.5 sm:space-y-2">
-                  <div className="px-3 py-[clamp(5px,1vh,16px)] rounded-xl bg-[#00E5FF] border-[3px] border-[#0B0E18] text-[clamp(10.5px,1.05vw,18px)] font-black text-[#0B0E18] text-center animate-pulse">
-                    {t('ĐANG TÌM ĐỐI THỦ 1VS1...', 'FINDING 1VS1 OPPONENT...')}
+                  <div className="px-3 py-[clamp(5px,0.9vh,14px)] rounded-xl bg-[#00E5FF] border-[3px] border-[#0B0E18] text-[#0B0E18] text-center">
+                    <div className="text-[clamp(10px,1vw,16px)] font-black animate-pulse">
+                      {t('ĐANG TÌM ĐỐI THỦ XẾP HẠNG...', 'FINDING RANKED OPPONENT...')}
+                    </div>
+                    <div
+                      data-testid="queue-timer"
+                      className="font-comic-num text-[clamp(14px,1.4vw,24px)] font-black tracking-wider mt-0.5"
+                    >
+                      ⏱ {queueMmSs}
+                    </div>
                   </div>
-                  <button
-                    onClick={() => {
-                      soundEngine.playBack();
-                      onCancelQueue();
-                    }}
-                    className="comic-btn-sm w-full py-[clamp(5px,0.8vh,13px)] rounded-lg bg-[#FFFDF5] text-[clamp(10.5px,1vw,16px)] font-black text-[#0B0E18] uppercase cursor-pointer"
-                  >
-                    {t('HỦY TÌM TRẬN', 'CANCEL QUEUE')}
-                  </button>
+                  <div className="flex gap-1.5">
+                    {queueElapsedSec >= queueWarnThresholdSec && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playSelect();
+                          onSwitchToOffline();
+                        }}
+                        className="comic-btn-sm flex-1 py-[clamp(5px,0.75vh,12px)] rounded-lg bg-[#FFE600] text-[clamp(9.5px,0.9vw,14px)] font-black text-[#0B0E18] uppercase cursor-pointer"
+                      >
+                        🤖 {t('ĐẤU MÁY', 'VS AI')}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playBack();
+                        onCancelQueue();
+                      }}
+                      className="comic-btn-sm flex-1 py-[clamp(5px,0.75vh,12px)] rounded-lg bg-[#FFFDF5] text-[clamp(10px,0.95vw,15px)] font-black text-[#0B0E18] uppercase cursor-pointer"
+                    >
+                      {t('HỦY TÌM TRẬN', 'CANCEL QUEUE')}
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={() => {
                     soundEngine.playSelect();
                     onQuickMatch();
                   }}
                   data-testid="btn-quick-match"
-                  className="comic-skew-btn w-full py-[clamp(7px,1.3vh,20px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
+                  className="comic-skew-btn w-full py-[clamp(7px,1.2vh,18px)] bg-[#00E5FF] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.8vh),20px)] uppercase cursor-pointer"
                 >
                   <span>⚡ {t('TÌM TRẬN NHANH', 'QUICK MATCH')}</span>
                 </button>
               )}
             </div>
 
-            {/* Create Private Room */}
-            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,2vw,34px)] py-[clamp(8px,1.5vh,32px)] bg-[#1E2742] comic-halftone-yellow flex flex-col justify-between gap-[clamp(5px,1vh,22px)] relative overflow-hidden">
+            {/* Create Private Room (FRIENDLY) */}
+            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,1.9vw,32px)] py-[clamp(8px,1.4vh,28px)] bg-[#1E2742] comic-halftone-yellow flex flex-col justify-between gap-[clamp(5px,0.9vh,18px)] relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 bg-[#FFE600] border-b-2 border-[#0B0E18]" />
-              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(4px,0.9vh,16px)]">
-                <div className="mobile-hide-short w-[clamp(36px,6vh,82px)] h-[clamp(36px,6vh,82px)] rounded-xl sm:rounded-2xl bg-[#FFE600] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(18px,3vh,42px)] rotate-3 shrink-0">
+              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(3px,0.75vh,14px)]">
+                <div className="mobile-hide-short w-[clamp(34px,5.4vh,74px)] h-[clamp(34px,5.4vh,74px)] rounded-xl sm:rounded-2xl bg-[#FFE600] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(17px,2.8vh,38px)] rotate-3 shrink-0">
                   ★
                 </div>
-                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#FFE600] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-[#0B0E18] uppercase">
-                  <span>★ {t('PHÒNG RIÊNG CÓ MÃ', 'PRIVATE ROOM CODE')}</span>
+                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.35vh,6px)] bg-[#FFE600] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.5vh),15.5px)] font-black text-[#0B0E18] uppercase">
+                  <span>★ {t('PHÒNG RIÊNG • GIAO HỮU', 'PRIVATE ROOM • FRIENDLY')}</span>
                 </span>
-                <p className="text-[clamp(10.5px,min(1.05vw,2.7vh),19px)] font-semibold text-slate-200 leading-snug max-w-md line-clamp-2 sm:line-clamp-3">
+                <p className="text-[clamp(10px,min(1vw,2.5vh),17.5px)] font-semibold text-slate-200 leading-snug max-w-md line-clamp-2 sm:line-clamp-3">
                   {t(
-                    'Sinh mã phòng 6 ký tự (VD: VN8K2P) kèm nút sao chép nhanh gửi bạn bè cùng vào đấu.',
-                    'Generate a 6-character room code (e.g. VN8K2P) with 1-click copy to invite a friend.',
+                    'Sinh mã phòng 6 ký tự (VD: VN8K2P) để mời bạn bè đấu giao hữu (không tính Xếp hạng / KP).',
+                    'Generate a 6-character room code (e.g. VN8K2P) for friendly matches with friends (unranked).',
                   )}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => {
                   soundEngine.playSelect();
                   onCreateRoom();
                 }}
                 data-testid="btn-create-room"
-                className="comic-skew-btn w-full py-[clamp(7px,1.3vh,20px)] bg-[#FFE600] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
+                className="comic-skew-btn w-full py-[clamp(7px,1.2vh,18px)] bg-[#FFE600] text-[#0B0E18] font-black text-[clamp(11px,min(1.15vw,2.8vh),20px)] uppercase cursor-pointer"
               >
                 <span>★ {t('TẠO PHÒNG RIÊNG', 'CREATE ROOM')}</span>
               </button>
             </div>
 
-            {/* Join by Code */}
-            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,2vw,34px)] py-[clamp(8px,1.5vh,32px)] bg-[#1E2742] comic-halftone-magenta flex flex-col justify-between gap-[clamp(5px,1vh,20px)] relative overflow-hidden">
+            {/* Join by Code (FRIENDLY) */}
+            <div className="comic-panel rounded-xl sm:rounded-2xl px-[clamp(10px,1.9vw,32px)] py-[clamp(8px,1.4vh,28px)] bg-[#1E2742] comic-halftone-magenta flex flex-col justify-between gap-[clamp(5px,0.9vh,16px)] relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 bg-[#FF2A85] border-b-2 border-[#0B0E18]" />
-              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(4px,0.8vh,14px)]">
-                <div className="mobile-hide-short w-[clamp(36px,6vh,82px)] h-[clamp(36px,6vh,82px)] rounded-xl sm:rounded-2xl bg-[#FF2A85] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(16px,2.8vh,38px)] text-white -rotate-3 shrink-0">
+              <div className="text-center pt-1 flex flex-col items-center gap-[clamp(3px,0.7vh,12px)]">
+                <div className="mobile-hide-short w-[clamp(34px,5.4vh,74px)] h-[clamp(34px,5.4vh,74px)] rounded-xl sm:rounded-2xl bg-[#FF2A85] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] flex items-center justify-center text-[clamp(15px,2.6vh,34px)] text-white -rotate-3 shrink-0">
                   🔑
                 </div>
-                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.4vh,7px)] bg-[#FF2A85] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.6vh),16px)] font-black text-white uppercase">
-                  <span>🔑 {t('VÀO BẰNG MÃ PHÒNG', 'JOIN BY ROOM CODE')}</span>
+                <span className="inline-block px-[clamp(8px,1vw,20px)] py-[clamp(2px,0.35vh,6px)] bg-[#FF2A85] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(9.5px,min(0.95vw,2.5vh),15.5px)] font-black text-white uppercase">
+                  <span>🔑 {t('VÀO MÃ • GIAO HỮU', 'JOIN CODE • FRIENDLY')}</span>
                 </span>
-                <p className="mobile-hide-short text-[clamp(10.5px,1.05vw,19px)] font-semibold text-slate-200 leading-snug max-w-md">
+                <p className="mobile-hide-short text-[clamp(10px,1vw,17.5px)] font-semibold text-slate-200 leading-snug max-w-md">
                   {t(
-                    'Nhập mã phòng 6 ký tự của bạn bè để tham gia ngay lập tức.',
-                    'Enter your friend’s 6-character room code to join right away.',
+                    'Nhập mã phòng 6 ký tự của bạn bè để tham gia đấu giao hữu (không tính Xếp hạng / KP).',
+                    'Enter your friend’s 6-character code to join a friendly match (unranked).',
                   )}
                 </p>
               </div>
@@ -290,20 +396,20 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                     soundEngine.playLocked();
                   }
                 }}
-                className="space-y-[clamp(5px,0.9vh,14px)]"
+                className="space-y-[clamp(5px,0.8vh,12px)]"
               >
                 <input
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
                   placeholder="VN8K2P"
                   data-testid="input-room-code"
-                  className="w-full px-3 py-[clamp(4px,0.9vh,16px)] rounded-xl bg-[#FFFDF5] border-[2.5px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] outline-none text-center font-comic-num text-[clamp(13px,min(1.6vw,3.4vh),30px)] font-bold tracking-[0.24em] text-[#0B0E18] uppercase placeholder:text-slate-400"
+                  className="w-full px-3 py-[clamp(4px,0.85vh,14px)] rounded-xl bg-[#FFFDF5] border-[2.5px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] outline-none text-center font-comic-num text-[clamp(13px,min(1.5vw,3.2vh),28px)] font-bold tracking-[0.24em] text-[#0B0E18] uppercase placeholder:text-slate-400"
                 />
                 <button
                   type="submit"
                   disabled={joinCode.trim().length < 4}
                   data-testid="btn-join-room"
-                  className="comic-skew-btn w-full py-[clamp(7px,1.2vh,18px)] bg-[#FF2A85] disabled:opacity-45 text-white font-black text-[clamp(11px,min(1.15vw,2.9vh),21px)] uppercase cursor-pointer"
+                  className="comic-skew-btn w-full py-[clamp(7px,1.15vh,16px)] bg-[#FF2A85] disabled:opacity-45 text-white font-black text-[clamp(11px,min(1.15vw,2.8vh),20px)] uppercase cursor-pointer"
                 >
                   <span>{t('VÀO PHÒNG →', 'JOIN ROOM →')}</span>
                 </button>
@@ -313,7 +419,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
 
           {/* Account Summary Footer */}
           <div className="flex justify-center shrink-0">
-            <div className="px-[clamp(10px,1.8vw,34px)] py-[clamp(3px,0.55vh,11px)] rounded-xl bg-[#0B0E18] border-[2px] sm:border-[2.5px] border-[#FFE600]/75 text-center text-[clamp(9.5px,min(0.95vw,2.3vh),17px)] font-bold text-slate-200 truncate max-w-full">
+            <div className="px-[clamp(10px,1.8vw,34px)] py-[clamp(3px,0.5vh,10px)] rounded-xl bg-[#0B0E18] border-[2px] sm:border-[2.5px] border-[#FFE600]/75 text-center text-[clamp(9.5px,min(0.95vw,2.2vh),16px)] font-bold text-slate-200 truncate max-w-full">
               {t('Tài khoản:', 'Account:')} <span className="text-[#FFE600] font-black uppercase">{profile.displayName}</span> ({t('Cấp', 'Lv.')}{' '}
               <span className="font-comic-num text-[#00E5FF]">{profile.level}</span>) •{' '}
               <span className="font-comic-num text-[#FFFDF5]">{profile.unlockedChars.length}</span> {t('Tướng', 'Fighters')} •{' '}
@@ -322,6 +428,57 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
             </div>
           </div>
         </div>
+
+        {/* 2-Minute Matchmaking Wait Recommendation Overlay */}
+        {showQueueAiPrompt && (
+          <div
+            data-testid="queue-timeout-prompt"
+            className="fixed inset-0 z-50 bg-[#0B0E18]/82 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div className="comic-panel-lg rounded-2xl w-full max-w-lg bg-[#151B2E] overflow-hidden">
+              <div className="px-4 sm:px-5 py-3 bg-[#FFE600] border-b-[3.5px] border-[#0B0E18] flex items-center justify-between gap-2">
+                <h3 className="font-comic-title text-sm sm:text-lg text-[#0B0E18] uppercase">
+                  ⏱ {t('ĐÃ TÌM TRẬN HƠN 2 PHÚT!', 'WAITING OVER 2 MINUTES!')}
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-lg bg-[#0B0E18] text-[#00E5FF] font-comic-num text-xs sm:text-sm font-black">
+                  {queueMmSs}
+                </span>
+              </div>
+              <div className="p-4 sm:p-5 space-y-4 text-slate-100">
+                <p className="text-xs sm:text-sm font-bold leading-relaxed">
+                  {t(
+                    'Hiện tại có ít võ sĩ đang tìm trận Online cùng lúc. Bạn muốn tiếp tục chờ ghép cặp hay chuyển ngay sang chế độ Đấu với Máy (Offline) để vào trận liền tay?',
+                    'There are few online opponents queuing right now. Would you like to keep waiting, or jump straight into VS AI (Offline) mode?',
+                  )}
+                </p>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="btn-queue-continue"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setTimeoutPromptDismissed(true);
+                    }}
+                    className="comic-skew-btn flex-1 py-2.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-xs sm:text-sm uppercase cursor-pointer"
+                  >
+                    <span>⏳ {t('TIẾP TỤC CHỜ', 'CONTINUE WAITING')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="btn-queue-switch-ai"
+                    onClick={() => {
+                      soundEngine.playSelect();
+                      onSwitchToOffline();
+                    }}
+                    className="comic-skew-btn flex-1 py-2.5 bg-[#00E5FF] text-[#0B0E18] font-comic-title text-xs sm:text-sm uppercase cursor-pointer"
+                  >
+                    <span>🤖 {t('CHUYỂN SANG ĐẤU VỚI MÁY', 'SWITCH TO VS AI')}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -378,17 +535,27 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
           </div>
         </div>
 
-        {/* Room Status Stamp */}
-        <div
-          className={`hidden md:block px-3.5 py-1.5 border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew text-xs font-black uppercase ${
-            p2 ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#00E5FF] text-[#0B0E18]'
-          }`}
-        >
-          <span>
-            {p2
-              ? t('✓ ĐỦ 2 NGƯỜI — BẤM SẴN SÀNG', '✓ 2 PLAYERS READY — PRESS READY')
-              : t('⏳ CHỜ ĐỐI THỦ VÀO PHÒNG', '⏳ WAITING FOR OPPONENT')}
-          </span>
+        {/* Room Mode (Ranked vs Friendly) + Status Stamp */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div
+            data-testid="room-ranked-badge"
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[9.5px] sm:text-xs font-black uppercase ${
+              room.isRankedMatch ? 'bg-[#FFE600] text-[#0B0E18]' : 'bg-[#1E2742] text-slate-200'
+            }`}
+          >
+            <span>{room.isRankedMatch ? t('🏆 XẾP HẠNG', '🏆 RANKED') : t('🤝 GIAO HỮU', '🤝 FRIENDLY')}</span>
+          </div>
+          <div
+            className={`hidden md:block px-3.5 py-1.5 border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew text-xs font-black uppercase ${
+              p2 ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#00E5FF] text-[#0B0E18]'
+            }`}
+          >
+            <span>
+              {p2
+                ? t('✓ ĐỦ 2 NGƯỜI — BẤM SẴN SÀNG', '✓ 2 PLAYERS READY — PRESS READY')
+                : t('⏳ CHỜ ĐỐI THỦ VÀO PHÒNG', '⏳ WAITING FOR OPPONENT')}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -455,6 +622,9 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                         </div>
                         {member.equippedTitleId && (
                           <TitleBadge titleId={member.equippedTitleId} size="xs" />
+                        )}
+                        {member.rankBadge && (
+                          <RankBadge masteredCount={member.rankBadge.masteredCount} size="xs" showTitle={false} showCount />
                         )}
                         <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[clamp(9px,min(0.9vw,2.2vh),16px)] font-bold text-[#0B0E18]">
                           {t(`CẤP ${member.level}`, `LV.${member.level}`)}

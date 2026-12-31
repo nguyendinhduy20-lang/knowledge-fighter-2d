@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { ECONOMY, expForNextLevel, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
 import { FIELD_MAP } from '@shared/fields';
 import { TITLE_MAP } from '@shared/missionsConfig';
+import { formatRankTierLabel, formatRankTitleLabel, RANKING_RULES } from '@shared/ranking';
 import type { Catalog } from '@shared/types';
 import { soundEngine } from '../engine/SoundEngine';
 import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
+import { RankBadge } from '../components/RankBadge';
 import { TitleBadge } from '../components/TitleBadge';
 
 interface ResultScreenProps {
@@ -16,6 +18,7 @@ interface ResultScreenProps {
   onChangeArena: () => void;
   onHome: () => void;
   onOpenMissions?: () => void;
+  onOpenLeaderboard?: (tab?: 'leaderboard' | 'roadmap') => void;
 }
 
 const UI_BG = '/assets/ui_pack/bg';
@@ -28,9 +31,10 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   onChangeArena,
   onHome,
   onOpenMissions,
+  onOpenLeaderboard,
 }) => {
-  const { profile, claimableSummary } = useProfile();
-  const { t, fieldText, missionName, titleText } = useLanguage();
+  const { profile, isGuest, claimableSummary } = useProfile();
+  const { lang, t, fieldText, missionName, titleText } = useLanguage();
   const fieldDef = FIELD_MAP[summary.field];
   const fieldTexts = fieldText(fieldDef);
   const myChar = catalog.characters.find((c) => c.id === summary.charId);
@@ -43,6 +47,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   const unlockedTitleDefs = (rewards.newlyUnlockedTitleIds || [])
     .map((id) => TITLE_MAP[id])
     .filter(Boolean);
+  const rankedOutcome = rewards.rankedOutcome?.applied ? rewards.rankedOutcome : null;
 
   useEffect(() => {
     const timers: number[] = [];
@@ -50,13 +55,13 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
     if (rewards.kcGained > 0) {
       timers.push(window.setTimeout(() => soundEngine.playCoin(), 280));
     }
-    if (rewards.levelsGained.length > 0) {
+    if (rewards.levelsGained.length > 0 || rankedOutcome?.promotedTier) {
       timers.push(window.setTimeout(() => soundEngine.playLevelUp(), 520));
     }
     return () => {
       for (const id of timers) clearTimeout(id);
     };
-  }, [targetPct, rewards.kcGained, rewards.levelsGained.length]);
+  }, [targetPct, rewards.kcGained, rewards.levelsGained.length, rankedOutcome?.promotedTier]);
 
   return (
     <div className="relative flex-1 flex items-center justify-center px-[3%] py-[2%] overflow-hidden bg-[#151B2E]">
@@ -130,8 +135,8 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           </div>
         </div>
 
-        {/* Right: Comic Scorecard, EXP Progress, Know Coin & Action Buttons */}
-        <div className="min-[540px]:col-span-7 h-full min-h-0 flex flex-col justify-center gap-[clamp(6px,1.15vh,20px)] overflow-y-auto custom-scroll pr-1 py-1">
+        {/* Right: Comic Scorecard, EXP Progress, Know Coin, Ranked/KP Card & Action Buttons */}
+        <div className="min-[540px]:col-span-7 h-full min-h-0 flex flex-col justify-center gap-[clamp(5px,1vh,16px)] overflow-y-auto custom-scroll pr-1 py-1">
           <div className="grid grid-cols-4 gap-[clamp(5px,1vw,18px)] shrink-0">
             {[
               { label: t('Chính xác', 'Accuracy'), value: `${accuracy}%`, sub: `${summary.correct}/${summary.answered}`, bg: '#00E5FF' },
@@ -141,11 +146,11 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
             ].map((m) => (
               <div
                 key={m.label}
-                className="comic-panel-sm rounded-lg sm:rounded-xl px-[clamp(5px,1vw,18px)] py-[clamp(5px,0.95vh,18px)] bg-[#FFFDF5] text-[#0B0E18] text-center relative overflow-hidden"
+                className="comic-panel-sm rounded-lg sm:rounded-xl px-[clamp(5px,1vw,18px)] py-[clamp(5px,0.9vh,16px)] bg-[#FFFDF5] text-[#0B0E18] text-center relative overflow-hidden"
               >
                 <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 border-b border-[#0B0E18]" style={{ backgroundColor: m.bg }} />
                 <div className="text-[clamp(8.5px,0.85vw,15px)] font-black uppercase text-slate-700 pt-1 truncate">{m.label}</div>
-                <div className="font-comic-num text-[clamp(16px,min(2.1vw,4.6vh),38px)] font-bold text-[#0B0E18] leading-tight">
+                <div className="font-comic-num text-[clamp(16px,min(2.1vw,4.4vh),36px)] font-bold text-[#0B0E18] leading-tight">
                   {m.value}
                 </div>
                 <div className="mobile-hide-short text-[clamp(9px,0.82vw,14px)] font-extrabold text-slate-600">{m.sub}</div>
@@ -154,7 +159,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           </div>
 
           {/* EXP & Level-Up Comic Progress Panel */}
-          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.4vw,26px)] py-[clamp(6px,1.1vh,20px)] bg-[#1E2742] space-y-1.5 shrink-0">
+          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.4vw,24px)] py-[clamp(6px,1vh,16px)] bg-[#1E2742] space-y-1.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[clamp(10px,1vw,18px)] font-bold text-[#0B0E18]">
@@ -173,7 +178,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 {isMaxLv ? t('MAX CẤP 50', 'MAX LV.50') : `${rewards.expAfter} / ${nextExp} EXP`}
               </span>
             </div>
-            <div className="h-[clamp(10px,1.4vh,20px)] rounded-md bg-[#0B0E18] p-0.5 comic-skew overflow-hidden">
+            <div className="h-[clamp(9px,1.3vh,18px)] rounded-md bg-[#0B0E18] p-0.5 comic-skew overflow-hidden">
               <div
                 className="h-full bg-[#00E5FF] transition-all duration-700 ease-out"
                 style={{ width: `${barPct}%` }}
@@ -182,10 +187,10 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           </div>
 
           {/* Electric Yellow Know Coin Reward Card */}
-          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.5vw,26px)] py-[clamp(6px,1.1vh,20px)] bg-[#FFE600] text-[#0B0E18] flex items-center justify-between gap-3 comic-halftone-dark shrink-0">
+          <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.5vw,24px)] py-[clamp(5px,1vh,16px)] bg-[#FFE600] text-[#0B0E18] flex items-center justify-between gap-3 comic-halftone-dark shrink-0">
             <div className="min-w-0">
               <div className="text-[clamp(11px,1.1vw,20px)] font-black uppercase">{t('THƯỞNG TRẬN ĐẤU', 'MATCH REWARDS')}</div>
-              <div className="mobile-hide-short text-[clamp(10px,0.92vw,16px)] font-bold text-[#0B0E18]/80 truncate">
+              <div className="mobile-hide-short text-[clamp(10px,0.92vw,15px)] font-bold text-[#0B0E18]/80 truncate">
                 {!rewards.validForProgression
                   ? t('Trận thoát sớm (< 3 lượt) không tính tiến độ nhiệm vụ', 'Early quit (< 3 turns) does not count toward mission progress')
                   : summary.won
@@ -193,10 +198,122 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                     : t('Nhận EXP tích lũy & cập nhật tiến độ nhiệm vụ / danh hiệu', 'Earned EXP & updated mission / title progress')}
               </div>
             </div>
-            <div className="font-comic-title text-[clamp(20px,min(2.7vw,5.4vh),48px)] text-[#0B0E18] shrink-0">
+            <div className="font-comic-title text-[clamp(20px,min(2.6vw,5vh),44px)] text-[#0B0E18] shrink-0">
               +{rewards.kcGained} KC
             </div>
           </div>
+
+          {/* Ranked & Knowledge Point (KP) Outcome Card (Quick Match #1 for Gmail accounts) */}
+          {rankedOutcome && (
+            <div
+              data-testid="result-ranked-card"
+              className="comic-panel-sm rounded-xl px-[clamp(10px,1.3vw,22px)] py-[clamp(6px,1vh,14px)] bg-[#1E2742] space-y-2 shrink-0 border-[3px] border-[#0B0E18]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-black text-[9.5px] sm:text-[11px] text-[#0B0E18] uppercase">
+                    🏆 {t(`XẾP HẠNG • MÙA ${rankedOutcome.seasonNumber}`, `RANKED • S${rankedOutcome.seasonNumber}`)}
+                  </span>
+                  <RankBadge masteredCount={rankedOutcome.masteredAfter} size="xs" showCount />
+                </div>
+                {onOpenLeaderboard && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenLeaderboard('leaderboard')}
+                    className="comic-btn-sm px-2.5 py-0.5 rounded bg-[#00E5FF] text-[#0B0E18] font-black text-[9.5px] sm:text-[11px] uppercase cursor-pointer"
+                  >
+                    🏆 {t('TOP 100 →', 'TOP 100 →')}
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {/* Cumulative Ranked Wins Progress */}
+                <div className="p-2 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] space-y-1">
+                  <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-black">
+                    <span className="text-[#22C55E] uppercase">
+                      ⚔ {t('TRẬN THẮNG DANH HIỆU', 'TITLE WINS')}: {rankedOutcome.winsInTitleAfter}/
+                      {RANKING_RULES.WINS_PER_TITLE}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded border border-[#0B0E18] text-[9.5px] font-black ${
+                        rankedOutcome.winsDelta > 0
+                          ? 'bg-[#22C55E] text-[#0B0E18]'
+                          : rankedOutcome.protectedFromDemotion
+                            ? 'bg-[#00E5FF] text-[#0B0E18]'
+                            : 'bg-[#F59E0B] text-[#0B0E18]'
+                      }`}
+                    >
+                      {rankedOutcome.winsDelta > 0
+                        ? '+1'
+                        : rankedOutcome.protectedFromDemotion
+                          ? t('🛡 BẢO VỆ BẬC', '🛡 PROTECTED')
+                          : `${rankedOutcome.winsDelta}`}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-1">
+                    {Array.from({ length: RANKING_RULES.WINS_PER_TITLE }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className={`h-2 rounded-sm border border-[#0B0E18] ${
+                          idx < rankedOutcome.winsInTitleAfter ? 'bg-[#22C55E]' : 'bg-[#1E2742]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Knowledge Point (KP) Progress (Earned on BOTH Win & Loss!) */}
+                <div className="p-2 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] space-y-1">
+                  <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-black">
+                    <span className="text-[#00E5FF] uppercase">✦ {t('ĐIỂM TRI THỨC (KP)', 'KNOWLEDGE POINT (KP)')}</span>
+                    <span className="font-comic-num text-[#FFE600]">+{rankedOutcome.kpBreakdown.totalKp} KP</span>
+                  </div>
+                  <div className="h-2 rounded-sm bg-[#1E2742] border border-[#0B0E18] overflow-hidden">
+                    <div
+                      className="h-full bg-[#00E5FF]"
+                      style={{
+                        width: `${Math.min(100, Math.round((rankedOutcome.kpBufferAfter / RANKING_RULES.KP_PER_TITLE) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[9.5px] font-bold text-slate-300">
+                    <span>
+                      {t('Đúng', 'Acc')} {rankedOutcome.kpBreakdown.accuracyPct}% • {t('Tốc độ', 'Spd')}{' '}
+                      {rankedOutcome.kpBreakdown.avgSpeedPct}%
+                    </span>
+                    <span className="font-comic-num text-[#00E5FF]">
+                      {rankedOutcome.kpBufferAfter}/{RANKING_RULES.KP_PER_TITLE} KP
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {(rankedOutcome.newlyMasteredTitles.length > 0 || rankedOutcome.promotedTier) && (
+                <div className="px-2.5 py-1.5 rounded-lg bg-[#FFE600] border-2 border-[#0B0E18] text-[#0B0E18] text-[10.5px] sm:text-xs font-black space-y-0.5">
+                  {rankedOutcome.newlyMasteredTitles.map((nt) => (
+                    <div key={nt.id}>
+                      ★ {t('LĨNH HỘI DANH HIỆU MỚI:', 'NEW RANK TITLE MASTERED:')} {formatRankTitleLabel(nt, lang)}
+                    </div>
+                  ))}
+                  {rankedOutcome.promotedTier && (
+                    <div className="text-[#BE185D]">
+                      👑 {t('THĂNG BẬC RANK MỚI:', 'PROMOTED TO NEW RANK TIER:')}{' '}
+                      {formatRankTierLabel(rankedOutcome.promotedTier, lang)}!
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {summary.mode === 'online' && !summary.isPrivateRoom && !rankedOutcome && (
+            <div className="px-3 py-1.5 rounded-xl bg-[#0E1322] border-2 border-[#0B0E18] text-[10.5px] sm:text-xs font-bold text-slate-300 shrink-0">
+              {isGuest
+                ? `🔒 ${t('Chế độ Khách — Đăng nhập Gmail để tích lũy Bậc Xếp Hạng, Điểm Tri Thức (KP) & Top 100.', 'Guest mode — Sign in with Gmail to earn Rank, Knowledge Points (KP) & Top 100.')}`
+                : `🤝 ${t('Ván Đấu lại là trận Giao hữu (chỉ ván đầu khi Tìm trận nhanh mới tính Xếp Hạng / KP).', 'Rematch is a friendly game (only Match #1 of Quick Match counts for Rank / KP).')}`}
+            </div>
+          )}
 
           {(rewards.newlyCompletedMissions.length > 0 || unlockedTitleDefs.length > 0) && (
             <div className="comic-panel-sm rounded-xl px-[clamp(10px,1.2vw,22px)] py-[clamp(5px,0.9vh,15px)] bg-[#22C55E] text-[#0B0E18] space-y-1 shrink-0">

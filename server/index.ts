@@ -49,8 +49,8 @@ const io = new SocketIOServer<ClientToServerEvents, ServerToClientEvents>(server
 });
 
 const store = new ServerDataStore();
-const { persistUgcReport } = registerPlayerApi(app, store);
-const roomManager = new OnlineRoomManager(io, store, persistUgcReport);
+const { persistUgcReport, rankingService } = registerPlayerApi(app, store);
+const roomManager = new OnlineRoomManager(io, store, persistUgcReport, rankingService);
 registerLegalPages(app);
 
 io.on('connection', (socket) => {

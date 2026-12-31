@@ -15,6 +15,14 @@ import {
   type TitleDef,
   type WeeklyMissionDef,
 } from './missionsConfig';
+import {
+  applyRankedMatchResult,
+  createDefaultRankingState,
+  normalizeRankingState,
+  type PlayerRankingState,
+  type RankedMatchOutcome,
+  type RankMatchPerformance,
+} from './ranking';
 import type { Catalog } from './types';
 
 export const ECONOMY = {
@@ -258,6 +266,7 @@ export interface UserProfile {
   unlockedArenas: string[];
   missions: Record<string, MissionState>;
   progression: ProgressionState;
+  ranking?: PlayerRankingState;
   isGuest?: boolean;
   createdAt: number;
   updatedAt: number;
@@ -284,6 +293,9 @@ export interface MatchSummary {
   selfForfeit?: boolean;
   totalMatchTurns?: number;
   isPrivateRoom?: boolean;
+  isRankedMatch?: boolean;
+  rankPerf?: RankMatchPerformance;
+  rankProof?: string;
   opponentUid?: string;
   criticalHits?: number;
   counterHits?: number;
@@ -308,6 +320,7 @@ export interface MatchRewardBreakdown {
   newlyCompletedMissions: { id: string; title: string; expReward: number; kcReward: number }[];
   newlyUnlockedTitleIds: string[];
   validForProgression: boolean;
+  rankedOutcome?: RankedMatchOutcome;
 }
 
 export type ClaimTarget =
@@ -484,6 +497,7 @@ export function createDefaultProfile(
     unlockedArenas: arenas,
     missions: {},
     progression: createDefaultProgression(uid, nowMs),
+    ranking: createDefaultRankingState(nowMs),
     isGuest,
     createdAt: nowMs,
     updatedAt: nowMs,
@@ -631,6 +645,7 @@ export function normalizeProfile(raw: Partial<UserProfile>, catalog: Catalog, no
     unlockedArenas: arenas,
     missions: raw.missions || {},
     progression,
+    ranking: normalizeRankingState(raw.ranking, nowMs),
   };
 
   return refreshProfilePeriods(merged, catalog, nowMs).profile;
@@ -638,7 +653,7 @@ export function normalizeProfile(raw: Partial<UserProfile>, catalog: Catalog, no
 
 /**
  * Refreshes 00:00 VN daily missions, Monday 00:00 VN weekly missions, onboarding login days,
- * private-room anti-cheat counter, and evaluates all 42 titles.
+ * private-room anti-cheat counter, 90-day seasonal rank rollover, and evaluates all 42 titles.
  */
 export function refreshProfilePeriods(
   prev: UserProfile,
@@ -648,6 +663,7 @@ export function refreshProfilePeriods(
   const profile: UserProfile = structuredClone(prev);
   const dateKey = getVnDateKey(nowMs);
   const weekKey = getVnWeekKey(nowMs);
+  profile.ranking = normalizeRankingState(profile.ranking, nowMs);
 
   // Daily 00:00 VN reset
   if (profile.progression.daily.dateKey !== dateKey || profile.progression.daily.activeIds.length === 0) {
@@ -1245,6 +1261,20 @@ export function applyMatchResult(
     }
   }
 
+  // Ranked Quick Match progression (strictly Gmail accounts, Online Quick Match #1 only — never Private Rooms or Guests!)
+  let rankedOutcome: RankedMatchOutcome | undefined;
+  if (
+    !profile.isGuest &&
+    summary.mode === 'online' &&
+    !summary.isPrivateRoom &&
+    summary.isRankedMatch &&
+    summary.rankPerf
+  ) {
+    const r = applyRankedMatchResult(profile.ranking, summary.rankPerf, nowMs);
+    profile.ranking = r.ranking;
+    rankedOutcome = r.outcome;
+  }
+
   return {
     profile,
     rewards: {
@@ -1259,6 +1289,7 @@ export function applyMatchResult(
       newlyCompletedMissions,
       newlyUnlockedTitleIds,
       validForProgression,
+      ...(rankedOutcome ? { rankedOutcome } : {}),
     },
   };
 }

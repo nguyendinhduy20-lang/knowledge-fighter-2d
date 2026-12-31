@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
 import {
   COMBAT_CONFIG,
@@ -16,6 +17,7 @@ import type {
   ChatMessage,
   ClientToServerEvents,
   OnlineMatchEndEvent,
+  OnlineProfilePayload,
   OnlineQuestionEvent,
   RoomMember,
   RoomPhase,
@@ -23,9 +25,11 @@ import type {
   ServerToClientEvents,
 } from '../shared/protocol';
 import { createMathQuizEngine, QuizEngine, toPublicQuestion } from '../shared/quiz';
+import { getEloMatchTolerance, RANKING_RULES, type RankMatchPerformance } from '../shared/ranking';
 import type { Question } from '../shared/types';
 import type { ServerDataStore } from './dataStore';
 import type { PersistUgcReportFn } from './playerApi';
+import type { RankingService } from './rankingService';
 
 type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type GameIO = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -37,9 +41,19 @@ const CHAT_RATE_MAX_MSGS = 6;
 
 interface MemberInternal extends RoomMember {
   socketId: string;
+  hiddenElo: number;
   disconnectTimer?: NodeJS.Timeout;
   blockedUids: Set<string>;
   chatHistoryMs: number[];
+}
+
+interface SlotPerfAccumulator {
+  easyCorrect: number;
+  mediumCorrect: number;
+  hardCorrect: number;
+  totalAnswered: number;
+  totalCorrect: number;
+  speedRatioSum: number;
 }
 
 interface PlayerTurn {
@@ -57,6 +71,7 @@ interface RoomInternal {
   phase: RoomPhase;
   hostSlot: Side;
   isPrivateRoom: boolean;
+  isRankedMatch: boolean;
   members: { p1: MemberInternal; p2: MemberInternal | null };
   field: FieldId;
   unionArenas: string[];
@@ -69,6 +84,7 @@ interface RoomInternal {
   quizzes?: { p1: QuizEngine; p2: QuizEngine };
   activeTurns: { p1?: PlayerTurn; p2?: PlayerTurn };
   turnCounters: { p1: number; p2: number };
+  rankStats: { p1: SlotPerfAccumulator; p2: SlotPerfAccumulator };
   roundInterval?: NodeJS.Timeout;
   phaseTimeout?: NodeJS.Timeout;
   matchStartedAt?: number;
@@ -79,18 +95,9 @@ interface RoomInternal {
 
 interface QueueEntry {
   socket: GameSocket;
-  profile: MemberPayload;
-}
-
-interface MemberPayload {
-  uid: string;
-  name: string;
-  avatar: string;
-  level: number;
-  lang?: Language;
-  equippedTitleId?: string | null;
-  unlockedChars: string[];
-  unlockedArenas: string[];
+  profile: OnlineProfilePayload;
+  hiddenElo: number;
+  queuedAt: number;
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -104,10 +111,14 @@ export class OnlineRoomManager {
     private readonly io: GameIO,
     private readonly store: ServerDataStore,
     private readonly persistUgcReport?: PersistUgcReportFn,
+    private readonly rankingService?: RankingService,
   ) {
     // Periodic cleanup of disconnected queue entries & idle/abandoned rooms so 500+ concurrent rooms stay lean in 512 MiB RAM
     const janitor = setInterval(() => this.pruneIdleResources(), 60_000);
     janitor.unref();
+    // Periodic 1s ELO matchmaking sweep so expanding tolerance & low-population bypass pair waiting players smoothly
+    const matcher = setInterval(() => this.tryMatchQuickQueue(), 1_000);
+    matcher.unref();
   }
 
   private pruneIdleResources() {
@@ -160,22 +171,24 @@ export class OnlineRoomManager {
         this.leaveCurrentRoom(socket);
         this.removeFromQueue(socket.id);
         const code = this.generateCode();
-        const p1 = this.makeMember('p1', socket.id, payload.profile);
+        const p1 = this.makeMember('p1', socket.id, payload.profile, RANKING_RULES.INITIAL_HIDDEN_ELO);
         const field: FieldId = 'vietnam';
         const room: RoomInternal = {
           code,
           phase: 'waiting',
           hostSlot: 'p1',
           isPrivateRoom: true,
+          isRankedMatch: false,
           members: { p1, p2: null },
           field,
           unionArenas: computeUnionArenas(p1.unlockedArenas, [], field, this.store.catalog),
           arenaId: null,
-          chat: [this.sysMsg(`Phòng ${code} đã tạo. Chia sẻ mã cho bạn bè để vào đấu!`)],
+          chat: [this.sysMsg(`Phòng ${code} đã tạo. Chia sẻ mã cho bạn bè để vào đấu! (Phòng riêng: Giao hữu, không tính Xếp hạng.)`)],
           round: 1,
           roundTimeLeft: COMBAT_CONFIG.ROUND_TIME_SEC,
           activeTurns: {},
           turnCounters: { p1: 0, p2: 0 },
+          rankStats: this.emptyRankStats(),
           matchSeq: 0,
           lastActivityAt: Date.now(),
         };
@@ -199,7 +212,7 @@ export class OnlineRoomManager {
         this.leaveCurrentRoom(socket);
         this.removeFromQueue(socket.id);
 
-        const p2 = this.makeMember('p2', socket.id, payload.profile);
+        const p2 = this.makeMember('p2', socket.id, payload.profile, RANKING_RULES.INITIAL_HIDDEN_ELO);
         room.members.p2 = p2;
         room.members.p1.ready = false;
         room.unionArenas = computeUnionArenas(
@@ -272,47 +285,56 @@ export class OnlineRoomManager {
       }
     });
 
-    socket.on('room:quick_match', (payload, cb) => {
-      this.leaveCurrentRoom(socket);
-      this.removeFromQueue(socket.id);
+    socket.on('room:quick_match', async (payload, cb) => {
+      try {
+        this.leaveCurrentRoom(socket);
+        this.removeFromQueue(socket.id);
 
-      while (this.quickQueue.length > 0) {
-        const other = this.quickQueue.shift()!;
-        if (!other.socket.connected || other.socket.id === socket.id) continue;
-        const code = this.generateCode();
-        const p1 = this.makeMember('p1', other.socket.id, other.profile);
-        const p2 = this.makeMember('p2', socket.id, payload.profile);
-        const field: FieldId = 'vietnam';
-        const room: RoomInternal = {
-          code,
-          phase: 'waiting',
-          hostSlot: 'p1',
-          isPrivateRoom: false,
-          members: { p1, p2 },
-          field,
-          unionArenas: computeUnionArenas(p1.unlockedArenas, p2.unlockedArenas, field, this.store.catalog),
-          arenaId: null,
-          chat: [this.sysMsg(`Ghép trận thành công! ${p1.name} (Chủ phòng) vs ${p2.name}. Hãy bàn luận và bấm Sẵn sàng!`)],
-          round: 1,
-          roundTimeLeft: COMBAT_CONFIG.ROUND_TIME_SEC,
-          activeTurns: {},
-          turnCounters: { p1: 0, p2: 0 },
-          matchSeq: 0,
-          lastActivityAt: Date.now(),
-        };
-        this.rooms.set(code, room);
-        this.socketRoom.set(other.socket.id, { code, slot: 'p1' });
-        this.socketRoom.set(socket.id, { code, slot: 'p2' });
-        other.socket.join(code);
-        socket.join(code);
-        const snap = this.snapshot(room);
-        other.socket.emit('room:matched', { room: snap, slot: 'p1' });
-        cb({ ok: true, status: 'matched', room: snap, slot: 'p2' });
-        return;
+        const profile = payload.profile;
+        let hiddenElo: number = RANKING_RULES.INITIAL_HIDDEN_ELO;
+        const rawDebugElo = (profile as OnlineProfilePayload & { debugElo?: unknown }).debugElo;
+        if (process.env.ALLOW_TEST_ELO === '1' && typeof rawDebugElo === 'number' && Number.isFinite(rawDebugElo)) {
+          hiddenElo = Math.max(RANKING_RULES.MIN_HIDDEN_ELO, Math.min(RANKING_RULES.MAX_HIDDEN_ELO, Math.round(rawDebugElo)));
+        } else if (this.rankingService) {
+          hiddenElo = await this.rankingService.getAuthoritativeHiddenElo(profile.uid, profile.isGuest);
+        }
+
+        if (!socket.connected) {
+          cb({ ok: false, error: 'Kết nối đã ngắt.' });
+          return;
+        }
+        if (this.socketRoom.has(socket.id)) {
+          cb({ ok: false, error: 'Bạn đã ở trong phòng đấu.' });
+          return;
+        }
+
+        // Deduplicate by socketId or non-empty uid so a player never queues twice
+        this.removeFromQueue(socket.id);
+        const uid = String(profile.uid || '');
+        if (uid) {
+          for (let i = this.quickQueue.length - 1; i >= 0; i--) {
+            if (this.quickQueue[i].profile.uid === uid) {
+              this.quickQueue.splice(i, 1);
+            }
+          }
+        }
+
+        this.quickQueue.push({
+          socket,
+          profile,
+          hiddenElo,
+          queuedAt: Date.now(),
+        });
+
+        const matched = this.tryMatchQuickQueue(socket.id);
+        if (matched) {
+          cb({ ok: true, status: 'matched', room: matched.room, slot: matched.slot });
+          return;
+        }
+        cb({ ok: true, status: 'queued' });
+      } catch (err) {
+        cb({ ok: false, error: err instanceof Error ? err.message : 'Không thể tìm trận lúc này.' });
       }
-
-      this.quickQueue.push({ socket, profile: payload.profile });
-      cb({ ok: true, status: 'queued' });
     });
 
     socket.on('room:cancel_queue', () => this.removeFromQueue(socket.id));
@@ -521,7 +543,7 @@ export class OnlineRoomManager {
       }
     });
 
-    socket.on('room:sync_unlocks', ({ unlockedChars, unlockedArenas, equippedTitleId, lang }) => {
+    socket.on('room:sync_unlocks', ({ unlockedChars, unlockedArenas, equippedTitleId, lang, rankBadge }) => {
       const ctx = this.getContext(socket.id);
       if (!ctx) return;
       const prevUnion = new Set(ctx.room.unionArenas);
@@ -536,6 +558,9 @@ export class OnlineRoomManager {
       }
       if (lang !== undefined) {
         ctx.member.lang = normalizeLanguage(lang);
+      }
+      if (rankBadge !== undefined) {
+        ctx.member.rankBadge = rankBadge ?? null;
       }
       ctx.room.unionArenas = computeUnionArenas(
         ctx.room.members.p1.unlockedArenas,
@@ -587,6 +612,9 @@ export class OnlineRoomManager {
       const { room } = ctx;
       this.clearTimers(room);
       room.phase = 'waiting';
+      // Anti-win-trading: Quick Match rematches are strictly friendly (unranked)
+      const wasRanked = room.isRankedMatch;
+      room.isRankedMatch = false;
       room.lastMatchResult = undefined;
       room.members.p1.ready = false;
       room.members.p1.charConfirmed = false;
@@ -598,7 +626,14 @@ export class OnlineRoomManager {
       room.quizzes = undefined;
       room.round = 1;
       room.roundTimeLeft = COMBAT_CONFIG.ROUND_TIME_SEC;
-      this.pushChat(room, this.sysMsg('Đã quay lại phòng chờ cho ván tái đấu!'));
+      this.pushChat(
+        room,
+        this.sysMsg(
+          wasRanked
+            ? 'Đã quay lại phòng chờ cho ván tái đấu! (Ván Đấu lại là trận Giao hữu — không tính Xếp hạng / KP.)'
+            : 'Đã quay lại phòng chờ cho ván tái đấu!',
+        ),
+      );
       this.broadcastRoom(room);
     });
 
@@ -613,6 +648,9 @@ export class OnlineRoomManager {
     this.clearTimers(room);
     room.phase = 'countdown';
     room.matchSeq += 1;
+    // Strictly ranked ONLY on match #1 of an Online Quick Match pairing
+    room.isRankedMatch = !room.isPrivateRoom && room.matchSeq === 1;
+    room.rankStats = this.emptyRankStats();
     room.lastMatchResult = undefined;
     room.round = 1;
     room.roundTimeLeft = COMBAT_CONFIG.ROUND_TIME_SEC;
@@ -719,6 +757,18 @@ export class OnlineRoomManager {
     pt.resolved = true;
     if (pt.timer) clearTimeout(pt.timer);
 
+    // Accumulate authoritative quiz performance for Knowledge Point (KP) scoring in Ranked Quick Matches
+    const acc = room.rankStats[slot];
+    acc.totalAnswered += 1;
+    if (choice !== null && choice === pt.question.correct_index) {
+      acc.totalCorrect += 1;
+      if (pt.question.difficulty === 'easy') acc.easyCorrect += 1;
+      else if (pt.question.difficulty === 'medium') acc.mediumCorrect += 1;
+      else acc.hardCorrect += 1;
+      const speedRatio = Math.max(0, Math.min(1, 1 - elapsedMs / Math.max(1, pt.timeLimitMs)));
+      acc.speedRatioSum += speedRatio;
+    }
+
     const res = resolveSingleActorTurn({
       actorSide: slot,
       p1: room.fighters.p1,
@@ -786,21 +836,67 @@ export class OnlineRoomManager {
     }, startsInMs);
   }
 
-  private finishMatch(room: RoomInternal, winner: Side | 'draw', reason: 'ko' | 'timeout' | 'forfeit') {
+  private finishMatch(
+    room: RoomInternal,
+    winner: Side | 'draw',
+    reason: 'ko' | 'timeout' | 'forfeit',
+    forfeitedSlot?: Side,
+  ) {
     if (room.phase === 'result') return;
     this.clearTimers(room);
     room.quizzes = undefined;
     const durationSec = Math.max(1, Math.round((Date.now() - (room.matchStartedAt ?? Date.now())) / 1000));
+    const totalMatchTurns = room.fighters ? (room.fighters.p1.answered || 0) + (room.fighters.p2.answered || 0) : 0;
+    const isRanked = Boolean(room.isRankedMatch && !room.isPrivateRoom && room.matchSeq === 1);
+    const matchId = `rm-${room.code}-${Math.max(1, room.matchSeq)}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+
+    let rankPerf: { p1: RankMatchPerformance; p2: RankMatchPerformance } | undefined;
+    let rankProofs: { p1: string; p2: string } | undefined;
+
+    if (isRanked && room.fighters && room.members.p2) {
+      const buildPerf = (slot: Side, oppElo: number): RankMatchPerformance => {
+        const acc = room.rankStats[slot];
+        const avgSpeedRatio = acc.totalCorrect > 0 ? Number((acc.speedRatioSum / acc.totalCorrect).toFixed(3)) : 0;
+        return {
+          matchId,
+          easyCorrect: acc.easyCorrect,
+          mediumCorrect: acc.mediumCorrect,
+          hardCorrect: acc.hardCorrect,
+          totalAnswered: acc.totalAnswered,
+          totalCorrect: acc.totalCorrect,
+          avgSpeedRatio,
+          opponentHiddenElo: oppElo,
+          totalMatchTurns,
+          selfForfeit: reason === 'forfeit' && forfeitedSlot === slot,
+          won: winner === slot,
+          ...(winner === 'draw' ? { draw: true } : {}),
+        };
+      };
+      const p1Perf = buildPerf('p1', room.members.p2.hiddenElo);
+      const p2Perf = buildPerf('p2', room.members.p1.hiddenElo);
+      rankPerf = { p1: p1Perf, p2: p2Perf };
+      if (this.rankingService) {
+        rankProofs = {
+          p1: this.rankingService.signRankProof(room.members.p1.uid, p1Perf),
+          p2: this.rankingService.signRankProof(room.members.p2.uid, p2Perf),
+        };
+      }
+    }
+
     const matchEndPayload: OnlineMatchEndEvent | undefined = room.fighters
       ? {
           matchSeq: Math.max(1, room.matchSeq),
+          matchId,
           winner,
           reason,
           p1: room.fighters.p1,
           p2: room.fighters.p2,
           durationSec,
           isPrivateRoom: room.isPrivateRoom,
-          totalMatchTurns: (room.fighters.p1.answered || 0) + (room.fighters.p2.answered || 0),
+          isRankedMatch: isRanked,
+          totalMatchTurns,
+          ...(rankPerf ? { rankPerf } : {}),
+          ...(rankProofs ? { rankProofs } : {}),
         }
       : undefined;
 
@@ -868,7 +964,7 @@ export class OnlineRoomManager {
             : 'Đối thủ đã rời trận — xử thắng mặc định!',
         ),
       );
-      this.finishMatch(room, winner, 'forfeit');
+      this.finishMatch(room, winner, 'forfeit', slot);
     }
 
     if (slot === 'p1') {
@@ -926,6 +1022,114 @@ export class OnlineRoomManager {
     if (idx >= 0) this.quickQueue.splice(idx, 1);
   }
 
+  /**
+   * Pairs waiting Quick Match players by closest Hidden ELO within dynamic tolerance.
+   * When population is small (<= 2 waiting players), bypasses ELO after a brief 2.5s burst window
+   * so players never get stuck waiting for a match.
+   */
+  private tryMatchQuickQueue(triggerSocketId?: string): { room: RoomSnapshot; slot: Side } | null {
+    // Prune disconnected sockets first
+    for (let i = this.quickQueue.length - 1; i >= 0; i--) {
+      if (!this.quickQueue[i].socket.connected) {
+        this.quickQueue.splice(i, 1);
+      }
+    }
+
+    let triggerResult: { room: RoomSnapshot; slot: Side } | null = null;
+    const now = Date.now();
+
+    while (this.quickQueue.length >= 2) {
+      let bestI = -1;
+      let bestJ = -1;
+      let bestDiff = Number.POSITIVE_INFINITY;
+      let bestEarliest = Number.POSITIVE_INFINITY;
+
+      for (let i = 0; i < this.quickQueue.length; i++) {
+        const a = this.quickQueue[i];
+        for (let j = i + 1; j < this.quickQueue.length; j++) {
+          const b = this.quickQueue[j];
+          if (a.socket.id === b.socket.id) continue;
+          if (a.profile.uid && b.profile.uid && a.profile.uid === b.profile.uid) continue;
+
+          const diff = Math.abs(a.hiddenElo - b.hiddenElo);
+          const maxWaitSec = Math.max((now - a.queuedAt) / 1000, (now - b.queuedAt) / 1000);
+          const tolerance = getEloMatchTolerance(maxWaitSec, this.quickQueue.length);
+          if (diff > tolerance) continue;
+
+          const earliest = Math.min(a.queuedAt, b.queuedAt);
+          if (diff < bestDiff || (diff === bestDiff && earliest < bestEarliest)) {
+            bestDiff = diff;
+            bestEarliest = earliest;
+            bestI = i;
+            bestJ = j;
+          }
+        }
+      }
+
+      if (bestI < 0 || bestJ < 0) break;
+
+      const entryB = this.quickQueue.splice(bestJ, 1)[0];
+      const entryA = this.quickQueue.splice(bestI, 1)[0];
+      // Earlier-queued player becomes Host (p1)
+      const [first, second] = entryA.queuedAt <= entryB.queuedAt ? [entryA, entryB] : [entryB, entryA];
+
+      const code = this.generateCode();
+      const p1 = this.makeMember('p1', first.socket.id, first.profile, first.hiddenElo);
+      const p2 = this.makeMember('p2', second.socket.id, second.profile, second.hiddenElo);
+      const field: FieldId = 'vietnam';
+      const room: RoomInternal = {
+        code,
+        phase: 'waiting',
+        hostSlot: 'p1',
+        isPrivateRoom: false,
+        isRankedMatch: true,
+        members: { p1, p2 },
+        field,
+        unionArenas: computeUnionArenas(p1.unlockedArenas, p2.unlockedArenas, field, this.store.catalog),
+        arenaId: null,
+        chat: [
+          this.sysMsg(
+            `Ghép trận Xếp Hạng thành công! ${p1.name} (Chủ phòng) vs ${p2.name}. Hãy bàn luận và bấm Sẵn sàng!`,
+          ),
+        ],
+        round: 1,
+        roundTimeLeft: COMBAT_CONFIG.ROUND_TIME_SEC,
+        activeTurns: {},
+        turnCounters: { p1: 0, p2: 0 },
+        rankStats: this.emptyRankStats(),
+        matchSeq: 0,
+        lastActivityAt: now,
+      };
+
+      this.rooms.set(code, room);
+      this.socketRoom.set(first.socket.id, { code, slot: 'p1' });
+      this.socketRoom.set(second.socket.id, { code, slot: 'p2' });
+      first.socket.join(code);
+      second.socket.join(code);
+      const snap = this.snapshot(room);
+
+      if (triggerSocketId && first.socket.id === triggerSocketId) {
+        second.socket.emit('room:matched', { room: snap, slot: 'p2' });
+        triggerResult = { room: snap, slot: 'p1' };
+      } else if (triggerSocketId && second.socket.id === triggerSocketId) {
+        first.socket.emit('room:matched', { room: snap, slot: 'p1' });
+        triggerResult = { room: snap, slot: 'p2' };
+      } else {
+        first.socket.emit('room:matched', { room: snap, slot: 'p1' });
+        second.socket.emit('room:matched', { room: snap, slot: 'p2' });
+      }
+    }
+
+    return triggerResult;
+  }
+
+  private emptyRankStats(): { p1: SlotPerfAccumulator; p2: SlotPerfAccumulator } {
+    return {
+      p1: { easyCorrect: 0, mediumCorrect: 0, hardCorrect: 0, totalAnswered: 0, totalCorrect: 0, speedRatioSum: 0 },
+      p2: { easyCorrect: 0, mediumCorrect: 0, hardCorrect: 0, totalAnswered: 0, totalCorrect: 0, speedRatioSum: 0 },
+    };
+  }
+
   private clearTurnTimers(room: RoomInternal) {
     for (const s of ['p1', 'p2'] as const) {
       const pt = room.activeTurns[s];
@@ -953,16 +1157,19 @@ export class OnlineRoomManager {
     return { room, slot: ref.slot, member };
   }
 
-  private makeMember(slot: Side, socketId: string, p: MemberPayload): MemberInternal {
+  private makeMember(slot: Side, socketId: string, p: OnlineProfilePayload, hiddenElo: number): MemberInternal {
     return {
       slot,
       socketId,
+      hiddenElo,
       uid: String(p.uid || socketId).slice(0, 64),
       name: sanitizeDisplayName(String(p.name || 'Võ Sĩ'), 'Võ Sĩ'),
       avatar: String(p.avatar || '').slice(0, 512),
       level: Math.max(1, Math.min(50, Number(p.level) || 1)),
       lang: normalizeLanguage(p.lang),
+      isGuest: Boolean(p.isGuest),
       equippedTitleId: typeof p.equippedTitleId === 'string' ? p.equippedTitleId.slice(0, 64) : null,
+      rankBadge: p.isGuest ? null : (p.rankBadge ?? null),
       ready: false,
       charId: null,
       charConfirmed: false,
@@ -997,7 +1204,7 @@ export class OnlineRoomManager {
 
   private snapshot(room: RoomInternal): RoomSnapshot {
     const strip = (m: MemberInternal): RoomMember => {
-      const { socketId: _s, disconnectTimer: _t, blockedUids: _b, chatHistoryMs: _c, ...pub } = m;
+      const { socketId: _s, disconnectTimer: _t, blockedUids: _b, chatHistoryMs: _c, hiddenElo: _e, ...pub } = m;
       return pub;
     };
     return {
@@ -1005,6 +1212,7 @@ export class OnlineRoomManager {
       phase: room.phase,
       hostSlot: room.hostSlot,
       isPrivateRoom: room.isPrivateRoom,
+      isRankedMatch: room.isRankedMatch,
       members: { p1: strip(room.members.p1), p2: room.members.p2 ? strip(room.members.p2) : null },
       field: room.field,
       unionArenas: room.unionArenas,

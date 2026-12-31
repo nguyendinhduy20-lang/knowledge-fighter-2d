@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ECONOMY, expForNextLevel } from '@shared/economy';
 import { FIELDS } from '@shared/fields';
 import { MISSIONS_CONFIG } from '@shared/missionsConfig';
+import { getCurrentSeasonInfo, normalizeRankingState, RANKING_RULES } from '@shared/ranking';
 import type { Catalog } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
@@ -9,12 +10,14 @@ import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { soundEngine } from '../engine/SoundEngine';
 import { getPublicPageUrl, openExternalUrl } from '../services/nativeAndroid';
 import { AudioSettingsControl } from './AudioSettingsControl';
+import { RankBadge } from './RankBadge';
 import { TitleBadge } from './TitleBadge';
 
 interface ProfileModalProps {
   catalog: Catalog;
   onClose: () => void;
   onOpenMissions?: () => void;
+  onOpenLeaderboard?: (tab?: 'leaderboard' | 'roadmap') => void;
   onAccountDeleted?: () => void;
 }
 
@@ -22,6 +25,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   catalog,
   onClose,
   onOpenMissions,
+  onOpenLeaderboard,
   onAccountDeleted,
 }) => {
   const {
@@ -60,6 +64,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const unlockedTitlesCount = MISSIONS_CONFIG.titles.filter(
     (tDef) => profile.progression.titles[tDef.id]?.unlocked,
   ).length;
+  const ranking = normalizeRankingState(profile.ranking);
+  const season = getCurrentSeasonInfo();
 
   const handleSave = async () => {
     soundEngine.playSelect();
@@ -346,6 +352,51 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   <div className="font-comic-num text-lg font-bold text-[#0B0E18] mt-0.5">{s.val}</div>
                 </div>
               ))}
+            </div>
+
+            {/* Season Online Ranking & Knowledge Point (KP) Card */}
+            <div className="comic-panel-sm rounded-xl p-3 bg-[#1E2742] space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-black text-[#FFE600] uppercase">
+                  🏆 {t(`BẬC XẾP HẠNG ONLINE • MÙA ${season.seasonNumber} (CÒN ${season.daysRemaining} NGÀY)`, `ONLINE RANK • SEASON ${season.seasonNumber} (${season.daysRemaining}D LEFT)`)}
+                </div>
+                {onOpenLeaderboard && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playSelect();
+                      onOpenLeaderboard('leaderboard');
+                    }}
+                    className="comic-btn-sm px-2.5 py-0.5 rounded bg-[#FFE600] text-[#0B0E18] font-black text-[10px] uppercase cursor-pointer"
+                  >
+                    🏆 {t('TOP 100 →', 'TOP 100 →')}
+                  </button>
+                )}
+              </div>
+              {isGuest ? (
+                <div className="px-2.5 py-1.5 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] text-[11px] font-bold text-slate-300">
+                  🔒{' '}
+                  {t(
+                    'Đăng nhập Gmail để tích lũy Bậc Xếp Hạng (5 bậc × 5 danh hiệu), Điểm Tri Thức (KP) và tranh tài Top 100 mỗi ngày!',
+                    'Sign in with Gmail to earn Online Rank (5 tiers × 5 titles), Knowledge Points (KP), and compete in the daily Top 100!',
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <RankBadge masteredCount={ranking.masteredCount} size="md" showCount />
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-black">
+                    <span className="px-2 py-1 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] text-[#22C55E]">
+                      ⚔ {ranking.winsInTitle}/{RANKING_RULES.WINS_PER_TITLE} {t('thắng', 'wins')}
+                    </span>
+                    <span className="px-2 py-1 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] text-[#00E5FF]">
+                      ✦ {ranking.kpBuffer}/{RANKING_RULES.KP_PER_TITLE} KP
+                    </span>
+                    <span className="px-2 py-1 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] text-[#FFE600] font-comic-num">
+                      {ranking.seasonKpTotal.toLocaleString()} KP ({ranking.seasonWins}W-{ranking.seasonLosses}L)
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Accuracy by Knowledge Fields */}

@@ -4,6 +4,7 @@ import type { FieldId } from './fields';
 import type { Language } from './i18n';
 import type { UgcReportReason } from './moderation';
 export type { UgcReportReason };
+import type { PublicRankBadgeInfo, RankMatchPerformance } from './ranking';
 import type { PublicQuestion } from './types';
 
 export type RoomPhase =
@@ -22,7 +23,9 @@ export interface RoomMember {
   avatar: string;
   level: number;
   lang?: Language;
+  isGuest?: boolean;
   equippedTitleId?: string | null;
+  rankBadge?: PublicRankBadgeInfo | null;
   ready: boolean;
   charId: string | null;
   charConfirmed: boolean;
@@ -55,6 +58,8 @@ export interface RoomSnapshot {
   phase: RoomPhase;
   hostSlot: Side;
   isPrivateRoom?: boolean;
+  /** True ONLY for match #1 of an Online Quick Match pairing (false for private rooms & Quick Match rematches). */
+  isRankedMatch?: boolean;
   members: { p1: RoomMember; p2: RoomMember | null };
   field: FieldId;
   unionArenas: string[]; // Union of unlocked arenas in the selected field
@@ -77,13 +82,18 @@ export interface OnlineQuestionEvent {
 
 export interface OnlineMatchEndEvent {
   matchSeq: number;
+  matchId?: string;
   winner: Side | 'draw';
   reason: 'ko' | 'timeout' | 'forfeit';
   p1: FighterState;
   p2: FighterState;
   durationSec: number;
   isPrivateRoom?: boolean;
+  isRankedMatch?: boolean;
   totalMatchTurns?: number;
+  /** Server-authoritative quiz performance & HMAC proof per slot for Ranked Quick Matches. */
+  rankPerf?: { p1: RankMatchPerformance; p2: RankMatchPerformance };
+  rankProofs?: { p1: string; p2: string };
 }
 
 export interface OnlineProfilePayload {
@@ -92,7 +102,9 @@ export interface OnlineProfilePayload {
   avatar: string;
   level: number;
   lang?: Language;
+  isGuest?: boolean;
   equippedTitleId?: string | null;
+  rankBadge?: PublicRankBadgeInfo | null;
   unlockedChars: string[];
   unlockedArenas: string[];
 }
@@ -126,7 +138,7 @@ export interface ClientToServerEvents {
   'room:confirm_field': () => void;
   'room:select_char': (payload: { charId: string; confirmed?: boolean }) => void;
   'room:select_arena': (payload: { arenaId: string; confirmed?: boolean }) => void;
-  'room:sync_unlocks': (payload: { unlockedChars: string[]; unlockedArenas: string[]; equippedTitleId?: string | null; lang?: Language }) => void;
+  'room:sync_unlocks': (payload: { unlockedChars: string[]; unlockedArenas: string[]; equippedTitleId?: string | null; lang?: Language; rankBadge?: PublicRankBadgeInfo | null }) => void;
   'room:set_lang': (lang: Language) => void;
   'room:block_user': (payload: { targetUid: string; blocked: boolean }) => void;
   'room:report_user': (

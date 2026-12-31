@@ -20,7 +20,9 @@ import {
 } from '../shared/economy';
 import { isFieldId } from '../shared/fields';
 import { sanitizeDisplayName, type UgcReportReason } from '../shared/moderation';
+import { getCurrentSeasonInfo, RANKING_RULES, type RankMatchPerformance } from '../shared/ranking';
 import type { ServerDataStore } from './dataStore';
+import { RankingService } from './rankingService';
 
 export interface StoredUgcReportInput {
   reporterUid: string;
@@ -85,9 +87,48 @@ function toFirestorePlayerDoc(p: UserProfile) {
     unlockedArenas: Array.from(new Set(p.unlockedArenas)).slice(0, 300),
     missions: p.missions || {},
     progression: p.progression,
+    ranking: p.ranking,
     createdAt: p.createdAt,
     updatedAt: Date.now(),
   });
+}
+
+function sanitizeRankPerf(raw: unknown): RankMatchPerformance | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const rp = raw as Record<string, unknown>;
+  const matchId = typeof rp.matchId === 'string' ? rp.matchId.trim().slice(0, 80) : '';
+  if (!matchId) return undefined;
+  const totalAnswered = Math.max(0, Math.min(150, Math.round(Number(rp.totalAnswered) || 0)));
+  const easyCorrect = Math.max(0, Math.min(totalAnswered, Math.round(Number(rp.easyCorrect) || 0)));
+  const mediumCorrect = Math.max(0, Math.min(totalAnswered, Math.round(Number(rp.mediumCorrect) || 0)));
+  const hardCorrect = Math.max(0, Math.min(totalAnswered, Math.round(Number(rp.hardCorrect) || 0)));
+  const totalCorrect = Math.max(
+    0,
+    Math.min(totalAnswered, Math.round(Number(rp.totalCorrect) || easyCorrect + mediumCorrect + hardCorrect)),
+  );
+  const avgSpeedRatio =
+    typeof rp.avgSpeedRatio === 'number' && Number.isFinite(rp.avgSpeedRatio)
+      ? Math.max(0, Math.min(1, rp.avgSpeedRatio))
+      : 0;
+  const opponentHiddenElo = Math.max(
+    RANKING_RULES.MIN_HIDDEN_ELO,
+    Math.min(RANKING_RULES.MAX_HIDDEN_ELO, Math.round(Number(rp.opponentHiddenElo) || RANKING_RULES.INITIAL_HIDDEN_ELO)),
+  );
+  const totalMatchTurns = Math.max(0, Math.min(300, Math.round(Number(rp.totalMatchTurns) || 0)));
+  return {
+    matchId,
+    easyCorrect,
+    mediumCorrect,
+    hardCorrect,
+    totalAnswered,
+    totalCorrect,
+    avgSpeedRatio,
+    opponentHiddenElo,
+    totalMatchTurns,
+    selfForfeit: Boolean(rp.selfForfeit),
+    won: Boolean(rp.won),
+    ...(rp.draw ? { draw: true } : {}),
+  };
 }
 
 function sanitizeMatchSummary(raw: unknown): MatchSummary | null {
@@ -117,6 +158,9 @@ function sanitizeMatchSummary(raw: unknown): MatchSummary | null {
   const totalMatchTurns =
     typeof r.totalMatchTurns === 'number' ? Math.max(0, Math.min(300, Math.round(r.totalMatchTurns))) : undefined;
   const isPrivateRoom = typeof r.isPrivateRoom === 'boolean' ? r.isPrivateRoom : undefined;
+  const isRankedMatch = typeof r.isRankedMatch === 'boolean' ? r.isRankedMatch : undefined;
+  const rankPerf = sanitizeRankPerf(r.rankPerf);
+  const rankProof = typeof r.rankProof === 'string' ? r.rankProof.trim().slice(0, 128) : undefined;
   const opponentUid = typeof r.opponentUid === 'string' ? r.opponentUid.slice(0, 64) : undefined;
   const criticalHits =
     typeof r.criticalHits === 'number' ? Math.max(0, Math.min(correct, Math.round(r.criticalHits))) : undefined;
@@ -164,6 +208,9 @@ function sanitizeMatchSummary(raw: unknown): MatchSummary | null {
     ...(selfForfeit !== undefined ? { selfForfeit } : {}),
     ...(totalMatchTurns !== undefined ? { totalMatchTurns } : {}),
     ...(isPrivateRoom !== undefined ? { isPrivateRoom } : {}),
+    ...(isRankedMatch !== undefined ? { isRankedMatch } : {}),
+    ...(rankPerf ? { rankPerf } : {}),
+    ...(rankProof ? { rankProof } : {}),
     ...(opponentUid ? { opponentUid } : {}),
     ...(criticalHits !== undefined ? { criticalHits } : {}),
     ...(counterHits !== undefined ? { counterHits } : {}),
@@ -217,6 +264,8 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
       console.warn('Firebase Admin initialization note:', err);
     }
   }
+
+  const rankingService = new RankingService(adminDb, cfg?.projectId);
 
   const verifyCaller = async (req: Request, res: Response): Promise<DecodedIdToken | null> => {
     if (!adminAuth || !adminDb) {
@@ -297,6 +346,10 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
           for (const rawM of rawGuestMatches) {
             const clean = sanitizeMatchSummary(rawM);
             if (!clean) continue;
+            // Imported guest offline matches can never award Ranked progression
+            clean.isRankedMatch = false;
+            delete clean.rankPerf;
+            delete clean.rankProof;
             const applied = applyMatchResult(current, clean, store.catalog);
             current = applied.profile;
             newlyUnlockedTitleIds.push(...applied.rewards.newlyUnlockedTitleIds);
@@ -316,6 +369,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
         }
         return { profile: current, newlyUnlockedTitleIds: Array.from(new Set(newlyUnlockedTitleIds)) };
       });
+      rankingService.recordRankedPlayerSnapshot(result.profile);
       res.json({ ok: true, profile: result.profile, newlyUnlockedTitleIds: result.newlyUnlockedTitleIds });
     } catch (err) {
       console.error('bootstrap error:', err);
@@ -335,6 +389,21 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     }
 
     const uid = decoded.uid;
+
+    // Strictly verify server-signed HMAC proof before crediting Ranked Quick Match progress
+    if (summary.isRankedMatch) {
+      const validRankProof =
+        summary.mode === 'online' &&
+        !summary.isPrivateRoom &&
+        Boolean(summary.rankPerf) &&
+        rankingService.verifyRankProof(uid, summary.rankPerf, summary.rankProof);
+      if (!validRankProof) {
+        summary.isRankedMatch = false;
+        delete summary.rankPerf;
+        delete summary.rankProof;
+      }
+    }
+
     const playerRef = adminDb.collection('players').doc(uid);
 
     try {
@@ -360,6 +429,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
         return applied;
       });
 
+      rankingService.recordRankedPlayerSnapshot(out.profile);
       res.json({ ok: true, profile: out.profile, rewards: out.rewards });
     } catch (err) {
       console.error('match-result error:', err);
@@ -546,6 +616,7 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
         }
       }
 
+      rankingService.removePlayer(uid);
       res.json({ ok: true, deletedUid: uid });
     } catch (err) {
       console.error('delete-account error:', err);
@@ -750,5 +821,36 @@ export function registerPlayerApi(app: Express, store: ServerDataStore) {
     res.json(result);
   });
 
-  return { persistUgcReport };
+  // -------------------------------------------------------------------------
+  // Ranked Season Info & Daily Top 100 Leaderboard (Refreshed Daily 00:00 VN)
+  // -------------------------------------------------------------------------
+  app.get('/api/ranking/season', (_req, res) => {
+    res.json({ ok: true, season: getCurrentSeasonInfo() });
+  });
+
+  app.get('/api/ranking/leaderboard', async (req, res) => {
+    try {
+      let callerUid = typeof req.query?.uid === 'string' ? req.query.uid.trim().slice(0, 64) : '';
+      const header = req.headers.authorization || '';
+      if (adminAuth && header.startsWith('Bearer ')) {
+        const token = header.slice(7).trim();
+        if (token) {
+          try {
+            const decoded = await adminAuth.verifyIdToken(token);
+            callerUid = decoded.uid;
+          } catch {
+            // Public leaderboard read still succeeds even if token is stale
+          }
+        }
+      }
+      const leaderboard = await rankingService.getDailyLeaderboard();
+      const { myRank, myEntry } = rankingService.lookupPlayerRank(leaderboard, callerUid || null);
+      res.json({ ok: true, leaderboard, myRank, myEntry });
+    } catch (err) {
+      console.error('ranking/leaderboard error:', err);
+      res.status(500).json({ ok: false, error: 'Không thể tải bảng xếp hạng lúc này.' });
+    }
+  });
+
+  return { persistUgcReport, rankingService };
 }

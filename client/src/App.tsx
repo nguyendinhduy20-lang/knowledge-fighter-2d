@@ -3,6 +3,7 @@ import { applyMatchResult, type MatchRewardBreakdown, type MatchSummary } from '
 import type { FieldId } from '@shared/fields';
 import type { QuickNavDestination } from '@shared/missionsConfig';
 import type { OnlineMatchEndEvent, OnlineQuestionEvent, RoomSnapshot, Side, UgcReportPayload } from '@shared/protocol';
+import { toPublicRankBadge } from '@shared/ranking';
 import type { Catalog } from '@shared/types';
 import { assetLoader } from './engine/AssetLoader';
 import { soundEngine } from './engine/SoundEngine';
@@ -12,6 +13,7 @@ import { getOnlineSocket } from './services/OnlineClient';
 import { exitNativeAndroidApp, getApiBaseUrl, requestNativeFullscreen } from './services/nativeAndroid';
 import { TopBar } from './components/TopBar';
 import { ProfileModal } from './components/ProfileModal';
+import { RankingLeaderboardModal } from './components/RankingLeaderboardModal';
 import { TitleUnlockToast } from './components/TitleUnlockToast';
 import { MissionsScreen } from './screens/MissionsScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -52,6 +54,7 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
   const [showProfile, setShowProfile] = useState(false);
   const [showMissions, setShowMissions] = useState(false);
+  const [leaderboardModalTab, setLeaderboardModalTab] = useState<'leaderboard' | 'roadmap' | null>(null);
 
   // Offline selections
   const [field, setField] = useState<FieldId>('vietnam');
@@ -164,6 +167,9 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
         selfForfeit: ev.reason === 'forfeit' && !won,
         totalMatchTurns: ev.totalMatchTurns ?? (ev.p1.answered + ev.p2.answered),
         isPrivateRoom: ev.isPrivateRoom ?? snap.isPrivateRoom ?? false,
+        isRankedMatch: ev.isRankedMatch ?? snap.isRankedMatch ?? false,
+        rankPerf: ev.rankPerf?.[slot],
+        rankProof: ev.rankProofs?.[slot],
         opponentUid: oppMember?.uid,
         criticalHits: me.critHits ?? 0,
         counterHits: me.counterHits ?? 0,
@@ -359,7 +365,9 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     avatar: profile.avatar,
     level: profile.level,
     lang,
+    isGuest: Boolean(profile.isGuest),
     equippedTitleId: profile.equippedTitleId,
+    rankBadge: profile.isGuest ? null : toPublicRankBadge(profile.ranking),
     unlockedChars: profile.unlockedChars,
     unlockedArenas: profile.unlockedArenas,
   });
@@ -371,10 +379,11 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
       unlockedArenas: unlockedArenas ?? profileRef.current.unlockedArenas,
       equippedTitleId: profileRef.current.equippedTitleId,
       lang: langRef.current,
+      rankBadge: profileRef.current.isGuest ? null : toPublicRankBadge(profileRef.current.ranking),
     });
   };
 
-  // Sync unlock & equipped title changes to active online room automatically
+  // Sync unlock, equipped title & rank badge changes to active online room automatically
   useEffect(() => {
     if (!room) return;
     getOnlineSocket().emit('room:sync_unlocks', {
@@ -382,8 +391,19 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
       unlockedArenas: profile.unlockedArenas,
       equippedTitleId: profile.equippedTitleId,
       lang,
+      rankBadge: profile.isGuest ? null : toPublicRankBadge(profile.ranking),
     });
-  }, [profile.unlockedChars, profile.unlockedArenas, profile.equippedTitleId, lang, room?.code]);
+  }, [
+    profile.unlockedChars,
+    profile.unlockedArenas,
+    profile.equippedTitleId,
+    profile.isGuest,
+    profile.ranking?.masteredCount,
+    profile.ranking?.winsInTitle,
+    profile.ranking?.kpBuffer,
+    lang,
+    room?.code,
+  ]);
 
   // Sync live language changes to active Online room immediately
   useEffect(() => {
@@ -412,6 +432,7 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     }
     setShowProfile(false);
     setShowMissions(false);
+    setLeaderboardModalTab(null);
     setResultData(null);
     soundEngine.startLobbyBGM();
     setScreen('main_menu');
@@ -461,6 +482,17 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
           onCancelQueue={() => {
             getOnlineSocket().emit('room:cancel_queue');
             setQueued(false);
+          }}
+          onSwitchToOffline={() => {
+            getOnlineSocket().emit('room:cancel_queue');
+            setQueued(false);
+            setOnlineError(null);
+            selectOfflineField(field);
+            setScreen('offline_field');
+          }}
+          onOpenLeaderboard={(tab) => {
+            soundEngine.playPopupOpen();
+            setLeaderboardModalTab(tab ?? 'leaderboard');
           }}
           onCreateRoom={() => {
             soundEngine.unlock();
@@ -671,6 +703,11 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
   // Android hardware / gesture Back button handler exposed to MainActivity.java
   useEffect(() => {
     window.__knowFightBack = () => {
+      if (leaderboardModalTab) {
+        soundEngine.playBack();
+        setLeaderboardModalTab(null);
+        return true;
+      }
       if (showProfile) {
         soundEngine.playBack();
         setShowProfile(false);
@@ -705,7 +742,7 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     return () => {
       delete window.__knowFightBack;
     };
-  }, [showProfile, showMissions, isBattleActive, screen, handleBack]);
+  }, [leaderboardModalTab, showProfile, showMissions, isBattleActive, screen, handleBack]);
 
   const topTitle =
     screen === 'offline_field'
@@ -870,6 +907,10 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
               soundEngine.playPopupOpen();
               setShowMissions(true);
             }}
+            onOpenLeaderboard={(tab) => {
+              soundEngine.playPopupOpen();
+              setLeaderboardModalTab(tab ?? 'leaderboard');
+            }}
           />
         )}
 
@@ -881,7 +922,18 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
               setShowProfile(false);
               setShowMissions(true);
             }}
+            onOpenLeaderboard={(tab) => {
+              setShowProfile(false);
+              setLeaderboardModalTab(tab ?? 'leaderboard');
+            }}
             onAccountDeleted={handleAccountDeleted}
+          />
+        )}
+
+        {leaderboardModalTab && (
+          <RankingLeaderboardModal
+            initialTab={leaderboardModalTab}
+            onClose={() => setLeaderboardModalTab(null)}
           />
         )}
 
