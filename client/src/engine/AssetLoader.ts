@@ -45,7 +45,7 @@ class AssetLoaderImpl {
   async loadCatalog(): Promise<Catalog> {
     if (this.catalogCache) return this.catalogCache;
     if (!this.catalogPromise) {
-      this.catalogPromise = fetch('/data/assets_catalog.json?v=6')
+      this.catalogPromise = fetch('/data/assets_catalog.json?v=7')
         .then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status} loading assets_catalog.json`);
           return r.json() as Promise<Catalog>;
@@ -160,6 +160,7 @@ class AssetLoaderImpl {
 }
 
 export const AVATAR_CACHE_VERSION = '2';
+export const SPLASH_CACHE_VERSION = '1';
 
 export function resolveAvatarUrl(avatar: string): string {
   if (!avatar) return '';
@@ -168,6 +169,16 @@ export function resolveAvatarUrl(avatar: string): string {
   }
   const clean = avatar.startsWith('/') ? avatar : `/${avatar}`;
   return clean.includes('?') ? clean : `${clean}?v=${AVATAR_CACHE_VERSION}`;
+}
+
+export function resolveSplashUrl(splash?: string, fallbackImage?: string): string {
+  const src = splash || fallbackImage || '';
+  if (!src) return '';
+  if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('data:')) {
+    return src;
+  }
+  const clean = src.startsWith('/') ? src : `/${src}`;
+  return clean.includes('?') ? clean : `${clean}?v=${SPLASH_CACHE_VERSION}`;
 }
 
 export const assetLoader = new AssetLoaderImpl();

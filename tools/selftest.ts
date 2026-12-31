@@ -99,6 +99,7 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     assert.equal(c.vfx.length, 2, `Fighter ${c.id} must have 2 visually matched VFX entries`);
     assert.ok(fs.existsSync(path.join(ROOT, 'client/public', c.image)), `Missing char sprite: ${c.image}`);
     assert.ok(fs.existsSync(path.join(ROOT, 'client/public', c.avatar)), `Missing char avatar: ${c.avatar}`);
+    assert.ok(c.splash && fs.existsSync(path.join(ROOT, 'client/public', c.splash)), `Missing char splash art for ${c.id}: ${c.splash}`);
     for (const vf of c.vfx) {
       assert.ok(fs.existsSync(path.join(ROOT, 'client/public', vf)), `Missing VFX file for ${c.id}: ${vf}`);
     }
@@ -1453,6 +1454,13 @@ async function testBrowserE2E() {
     '/assets/update2/menu/ui_kit/btn_vao_tro_choi_en_normal.webp',
     '/assets/fields/history/chars/c04.webp',
     '/assets/fields/history/chars/c13.webp',
+    '/assets/fields/vietnam/splash/c01.webp',
+    '/assets/fields/vietnam/splash/c15.webp',
+    '/assets/fields/school/splash/c10.webp',
+    '/assets/fields/music/splash/c05.webp',
+    '/assets/fields/fashion/splash/c01.webp',
+    '/assets/fields/vehicles/splash/c01.webp',
+    '/assets/fields/geo/splash/c01.webp',
     '/data/catalog_en.json',
   ]) {
     const resp = await fetch(`${BASE_URL}${assetUrl}`, { method: 'HEAD' });
@@ -1591,11 +1599,20 @@ async function testBrowserE2E() {
   await page.screenshot({ path: '/tmp/e2e_02_fields.png' });
   await page.click('[data-testid="btn-confirm-field"]');
 
-  // Select Fashion Fighter c01 and verify sharp rendering in CharacterSelect + ArenaSelect + Battle!
+  // Select Fashion Fighter c01 and verify sharp Splash Art rendering in CharacterSelect + ArenaSelect + Battle!
   await page.waitForSelector('[data-testid="char-card-fashion:c01"]');
   await page.click('[data-testid="char-card-fashion:c01"]');
   await page.waitForSelector('[data-testid="btn-confirm-char"]');
-  await sleep(220);
+  await page.waitForSelector('[data-testid="char-splash-p1"]');
+  await sleep(300);
+  const p1SplashOk = await page.locator('[data-testid="char-splash-p1"]').evaluate((el) => {
+    const img = el as HTMLImageElement;
+    return { src: img.getAttribute('src') || '', complete: img.complete, w: img.naturalWidth, h: img.naturalHeight };
+  });
+  assert.ok(
+    p1SplashOk.src.includes('/assets/fields/fashion/splash/c01.webp') && p1SplashOk.complete && p1SplashOk.w >= 400,
+    `CharacterSelect P1 must render loaded fashion:c01 Splash Art, got ${JSON.stringify(p1SplashOk)}`,
+  );
   await page.screenshot({ path: '/tmp/e2e_03b_fashion_char.png' });
   await page.click('[data-testid="btn-confirm-char"]');
 
@@ -1853,12 +1870,29 @@ async function testBrowserE2E() {
   await page2.click('[data-testid="char-card-geo:c05"]');
   await page2.waitForSelector('[data-testid="btn-unlock-char"]');
 
-  // Switch back to free Geo fighters and confirm both -> Online Arena Select
+  // Switch back to free Geo fighters and confirm both -> Online Arena Select (verify BOTH P1 & P2 Splash Art render!)
   await page.click('[data-testid="char-card-geo:c01"]');
-  await sleep(120);
+  await page2.click('[data-testid="char-card-geo:c02"]');
+  await sleep(320);
+  const onlineSplashCheck = await page.evaluate(() => {
+    const p1 = document.querySelector('[data-testid="char-splash-p1"]') as HTMLImageElement | null;
+    const p2 = document.querySelector('[data-testid="char-splash-p2"]') as HTMLImageElement | null;
+    return {
+      p1Src: p1?.getAttribute('src') || '',
+      p1W: p1?.naturalWidth || 0,
+      p2Src: p2?.getAttribute('src') || '',
+      p2W: p2?.naturalWidth || 0,
+    };
+  });
+  assert.ok(
+    onlineSplashCheck.p1Src.includes('/assets/fields/geo/splash/c01.webp') &&
+      onlineSplashCheck.p1W >= 400 &&
+      onlineSplashCheck.p2Src.includes('/assets/fields/geo/splash/c02.webp') &&
+      onlineSplashCheck.p2W >= 400,
+    `Online CharacterSelect must render BOTH P1 & P2 Splash Arts, got ${JSON.stringify(onlineSplashCheck)}`,
+  );
   await page.screenshot({ path: '/tmp/e2e_08_geo_chars.png' });
   await page.click('[data-testid="btn-confirm-char"]');
-  await page2.click('[data-testid="char-card-geo:c02"]');
   await page2.click('[data-testid="btn-confirm-char"]');
 
   // Online Arena Select: BOTH Host (P1) and Guest (P2) click a locked Geo arena (`geo:a05`) and see Unlock CTA!

@@ -40,7 +40,8 @@
         "assets/fields/school/vfx/v10.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/school/splash/c01.webp"
     },
     {
       "id": "school:c02",
@@ -81,7 +82,8 @@
         "assets/fields/school/vfx/v02.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/school/splash/c02.webp"
     },
     {
       "id": "school:c03",
@@ -122,7 +124,8 @@
         "assets/fields/school/vfx/v03.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/school/splash/c03.webp"
     },
     {
       "id": "school:c04",
@@ -163,7 +166,8 @@
         "assets/fields/school/vfx/v04.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/school/splash/c04.webp"
     },
     {
       "id": "school:c05",
@@ -204,7 +208,8 @@
         "assets/fields/school/vfx/v05.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/school/splash/c05.webp"
     },
     {
       "id": "school:c06",
@@ -245,7 +250,8 @@
         "assets/fields/school/vfx/v06.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/school/splash/c06.webp"
     },
     {
       "id": "school:c07",
@@ -286,7 +292,8 @@
         "assets/fields/school/vfx/v07.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/school/splash/c07.webp"
     },
     {
       "id": "school:c08",
@@ -327,7 +334,8 @@
         "assets/fields/school/vfx/v08.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/school/splash/c08.webp"
     },
     {
       "id": "school:c09",
@@ -368,7 +376,8 @@
         "assets/fields/school/vfx/v09.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/school/splash/c09.webp"
     },
     {
       "id": "school:c10",
@@ -409,7 +418,8 @@
         "assets/fields/school/vfx/v01.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/school/splash/c10.webp"
     },
     {
       "id": "vietnam:c01",
@@ -450,7 +460,8 @@
         "assets/fields/vietnam/vfx/v01.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/vietnam/splash/c01.webp"
     },
     {
       "id": "vietnam:c02",
@@ -491,7 +502,8 @@
         "assets/fields/vietnam/vfx/v02.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/vietnam/splash/c02.webp"
     },
     {
       "id": "vietnam:c03",
@@ -532,7 +544,8 @@
         "assets/fields/vietnam/vfx/v03.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/vietnam/splash/c03.webp"
     },
     {
       "id": "vietnam:c04",
@@ -573,7 +586,8 @@
         "assets/fields/vietnam/vfx/v04.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/vietnam/splash/c04.webp"
     },
     {
       "id": "vietnam:c05",
@@ -614,7 +628,8 @@
         "assets/fields/vietnam/vfx/v05.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c05.webp"
     },
     {
       "id": "vietnam:c06",
@@ -655,7 +670,8 @@
         "assets/fields/vietnam/vfx/v06.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c06.webp"
     },
     {
       "id": "vietnam:c07",
@@ -696,7 +712,8 @@
         "assets/fields/vietnam/vfx/v07.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c07.webp"
     },
     {
       "id": "vietnam:c08",
@@ -737,7 +754,8 @@
         "assets/fields/vietnam/vfx/v08.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c08.webp"
     },
     {
       "id": "vietnam:c09",
@@ -778,7 +796,8 @@
         "assets/fields/vietnam/vfx/v09.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c09.webp"
     },
     {
       "id": "vietnam:c10",
@@ -819,7 +838,8 @@
         "assets/fields/vietnam/vfx/v10.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c10.webp"
     },
     {
       "id": "vietnam:c11",
@@ -860,7 +880,8 @@
         "assets/fields/vietnam/vfx/v11.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c11.webp"
     },
     {
       "id": "vietnam:c12",
@@ -901,7 +922,8 @@
         "assets/fields/vietnam/vfx/v12.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c12.webp"
     },
     {
       "id": "vietnam:c13",
@@ -942,7 +964,8 @@
         "assets/fields/vietnam/vfx/v13.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c13.webp"
     },
     {
       "id": "vietnam:c14",
@@ -983,7 +1006,8 @@
         "assets/fields/vietnam/vfx/v14.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c14.webp"
     },
     {
       "id": "vietnam:c15",
@@ -1024,7 +1048,8 @@
         "assets/fields/vietnam/vfx/v15.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/vietnam/splash/c15.webp"
     },
     {
       "id": "movie:c01",
@@ -1065,7 +1090,8 @@
         "assets/fields/movie/vfx/v01.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/movie/splash/c01.webp"
     },
     {
       "id": "movie:c02",
@@ -1106,7 +1132,8 @@
         "assets/fields/movie/vfx/v18.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/movie/splash/c02.webp"
     },
     {
       "id": "movie:c03",
@@ -1147,7 +1174,8 @@
         "assets/fields/movie/vfx/v03.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/movie/splash/c03.webp"
     },
     {
       "id": "movie:c04",
@@ -1188,7 +1216,8 @@
         "assets/fields/movie/vfx/v04.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/movie/splash/c04.webp"
     },
     {
       "id": "movie:c05",
@@ -1229,7 +1258,8 @@
         "assets/fields/movie/vfx/v20.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c05.webp"
     },
     {
       "id": "movie:c06",
@@ -1270,7 +1300,8 @@
         "assets/fields/movie/vfx/v21.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c06.webp"
     },
     {
       "id": "movie:c07",
@@ -1311,7 +1342,8 @@
         "assets/fields/movie/vfx/v22.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c07.webp"
     },
     {
       "id": "movie:c08",
@@ -1352,7 +1384,8 @@
         "assets/fields/movie/vfx/v23.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c08.webp"
     },
     {
       "id": "movie:c09",
@@ -1393,7 +1426,8 @@
         "assets/fields/movie/vfx/v24.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c09.webp"
     },
     {
       "id": "movie:c10",
@@ -1434,7 +1468,8 @@
         "assets/fields/movie/vfx/v25.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c10.webp"
     },
     {
       "id": "movie:c11",
@@ -1475,7 +1510,8 @@
         "assets/fields/movie/vfx/v26.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c11.webp"
     },
     {
       "id": "movie:c12",
@@ -1516,7 +1552,8 @@
         "assets/fields/movie/vfx/v27.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c12.webp"
     },
     {
       "id": "movie:c13",
@@ -1557,7 +1594,8 @@
         "assets/fields/movie/vfx/v28.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c13.webp"
     },
     {
       "id": "movie:c14",
@@ -1598,7 +1636,8 @@
         "assets/fields/movie/vfx/v29.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c14.webp"
     },
     {
       "id": "movie:c15",
@@ -1639,7 +1678,8 @@
         "assets/fields/movie/vfx/v30.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/movie/splash/c15.webp"
     },
     {
       "id": "music:c01",
@@ -1680,7 +1720,8 @@
         "assets/fields/music/vfx/v01.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/music/splash/c01.webp"
     },
     {
       "id": "music:c02",
@@ -1721,7 +1762,8 @@
         "assets/fields/music/vfx/v02.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/music/splash/c02.webp"
     },
     {
       "id": "music:c03",
@@ -1762,7 +1804,8 @@
         "assets/fields/music/vfx/v13.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/music/splash/c03.webp"
     },
     {
       "id": "music:c04",
@@ -1803,7 +1846,8 @@
         "assets/fields/music/vfx/v14.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/music/splash/c04.webp"
     },
     {
       "id": "music:c05",
@@ -1844,7 +1888,8 @@
         "assets/fields/music/vfx/v20.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c05.webp"
     },
     {
       "id": "music:c06",
@@ -1885,7 +1930,8 @@
         "assets/fields/music/vfx/v03.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c06.webp"
     },
     {
       "id": "music:c07",
@@ -1926,7 +1972,8 @@
         "assets/fields/music/vfx/v04.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c07.webp"
     },
     {
       "id": "music:c08",
@@ -1967,7 +2014,8 @@
         "assets/fields/music/vfx/v05.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c08.webp"
     },
     {
       "id": "music:c09",
@@ -2008,7 +2056,8 @@
         "assets/fields/music/vfx/v06.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c09.webp"
     },
     {
       "id": "music:c10",
@@ -2049,7 +2098,8 @@
         "assets/fields/music/vfx/v07.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c10.webp"
     },
     {
       "id": "music:c11",
@@ -2090,7 +2140,8 @@
         "assets/fields/music/vfx/v08.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c11.webp"
     },
     {
       "id": "music:c12",
@@ -2131,7 +2182,8 @@
         "assets/fields/music/vfx/v09.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c12.webp"
     },
     {
       "id": "music:c13",
@@ -2172,7 +2224,8 @@
         "assets/fields/music/vfx/v10.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c13.webp"
     },
     {
       "id": "music:c14",
@@ -2213,7 +2266,8 @@
         "assets/fields/music/vfx/v11.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c14.webp"
     },
     {
       "id": "music:c15",
@@ -2254,7 +2308,8 @@
         "assets/fields/music/vfx/v12.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c15.webp"
     },
     {
       "id": "music:c16",
@@ -2295,7 +2350,8 @@
         "assets/fields/music/vfx/v16.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c16.webp"
     },
     {
       "id": "music:c17",
@@ -2336,7 +2392,8 @@
         "assets/fields/music/vfx/v17.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c17.webp"
     },
     {
       "id": "music:c18",
@@ -2377,7 +2434,8 @@
         "assets/fields/music/vfx/v18.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c18.webp"
     },
     {
       "id": "music:c19",
@@ -2418,7 +2476,8 @@
         "assets/fields/music/vfx/v19.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c19.webp"
     },
     {
       "id": "music:c20",
@@ -2459,7 +2518,8 @@
         "assets/fields/music/vfx/v15.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/music/splash/c20.webp"
     },
     {
       "id": "food:c01",
@@ -2500,7 +2560,8 @@
         "assets/fields/food/vfx/v11.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/food/splash/c01.webp"
     },
     {
       "id": "food:c02",
@@ -2541,7 +2602,8 @@
         "assets/fields/food/vfx/v12.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/food/splash/c02.webp"
     },
     {
       "id": "food:c03",
@@ -2582,7 +2644,8 @@
         "assets/fields/food/vfx/v13.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/food/splash/c03.webp"
     },
     {
       "id": "food:c04",
@@ -2623,7 +2686,8 @@
         "assets/fields/food/vfx/v14.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/food/splash/c04.webp"
     },
     {
       "id": "food:c05",
@@ -2664,7 +2728,8 @@
         "assets/fields/food/vfx/v15.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c05.webp"
     },
     {
       "id": "food:c06",
@@ -2705,7 +2770,8 @@
         "assets/fields/food/vfx/v06.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c06.webp"
     },
     {
       "id": "food:c07",
@@ -2746,7 +2812,8 @@
         "assets/fields/food/vfx/v07.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c07.webp"
     },
     {
       "id": "food:c08",
@@ -2787,7 +2854,8 @@
         "assets/fields/food/vfx/v08.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c08.webp"
     },
     {
       "id": "food:c09",
@@ -2828,7 +2896,8 @@
         "assets/fields/food/vfx/v09.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c09.webp"
     },
     {
       "id": "food:c10",
@@ -2869,7 +2938,8 @@
         "assets/fields/food/vfx/v05.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c10.webp"
     },
     {
       "id": "food:c11",
@@ -2910,7 +2980,8 @@
         "assets/fields/food/vfx/v01.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c11.webp"
     },
     {
       "id": "food:c12",
@@ -2951,7 +3022,8 @@
         "assets/fields/food/vfx/v02.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c12.webp"
     },
     {
       "id": "food:c13",
@@ -2992,7 +3064,8 @@
         "assets/fields/food/vfx/v03.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c13.webp"
     },
     {
       "id": "food:c14",
@@ -3033,7 +3106,8 @@
         "assets/fields/food/vfx/v04.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c14.webp"
     },
     {
       "id": "food:c15",
@@ -3074,7 +3148,8 @@
         "assets/fields/food/vfx/v10.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/food/splash/c15.webp"
     },
     {
       "id": "sport:c01",
@@ -3115,7 +3190,8 @@
         "assets/fields/sport/vfx/v16.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/sport/splash/c01.webp"
     },
     {
       "id": "sport:c02",
@@ -3156,7 +3232,8 @@
         "assets/fields/sport/vfx/v17.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/sport/splash/c02.webp"
     },
     {
       "id": "sport:c03",
@@ -3197,7 +3274,8 @@
         "assets/fields/sport/vfx/v18.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/sport/splash/c03.webp"
     },
     {
       "id": "sport:c04",
@@ -3238,7 +3316,8 @@
         "assets/fields/sport/vfx/v19.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/sport/splash/c04.webp"
     },
     {
       "id": "sport:c05",
@@ -3279,7 +3358,8 @@
         "assets/fields/sport/vfx/v20.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c05.webp"
     },
     {
       "id": "sport:c06",
@@ -3320,7 +3400,8 @@
         "assets/fields/sport/vfx/v21.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c06.webp"
     },
     {
       "id": "sport:c07",
@@ -3361,7 +3442,8 @@
         "assets/fields/sport/vfx/v22.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c07.webp"
     },
     {
       "id": "sport:c08",
@@ -3402,7 +3484,8 @@
         "assets/fields/sport/vfx/v23.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c08.webp"
     },
     {
       "id": "sport:c09",
@@ -3443,7 +3526,8 @@
         "assets/fields/sport/vfx/v24.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c09.webp"
     },
     {
       "id": "sport:c10",
@@ -3484,7 +3568,8 @@
         "assets/fields/sport/vfx/v25.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c10.webp"
     },
     {
       "id": "sport:c11",
@@ -3525,7 +3610,8 @@
         "assets/fields/sport/vfx/v26.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c11.webp"
     },
     {
       "id": "sport:c12",
@@ -3566,7 +3652,8 @@
         "assets/fields/sport/vfx/v27.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c12.webp"
     },
     {
       "id": "sport:c13",
@@ -3607,7 +3694,8 @@
         "assets/fields/sport/vfx/v28.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c13.webp"
     },
     {
       "id": "sport:c14",
@@ -3648,7 +3736,8 @@
         "assets/fields/sport/vfx/v29.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c14.webp"
     },
     {
       "id": "sport:c15",
@@ -3689,7 +3778,8 @@
         "assets/fields/sport/vfx/v30.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/sport/splash/c15.webp"
     },
     {
       "id": "medical:c01",
@@ -3730,7 +3820,8 @@
         "assets/fields/medical/vfx/v16.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/medical/splash/c01.webp"
     },
     {
       "id": "medical:c02",
@@ -3771,7 +3862,8 @@
         "assets/fields/medical/vfx/v18.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/medical/splash/c02.webp"
     },
     {
       "id": "medical:c03",
@@ -3812,7 +3904,8 @@
         "assets/fields/medical/vfx/v19.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/medical/splash/c03.webp"
     },
     {
       "id": "medical:c04",
@@ -3853,7 +3946,8 @@
         "assets/fields/medical/vfx/v20.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/medical/splash/c04.webp"
     },
     {
       "id": "medical:c05",
@@ -3894,7 +3988,8 @@
         "assets/fields/medical/vfx/v21.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c05.webp"
     },
     {
       "id": "medical:c06",
@@ -3935,7 +4030,8 @@
         "assets/fields/medical/vfx/v22.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c06.webp"
     },
     {
       "id": "medical:c07",
@@ -3976,7 +4072,8 @@
         "assets/fields/medical/vfx/v23.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c07.webp"
     },
     {
       "id": "medical:c08",
@@ -4017,7 +4114,8 @@
         "assets/fields/medical/vfx/v24.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c08.webp"
     },
     {
       "id": "medical:c09",
@@ -4058,7 +4156,8 @@
         "assets/fields/medical/vfx/v25.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c09.webp"
     },
     {
       "id": "medical:c10",
@@ -4099,7 +4198,8 @@
         "assets/fields/medical/vfx/v26.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c10.webp"
     },
     {
       "id": "medical:c11",
@@ -4140,7 +4240,8 @@
         "assets/fields/medical/vfx/v27.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c11.webp"
     },
     {
       "id": "medical:c12",
@@ -4181,7 +4282,8 @@
         "assets/fields/medical/vfx/v28.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c12.webp"
     },
     {
       "id": "medical:c13",
@@ -4222,7 +4324,8 @@
         "assets/fields/medical/vfx/v17.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c13.webp"
     },
     {
       "id": "medical:c14",
@@ -4263,7 +4366,8 @@
         "assets/fields/medical/vfx/v30.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c14.webp"
     },
     {
       "id": "medical:c15",
@@ -4304,7 +4408,8 @@
         "assets/fields/medical/vfx/v29.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/medical/splash/c15.webp"
     },
     {
       "id": "science:c01",
@@ -4345,7 +4450,8 @@
         "assets/fields/science/vfx/v16.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/science/splash/c01.webp"
     },
     {
       "id": "science:c02",
@@ -4386,7 +4492,8 @@
         "assets/fields/science/vfx/v18.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/science/splash/c02.webp"
     },
     {
       "id": "science:c03",
@@ -4427,7 +4534,8 @@
         "assets/fields/science/vfx/v20.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/science/splash/c03.webp"
     },
     {
       "id": "science:c04",
@@ -4468,7 +4576,8 @@
         "assets/fields/science/vfx/v19.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/science/splash/c04.webp"
     },
     {
       "id": "science:c05",
@@ -4509,7 +4618,8 @@
         "assets/fields/science/vfx/v21.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c05.webp"
     },
     {
       "id": "science:c06",
@@ -4550,7 +4660,8 @@
         "assets/fields/science/vfx/v22.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c06.webp"
     },
     {
       "id": "science:c07",
@@ -4591,7 +4702,8 @@
         "assets/fields/science/vfx/v23.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c07.webp"
     },
     {
       "id": "science:c08",
@@ -4632,7 +4744,8 @@
         "assets/fields/science/vfx/v25.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c08.webp"
     },
     {
       "id": "science:c09",
@@ -4673,7 +4786,8 @@
         "assets/fields/science/vfx/v26.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c09.webp"
     },
     {
       "id": "science:c10",
@@ -4714,7 +4828,8 @@
         "assets/fields/science/vfx/v27.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c10.webp"
     },
     {
       "id": "science:c11",
@@ -4755,7 +4870,8 @@
         "assets/fields/science/vfx/v28.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c11.webp"
     },
     {
       "id": "science:c12",
@@ -4796,7 +4912,8 @@
         "assets/fields/science/vfx/v29.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c12.webp"
     },
     {
       "id": "science:c13",
@@ -4837,7 +4954,8 @@
         "assets/fields/science/vfx/v30.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c13.webp"
     },
     {
       "id": "science:c14",
@@ -4878,7 +4996,8 @@
         "assets/fields/science/vfx/v17.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c14.webp"
     },
     {
       "id": "science:c15",
@@ -4919,7 +5038,8 @@
         "assets/fields/science/vfx/v31.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/science/splash/c15.webp"
     },
     {
       "id": "finance:c01",
@@ -4960,7 +5080,8 @@
         "assets/fields/finance/vfx/v02.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/finance/splash/c01.webp"
     },
     {
       "id": "finance:c02",
@@ -5001,7 +5122,8 @@
         "assets/fields/finance/vfx/v04.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/finance/splash/c02.webp"
     },
     {
       "id": "finance:c03",
@@ -5042,7 +5164,8 @@
         "assets/fields/finance/vfx/v06.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/finance/splash/c03.webp"
     },
     {
       "id": "finance:c04",
@@ -5083,7 +5206,8 @@
         "assets/fields/finance/vfx/v08.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/finance/splash/c04.webp"
     },
     {
       "id": "finance:c05",
@@ -5124,7 +5248,8 @@
         "assets/fields/finance/vfx/v10.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c05.webp"
     },
     {
       "id": "finance:c06",
@@ -5165,7 +5290,8 @@
         "assets/fields/finance/vfx/v12.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c06.webp"
     },
     {
       "id": "finance:c07",
@@ -5206,7 +5332,8 @@
         "assets/fields/finance/vfx/v14.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c07.webp"
     },
     {
       "id": "finance:c08",
@@ -5247,7 +5374,8 @@
         "assets/fields/finance/vfx/v16.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c08.webp"
     },
     {
       "id": "finance:c09",
@@ -5288,7 +5416,8 @@
         "assets/fields/finance/vfx/v18.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c09.webp"
     },
     {
       "id": "finance:c10",
@@ -5329,7 +5458,8 @@
         "assets/fields/finance/vfx/v20.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c10.webp"
     },
     {
       "id": "finance:c11",
@@ -5370,7 +5500,8 @@
         "assets/fields/finance/vfx/v22.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c11.webp"
     },
     {
       "id": "finance:c12",
@@ -5411,7 +5542,8 @@
         "assets/fields/finance/vfx/v24.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c12.webp"
     },
     {
       "id": "finance:c13",
@@ -5452,7 +5584,8 @@
         "assets/fields/finance/vfx/v26.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c13.webp"
     },
     {
       "id": "finance:c14",
@@ -5493,7 +5626,8 @@
         "assets/fields/finance/vfx/v28.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c14.webp"
     },
     {
       "id": "finance:c15",
@@ -5534,7 +5668,8 @@
         "assets/fields/finance/vfx/v30.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/finance/splash/c15.webp"
     },
     {
       "id": "mythology:c01",
@@ -5575,7 +5710,8 @@
         "assets/fields/mythology/vfx/v02.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/mythology/splash/c01.webp"
     },
     {
       "id": "mythology:c02",
@@ -5616,7 +5752,8 @@
         "assets/fields/mythology/vfx/v04.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/mythology/splash/c02.webp"
     },
     {
       "id": "mythology:c03",
@@ -5657,7 +5794,8 @@
         "assets/fields/mythology/vfx/v06.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/mythology/splash/c03.webp"
     },
     {
       "id": "mythology:c04",
@@ -5698,7 +5836,8 @@
         "assets/fields/mythology/vfx/v08.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/mythology/splash/c04.webp"
     },
     {
       "id": "mythology:c05",
@@ -5739,7 +5878,8 @@
         "assets/fields/mythology/vfx/v10.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c05.webp"
     },
     {
       "id": "mythology:c06",
@@ -5780,7 +5920,8 @@
         "assets/fields/mythology/vfx/v12.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c06.webp"
     },
     {
       "id": "mythology:c07",
@@ -5821,7 +5962,8 @@
         "assets/fields/mythology/vfx/v14.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c07.webp"
     },
     {
       "id": "mythology:c08",
@@ -5862,7 +6004,8 @@
         "assets/fields/mythology/vfx/v16.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c08.webp"
     },
     {
       "id": "mythology:c09",
@@ -5903,7 +6046,8 @@
         "assets/fields/mythology/vfx/v18.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c09.webp"
     },
     {
       "id": "mythology:c10",
@@ -5944,7 +6088,8 @@
         "assets/fields/mythology/vfx/v20.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c10.webp"
     },
     {
       "id": "mythology:c11",
@@ -5985,7 +6130,8 @@
         "assets/fields/mythology/vfx/v22.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c11.webp"
     },
     {
       "id": "mythology:c12",
@@ -6026,7 +6172,8 @@
         "assets/fields/mythology/vfx/v24.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c12.webp"
     },
     {
       "id": "mythology:c13",
@@ -6067,7 +6214,8 @@
         "assets/fields/mythology/vfx/v26.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c13.webp"
     },
     {
       "id": "mythology:c14",
@@ -6108,7 +6256,8 @@
         "assets/fields/mythology/vfx/v28.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c14.webp"
     },
     {
       "id": "mythology:c15",
@@ -6149,7 +6298,8 @@
         "assets/fields/mythology/vfx/v30.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/mythology/splash/c15.webp"
     },
     {
       "id": "ocean:c01",
@@ -6190,7 +6340,8 @@
         "assets/fields/ocean/vfx/v02.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/ocean/splash/c01.webp"
     },
     {
       "id": "ocean:c02",
@@ -6231,7 +6382,8 @@
         "assets/fields/ocean/vfx/v04.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/ocean/splash/c02.webp"
     },
     {
       "id": "ocean:c03",
@@ -6272,7 +6424,8 @@
         "assets/fields/ocean/vfx/v06.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/ocean/splash/c03.webp"
     },
     {
       "id": "ocean:c04",
@@ -6313,7 +6466,8 @@
         "assets/fields/ocean/vfx/v08.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/ocean/splash/c04.webp"
     },
     {
       "id": "ocean:c05",
@@ -6354,7 +6508,8 @@
         "assets/fields/ocean/vfx/v10.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c05.webp"
     },
     {
       "id": "ocean:c06",
@@ -6395,7 +6550,8 @@
         "assets/fields/ocean/vfx/v12.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c06.webp"
     },
     {
       "id": "ocean:c07",
@@ -6436,7 +6592,8 @@
         "assets/fields/ocean/vfx/v14.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c07.webp"
     },
     {
       "id": "ocean:c08",
@@ -6477,7 +6634,8 @@
         "assets/fields/ocean/vfx/v16.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c08.webp"
     },
     {
       "id": "ocean:c09",
@@ -6518,7 +6676,8 @@
         "assets/fields/ocean/vfx/v18.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c09.webp"
     },
     {
       "id": "ocean:c10",
@@ -6559,7 +6718,8 @@
         "assets/fields/ocean/vfx/v20.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c10.webp"
     },
     {
       "id": "ocean:c11",
@@ -6600,7 +6760,8 @@
         "assets/fields/ocean/vfx/v22.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c11.webp"
     },
     {
       "id": "ocean:c12",
@@ -6641,7 +6802,8 @@
         "assets/fields/ocean/vfx/v24.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c12.webp"
     },
     {
       "id": "ocean:c13",
@@ -6682,7 +6844,8 @@
         "assets/fields/ocean/vfx/v26.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c13.webp"
     },
     {
       "id": "ocean:c14",
@@ -6723,7 +6886,8 @@
         "assets/fields/ocean/vfx/v28.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c14.webp"
     },
     {
       "id": "ocean:c15",
@@ -6764,7 +6928,8 @@
         "assets/fields/ocean/vfx/v30.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/ocean/splash/c15.webp"
     },
     {
       "id": "wildlife:c01",
@@ -6805,7 +6970,8 @@
         "assets/fields/wildlife/vfx/v02.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/wildlife/splash/c01.webp"
     },
     {
       "id": "wildlife:c02",
@@ -6846,7 +7012,8 @@
         "assets/fields/wildlife/vfx/v04.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/wildlife/splash/c02.webp"
     },
     {
       "id": "wildlife:c03",
@@ -6887,7 +7054,8 @@
         "assets/fields/wildlife/vfx/v06.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/wildlife/splash/c03.webp"
     },
     {
       "id": "wildlife:c04",
@@ -6928,7 +7096,8 @@
         "assets/fields/wildlife/vfx/v08.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/wildlife/splash/c04.webp"
     },
     {
       "id": "wildlife:c05",
@@ -6969,7 +7138,8 @@
         "assets/fields/wildlife/vfx/v10.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c05.webp"
     },
     {
       "id": "wildlife:c06",
@@ -7010,7 +7180,8 @@
         "assets/fields/wildlife/vfx/v12.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c06.webp"
     },
     {
       "id": "wildlife:c07",
@@ -7051,7 +7222,8 @@
         "assets/fields/wildlife/vfx/v14.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c07.webp"
     },
     {
       "id": "wildlife:c08",
@@ -7092,7 +7264,8 @@
         "assets/fields/wildlife/vfx/v16.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c08.webp"
     },
     {
       "id": "wildlife:c09",
@@ -7133,7 +7306,8 @@
         "assets/fields/wildlife/vfx/v18.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c09.webp"
     },
     {
       "id": "wildlife:c10",
@@ -7174,7 +7348,8 @@
         "assets/fields/wildlife/vfx/v20.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c10.webp"
     },
     {
       "id": "wildlife:c11",
@@ -7215,7 +7390,8 @@
         "assets/fields/wildlife/vfx/v22.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c11.webp"
     },
     {
       "id": "wildlife:c12",
@@ -7256,7 +7432,8 @@
         "assets/fields/wildlife/vfx/v24.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c12.webp"
     },
     {
       "id": "wildlife:c13",
@@ -7297,7 +7474,8 @@
         "assets/fields/wildlife/vfx/v26.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c13.webp"
     },
     {
       "id": "wildlife:c14",
@@ -7338,7 +7516,8 @@
         "assets/fields/wildlife/vfx/v28.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c14.webp"
     },
     {
       "id": "wildlife:c15",
@@ -7379,7 +7558,8 @@
         "assets/fields/wildlife/vfx/v30.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/wildlife/splash/c15.webp"
     },
     {
       "id": "math:c01",
@@ -7420,7 +7600,8 @@
         "/assets/fields/math/vfx/ult_01.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/math/splash/c01.webp"
     },
     {
       "id": "math:c02",
@@ -7461,7 +7642,8 @@
         "/assets/fields/math/vfx/ult_02.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/math/splash/c02.webp"
     },
     {
       "id": "math:c03",
@@ -7502,7 +7684,8 @@
         "/assets/fields/math/vfx/ult_03.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/math/splash/c03.webp"
     },
     {
       "id": "math:c04",
@@ -7543,7 +7726,8 @@
         "/assets/fields/math/vfx/ult_04.webp"
       ],
       "free": true,
-      "price": 0
+      "price": 0,
+      "splash": "assets/fields/math/splash/c04.webp"
     },
     {
       "id": "math:c05",
@@ -7584,7 +7768,8 @@
         "/assets/fields/math/vfx/ult_05.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c05.webp"
     },
     {
       "id": "math:c06",
@@ -7625,7 +7810,8 @@
         "/assets/fields/math/vfx/ult_06.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c06.webp"
     },
     {
       "id": "math:c07",
@@ -7666,7 +7852,8 @@
         "/assets/fields/math/vfx/ult_07.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c07.webp"
     },
     {
       "id": "math:c08",
@@ -7707,7 +7894,8 @@
         "/assets/fields/math/vfx/ult_08.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c08.webp"
     },
     {
       "id": "math:c09",
@@ -7748,7 +7936,8 @@
         "/assets/fields/math/vfx/ult_09.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c09.webp"
     },
     {
       "id": "math:c10",
@@ -7789,7 +7978,8 @@
         "/assets/fields/math/vfx/ult_10.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c10.webp"
     },
     {
       "id": "math:c11",
@@ -7830,7 +8020,8 @@
         "/assets/fields/math/vfx/ult_11.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c11.webp"
     },
     {
       "id": "math:c12",
@@ -7871,7 +8062,8 @@
         "/assets/fields/math/vfx/ult_12.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c12.webp"
     },
     {
       "id": "math:c13",
@@ -7912,7 +8104,8 @@
         "/assets/fields/math/vfx/ult_13.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c13.webp"
     },
     {
       "id": "math:c14",
@@ -7953,7 +8146,8 @@
         "/assets/fields/math/vfx/ult_14.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c14.webp"
     },
     {
       "id": "math:c15",
@@ -7994,7 +8188,8 @@
         "/assets/fields/math/vfx/ult_15.webp"
       ],
       "free": false,
-      "price": 350
+      "price": 350,
+      "splash": "assets/fields/math/splash/c15.webp"
     },
     {
       "id": "history:c01",
@@ -8033,7 +8228,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_01.webp",
         "/assets/fields/history/vfx/ult_01.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c01.webp"
     },
     {
       "id": "history:c02",
@@ -8072,7 +8268,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_02.webp",
         "/assets/fields/history/vfx/ult_02.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c02.webp"
     },
     {
       "id": "history:c03",
@@ -8111,7 +8308,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_03.webp",
         "/assets/fields/history/vfx/ult_03.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c03.webp"
     },
     {
       "id": "history:c04",
@@ -8150,7 +8348,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_04.webp",
         "/assets/fields/history/vfx/ult_04.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c04.webp"
     },
     {
       "id": "history:c05",
@@ -8189,7 +8388,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_05.webp",
         "/assets/fields/history/vfx/ult_05.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c05.webp"
     },
     {
       "id": "history:c06",
@@ -8228,7 +8428,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_06.webp",
         "/assets/fields/history/vfx/ult_06.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c06.webp"
     },
     {
       "id": "history:c07",
@@ -8267,7 +8468,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_07.webp",
         "/assets/fields/history/vfx/ult_07.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c07.webp"
     },
     {
       "id": "history:c08",
@@ -8306,7 +8508,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_08.webp",
         "/assets/fields/history/vfx/ult_08.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c08.webp"
     },
     {
       "id": "history:c09",
@@ -8345,7 +8548,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_09.webp",
         "/assets/fields/history/vfx/ult_09.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c09.webp"
     },
     {
       "id": "history:c10",
@@ -8384,7 +8588,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_10.webp",
         "/assets/fields/history/vfx/ult_10.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c10.webp"
     },
     {
       "id": "history:c11",
@@ -8423,7 +8628,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_11.webp",
         "/assets/fields/history/vfx/ult_11.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c11.webp"
     },
     {
       "id": "history:c12",
@@ -8462,7 +8668,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_12.webp",
         "/assets/fields/history/vfx/ult_12.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c12.webp"
     },
     {
       "id": "history:c13",
@@ -8501,7 +8708,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_13.webp",
         "/assets/fields/history/vfx/ult_13.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c13.webp"
     },
     {
       "id": "history:c14",
@@ -8540,7 +8748,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_14.webp",
         "/assets/fields/history/vfx/ult_14.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c14.webp"
     },
     {
       "id": "history:c15",
@@ -8579,7 +8788,8 @@
       "vfx": [
         "/assets/fields/history/vfx/basic_15.webp",
         "/assets/fields/history/vfx/ult_15.webp"
-      ]
+      ],
+      "splash": "assets/fields/history/splash/c15.webp"
     },
     {
       "id": "geo:c01",
@@ -8618,7 +8828,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_01.webp",
         "/assets/fields/geo/vfx/ult_01.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c01.webp"
     },
     {
       "id": "geo:c02",
@@ -8657,7 +8868,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_02.webp",
         "/assets/fields/geo/vfx/ult_02.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c02.webp"
     },
     {
       "id": "geo:c03",
@@ -8696,7 +8908,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_03.webp",
         "/assets/fields/geo/vfx/ult_03.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c03.webp"
     },
     {
       "id": "geo:c04",
@@ -8735,7 +8948,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_04.webp",
         "/assets/fields/geo/vfx/ult_04.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c04.webp"
     },
     {
       "id": "geo:c05",
@@ -8774,7 +8988,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_05.webp",
         "/assets/fields/geo/vfx/ult_05.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c05.webp"
     },
     {
       "id": "geo:c06",
@@ -8813,7 +9028,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_06.webp",
         "/assets/fields/geo/vfx/ult_06.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c06.webp"
     },
     {
       "id": "geo:c07",
@@ -8852,7 +9068,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_07.webp",
         "/assets/fields/geo/vfx/ult_07.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c07.webp"
     },
     {
       "id": "geo:c08",
@@ -8891,7 +9108,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_08.webp",
         "/assets/fields/geo/vfx/ult_08.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c08.webp"
     },
     {
       "id": "geo:c09",
@@ -8930,7 +9148,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_09.webp",
         "/assets/fields/geo/vfx/ult_09.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c09.webp"
     },
     {
       "id": "geo:c10",
@@ -8969,7 +9188,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_10.webp",
         "/assets/fields/geo/vfx/ult_10.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c10.webp"
     },
     {
       "id": "geo:c11",
@@ -9008,7 +9228,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_11.webp",
         "/assets/fields/geo/vfx/ult_11.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c11.webp"
     },
     {
       "id": "geo:c12",
@@ -9047,7 +9268,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_12.webp",
         "/assets/fields/geo/vfx/ult_12.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c12.webp"
     },
     {
       "id": "geo:c13",
@@ -9086,7 +9308,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_13.webp",
         "/assets/fields/geo/vfx/ult_13.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c13.webp"
     },
     {
       "id": "geo:c14",
@@ -9125,7 +9348,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_14.webp",
         "/assets/fields/geo/vfx/ult_14.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c14.webp"
     },
     {
       "id": "geo:c15",
@@ -9164,7 +9388,8 @@
       "vfx": [
         "/assets/fields/geo/vfx/basic_15.webp",
         "/assets/fields/geo/vfx/ult_15.webp"
-      ]
+      ],
+      "splash": "assets/fields/geo/splash/c15.webp"
     },
     {
       "id": "anime:c01",
@@ -9203,7 +9428,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_01.webp",
         "/assets/fields/anime/vfx/ult_01.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c01.webp"
     },
     {
       "id": "anime:c02",
@@ -9242,7 +9468,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_02.webp",
         "/assets/fields/anime/vfx/ult_02.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c02.webp"
     },
     {
       "id": "anime:c03",
@@ -9281,7 +9508,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_03.webp",
         "/assets/fields/anime/vfx/ult_03.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c03.webp"
     },
     {
       "id": "anime:c04",
@@ -9320,7 +9548,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_04.webp",
         "/assets/fields/anime/vfx/ult_04.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c04.webp"
     },
     {
       "id": "anime:c05",
@@ -9359,7 +9588,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_05.webp",
         "/assets/fields/anime/vfx/ult_05.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c05.webp"
     },
     {
       "id": "anime:c06",
@@ -9398,7 +9628,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_06.webp",
         "/assets/fields/anime/vfx/ult_06.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c06.webp"
     },
     {
       "id": "anime:c07",
@@ -9437,7 +9668,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_07.webp",
         "/assets/fields/anime/vfx/ult_07.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c07.webp"
     },
     {
       "id": "anime:c08",
@@ -9476,7 +9708,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_08.webp",
         "/assets/fields/anime/vfx/ult_08.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c08.webp"
     },
     {
       "id": "anime:c09",
@@ -9515,7 +9748,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_09.webp",
         "/assets/fields/anime/vfx/ult_09.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c09.webp"
     },
     {
       "id": "anime:c10",
@@ -9554,7 +9788,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_10.webp",
         "/assets/fields/anime/vfx/ult_10.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c10.webp"
     },
     {
       "id": "anime:c11",
@@ -9593,7 +9828,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_11.webp",
         "/assets/fields/anime/vfx/ult_11.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c11.webp"
     },
     {
       "id": "anime:c12",
@@ -9632,7 +9868,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_12.webp",
         "/assets/fields/anime/vfx/ult_12.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c12.webp"
     },
     {
       "id": "anime:c13",
@@ -9671,7 +9908,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_13.webp",
         "/assets/fields/anime/vfx/ult_13.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c13.webp"
     },
     {
       "id": "anime:c14",
@@ -9710,7 +9948,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_14.webp",
         "/assets/fields/anime/vfx/ult_14.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c14.webp"
     },
     {
       "id": "anime:c15",
@@ -9749,7 +9988,8 @@
       "vfx": [
         "/assets/fields/anime/vfx/basic_15.webp",
         "/assets/fields/anime/vfx/ult_15.webp"
-      ]
+      ],
+      "splash": "assets/fields/anime/splash/c15.webp"
     },
     {
       "id": "literature:c01",
@@ -9788,7 +10028,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_01.webp",
         "/assets/fields/literature/vfx/ult_01.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c01.webp"
     },
     {
       "id": "literature:c02",
@@ -9827,7 +10068,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_02.webp",
         "/assets/fields/literature/vfx/ult_02.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c02.webp"
     },
     {
       "id": "literature:c03",
@@ -9866,7 +10108,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_03.webp",
         "/assets/fields/literature/vfx/ult_03.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c03.webp"
     },
     {
       "id": "literature:c04",
@@ -9905,7 +10148,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_04.webp",
         "/assets/fields/literature/vfx/ult_04.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c04.webp"
     },
     {
       "id": "literature:c05",
@@ -9944,7 +10188,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_05.webp",
         "/assets/fields/literature/vfx/ult_05.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c05.webp"
     },
     {
       "id": "literature:c06",
@@ -9983,7 +10228,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_06.webp",
         "/assets/fields/literature/vfx/ult_06.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c06.webp"
     },
     {
       "id": "literature:c07",
@@ -10022,7 +10268,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_07.webp",
         "/assets/fields/literature/vfx/ult_07.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c07.webp"
     },
     {
       "id": "literature:c08",
@@ -10061,7 +10308,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_08.webp",
         "/assets/fields/literature/vfx/ult_08.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c08.webp"
     },
     {
       "id": "literature:c09",
@@ -10100,7 +10348,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_09.webp",
         "/assets/fields/literature/vfx/ult_09.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c09.webp"
     },
     {
       "id": "literature:c10",
@@ -10139,7 +10388,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_10.webp",
         "/assets/fields/literature/vfx/ult_10.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c10.webp"
     },
     {
       "id": "literature:c11",
@@ -10178,7 +10428,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_11.webp",
         "/assets/fields/literature/vfx/ult_11.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c11.webp"
     },
     {
       "id": "literature:c12",
@@ -10217,7 +10468,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_12.webp",
         "/assets/fields/literature/vfx/ult_12.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c12.webp"
     },
     {
       "id": "literature:c13",
@@ -10256,7 +10508,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_13.webp",
         "/assets/fields/literature/vfx/ult_13.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c13.webp"
     },
     {
       "id": "literature:c14",
@@ -10295,7 +10548,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_14.webp",
         "/assets/fields/literature/vfx/ult_14.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c14.webp"
     },
     {
       "id": "literature:c15",
@@ -10334,7 +10588,8 @@
       "vfx": [
         "/assets/fields/literature/vfx/basic_15.webp",
         "/assets/fields/literature/vfx/ult_15.webp"
-      ]
+      ],
+      "splash": "assets/fields/literature/splash/c15.webp"
     },
     {
       "id": "fashion:c01",
@@ -10373,7 +10628,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_01.webp",
         "/assets/fields/fashion/vfx/ult_01.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c01.webp"
     },
     {
       "id": "fashion:c02",
@@ -10412,7 +10668,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_02.webp",
         "/assets/fields/fashion/vfx/ult_02.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c02.webp"
     },
     {
       "id": "fashion:c03",
@@ -10451,7 +10708,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_03.webp",
         "/assets/fields/fashion/vfx/ult_03.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c03.webp"
     },
     {
       "id": "fashion:c04",
@@ -10490,7 +10748,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_04.webp",
         "/assets/fields/fashion/vfx/ult_04.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c04.webp"
     },
     {
       "id": "fashion:c05",
@@ -10529,7 +10788,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_05.webp",
         "/assets/fields/fashion/vfx/ult_05.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c05.webp"
     },
     {
       "id": "fashion:c06",
@@ -10568,7 +10828,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_06.webp",
         "/assets/fields/fashion/vfx/ult_06.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c06.webp"
     },
     {
       "id": "fashion:c07",
@@ -10607,7 +10868,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_07.webp",
         "/assets/fields/fashion/vfx/ult_07.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c07.webp"
     },
     {
       "id": "fashion:c08",
@@ -10646,7 +10908,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_08.webp",
         "/assets/fields/fashion/vfx/ult_08.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c08.webp"
     },
     {
       "id": "fashion:c09",
@@ -10685,7 +10948,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_09.webp",
         "/assets/fields/fashion/vfx/ult_09.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c09.webp"
     },
     {
       "id": "fashion:c10",
@@ -10724,7 +10988,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_10.webp",
         "/assets/fields/fashion/vfx/ult_10.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c10.webp"
     },
     {
       "id": "fashion:c11",
@@ -10763,7 +11028,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_11.webp",
         "/assets/fields/fashion/vfx/ult_11.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c11.webp"
     },
     {
       "id": "fashion:c12",
@@ -10802,7 +11068,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_12.webp",
         "/assets/fields/fashion/vfx/ult_12.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c12.webp"
     },
     {
       "id": "fashion:c13",
@@ -10841,7 +11108,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_13.webp",
         "/assets/fields/fashion/vfx/ult_13.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c13.webp"
     },
     {
       "id": "fashion:c14",
@@ -10880,7 +11148,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_14.webp",
         "/assets/fields/fashion/vfx/ult_14.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c14.webp"
     },
     {
       "id": "fashion:c15",
@@ -10919,7 +11188,8 @@
       "vfx": [
         "/assets/fields/fashion/vfx/basic_15.webp",
         "/assets/fields/fashion/vfx/ult_15.webp"
-      ]
+      ],
+      "splash": "assets/fields/fashion/splash/c15.webp"
     },
     {
       "id": "vehicles:c01",
@@ -10958,7 +11228,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_01.webp",
         "/assets/fields/vehicles/vfx/ult_01.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c01.webp"
     },
     {
       "id": "vehicles:c02",
@@ -10997,7 +11268,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_02.webp",
         "/assets/fields/vehicles/vfx/ult_02.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c02.webp"
     },
     {
       "id": "vehicles:c03",
@@ -11036,7 +11308,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_03.webp",
         "/assets/fields/vehicles/vfx/ult_03.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c03.webp"
     },
     {
       "id": "vehicles:c04",
@@ -11075,7 +11348,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_04.webp",
         "/assets/fields/vehicles/vfx/ult_04.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c04.webp"
     },
     {
       "id": "vehicles:c05",
@@ -11114,7 +11388,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_05.webp",
         "/assets/fields/vehicles/vfx/ult_05.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c05.webp"
     },
     {
       "id": "vehicles:c06",
@@ -11153,7 +11428,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_06.webp",
         "/assets/fields/vehicles/vfx/ult_06.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c06.webp"
     },
     {
       "id": "vehicles:c07",
@@ -11192,7 +11468,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_07.webp",
         "/assets/fields/vehicles/vfx/ult_07.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c07.webp"
     },
     {
       "id": "vehicles:c08",
@@ -11231,7 +11508,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_08.webp",
         "/assets/fields/vehicles/vfx/ult_08.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c08.webp"
     },
     {
       "id": "vehicles:c09",
@@ -11270,7 +11548,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_09.webp",
         "/assets/fields/vehicles/vfx/ult_09.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c09.webp"
     },
     {
       "id": "vehicles:c10",
@@ -11309,7 +11588,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_10.webp",
         "/assets/fields/vehicles/vfx/ult_10.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c10.webp"
     },
     {
       "id": "vehicles:c11",
@@ -11348,7 +11628,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_11.webp",
         "/assets/fields/vehicles/vfx/ult_11.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c11.webp"
     },
     {
       "id": "vehicles:c12",
@@ -11387,7 +11668,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_12.webp",
         "/assets/fields/vehicles/vfx/ult_12.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c12.webp"
     },
     {
       "id": "vehicles:c13",
@@ -11426,7 +11708,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_13.webp",
         "/assets/fields/vehicles/vfx/ult_13.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c13.webp"
     },
     {
       "id": "vehicles:c14",
@@ -11465,7 +11748,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_14.webp",
         "/assets/fields/vehicles/vfx/ult_14.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c14.webp"
     },
     {
       "id": "vehicles:c15",
@@ -11504,7 +11788,8 @@
       "vfx": [
         "/assets/fields/vehicles/vfx/basic_15.webp",
         "/assets/fields/vehicles/vfx/ult_15.webp"
-      ]
+      ],
+      "splash": "assets/fields/vehicles/splash/c15.webp"
     }
   ],
   "arenas": [

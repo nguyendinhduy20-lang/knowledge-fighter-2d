@@ -40,6 +40,7 @@ export interface CharacterDef {
   image: string;
   imageHalf: string;
   avatar: string;
+  splash?: string; // 3:4 character Splash Art poster path
   color: string;
   vfx: string[]; // Visually matched [slash, beam] VFX texture paths
   free: boolean;

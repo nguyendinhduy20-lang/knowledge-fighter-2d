@@ -5,7 +5,7 @@ import type { Catalog, CharacterDef } from '@shared/types';
 import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
-import { resolveAvatarUrl } from '../engine/AssetLoader';
+import { assetLoader, resolveAvatarUrl, resolveSplashUrl } from '../engine/AssetLoader';
 
 interface CharacterSelectScreenProps {
   catalog: Catalog;
@@ -20,7 +20,6 @@ interface CharacterSelectScreenProps {
 }
 
 const UI_BG = '/assets/ui_pack/bg';
-const CHAR_VER = 'v=9';
 
 const StatRow: React.FC<{ label: string; value: number; color: string }> = ({ label, value, color }) => (
   <div>
@@ -64,6 +63,15 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
 
   const oppChar = opponentInfo?.charId ? catalog.characters.find((c) => c.id === opponentInfo.charId) : null;
   const unlockedCount = chars.filter(isUnlocked).length;
+
+  // Preload Splash Art posters for the current field so switching fighters in Character Select is instant
+  useEffect(() => {
+    const urls = chars.map((c) => resolveSplashUrl(c.splash, c.image)).filter(Boolean);
+    assetLoader.preloadImages(urls);
+  }, [field, catalog]);
+
+  const previewSplashUrl = preview ? resolveSplashUrl(preview.splash, preview.image) : '';
+  const oppSplashUrl = oppChar ? resolveSplashUrl(oppChar.splash, oppChar.image) : '';
 
   const handleUnlock = async (c: CharacterDef) => {
     if (profile.knowCoins < c.price) {
@@ -162,19 +170,33 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                 )}
               </div>
 
-              {/* Fighter Standing Sprite */}
-              <div className="relative flex-1 min-h-[104px] sm:min-h-[118px] lg:min-h-[170px] w-full flex items-end justify-center my-1 sm:my-1.5 px-1 sm:px-2 pt-1 pb-1 sm:pb-2 rounded-xl bg-[#0E1322] comic-halftone-cyan border-[2.5px] sm:border-[3px] border-[#0B0E18] overflow-hidden">
-                <div
-                  className="absolute bottom-1 sm:bottom-2 w-[78%] h-3 sm:h-6 rounded-full border-[2px] sm:border-[3px] border-[#0B0E18] bg-[#00E5FF]"
-                  style={{ boxShadow: '0 3px 0 #0B0E18' }}
-                />
+              {/* Fighter Character Splash Art Showcase */}
+              <div className="relative flex-1 min-h-[112px] sm:min-h-[130px] lg:min-h-[185px] w-full flex items-center justify-center my-1 sm:my-1.5 rounded-xl bg-[#0E1322] border-[2.5px] sm:border-[3px] border-[#0B0E18] overflow-hidden">
                 <img
-                  src={`/${preview.image}?${CHAR_VER}`}
-                  alt={preview.name}
-                  className={`relative z-10 h-full w-[96%] max-h-full object-contain object-bottom scale-[1.06] sm:scale-100 drop-shadow-[4px_4px_0_#0B0E18] transition ${
-                    previewUnlocked ? '' : 'grayscale-[65%] brightness-75'
+                  src={previewSplashUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className={`absolute inset-0 w-full h-full object-cover scale-110 blur-md brightness-55 saturate-125 pointer-events-none select-none transition ${
+                    previewUnlocked ? '' : 'grayscale-[80%] brightness-45'
                   }`}
                 />
+                <img
+                  key={preview.id}
+                  data-testid="char-splash-p1"
+                  src={previewSplashUrl}
+                  alt={preview.name}
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    if (!el.dataset.fallback) {
+                      el.dataset.fallback = '1';
+                      el.src = `/${preview.image}`;
+                    }
+                  }}
+                  className={`relative z-10 h-full w-full max-h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] transition ${
+                    previewUnlocked ? '' : 'grayscale-[68%] brightness-75'
+                  }`}
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0B0E18]/55 to-transparent z-20" />
               </div>
 
               <div className="space-y-1 sm:space-y-1.5 shrink-0">
@@ -413,16 +435,28 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
 
           {mode === 'online' && oppChar ? (
             <>
-              <div className="relative flex-1 min-h-[170px] w-full flex items-end justify-center my-1.5 px-2 pt-1.5 pb-2.5 rounded-xl bg-[#0E1322] comic-halftone-magenta border-[3px] border-[#0B0E18] overflow-hidden">
-                <div
-                  className="absolute bottom-2 w-[78%] h-7 rounded-full border-[3px] border-[#0B0E18] bg-[#FF2A85]"
-                  style={{ boxShadow: '0 4px 0 #0B0E18' }}
+              <div className="relative flex-1 min-h-[185px] w-full flex items-center justify-center my-1.5 rounded-xl bg-[#0E1322] border-[3px] border-[#0B0E18] overflow-hidden">
+                <img
+                  src={oppSplashUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover scale-110 -scale-x-100 blur-md brightness-55 saturate-125 pointer-events-none select-none"
                 />
                 <img
-                  src={`/${oppChar.image}?${CHAR_VER}`}
+                  key={oppChar.id}
+                  data-testid="char-splash-p2"
+                  src={oppSplashUrl}
                   alt={oppChar.name}
-                  className="relative z-10 h-[96%] w-[94%] max-h-full object-contain object-bottom -scale-x-100 drop-shadow-[-5px_5px_0_#0B0E18]"
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    if (!el.dataset.fallback) {
+                      el.dataset.fallback = '1';
+                      el.src = `/${oppChar.image}`;
+                    }
+                  }}
+                  className="relative z-10 h-full w-full max-h-full object-contain -scale-x-100 drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]"
                 />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0B0E18]/55 to-transparent z-20" />
               </div>
               <div className="space-y-1.5 shrink-0">
                 <div className="text-center">
