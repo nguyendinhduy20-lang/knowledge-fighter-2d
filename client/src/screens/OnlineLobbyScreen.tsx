@@ -4,6 +4,7 @@ import type { RoomSnapshot, Side, UgcReportPayload } from '@shared/protocol';
 import { getCurrentSeasonInfo, normalizeRankingState, RANKING_RULES } from '@shared/ranking';
 import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
+import { copyTextSafely } from '../services/iosSafari';
 import { soundEngine } from '../engine/SoundEngine';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { RankBadge } from '../components/RankBadge';
@@ -140,7 +141,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
 
   const handleCopyCode = () => {
     if (!room) return;
-    navigator.clipboard?.writeText(room.code).catch(() => {});
+    void copyTextSafely(room.code);
     soundEngine.playClick();
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);

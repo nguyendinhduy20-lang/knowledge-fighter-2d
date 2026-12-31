@@ -9,6 +9,7 @@ import { ServerDataStore } from './dataStore';
 import { OnlineRoomManager } from './OnlineRoomManager';
 import { registerPlayerApi } from './playerApi';
 import { registerLegalPages } from './legalPages';
+import { registerIOSSafariPage } from './iosPage';
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -52,6 +53,7 @@ const store = new ServerDataStore();
 const { persistUgcReport, rankingService } = registerPlayerApi(app, store);
 const roomManager = new OnlineRoomManager(io, store, persistUgcReport, rankingService);
 registerLegalPages(app);
+registerIOSSafariPage(app);
 
 io.on('connection', (socket) => {
   roomManager.attachSocket(socket);

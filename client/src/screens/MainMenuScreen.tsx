@@ -147,6 +147,7 @@ const SegmentedAudioSlider: React.FC<SegmentedSliderProps> = ({
         className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none transition-[clip-path] duration-75"
         style={{
           clipPath: `inset(0 ${Math.max(0, (1 - value) * 100)}% 0 0)`,
+          WebkitClipPath: `inset(0 ${Math.max(0, (1 - value) * 100)}% 0 0)`,
         }}
       />
     </div>

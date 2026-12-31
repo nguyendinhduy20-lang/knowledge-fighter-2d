@@ -19,6 +19,7 @@ import {
   isNativeAndroid,
   openNativeExternalAuth,
 } from './nativeAndroid';
+import { isIOSDevice, isIOSInAppBrowser, isIOSStandalonePWA } from './iosSafari';
 
 const MOBILE_AUTH_STATE_KEY = 'kf_mobile_auth_state_v1';
 
@@ -255,6 +256,17 @@ export async function signInWithGooglePopup(): Promise<
     return { ok: false, code: 'redirecting', message: 'Đang chuyển sang localhost...', showStandaloneLink: false };
   }
 
+  // Inside iOS in-app browsers (Zalo, Messenger, Facebook, Instagram, TikTok), Google OAuth blocks WebView popups
+  if (isIOSInAppBrowser()) {
+    return {
+      ok: false,
+      code: 'ios-in-app-browser',
+      message:
+        'Bạn đang mở link trong trình duyệt tích hợp (Zalo/Messenger/Facebook). Hãy bấm biểu tượng Safari (góc dưới/trên) để mở bằng trình duyệt Safari trên iOS và đăng nhập Gmail!',
+      showStandaloneLink: true,
+    };
+  }
+
   try {
     const provider = createGoogleProvider();
     const res = await signInWithPopup(auth, provider);
@@ -273,6 +285,16 @@ export async function signInWithGooglePopup(): Promise<
         code,
         message: 'Trình duyệt xem trước đang chặn cửa sổ đăng nhập Google. Mở ứng dụng ở tab mới để đăng nhập Gmail.',
         showStandaloneLink: true,
+      };
+    }
+    if (isIOSDevice() && (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')) {
+      return {
+        ok: false,
+        code,
+        message: isIOSStandalonePWA()
+          ? 'Chế độ Màn hình chính iOS đang chặn cửa sổ Google. Hãy mở bằng trình duyệt Safari để đăng nhập Gmail, hoặc tiếp tục ở Chế độ Khách.'
+          : 'Safari iOS đang chặn cửa sổ bật lên. Hãy bấm "Cho phép" (Allow) khi Safari hỏi, hoặc tắt "Chặn cửa sổ bật lên" trong Cài đặt → Safari.',
+        showStandaloneLink: isIOSStandalonePWA(),
       };
     }
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {

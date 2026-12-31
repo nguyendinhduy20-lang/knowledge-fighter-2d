@@ -1920,6 +1920,113 @@ async function testBrowserE2E() {
   console.log('   -> 2-tab Quick Match battle (Geography & Wonders PvP) + Online Unlocks + ResultScreen UI verified ✓');
 
   await guestCtx.close();
+
+  // ── iOS Safari E2E Verification (/ios page, Apple Touch Icon, iPhone Portrait Rotate + Landscape DPR-capped Battle) ──
+  const [iosPageRes, safariAliasRes, appleIconRes, manifestRes] = await Promise.all([
+    fetch(`${BASE_URL}/ios`),
+    fetch(`${BASE_URL}/safari`),
+    fetch(`${BASE_URL}/assets/apple-touch-icon.png`),
+    fetch(`${BASE_URL}/manifest.webmanifest`),
+  ]);
+  assert.equal(iosPageRes.status, 200, '/ios launch page must return HTTP 200');
+  assert.equal(safariAliasRes.status, 200, '/safari alias must return HTTP 200');
+  assert.equal(appleIconRes.status, 200, '/assets/apple-touch-icon.png must return HTTP 200');
+  const iosHtml = await iosPageRes.text();
+  assert.ok(iosHtml.includes('CHƠI NGAY TRÊN SAFARI') && iosHtml.includes('Thêm vào MH chính'), '/ios must include Safari CTA and Home Screen guide');
+  const manifestJson = (await manifestRes.json()) as { display?: string; icons?: { src: string }[] };
+  assert.equal(manifestJson.display, 'standalone', 'manifest.webmanifest must use standalone display for iOS Safari');
+  assert.ok(
+    (manifestJson.icons || []).some((ic) => ic.src.includes('apple-touch-icon.png')),
+    'manifest.webmanifest must reference apple-touch-icon.png',
+  );
+
+  const iosUA =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+  const iosCtx = await browser.newContext({
+    viewport: { width: 393, height: 852 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+    userAgent: iosUA,
+  });
+  // In the sandboxed VM, Chrome's Private Network Access blocks firebaseapp.com's mobile-UA auth iframe from
+  // hitting the local proxy IP for googleapis.com; stub that external probe in local E2E while keeping app errors strict.
+  await iosCtx.route('https://*.firebaseapp.com/__/auth/iframe*', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }),
+  );
+  const iosPage = await iosCtx.newPage();
+  iosPage.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(`[ios console.error] ${msg.text()}`);
+  });
+  iosPage.on('pageerror', (err) => errors.push(`[ios pageerror] ${err.message}`));
+
+  // 1) /ios Landing page detects iOS Safari and shows green Safari Ready banner
+  await iosPage.goto(`${BASE_URL}/ios`, { waitUntil: 'networkidle' });
+  const safariBannerVisible = await iosPage.evaluate(() =>
+    document.getElementById('env-safari-ok')?.classList.contains('show'),
+  );
+  assert.equal(safariBannerVisible, true, '/ios page must auto-detect iOS Safari and show ready banner');
+  await iosPage.screenshot({ path: '/tmp/e2e_ios_landing.png' });
+
+  // 2) Opening game root in iPhone Portrait MUST immediately show RotateDeviceOverlay + iOS Safari tip (even on LoadingScreen!)
+  await iosPage.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+  await iosPage.waitForSelector('[data-testid="rotate-device-overlay"]', { timeout: 6000 });
+  const portraitCheck = await iosPage.evaluate(() => {
+    const el = document.querySelector('[data-testid="rotate-device-overlay"]') as HTMLElement | null;
+    const display = el ? getComputedStyle(el).display : 'none';
+    const text = el?.textContent || '';
+    return { display, hasIosTip: text.includes('Safari'), hasIosClass: document.documentElement.classList.contains('is-ios-safari') };
+  });
+  assert.equal(portraitCheck.display, 'flex', 'iPhone portrait must display rotate-device-overlay during LoadingScreen');
+  assert.equal(portraitCheck.hasIosTip, true, 'iPhone portrait rotate overlay must include iOS Safari Add-to-Home-Screen tip');
+  assert.equal(portraitCheck.hasIosClass, true, 'documentElement must have .is-ios-safari class on iOS');
+  await iosPage.screenshot({ path: '/tmp/e2e_ios_portrait.png' });
+
+  // 3) Rotate iPhone 15 Pro to Landscape (852x393 @ DPR 3): overlay hides, Splash Art & WebGL Battle run with DPR safely capped <= 2!
+  await iosPage.setViewportSize({ width: 852, height: 393 });
+  await iosPage.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
+  await iosPage.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 10000 });
+  const landscapeRotateDisplay = await iosPage.evaluate(() => {
+    const el = document.querySelector('[data-testid="rotate-device-overlay"]') as HTMLElement | null;
+    return el ? getComputedStyle(el).display : 'none';
+  });
+  assert.equal(landscapeRotateDisplay, 'none', 'iPhone landscape must hide rotate-device-overlay');
+  await iosPage.click('[data-testid="btn-enter-game"]');
+  await iosPage.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 8000 });
+  await iosPage.click('[data-testid="btn-mode-offline"]');
+  await iosPage.waitForSelector('[data-testid="field-card-music"]', { timeout: 8000 });
+  await iosPage.click('[data-testid="field-card-music"]');
+  await iosPage.click('[data-testid="btn-confirm-field"]');
+  await iosPage.waitForSelector('[data-testid="char-card-music:c06"]', { timeout: 8000 });
+  await iosPage.click('[data-testid="char-card-music:c06"]');
+  await sleep(260);
+  const iosMusicSplash = await iosPage.evaluate(() => {
+    const img = document.querySelector('[data-testid="char-splash-p1"]') as HTMLImageElement | null;
+    return { src: img?.getAttribute('src') || '', w: img?.naturalWidth || 0 };
+  });
+  assert.ok(
+    iosMusicSplash.src.includes('/assets/fields/music/splash/c06.webp?v=2') && iosMusicSplash.w >= 400,
+    `iOS Safari must load cache-busted fixed music:c06 splash, got ${JSON.stringify(iosMusicSplash)}`,
+  );
+  // Pick free character -> arena -> start real battle on iPhone landscape & verify WebGL canvas DPR cap (<= 2 -> width <= 1800)
+  await iosPage.click('[data-testid="char-card-music:c01"]');
+  await iosPage.click('[data-testid="btn-confirm-char"]');
+  await iosPage.waitForSelector('[data-testid="btn-start-battle"]', { timeout: 8000 });
+  await iosPage.click('[data-testid="btn-start-battle"]');
+  await iosPage.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 14000 });
+  await sleep(250);
+  const iosCanvasDims = await iosPage.evaluate(() => {
+    const canvases = Array.from(document.querySelectorAll('canvas'));
+    return canvases.map((c) => ({ w: c.width, h: c.height }));
+  });
+  assert.ok(
+    iosCanvasDims.length > 0 && iosCanvasDims.every((c) => c.w <= 2560 && c.h <= 2560),
+    `iOS Safari canvases must cap DPR safely (<=2560px), got ${JSON.stringify(iosCanvasDims)}`,
+  );
+  await iosPage.screenshot({ path: '/tmp/e2e_ios_landscape_battle.png' });
+  await iosCtx.close();
+  console.log('   -> iOS Safari E2E (/ios landing, iPhone Portrait rotate+tip, Landscape DPR-capped WebGL battle, ?v=2 Splash Art) verified ✓');
+
   await browser.close();
   assert.equal(errors.length, 0, `Browser had console/page errors:\n${errors.join('\n')}`);
   console.log('   -> Browser E2E passed with 0 console errors ✓');

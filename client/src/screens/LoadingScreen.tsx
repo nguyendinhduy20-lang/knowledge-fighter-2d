@@ -422,6 +422,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
               className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
               style={{
                 clipPath: `inset(0 ${rightClipPct}% 0 0)`,
+                WebkitClipPath: `inset(0 ${rightClipPct}% 0 0)`,
               }}
             />
 

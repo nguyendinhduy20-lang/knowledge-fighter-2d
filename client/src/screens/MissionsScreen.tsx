@@ -609,7 +609,10 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                       alt=""
                       draggable={false}
                       className="absolute inset-0 w-full h-full object-fill pointer-events-none transition-[clip-path] duration-300"
-                      style={{ clipPath: `inset(0 ${Math.max(0, 100 - activityPct)}% 0 0)` }}
+                      style={{
+                        clipPath: `inset(0 ${Math.max(0, 100 - activityPct)}% 0 0)`,
+                        WebkitClipPath: `inset(0 ${Math.max(0, 100 - activityPct)}% 0 0)`,
+                      }}
                     />
                   </div>
 
@@ -806,7 +809,10 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                         alt=""
                         draggable={false}
                         className="absolute inset-0 w-full h-full object-fill pointer-events-none transition-[clip-path] duration-300"
-                        style={{ clipPath: `inset(0 ${Math.max(0, 100 - pct)}% 0 0)` }}
+                        style={{
+                          clipPath: `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`,
+                          WebkitClipPath: `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`,
+                        }}
                       />
                       <span className="relative z-10 font-comic-num text-[clamp(9px,min(1vw,1.8vh),15px)] font-black text-[#0B0E18] drop-shadow-[0_1px_0_rgba(255,255,255,0.85)]">
                         {row.progress.current}/{row.progress.target}

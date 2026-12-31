@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { clampCanvasDimensions, getSafeCanvasDpr, isIOSDevice } from '../services/iosSafari';
 
 interface SharpCanvasImageProps {
   src: string;
@@ -13,12 +14,8 @@ interface SharpCanvasImageProps {
  * Crisp 1:1 physical-pixel HTML5 Canvas image renderer for full-bleed 19:9 artwork
  * (Loading Screens & Arena Showcase Previews).
  *
- * Why this solves desktop Web blurriness / jagged comic lines:
- * Chromium promotes animated or `object-cover` <img> elements to GPU textures and
- * downscales 2280x1080 -> 1366/1520/1920 desktop viewports with low-quality bilinear
- * filtering. Drawing into an exact `Math.round(rect * dpr)` canvas using progressive
- * multi-step high-quality downsampling (`imageSmoothingQuality = 'high'`) maps pixels
- * 1:1 to physical display pixels with razor-sharp comic linework on PC & Mobile alike.
+ * Caps DPR/dimensions safely on iOS Safari to stay well within WebKit's GPU canvas
+ * memory budget and uses CSS filter on the canvas element for 100% iOS Safari compatibility.
  */
 export const SharpCanvasImage: React.FC<SharpCanvasImageProps> = ({
   src,
@@ -30,8 +27,6 @@ export const SharpCanvasImage: React.FC<SharpCanvasImageProps> = ({
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const filterRef = useRef(filter);
-  filterRef.current = filter;
 
   useEffect(() => {
     let cancelled = false;
@@ -45,9 +40,8 @@ export const SharpCanvasImage: React.FC<SharpCanvasImageProps> = ({
       const rect = wrap.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      const dstW = Math.max(2, Math.round(rect.width * dpr));
-      const dstH = Math.max(2, Math.round(rect.height * dpr));
+      const dpr = getSafeCanvasDpr();
+      const { width: dstW, height: dstH } = clampCanvasDimensions(rect.width * dpr, rect.height * dpr);
 
       if (canvas.width !== dstW || canvas.height !== dstH) {
         canvas.width = dstW;
@@ -77,13 +71,14 @@ export const SharpCanvasImage: React.FC<SharpCanvasImageProps> = ({
 
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.filter = filterRef.current || 'none';
 
       // When downscaling significantly (ratio > 1.45x, e.g. 2280px -> 1366px desktop DPR=1),
       // perform an intermediate high-quality step to eliminate bilinear aliasing & shimmer.
-      if (sw > dstW * 1.45 && sh > dstH * 1.45) {
-        const midW = Math.round(dstW * 1.5);
-        const midH = Math.round(dstH * 1.5);
+      // Skip oversized intermediate buffers on iOS WebKit to avoid exceeding Safari's canvas RAM limit.
+      const midW = Math.round(dstW * 1.5);
+      const midH = Math.round(dstH * 1.5);
+      const allowMidPass = !isIOSDevice() || (midW <= 2048 && midH <= 2048);
+      if (allowMidPass && sw > dstW * 1.45 && sh > dstH * 1.45) {
         const off = document.createElement('canvas');
         off.width = midW;
         off.height = midH;
@@ -93,13 +88,13 @@ export const SharpCanvasImage: React.FC<SharpCanvasImageProps> = ({
           octx.imageSmoothingQuality = 'high';
           octx.drawImage(img, sx, sy, sw, sh, 0, 0, midW, midH);
           ctx.drawImage(off, 0, 0, midW, midH, 0, 0, dstW, dstH);
-          ctx.filter = 'none';
+          off.width = 0;
+          off.height = 0;
           return;
         }
       }
 
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dstW, dstH);
-      ctx.filter = 'none';
     };
 
     const img = new Image();
@@ -119,20 +114,26 @@ export const SharpCanvasImage: React.FC<SharpCanvasImageProps> = ({
       if (!cancelled) drawSharp();
     });
     ro.observe(wrap);
-    window.addEventListener('resize', drawSharp);
+    window.addEventListener('resize', drawSharp, { passive: true });
+    window.addEventListener('orientationchange', drawSharp, { passive: true });
 
     return () => {
       cancelled = true;
       ro.disconnect();
       window.removeEventListener('resize', drawSharp);
+      window.removeEventListener('orientationchange', drawSharp);
+      // Explicitly release canvas backing store RAM on unmount (crucial for iOS Safari's GPU cap)
+      canvas.width = 0;
+      canvas.height = 0;
     };
-  }, [src, filter]);
+  }, [src]);
 
   return (
     <div ref={wrapRef} className={className} style={style} role={alt ? 'img' : undefined} aria-label={alt || undefined}>
       <canvas
         ref={canvasRef}
         className="w-full h-full block pointer-events-none select-none"
+        style={filter ? { filter, WebkitFilter: filter } : undefined}
       />
     </div>
   );

@@ -11,6 +11,12 @@ import { ProfileProvider, useProfile } from './services/ProfileContext';
 import { LanguageProvider, useLanguage } from './services/LanguageContext';
 import { getOnlineSocket } from './services/OnlineClient';
 import { exitNativeAndroidApp, getApiBaseUrl, requestNativeFullscreen } from './services/nativeAndroid';
+import {
+  installIOSSafariViewportSync,
+  isIOSDevice,
+  isIOSInAppBrowser,
+  isIOSStandalonePWA,
+} from './services/iosSafari';
 import { TopBar } from './components/TopBar';
 import { ProfileModal } from './components/ProfileModal';
 import { RankingLeaderboardModal } from './components/RankingLeaderboardModal';
@@ -261,6 +267,15 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
       });
     };
 
+    const onResumeForeground = () => {
+      if (document.visibilityState === 'visible') {
+        soundEngine.handleAppResume();
+        if (!socket.connected) {
+          socket.connect();
+        }
+      }
+    };
+
     socket.on('room:update', onUpdate);
     socket.on('room:matched', onMatched);
     socket.on('match:end', onMatchEnd);
@@ -269,6 +284,8 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     socket.on('room:error', onErr);
     socket.on('disconnect', onDisconnect);
     socket.on('connect', onConnect);
+    document.addEventListener('visibilitychange', onResumeForeground, { passive: true });
+    window.addEventListener('pageshow', onResumeForeground, { passive: true });
 
     return () => {
       socket.off('room:update', onUpdate);
@@ -279,6 +296,8 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
       socket.off('room:error', onErr);
       socket.off('disconnect', onDisconnect);
       socket.off('connect', onConnect);
+      document.removeEventListener('visibilitychange', onResumeForeground);
+      window.removeEventListener('pageshow', onResumeForeground);
     };
   }, [onlineActive, finalizeOnlineMatch]);
 
@@ -954,24 +973,51 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
           </div>
         )}
       </div>
+    </div>
+  );
+};
 
-      {/* Portrait Rotate Prompt (CSS-only fallback on mobile browsers; Android APK opens directly in sensorLandscape) */}
-      <div className="rotate-device-overlay fixed inset-0 z-[80] flex-col items-center justify-center gap-5 p-6 text-center bg-[#0B0E18]/96 comic-halftone">
-        <div className="w-20 h-20 rounded-2xl bg-[#FFE600] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] flex items-center justify-center anim-rotate-phone">
-          <span className="text-4xl leading-none">📱</span>
-        </div>
-        <div className="px-5 py-1.5 bg-[#00E5FF] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew">
-          <span className="font-comic-title text-lg text-[#0B0E18] uppercase">
-            {t('XOAY NGANG ĐIỆN THOẠI', 'ROTATE YOUR DEVICE')}
-          </span>
-        </div>
-        <p className="max-w-xs text-sm font-bold text-slate-200 leading-relaxed">
-          {t(
-            'Đấu Trường Tri Thức được thiết kế tối ưu cho màn hình ngang (19:9). Hãy xoay ngang thiết bị để bắt đầu trận đấu!',
-            'Knowledge Arena is optimized for landscape mode (19:9). Please rotate your device to start battling!',
-          )}
-        </p>
+const RotateDeviceOverlay: React.FC = () => {
+  const { t } = useLanguage();
+  const isIOS = isIOSDevice();
+  const isInApp = isIOSInAppBrowser();
+  const isStandalone = isIOSStandalonePWA();
+
+  return (
+    <div
+      data-testid="rotate-device-overlay"
+      className="rotate-device-overlay fixed inset-0 z-[80] flex-col items-center justify-center gap-4 p-6 text-center bg-[#0B0E18]/96 comic-halftone"
+    >
+      <div className="w-20 h-20 rounded-2xl bg-[#FFE600] border-[4px] border-[#0B0E18] shadow-[6px_6px_0_#0B0E18] flex items-center justify-center anim-rotate-phone">
+        <span className="text-4xl leading-none">📱</span>
       </div>
+      <div className="px-5 py-1.5 bg-[#00E5FF] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew">
+        <span className="font-comic-title text-lg text-[#0B0E18] uppercase">
+          {t('XOAY NGANG ĐIỆN THOẠI', 'ROTATE YOUR DEVICE')}
+        </span>
+      </div>
+      <p className="max-w-xs text-sm font-bold text-slate-200 leading-relaxed">
+        {t(
+          'Đấu Trường Tri Thức được thiết kế tối ưu cho màn hình ngang (19:9). Hãy tắt khóa xoay dọc và xoay ngang máy để bắt đầu trận đấu!',
+          'Knowledge Arena is optimized for landscape mode (19:9). Unlock portrait lock and rotate your device to start battling!',
+        )}
+      </p>
+      {isIOS && isInApp && (
+        <div className="max-w-xs px-3.5 py-2.5 rounded-xl bg-[#FEF3C7] text-[#1E1B0A] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] text-xs font-extrabold leading-relaxed">
+          {t(
+            '🧭 Đang mở trong Zalo/Messenger/Facebook: hãy bấm biểu tượng Safari (góc màn hình) để chơi mượt toàn màn hình và đăng nhập Gmail!',
+            '🧭 In-app browser detected: tap the Safari icon to play smoothly in fullscreen and sign in with Gmail!',
+          )}
+        </div>
+      )}
+      {isIOS && !isInApp && !isStandalone && (
+        <div className="max-w-xs px-3.5 py-2 rounded-xl bg-[#151B2E] text-[#00E5FF] border-[2.5px] border-[#00E5FF] shadow-[4px_4px_0_#0B0E18] text-xs font-extrabold leading-relaxed">
+          {t(
+            '💡 Mẹo iOS Safari: bấm Chia sẻ (⎋) → Thêm vào MH chính để chơi toàn màn hình không thanh địa chỉ!',
+            '💡 iOS Safari Tip: tap Share (⎋) → Add to Home Screen for true fullscreen without the address bar!',
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -986,6 +1032,11 @@ const AppInner: React.FC = () => {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [loadingComplete, setLoadingComplete] = useState(skipLoading);
+
+  useEffect(() => {
+    if (isMobileAuthBridge || isWebDeletePage) return;
+    return installIOSSafariViewportSync();
+  }, [isMobileAuthBridge, isWebDeletePage]);
 
   useEffect(() => {
     if (isMobileAuthBridge || isWebDeletePage) return;
@@ -1022,12 +1073,18 @@ const AppInner: React.FC = () => {
   }
 
   if (!loadingComplete || !catalog) {
-    return <LoadingScreen catalogReady={catalog !== null} onComplete={handleLoadingDone} />;
+    return (
+      <>
+        <LoadingScreen catalogReady={catalog !== null} onComplete={handleLoadingDone} />
+        <RotateDeviceOverlay />
+      </>
+    );
   }
 
   return (
     <ProfileProvider catalog={catalog}>
       <GameShell rawCatalog={catalog} />
+      <RotateDeviceOverlay />
     </ProfileProvider>
   );
 };

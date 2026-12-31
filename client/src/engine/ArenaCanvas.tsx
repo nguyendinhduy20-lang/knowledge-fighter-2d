@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Application, Assets, ColorMatrixFilter, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import type { ArenaDef, CharacterDef } from '@shared/types';
+import { clampCanvasDimensions, getSafeCanvasDpr } from '../services/iosSafari';
 import { CombatAIController, GROUND_Y, STAGE_H, STAGE_W } from './CombatAI';
 
 interface ArenaCanvasProps {
@@ -44,17 +45,21 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
     let destroyed = false;
     let resizeObs: ResizeObserver | null = null;
     let onWinResize: (() => void) | null = null;
+    let webglCanvas: HTMLCanvasElement | null = null;
+    let onContextLost: ((e: Event) => void) | null = null;
+    let onContextRestored: (() => void) | null = null;
     const app = new Application();
     const vfxTexMap = new Map<string, Texture>();
 
     const computePhysicalSize = () => {
       const rect = host.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const dpr = getSafeCanvasDpr();
       const cssW = rect.width > 4 ? rect.width : STAGE_W;
       const cssH = rect.height > 4 ? rect.height : STAGE_H;
+      const clamped = clampCanvasDimensions(Math.max(320, cssW * dpr), Math.max(152, cssH * dpr));
       return {
-        physW: Math.max(320, Math.round(cssW * dpr)),
-        physH: Math.max(152, Math.round(cssH * dpr)),
+        physW: clamped.width,
+        physH: clamped.height,
       };
     };
 
@@ -76,13 +81,14 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
       }
 
       const canvas = app.canvas;
+      webglCanvas = canvas;
       canvas.style.width = '100%';
       canvas.style.height = '100%';
       canvas.style.display = 'block';
       host.innerHTML = '';
       host.appendChild(canvas);
 
-      // Keep WebGL backing store 1:1 with exact physical display pixels on desktop & mobile (zero CSS bilinear blur!)
+      // Keep WebGL backing store 1:1 with exact physical display pixels on desktop, Android & iOS Safari
       const syncViewport = () => {
         if (destroyed) return;
         const { physW, physH } = computePhysicalSize();
@@ -93,10 +99,21 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
       };
       syncViewport();
 
+      onContextLost = (e: Event) => {
+        e.preventDefault();
+      };
+      onContextRestored = () => {
+        syncViewport();
+      };
+      canvas.addEventListener('webglcontextlost', onContextLost, false);
+      canvas.addEventListener('webglcontextrestored', onContextRestored, false);
+
       resizeObs = new ResizeObserver(syncViewport);
       resizeObs.observe(host);
       onWinResize = syncViewport;
-      window.addEventListener('resize', syncViewport);
+      window.addEventListener('resize', syncViewport, { passive: true });
+      window.addEventListener('orientationchange', syncViewport, { passive: true });
+      window.visualViewport?.addEventListener('resize', syncViewport, { passive: true });
 
       // Load textures with WebGL2 mipmaps + anisotropic filtering so downscaled arenas & fighters stay razor-sharp on PC web!
       const loadCrispTex = (url: string, fallback: Texture, bust = false) =>
@@ -412,7 +429,17 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
     return () => {
       destroyed = true;
       resizeObs?.disconnect();
-      if (onWinResize) window.removeEventListener('resize', onWinResize);
+      if (onWinResize) {
+        window.removeEventListener('resize', onWinResize);
+        window.removeEventListener('orientationchange', onWinResize);
+        window.visualViewport?.removeEventListener('resize', onWinResize);
+      }
+      if (webglCanvas && onContextLost) {
+        webglCanvas.removeEventListener('webglcontextlost', onContextLost);
+      }
+      if (webglCanvas && onContextRestored) {
+        webglCanvas.removeEventListener('webglcontextrestored', onContextRestored);
+      }
       try {
         app.destroy(true, { children: true });
       } catch {

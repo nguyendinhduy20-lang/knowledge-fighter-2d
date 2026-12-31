@@ -1,6 +1,7 @@
 import { FIELD_MAP, type FieldId } from '@shared/fields';
 import type { CombatEvent } from '@shared/combat';
 import type { CharacterDef } from '@shared/types';
+import { isIOSDevice } from '../services/iosSafari';
 import {
   ALL_STUDIO_SFX_URLS,
   resolveSkillMaterial,
@@ -66,6 +67,24 @@ function randomCombatPitchRate(): number {
   return 1 + sign * delta;
 }
 
+/** Promise + legacy callback-compatible AudioContext.decodeAudioData wrapper for all iOS Safari versions. */
+function decodeAudioDataSafe(ctx: AudioContext, buf: ArrayBuffer): Promise<AudioBuffer> {
+  return new Promise<AudioBuffer>((resolve, reject) => {
+    try {
+      const maybePromise = ctx.decodeAudioData(
+        buf,
+        (decoded) => resolve(decoded),
+        (err) => reject(err ?? new Error('decodeAudioData failed')),
+      );
+      if (maybePromise && typeof maybePromise.then === 'function') {
+        maybePromise.then(resolve, reject);
+      }
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
 export interface StudioSfxPlayOptions {
   volume?: number;
   pitchJitter?: boolean;
@@ -76,15 +95,16 @@ export interface StudioSfxPlayOptions {
 /**
  * Hybrid Studio MP3 BGM + 3-Tier Studio Web Audio SFX Engine.
  * - Completely decoupled BGM and SFX channels, synced with Main Menu & Settings sliders and persisted in localStorage.
- * - Preloads all 42 studio SFX buffers into RAM on startup for 0ms polyphonic playback on Web and Android Offline.
- * - Supports 3-Tier Combat Architecture (Tier 1 Universal, Tier 2 18 Skill Materials across 180 fighters,
- *   Tier 3 12 Theme Ultimate Signatures) with ±5%–8% pitch randomization on Tier 1/2 hits, exact 1.00× pitch on UI/Quiz/Tier 3,
- *   automatic BGM ducking (1.0–1.5s) on Tier 3 Ultimate / CHIẾN! / K.O!, and graceful fallback on missing assets.
+ * - Preloads all 42 studio SFX buffers into RAM on startup for 0ms polyphonic playback on Web, Android, and iOS Safari.
+ * - On iOS/iPadOS Safari (where HTMLAudioElement.volume is read-only), streams & decodes the active studio BGM MP3
+ *   through a dedicated Web Audio GainNode so 0–100% slider control, smooth fades, and Ultimate/KO ducking work identically.
+ * - Handles iOS Safari's 'interrupted' AudioContext state on screen lock / app switch / incoming calls cleanly.
  */
 class SoundEngineImpl {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
   private bgmGain: GainNode | null = null;
+  private webBgmGain: GainNode | null = null;
   private muted = false;
   private bgmMuted = false;
   private sfxMuted = false;
@@ -92,13 +112,19 @@ class SoundEngineImpl {
   private sfxLevel = 0.9;
   private settingsListeners = new Set<() => void>();
 
-  // Real MP3 BGM playback state
+  // Real MP3 BGM playback state (HTMLAudioElement on Desktop/Android, Web Audio GainNode on iOS Safari)
   private audioCache = new Map<BGMTrackKey, HTMLAudioElement>();
   private activeAudio: HTMLAudioElement | null = null;
   private activeTrack: BGMTrackKey | null = null;
   private desiredTrack: BGMTrackKey | null = null;
+  private webBgmSource: AudioBufferSourceNode | null = null;
+  private webBgmBufferTrack: BGMTrackKey | null = null;
+  private webBgmBuffer: AudioBuffer | null = null;
+  private webBgmLoadSeq = 0;
   private pendingGestureResume = false;
   private gestureHooked = false;
+  private visibilityHooked = false;
+  private iosAudioPrimed = false;
   private fadeRaf: number | null = null;
   private duckTimer: number | null = null;
   private duckFactor = 1;
@@ -111,7 +137,7 @@ class SoundEngineImpl {
   private preloadAllPromise: Promise<void> | null = null;
   private decodeSweepRunning = false;
 
-  // Lightweight UI micro-throttles (prevents audio spam when sweeping fast across 180 fighters or dragging sliders)
+  // Lightweight UI micro-throttles (prevents audio spam when sweeping fast across fighters or dragging sliders)
   private lastRosterTickMs = 0;
   private lastSliderTickMs = 0;
 
@@ -140,6 +166,10 @@ class SoundEngineImpl {
         // ignore storage errors
       }
     }
+  }
+
+  private useWebAudioBgm(): boolean {
+    return isIOSDevice();
   }
 
   subscribeAudioSettings(listener: () => void): () => void {
@@ -176,6 +206,23 @@ class SoundEngineImpl {
     }
   }
 
+  private rampWebBgmGain(target: number, durationSec = 0.25) {
+    if (!this.ctx || !this.webBgmGain) return;
+    const now = this.ctx.currentTime;
+    const safeTarget = Math.max(0, Math.min(1, target));
+    try {
+      this.webBgmGain.gain.cancelScheduledValues(now);
+      this.webBgmGain.gain.setValueAtTime(this.webBgmGain.gain.value, now);
+      if (durationSec <= 0.01) {
+        this.webBgmGain.gain.setValueAtTime(safeTarget, now);
+      } else {
+        this.webBgmGain.gain.linearRampToValueAtTime(safeTarget, now + durationSec);
+      }
+    } catch {
+      this.webBgmGain.gain.value = safeTarget;
+    }
+  }
+
   private applyGainLevels() {
     if (this.sfxGain) {
       this.sfxGain.gain.value = this.isSfxMuted() ? 0 : SFX_MASTER_SCALE * this.sfxLevel;
@@ -183,7 +230,18 @@ class SoundEngineImpl {
     if (this.bgmGain) {
       this.bgmGain.gain.value = this.isBgmMuted() ? 0 : 0.16 * this.bgmLevel * this.duckFactor;
     }
-    if (this.activeAudio) {
+    if (this.useWebAudioBgm()) {
+      const shouldMute = this.isBgmMuted();
+      if (shouldMute) {
+        this.rampWebBgmGain(0, 0.08);
+      } else if (this.desiredTrack) {
+        if (!this.webBgmSource) {
+          void this.startWebAudioTrack(this.desiredTrack, false);
+        } else {
+          this.rampWebBgmGain(this.targetVolume(this.desiredTrack), 0.12);
+        }
+      }
+    } else if (this.activeAudio) {
       const shouldMute = this.isBgmMuted();
       this.activeAudio.muted = shouldMute;
       if (!shouldMute && this.activeTrack) {
@@ -198,23 +256,84 @@ class SoundEngineImpl {
     this.notifySettingsListeners();
   }
 
+  private primeIOSAudio(ctx: AudioContext) {
+    if (this.iosAudioPrimed || !isIOSDevice()) return;
+    try {
+      const silent = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(ctx.destination);
+      src.start(0);
+      this.iosAudioPrimed = true;
+    } catch {
+      // will retry on next user touch
+    }
+  }
+
+  private ensureVisibilityListener() {
+    if (this.visibilityHooked || typeof document === 'undefined' || typeof window === 'undefined') return;
+    this.visibilityHooked = true;
+    const onResume = () => {
+      if (document.visibilityState === 'visible') {
+        this.handleAppResume();
+      }
+    };
+    document.addEventListener('visibilitychange', onResume, { passive: true });
+    window.addEventListener('pageshow', onResume, { passive: true });
+  }
+
+  /** Recovers WebKit AudioContext from 'interrupted'/'suspended' state after app switch or phone lock. */
+  handleAppResume() {
+    if (this.ctx && (this.ctx.state as string) !== 'running') {
+      this.ctx.resume().catch(() => {
+        this.pendingGestureResume = true;
+      });
+    }
+    if (this.desiredTrack && !this.isBgmMuted()) {
+      if (this.useWebAudioBgm()) {
+        if (!this.webBgmSource) {
+          void this.startWebAudioTrack(this.desiredTrack, false);
+        } else {
+          this.rampWebBgmGain(this.targetVolume(this.desiredTrack), 0.25);
+        }
+      } else if (this.activeAudio && this.activeAudio.paused) {
+        this.tryPlayCurrentTrack();
+      }
+    }
+  }
+
   private ensureGestureListener() {
     if (this.gestureHooked || typeof window === 'undefined') return;
     this.gestureHooked = true;
+    this.ensureVisibilityListener();
     const onGesture = () => {
-      this.ensureCtx();
+      const ctx = this.ensureCtx();
+      if (ctx) {
+        this.primeIOSAudio(ctx);
+      }
       void this.decodeAllCachedBytes();
-      if (this.pendingGestureResume && this.desiredTrack && !this.isBgmMuted()) {
-        this.pendingGestureResume = false;
-        this.tryPlayCurrentTrack();
+      if (this.desiredTrack && !this.isBgmMuted()) {
+        if (this.useWebAudioBgm()) {
+          if (!this.webBgmSource || this.pendingGestureResume) {
+            this.pendingGestureResume = false;
+            void this.startWebAudioTrack(this.desiredTrack, false);
+          }
+        } else if (this.pendingGestureResume || (this.activeAudio && this.activeAudio.paused)) {
+          this.pendingGestureResume = false;
+          this.tryPlayCurrentTrack();
+        }
       }
     };
+    window.addEventListener('touchstart', onGesture, { passive: true });
+    window.addEventListener('touchend', onGesture, { passive: true });
     window.addEventListener('pointerdown', onGesture, { passive: true });
+    window.addEventListener('click', onGesture, { passive: true });
     window.addEventListener('keydown', onGesture, { passive: true });
   }
 
   private ensureCtx(): AudioContext | null {
     if (typeof window === 'undefined') return null;
+    this.ensureVisibilityListener();
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
@@ -223,12 +342,15 @@ class SoundEngineImpl {
       this.ctx = new AudioCtx();
       this.sfxGain = this.ctx.createGain();
       this.bgmGain = this.ctx.createGain();
+      this.webBgmGain = this.ctx.createGain();
       this.sfxGain.gain.value = this.isSfxMuted() ? 0 : SFX_MASTER_SCALE * this.sfxLevel;
       this.bgmGain.gain.value = this.isBgmMuted() ? 0 : 0.16 * this.bgmLevel * this.duckFactor;
+      this.webBgmGain.gain.value = 0;
       this.sfxGain.connect(this.ctx.destination);
       this.bgmGain.connect(this.ctx.destination);
+      this.webBgmGain.connect(this.ctx.destination);
     }
-    if (this.ctx.state === 'suspended') {
+    if ((this.ctx.state as string) !== 'running') {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -282,7 +404,7 @@ class SoundEngineImpl {
         const raw = await this.fetchRawBytes(key);
         if (!raw) return null;
         // Clone ArrayBuffer because decodeAudioData detaches the passed buffer
-        const audioBuf = await ctx.decodeAudioData(raw.slice(0));
+        const audioBuf = await decodeAudioDataSafe(ctx, raw.slice(0));
         this.decodedCache.set(key, audioBuf);
         return audioBuf;
       } catch {
@@ -545,9 +667,97 @@ class SoundEngineImpl {
     }
   }
 
+  private stopWebAudioTrack() {
+    this.webBgmLoadSeq += 1;
+    if (this.webBgmSource) {
+      try {
+        this.webBgmSource.onended = null;
+        this.webBgmSource.stop();
+        this.webBgmSource.disconnect();
+      } catch {
+        // ignore stop errors
+      }
+      this.webBgmSource = null;
+    }
+  }
+
+  private async startWebAudioTrack(track: BGMTrackKey, restartFromStart: boolean): Promise<void> {
+    if (this.isBgmMuted()) return;
+    const ctx = this.ensureCtx();
+    if (!ctx || !this.webBgmGain) return;
+
+    if (!restartFromStart && this.webBgmSource && this.webBgmBufferTrack === track) {
+      if ((ctx.state as string) !== 'running') {
+        ctx.resume().catch(() => {
+          this.pendingGestureResume = true;
+        });
+      }
+      this.rampWebBgmGain(this.targetVolume(track), 0.28);
+      return;
+    }
+
+    const seq = ++this.webBgmLoadSeq;
+    if (this.webBgmSource) {
+      try {
+        this.webBgmSource.onended = null;
+        this.webBgmSource.stop();
+        this.webBgmSource.disconnect();
+      } catch {
+        // ignore
+      }
+      this.webBgmSource = null;
+    }
+
+    try {
+      let buffer: AudioBuffer | null =
+        this.webBgmBufferTrack === track && this.webBgmBuffer ? this.webBgmBuffer : null;
+
+      if (!buffer) {
+        const res = await fetch(BGM_TRACKS[track]);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.arrayBuffer();
+        if (seq !== this.webBgmLoadSeq || this.desiredTrack !== track) return;
+        buffer = await decodeAudioDataSafe(ctx, raw.slice(0));
+        if (seq !== this.webBgmLoadSeq || this.desiredTrack !== track) return;
+        // Keep only the single active BGM track decoded in RAM on iOS to stay well below Safari memory limits
+        this.webBgmBufferTrack = track;
+        this.webBgmBuffer = buffer;
+      }
+
+      if (seq !== this.webBgmLoadSeq || this.desiredTrack !== track || this.isBgmMuted()) return;
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      src.connect(this.webBgmGain);
+      this.webBgmGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      src.start(0);
+      this.webBgmSource = src;
+      this.rampWebBgmGain(this.targetVolume(track), 0.42);
+      this.pendingGestureResume = (ctx.state as string) !== 'running';
+    } catch {
+      if (seq === this.webBgmLoadSeq && this.desiredTrack === track && track !== 'lobby') {
+        this.startProceduralBGM(track);
+      }
+    }
+  }
+
   private playTrack(track: BGMTrackKey, restartFromStart: boolean) {
     this.ensureGestureListener();
     this.stopProceduralBGM();
+
+    if (this.useWebAudioBgm()) {
+      const sameTrack = this.desiredTrack === track;
+      this.desiredTrack = track;
+      this.activeTrack = track;
+      if (this.isBgmMuted()) {
+        if (!sameTrack || restartFromStart) this.stopWebAudioTrack();
+        this.rampWebBgmGain(0, 0.05);
+        return;
+      }
+      void this.startWebAudioTrack(track, restartFromStart || !sameTrack);
+      return;
+    }
 
     if (this.desiredTrack === track && this.activeAudio) {
       if (restartFromStart) {
@@ -589,12 +799,17 @@ class SoundEngineImpl {
   }
 
   unlock() {
-    this.ensureCtx();
+    const ctx = this.ensureCtx();
+    if (ctx) this.primeIOSAudio(ctx);
     this.ensureGestureListener();
     void this.decodeAllCachedBytes();
     if (this.desiredTrack && !this.isBgmMuted()) {
       this.pendingGestureResume = false;
-      this.tryPlayCurrentTrack();
+      if (this.useWebAudioBgm()) {
+        void this.startWebAudioTrack(this.desiredTrack, false);
+      } else {
+        this.tryPlayCurrentTrack();
+      }
     }
   }
 
@@ -687,7 +902,9 @@ class SoundEngineImpl {
     if (this.bgmGain && !this.isBgmMuted()) {
       this.bgmGain.gain.value = 0.16 * this.bgmLevel * this.duckFactor;
     }
-    if (this.activeAudio && this.activeTrack && !this.activeAudio.paused) {
+    if (this.useWebAudioBgm() && this.activeTrack && !this.isBgmMuted()) {
+      this.rampWebBgmGain(this.targetVolume(this.activeTrack), 0.12);
+    } else if (this.activeAudio && this.activeTrack && !this.activeAudio.paused) {
       this.fadeAudioTo(this.activeAudio, this.targetVolume(this.activeTrack), 120);
     }
     this.duckTimer = window.setTimeout(() => {
@@ -696,7 +913,9 @@ class SoundEngineImpl {
       if (this.bgmGain && !this.isBgmMuted()) {
         this.bgmGain.gain.value = 0.16 * this.bgmLevel;
       }
-      if (this.activeAudio && this.activeTrack && !this.activeAudio.paused) {
+      if (this.useWebAudioBgm() && this.activeTrack && !this.isBgmMuted()) {
+        this.rampWebBgmGain(this.targetVolume(this.activeTrack), 0.46);
+      } else if (this.activeAudio && this.activeTrack && !this.activeAudio.paused) {
         this.fadeAudioTo(this.activeAudio, this.targetVolume(this.activeTrack), 460);
       }
     }, durationMs);
@@ -1135,6 +1354,8 @@ class SoundEngineImpl {
 
   stopBGM() {
     this.cancelFade();
+    this.stopWebAudioTrack();
+    this.rampWebBgmGain(0, 0.05);
     if (this.activeAudio) {
       this.activeAudio.pause();
     }
