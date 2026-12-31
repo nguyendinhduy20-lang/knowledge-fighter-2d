@@ -17,7 +17,7 @@ function renderIOSSafariLaunchPage(defaultLang: 'vi' | 'en'): string {
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="${APP_NAME_VI}" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="description" content="Chơi Đấu Trường Tri Thức trực tiếp trên trình duyệt Safari iOS (iPhone & iPad) — 19 lĩnh vực, 285 tướng, 279 sàn đấu, Offline AI & Online PvP xếp hạng." />
+  <meta name="description" content="Chơi Đấu Trường Tri Thức trực tiếp trên trình duyệt Safari iOS (iPhone & iPad) — 20 lĩnh vực, 300 tướng, 294 sàn đấu, Offline AI & Online PvP xếp hạng." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="${APP_NAME_VI} — KnowFight Online" />
   <meta property="og:title" content="${APP_NAME_VI} — Chơi Trực Tiếp Trên Safari iOS" />
@@ -26,7 +26,7 @@ function renderIOSSafariLaunchPage(defaultLang: 'vi' | 'en'): string {
   <meta property="og:image" content="${OG_IMAGE_URL}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${APP_NAME_VI} — Safari iOS Web Game" />
-  <meta name="twitter:description" content="19 lĩnh vực tri thức, 285 tướng, Offline AI & Online PvP xếp hạng mượt mà trên iOS Safari." />
+  <meta name="twitter:description" content="20 lĩnh vực tri thức, 300 tướng, Offline AI & Online PvP xếp hạng mượt mà trên iOS Safari." />
   <meta name="twitter:image" content="${OG_IMAGE_URL}" />
   <link rel="icon" type="image/png" href="/favicon.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=1" />
@@ -384,10 +384,10 @@ function renderIOSSafariLaunchPage(defaultLang: 'vi' | 'en'): string {
       </div>
 
       <div class="stats">
-        <span class="stat-pill">19 <span data-lang="vi">Lĩnh vực</span><span data-lang="en">Fields</span></span>
-        <span class="stat-pill">285 <span data-lang="vi">Võ sĩ</span><span data-lang="en">Fighters</span></span>
-        <span class="stat-pill">279 <span data-lang="vi">Sàn đấu 19:9</span><span data-lang="en">19:9 Arenas</span></span>
-        <span class="stat-pill">90.000+ <span data-lang="vi">Câu hỏi + Toán ∞</span><span data-lang="en">Questions + Math ∞</span></span>
+        <span class="stat-pill">20 <span data-lang="vi">Lĩnh vực</span><span data-lang="en">Fields</span></span>
+        <span class="stat-pill">300 <span data-lang="vi">Võ sĩ</span><span data-lang="en">Fighters</span></span>
+        <span class="stat-pill">294 <span data-lang="vi">Sàn đấu 19:9</span><span data-lang="en">19:9 Arenas</span></span>
+        <span class="stat-pill">95.000+ <span data-lang="vi">Câu hỏi + Toán ∞</span><span data-lang="en">Questions + Math ∞</span></span>
       </div>
 
       <div id="env-inapp" class="env-banner warn">

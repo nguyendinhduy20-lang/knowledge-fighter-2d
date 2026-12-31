@@ -98,6 +98,7 @@ export const TIER3_ULT_URLS: Record<FieldId, string> = {
   literature: '/assets/sfx/tier3/sfx_ult_17_van_hoc_kinh_dien.mp3',
   fashion: '/assets/sfx/tier3/sfx_ult_18_my_thuat_thoi_trang.mp3',
   vehicles: '/assets/sfx/tier3/sfx_ult_19_phuong_tien_toc_do.mp3',
+  prehistoric: '/assets/sfx/tier3/sfx_ult_20_khung_long_tien_su.mp3',
 };
 
 export const ALL_STUDIO_SFX_URLS: Record<StudioSfxKey, string> = {
@@ -139,6 +140,7 @@ export const ALL_STUDIO_SFX_URLS: Record<StudioSfxKey, string> = {
   ult_literature: TIER3_ULT_URLS.literature,
   ult_fashion: TIER3_ULT_URLS.fashion,
   ult_vehicles: TIER3_ULT_URLS.vehicles,
+  ult_prehistoric: TIER3_ULT_URLS.prehistoric,
 };
 
 /**
@@ -261,6 +263,7 @@ const FIELD_DEFAULT_MATERIAL: Record<FieldId, SkillMaterialKey> = {
   literature: 'anh_sang',
   fashion: 'anh_sang',
   vehicles: 'gio_loc',
+  prehistoric: 'vuot_thu',
 };
 
 function normalizeSearchText(raw: string): string {
@@ -362,6 +365,7 @@ export function resolveStudioSfxByKeyword(query: string): StudioSfxKey {
     if (q.includes('van hoc') || q.includes('kinh dien') || q.includes('literature')) return 'ult_literature';
     if (q.includes('my thuat') || q.includes('hoi hoa') || q.includes('thoi trang') || q.includes('fashion')) return 'ult_fashion';
     if (q.includes('phuong tien') || q.includes('hang khong') || q.includes('toc do') || q.includes('vehicles')) return 'ult_vehicles';
+    if (q.includes('khung long') || q.includes('tien su') || q.includes('prehistoric') || q.includes('dino')) return 'ult_prehistoric';
   }
   // Tier-1 core matching (word-boundary safe)
   if (q.includes(' ko ') || q.includes(' ket thuc ')) return 'core_ko';

@@ -99,9 +99,11 @@ required = [
     'asset_pack_media/assets/public/assets/fields/literature/chars/c01.webp',
     'asset_pack_media/assets/public/assets/fields/fashion/chars/c01.webp',
     'asset_pack_media/assets/public/assets/fields/vehicles/chars/c01.webp',
+    'asset_pack_media/assets/public/assets/fields/prehistoric/chars/c01.webp',
     'asset_pack_media/assets/public/assets/fields/vietnam/splash/c01.webp',
     'asset_pack_media/assets/public/assets/fields/fashion/splash/c01.webp',
     'asset_pack_media/assets/public/assets/fields/vehicles/splash/c01.webp',
+    'asset_pack_media/assets/public/assets/fields/prehistoric/splash/c01.webp',
     'asset_pack_media/assets/public/assets/fields/math/avatars/c01.webp',
     'asset_pack_media/assets/public/assets/fields/history/avatars/c01.webp',
     'asset_pack_media/assets/public/assets/fields/geo/avatars/c01.webp',
@@ -109,11 +111,13 @@ required = [
     'asset_pack_media/assets/public/assets/fields/literature/avatars/c01.webp',
     'asset_pack_media/assets/public/assets/fields/fashion/avatars/c01.webp',
     'asset_pack_media/assets/public/assets/fields/vehicles/avatars/c01.webp',
+    'asset_pack_media/assets/public/assets/fields/prehistoric/avatars/c01.webp',
     'asset_pack_media/assets/public/assets/music/lobby.mp3',
     'asset_pack_media/assets/public/assets/music/anime.mp3',
     'asset_pack_media/assets/public/assets/music/literature.mp3',
     'asset_pack_media/assets/public/assets/music/fashion.mp3',
     'asset_pack_media/assets/public/assets/music/vehicles.mp3',
+    'asset_pack_media/assets/public/assets/music/prehistoric.mp3',
 ]
 missing = [r for r in required if r not in entries]
 print(f"AAB_BASE_MIB={base_comp/1048576:.2f} (raw {base_raw/1048576:.2f} MiB)")

@@ -1,4 +1,4 @@
-/** 19 knowledge fields – 18 curated 5,000-question banks (90,000 questions) + Math infinite procedural generator, each with fighters, arenas, and studio BGM. */
+/** 20 knowledge fields – 19 curated 5,000-question banks (95,000 questions) + Math infinite procedural generator, each with fighters, arenas, and studio BGM. */
 export type FieldId =
   | 'school'
   | 'vietnam'
@@ -18,7 +18,8 @@ export type FieldId =
   | 'anime'
   | 'literature'
   | 'fashion'
-  | 'vehicles';
+  | 'vehicles'
+  | 'prehistoric';
 
 import type { Language } from './i18n';
 
@@ -198,6 +199,14 @@ export const FIELDS: FieldDef[] = [
     tagline: 'Siêu xe, F1, MotoGP, hàng không siêu âm, tàu cao tốc & xe điện',
     taglineEn: 'Supercars, F1, MotoGP, supersonic jets, bullet trains & EVs',
     bgm: { bpm: 140, root: 57, scale: [0, 3, 5, 7, 10], wave: 'sawtooth' },
+  },
+  {
+    id: 'prehistoric', name: 'Khủng Long & Thế Giới Tiền Sử', nameEn: 'Dinosaurs & Prehistoric World', short: 'Khủng Long & Tiền Sử', shortEn: 'Dinosaurs & Prehistoric', accent: '#D97706', accent2: '#EF4444',
+    driveFolder: 'theme_20_khung_long_tien_su_master_tron_bo', questionFolder: 'prehistoric',
+    icon: `${NEO_ICONS}/prehistoric.webp`, card: `${NEO_COVERS}/prehistoric.webp`,
+    tagline: 'T-Rex, khủng long kỷ Jura – Phấn Trắng, quái thú biển cổ & kỷ Băng Hà',
+    taglineEn: 'T-Rex, Jurassic & Cretaceous dinosaurs, ancient sea monsters & Ice Age beasts',
+    bgm: { bpm: 132, root: 48, scale: [0, 2, 3, 7, 8], wave: 'sawtooth' },
   },
 ];
 

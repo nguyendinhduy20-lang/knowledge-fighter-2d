@@ -40,8 +40,8 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     nameEn: 'CINEMA & STAGE',
     accent: '#C026D3',
     image: `/assets/update2/loading/themes/loading_03_dien_anh_19x9.webp?${ASSET_VER}`,
-    tip: '19 lĩnh vực tri thức đa dạng từ mỹ thuật, tốc độ, văn học, anime đến Toán tự sinh vô hạn!',
-    tipEn: 'Explore 19 knowledge arenas from Fine Arts, Speed & Anime to infinite Mental Math!',
+    tip: '20 lĩnh vực tri thức đa dạng từ khủng long tiền sử, mỹ thuật, tốc độ, anime đến Toán tự sinh vô hạn!',
+    tipEn: 'Explore 20 knowledge arenas from Prehistoric Dinosaurs, Fine Arts & Anime to infinite Mental Math!',
   },
   {
     slug: '04_am_nhac',
@@ -58,8 +58,8 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     nameEn: 'CULINARY & F&B',
     accent: '#F97316',
     image: `/assets/update2/loading/themes/loading_05_am_thuc_19x9.webp?${ASSET_VER}`,
-    tip: 'Tích lũy Know Coin từ chiến thắng, lên cấp và nhiệm vụ để mở khóa toàn bộ 285 võ sĩ!',
-    tipEn: 'Earn Know Coins from victories, level-ups, and missions to unlock all 285 fighters!',
+    tip: 'Tích lũy Know Coin từ chiến thắng, lên cấp và nhiệm vụ để mở khóa toàn bộ 300 võ sĩ!',
+    tipEn: 'Earn Know Coins from victories, level-ups, and missions to unlock all 300 fighters!',
   },
   {
     slug: '06_the_thao',
@@ -112,8 +112,8 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     nameEn: 'MYTHOLOGY & LEGENDS',
     accent: '#A855F7',
     image: `/assets/update2/loading/themes/loading_11_than_thoai_19x9.webp?${ASSET_VER}`,
-    tip: 'Tài khoản mới được tặng sẵn 76 võ sĩ và 76 sàn đấu miễn phí trên cả 19 lĩnh vực!',
-    tipEn: 'New accounts start with 76 fighters and 76 arenas unlocked free across all 19 fields!',
+    tip: 'Tài khoản mới được tặng sẵn 80 võ sĩ và 80 sàn đấu miễn phí trên cả 20 lĩnh vực!',
+    tipEn: 'New accounts start with 80 fighters and 80 arenas unlocked free across all 20 fields!',
   },
   {
     slug: '12_tai_chinh',
@@ -187,6 +187,15 @@ const LOADING_THEMES: LoadingThemeSlide[] = [
     tip: 'Bứt tốc trên đường đua F1, đường băng tiêm kích siêu âm và 15 đấu trường cơ khí – hàng không!',
     tipEn: 'Blast through F1 circuits, supersonic runways & 15 thrilling vehicles and aviation arenas!',
   },
+  {
+    slug: '20_khung_long_tien_su',
+    name: 'KHỦNG LONG & THẾ GIỚI TIỀN SỬ',
+    nameEn: 'DINOSAURS & PREHISTORIC WORLD',
+    accent: '#D97706',
+    image: `/assets/update2/loading/themes/loading_20_khung_long_tien_su_19x9.webp?${ASSET_VER}`,
+    tip: 'Đại chiến T-Rex, Voi Ma Mút, Megalodon và 15 mãnh thú tiền sử qua kỷ Cambri đến kỷ Băng Hà!',
+    tipEn: 'Clash as T-Rex, Mammoth, Megalodon & 15 prehistoric titans from the Cambrian to the Ice Age!',
+  },
 ];
 
 // Assets preloaded silently during the 10-15s startup loading sequence so Main Menu appears instantaneously
@@ -227,23 +236,23 @@ const BAR_FILL_LEFT_PCT = (82 / 1600) * 100; // 5.125%
 const BAR_FILL_WIDTH_PCT = (1371 / 1600) * 100; // 85.6875%
 
 const MILESTONES = [
-  { threshold: 0.22, leftPct: 16, label: '19 LĨNH VỰC TRI THỨC', labelEn: '19 KNOWLEDGE FIELDS' },
-  { threshold: 0.48, leftPct: 40, label: '285 VÕ SĨ TRI THỨC', labelEn: '285 FIGHTERS' },
-  { threshold: 0.74, leftPct: 64, label: '279 SÀN ĐẤU 19:9', labelEn: '279 19:9 ARENAS' },
+  { threshold: 0.22, leftPct: 16, label: '20 LĨNH VỰC TRI THỨC', labelEn: '20 KNOWLEDGE FIELDS' },
+  { threshold: 0.48, leftPct: 40, label: '300 VÕ SĨ TRI THỨC', labelEn: '300 FIGHTERS' },
+  { threshold: 0.74, leftPct: 64, label: '294 SÀN ĐẤU 19:9', labelEn: '294 19:9 ARENAS' },
   { threshold: 0.98, leftPct: 88, label: 'SẴN SÀNG CHIẾN ĐẤU', labelEn: 'READY FOR BATTLE' },
 ];
 
 function getStatusMessage(pct: number, isEn: boolean): string {
   if (isEn) {
-    if (pct < 24) return 'Initializing Knowledge Arena & loading 19 knowledge fields...';
-    if (pct < 50) return 'Summoning 285 unique fighters & combat VFX systems...';
-    if (pct < 76) return 'Syncing bilingual quiz libraries, Math generator & 279 19:9 arenas...';
+    if (pct < 24) return 'Initializing Knowledge Arena & loading 20 knowledge fields...';
+    if (pct < 50) return 'Summoning 300 unique fighters & combat VFX systems...';
+    if (pct < 76) return 'Syncing bilingual quiz libraries, Math generator & 294 19:9 arenas...';
     if (pct < 98) return 'Finalizing Main Menu & 3-tier arena audio engine...';
     return 'All assets loaded! Welcome to Knowledge Arena!';
   }
-  if (pct < 24) return 'Đang khởi tạo Đấu Trường Tri Thức & nạp dữ liệu 19 lĩnh vực...';
-  if (pct < 50) return 'Đang triệu hồi 285 võ sĩ đa phong cách & hệ thống hiệu ứng chiến đấu...';
-  if (pct < 76) return 'Đang đồng bộ thư viện câu hỏi song ngữ, bộ sinh Toán & 279 sàn đấu 19:9...';
+  if (pct < 24) return 'Đang khởi tạo Đấu Trường Tri Thức & nạp dữ liệu 20 lĩnh vực...';
+  if (pct < 50) return 'Đang triệu hồi 300 võ sĩ đa phong cách & hệ thống hiệu ứng chiến đấu...';
+  if (pct < 76) return 'Đang đồng bộ thư viện câu hỏi song ngữ, bộ sinh Toán & 294 sàn đấu 19:9...';
   if (pct < 98) return 'Đang hoàn thiện sảnh chính & bộ âm thanh đấu trường...';
   return 'Hoàn tất tải tài nguyên! Chào mừng đến với Đấu Trường Tri Thức!';
 }

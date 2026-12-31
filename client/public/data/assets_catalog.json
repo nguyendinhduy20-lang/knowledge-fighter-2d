@@ -11790,6 +11790,606 @@
         "/assets/fields/vehicles/vfx/ult_15.webp"
       ],
       "splash": "assets/fields/vehicles/splash/c15.webp"
+    },
+    {
+      "id": "prehistoric:c01",
+      "field": "prehistoric",
+      "name": "Bọ Ba Thùy Khổng Lồ",
+      "title": "Cổ Sinh Phòng Thủ • Kỷ Cambri",
+      "bio": "Mãnh thú cổ đại Bọ Ba Thùy Khổng Lồ (Trilobite) từ Kỷ Cambri, làm chủ chiêu thức Giáp Gai Càn Quét và tuyệt kỹ Xung Điện Đáy Biển Cổ.",
+      "image": "assets/fields/prehistoric/chars/c01.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c01.webp",
+      "splash": "assets/fields/prehistoric/splash/c01.webp",
+      "stats": {
+        "atk": 87,
+        "def": 83,
+        "spd": 87,
+        "iq": 82
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Giáp Gai Càn Quét",
+      "ultimate": "Xung Điện Đáy Biển Cổ",
+      "moveset": [
+        "Giáp Gai Càn Quét",
+        "Giáp Ba Thùy Quét Ngang",
+        "Chấn Động Đáy Cambri",
+        "Xung Điện Đáy Biển Cổ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Vỏ Giáp Hóa Thạch",
+          "desc": "Giảm 12% sát thương nhận vào từ các đòn phản công và duy trì thế thủ vững chắc."
+        },
+        "tactical": {
+          "name": "Xung Nhịp Đáy Biển",
+          "desc": "Nạp thêm 8% thanh Nộ mỗi lượt trả lời đúng liên tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_01.webp",
+        "/assets/fields/prehistoric/vfx/ult_01.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c02",
+      "field": "prehistoric",
+      "name": "Khủng Long Lông Vũ",
+      "title": "Sát Thủ Tốc Độ • Kỷ Phấn Trắng",
+      "bio": "Mãnh thú cổ đại Khủng Long Lông Vũ (Velociraptor) từ Kỷ Phấn Trắng, làm chủ chiêu thức Móng Liềm Xé Gió và tuyệt kỹ Vũ Điệu Săn Mồi Tốc Biến.",
+      "image": "assets/fields/prehistoric/chars/c02.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c02.webp",
+      "splash": "assets/fields/prehistoric/splash/c02.webp",
+      "stats": {
+        "atk": 94,
+        "def": 88,
+        "spd": 80,
+        "iq": 85
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Móng Liềm Xé Gió",
+      "ultimate": "Vũ Điệu Săn Mồi Tốc Biến",
+      "moveset": [
+        "Móng Liềm Xé Gió",
+        "Phi Thân Rạch Gió",
+        "Liên Trảm Lông Vũ",
+        "Vũ Điệu Săn Mồi Tốc Biến"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Đôi Móng Liềm Tốc Biến",
+          "desc": "Tăng 14% sát thương chí mạng khi trả lời siêu tốc PERFECT dưới 30% thời gian."
+        },
+        "tactical": {
+          "name": "Săn Mồi Theo Bầy",
+          "desc": "Chuỗi Combo x3 cộng thêm 12% sát thương liên kích."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_02.webp",
+        "/assets/fields/prehistoric/vfx/ult_02.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c03",
+      "field": "prehistoric",
+      "name": "Khủng Long Đuôi Chùy",
+      "title": "Thiết Giáp Chấn Động • Kỷ Phấn Trắng",
+      "bio": "Mãnh thú cổ đại Khủng Long Đuôi Chùy (Ankylosaurus) từ Kỷ Phấn Trắng, làm chủ chiêu thức Đuôi Chùy Đập Nát và tuyệt kỹ Địa Chấn Búa Đá Dung Nham.",
+      "image": "assets/fields/prehistoric/chars/c03.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c03.webp",
+      "splash": "assets/fields/prehistoric/splash/c03.webp",
+      "stats": {
+        "atk": 85,
+        "def": 93,
+        "spd": 91,
+        "iq": 88
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Đuôi Chùy Đập Nát",
+      "ultimate": "Địa Chấn Búa Đá Dung Nham",
+      "moveset": [
+        "Đuôi Chùy Đập Nát",
+        "Xoay Mình Quật Chùy",
+        "Búa Đá Bazan Nghiền Nát",
+        "Địa Chấn Búa Đá Dung Nham"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Mai Gai Bất Khả Xâm Phạm",
+          "desc": "Phòng thủ kiên cố, giảm 14% sát thương nhận vào suốt trận đấu."
+        },
+        "tactical": {
+          "name": "Quả Chùy Nghiền Đá",
+          "desc": "Đòn trọng kích mức Khó gây thêm lực phá giáp cực mạnh."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_03.webp",
+        "/assets/fields/prehistoric/vfx/ult_03.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c04",
+      "field": "prehistoric",
+      "name": "Thằn Lằn Bay",
+      "title": "Không Kích Tốc Biến • Kỷ Phấn Trắng",
+      "bio": "Mãnh thú cổ đại Thằn Lằn Bay (Pteranodon) từ Kỷ Phấn Trắng, làm chủ chiêu thức Cánh Bão Lao Xuống và tuyệt kỹ Lốc Xoáy Không Trung Tiền Sử.",
+      "image": "assets/fields/prehistoric/chars/c04.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c04.webp",
+      "splash": "assets/fields/prehistoric/splash/c04.webp",
+      "stats": {
+        "atk": 92,
+        "def": 81,
+        "spd": 84,
+        "iq": 91
+      },
+      "free": true,
+      "price": 0,
+      "skill": "Cánh Bão Lao Xuống",
+      "ultimate": "Lốc Xoáy Không Trung Tiền Sử",
+      "moveset": [
+        "Cánh Bão Lao Xuống",
+        "Cánh Lượn Xé Mây",
+        "Lao Mỏ Không Kích",
+        "Lốc Xoáy Không Trung Tiền Sử"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Sải Cánh Lướt Gió",
+          "desc": "Tăng 10% tốc độ ra đòn và tích thanh Nộ nhanh hơn 8% mỗi lượt đúng."
+        },
+        "tactical": {
+          "name": "Bổ Nhào Vách Đá",
+          "desc": "Trả lời nhanh dưới 35% thời gian cộng thêm sát thương xuyên giáp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_04.webp",
+        "/assets/fields/prehistoric/vfx/ult_04.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c05",
+      "field": "prehistoric",
+      "name": "Khủng Long Mỏ Vịt",
+      "title": "Âm Ba Chiến Thuật • Kỷ Phấn Trắng",
+      "bio": "Mãnh thú cổ đại Khủng Long Mỏ Vịt (Parasaurolophus) từ Kỷ Phấn Trắng, làm chủ chiêu thức Sóng Mào Vang Vọng và tuyệt kỹ Cộng Hưởng Âm Ba Phá Đá.",
+      "image": "assets/fields/prehistoric/chars/c05.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c05.webp",
+      "splash": "assets/fields/prehistoric/splash/c05.webp",
+      "stats": {
+        "atk": 83,
+        "def": 86,
+        "spd": 77,
+        "iq": 79
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Sóng Mào Vang Vọng",
+      "ultimate": "Cộng Hưởng Âm Ba Phá Đá",
+      "moveset": [
+        "Sóng Mào Vang Vọng",
+        "Khúc Gầm Vang Vọng",
+        "Sóng Âm Phá Thạch",
+        "Cộng Hưởng Âm Ba Phá Đá"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Mào Rỗng Cộng Hưởng",
+          "desc": "Tăng 12% uy lực chiêu thức khi duy trì chuỗi Combo ≥ 2."
+        },
+        "tactical": {
+          "name": "Hồi Âm Đầm Lầy",
+          "desc": "Mỗi lượt đúng liên tiếp tăng thêm 5% uy lực cho đòn kế tiếp."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_05.webp",
+        "/assets/fields/prehistoric/vfx/ult_05.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c06",
+      "field": "prehistoric",
+      "name": "Tam Giác Long",
+      "title": "Đấu Sĩ Húc Phá • Kỷ Phấn Trắng",
+      "bio": "Mãnh thú cổ đại Tam Giác Long (Triceratops) từ Kỷ Phấn Trắng, làm chủ chiêu thức Tam Sừng Húc Thẳng và tuyệt kỹ Bão Táp Giáp Sừng Xung Kích.",
+      "image": "assets/fields/prehistoric/chars/c06.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c06.webp",
+      "splash": "assets/fields/prehistoric/splash/c06.webp",
+      "stats": {
+        "atk": 90,
+        "def": 91,
+        "spd": 88,
+        "iq": 82
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Tam Sừng Húc Thẳng",
+      "ultimate": "Bão Táp Giáp Sừng Xung Kích",
+      "moveset": [
+        "Tam Sừng Húc Thẳng",
+        "Lao Sừng Húc Ngang",
+        "Xung Kích Thảo Nguyên",
+        "Bão Táp Giáp Sừng Xung Kích"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Khiên Xương Cổ Đại",
+          "desc": "Giảm 12% sát thương chí mạng nhận vào và phản công sắc bén khi HP dưới 60%."
+        },
+        "tactical": {
+          "name": "Ba Sừng Xung Phong",
+          "desc": "Đòn PERFECT xuyên thủng hoàn toàn lớp phòng thủ đối thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_06.webp",
+        "/assets/fields/prehistoric/vfx/ult_06.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c07",
+      "field": "prehistoric",
+      "name": "Thằn Lằn Lưng Buồm",
+      "title": "Hỏa Nhiệt Tiền Sử • Kỷ Permi",
+      "bio": "Mãnh thú cổ đại Thằn Lằn Lưng Buồm (Dimetrodon) từ Kỷ Permi, làm chủ chiêu thức Nanh Răng Cưa Xé Xác và tuyệt kỹ Cánh Buồm Nhiệt Hỏa Bùng Nổ.",
+      "image": "assets/fields/prehistoric/chars/c07.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c07.webp",
+      "splash": "assets/fields/prehistoric/splash/c07.webp",
+      "stats": {
+        "atk": 81,
+        "def": 79,
+        "spd": 81,
+        "iq": 85
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Nanh Răng Cưa Xé Xác",
+      "ultimate": "Cánh Buồm Nhiệt Hỏa Bùng Nổ",
+      "moveset": [
+        "Nanh Răng Cưa Xé Xác",
+        "Vồ Mồi Đầm Đỏ",
+        "Nanh Hỏa Kỷ Permi",
+        "Cánh Buồm Nhiệt Hỏa Bùng Nổ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Cánh Buồm Hấp Nhiệt",
+          "desc": "Tăng 12% sát thương đòn đánh khi giải đúng câu hỏi mức Trung Bình & Khó."
+        },
+        "tactical": {
+          "name": "Cú Cắn Răng Cưa",
+          "desc": "Đòn đánh đạt Combo x3 cộng thêm sát thương thiêu đốt dồn."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_07.webp",
+        "/assets/fields/prehistoric/vfx/ult_07.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c08",
+      "field": "prehistoric",
+      "name": "Kiếm Long",
+      "title": "Kiếm Giáp Cân Bằng • Kỷ Jura",
+      "bio": "Mãnh thú cổ đại Kiếm Long (Stegosaurus) từ Kỷ Jura, làm chủ chiêu thức Quất Đuôi Tứ Gai và tuyệt kỹ Liên Hoàn Kiếm Lưng Chém Đôi.",
+      "image": "assets/fields/prehistoric/chars/c08.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c08.webp",
+      "splash": "assets/fields/prehistoric/splash/c08.webp",
+      "stats": {
+        "atk": 88,
+        "def": 84,
+        "spd": 92,
+        "iq": 88
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Quất Đuôi Tứ Gai",
+      "ultimate": "Liên Hoàn Kiếm Lưng Chém Đôi",
+      "moveset": [
+        "Quất Đuôi Tứ Gai",
+        "Đuôi Gai Quét Thấp",
+        "Loạn Kiếm Kỷ Jura",
+        "Liên Hoàn Kiếm Lưng Chém Đôi"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Hàng Gai Kiếm Lưng",
+          "desc": "Phản xạ một phần áp lực tấn công và tăng độ ổn định sát thương mọi lượt."
+        },
+        "tactical": {
+          "name": "Tứ Gai Quật Ngược",
+          "desc": "Nạp thêm 8% thanh Nộ mỗi khi phá vỡ chuỗi Combo của đối thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_08.webp",
+        "/assets/fields/prehistoric/vfx/ult_08.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c09",
+      "field": "prehistoric",
+      "name": "Chúa Tể Biển Sâu",
+      "title": "Chúa Tể Đại Dương • Kỷ Phấn Trắng",
+      "bio": "Mãnh thú cổ đại Chúa Tể Biển Sâu (Mosasaurus) từ Kỷ Phấn Trắng, làm chủ chiêu thức Hàm Thép Đớp Sóng và tuyệt kỹ Đại Hồng Thủy Nuốt Chửng.",
+      "image": "assets/fields/prehistoric/chars/c09.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c09.webp",
+      "splash": "assets/fields/prehistoric/splash/c09.webp",
+      "stats": {
+        "atk": 95,
+        "def": 89,
+        "spd": 85,
+        "iq": 91
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Hàm Thép Đớp Sóng",
+      "ultimate": "Đại Hồng Thủy Nuốt Chửng",
+      "moveset": [
+        "Hàm Thép Đớp Sóng",
+        "Lướt Sóng Ngoạm Mồi",
+        "Hàm Rồng Biển Sâu",
+        "Đại Hồng Thủy Nuốt Chửng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Áp Suất Biển Sâu",
+          "desc": "Tăng 12% uy lực chiêu thức khi đối thủ còn trên 50% HP."
+        },
+        "tactical": {
+          "name": "Xoáy Nước Cắn Nuốt",
+          "desc": "Đòn trọng kích mức Khó cộng thêm 10% thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_09.webp",
+        "/assets/fields/prehistoric/vfx/ult_09.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c10",
+      "field": "prehistoric",
+      "name": "Khủng Long Cổ Dài",
+      "title": "Khổng Lồ Địa Chấn • Kỷ Jura",
+      "bio": "Mãnh thú cổ đại Khủng Long Cổ Dài (Brachiosaurus) từ Kỷ Jura, làm chủ chiêu thức Giẫm Chân Chấn Động và tuyệt kỹ Thiên Trụ Quét Ngang Thung Lũng.",
+      "image": "assets/fields/prehistoric/chars/c10.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c10.webp",
+      "splash": "assets/fields/prehistoric/splash/c10.webp",
+      "stats": {
+        "atk": 86,
+        "def": 94,
+        "spd": 78,
+        "iq": 79
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Giẫm Chân Chấn Động",
+      "ultimate": "Thiên Trụ Quét Ngang Thung Lũng",
+      "moveset": [
+        "Giẫm Chân Chấn Động",
+        "Quất Đuôi Rừng Cổ",
+        "Địa Chấn Tán Mây",
+        "Thiên Trụ Quét Ngang Thung Lũng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Trụ Cột Tiền Sử",
+          "desc": "Sức chống chịu bền bỉ, tăng 15% uy lực đòn Tuyệt chiêu khi thanh Nộ đầy 100%."
+        },
+        "tactical": {
+          "name": "Bước Chân Sấm Rền",
+          "desc": "Đòn trọng kích gây thêm chấn động phá vỡ thế thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_10.webp",
+        "/assets/fields/prehistoric/vfx/ult_10.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c11",
+      "field": "prehistoric",
+      "name": "Hổ Răng Kiếm",
+      "title": "Thợ Săn Băng Giá • Kỷ Băng Hà",
+      "bio": "Mãnh thú cổ đại Hổ Răng Kiếm (Smilodon) từ Kỷ Băng Hà, làm chủ chiêu thức Song Nanh Băng Giá và tuyệt kỹ Trảm Ảnh Tuyết Băng Liên Hoàn.",
+      "image": "assets/fields/prehistoric/chars/c11.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c11.webp",
+      "splash": "assets/fields/prehistoric/splash/c11.webp",
+      "stats": {
+        "atk": 93,
+        "def": 82,
+        "spd": 89,
+        "iq": 82
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Song Nanh Băng Giá",
+      "ultimate": "Trảm Ảnh Tuyết Băng Liên Hoàn",
+      "moveset": [
+        "Song Nanh Băng Giá",
+        "Vồ Băng Xé Gió",
+        "Song Nanh Hàn Băng",
+        "Trảm Ảnh Tuyết Băng Liên Hoàn"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Song Nanh Lạnh Lẽo",
+          "desc": "Tăng 14% sát thương chí mạng khi kích hoạt đòn PERFECT."
+        },
+        "tactical": {
+          "name": "Vồ Ảnh Bão Tuyết",
+          "desc": "Trả lời siêu tốc dưới 30% thời gian cộng thêm 12% thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_11.webp",
+        "/assets/fields/prehistoric/vfx/ult_11.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c12",
+      "field": "prehistoric",
+      "name": "Voi Ma Mút",
+      "title": "Cự Thú Băng Hà • Kỷ Băng Hà",
+      "bio": "Mãnh thú cổ đại Voi Ma Mút (Mammoth) từ Kỷ Băng Hà, làm chủ chiêu thức Ngà Khổng Lồ Hất Tung và tuyệt kỹ Băng Hà Sụp Đổ Nghiền Nát.",
+      "image": "assets/fields/prehistoric/chars/c12.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c12.webp",
+      "splash": "assets/fields/prehistoric/splash/c12.webp",
+      "stats": {
+        "atk": 84,
+        "def": 87,
+        "spd": 82,
+        "iq": 85
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Ngà Khổng Lồ Hất Tung",
+      "ultimate": "Băng Hà Sụp Đổ Nghiền Nát",
+      "moveset": [
+        "Ngà Khổng Lồ Hất Tung",
+        "Húc Ngà Xuyên Tuyết",
+        "Cơn Lốc Băng Hà",
+        "Băng Hà Sụp Đổ Nghiền Nát"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Lớp Lông Trường Băng",
+          "desc": "Giảm 12% sát thương nhận vào suốt trận và tăng sức bền về cuối hiệp."
+        },
+        "tactical": {
+          "name": "Cặp Ngà Phá Tuyết",
+          "desc": "Đòn trọng kích mức Vừa & Khó tăng khả năng phá phòng thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_12.webp",
+        "/assets/fields/prehistoric/vfx/ult_12.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c13",
+      "field": "prehistoric",
+      "name": "Hắc Long Gai Lưng",
+      "title": "Bá Chủ Sông Cổ • Kỷ Phấn Trắng",
+      "bio": "Mãnh thú cổ đại Hắc Long Gai Lưng (Spinosaurus) từ Kỷ Phấn Trắng, làm chủ chiêu thức Trảo Độc Xé Nước và tuyệt kỹ Bạo Vũ Hắc Long Cuồng Nộ.",
+      "image": "assets/fields/prehistoric/chars/c13.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c13.webp",
+      "splash": "assets/fields/prehistoric/splash/c13.webp",
+      "stats": {
+        "atk": 91,
+        "def": 92,
+        "spd": 93,
+        "iq": 88
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Trảo Độc Xé Nước",
+      "ultimate": "Bạo Vũ Hắc Long Cuồng Nộ",
+      "moveset": [
+        "Trảo Độc Xé Nước",
+        "Vồ Sóng Châu Thổ",
+        "Hắc Long Phá Thủy",
+        "Bạo Vũ Hắc Long Cuồng Nộ"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Vây Lưng Lôi Vũ",
+          "desc": "Tăng 12% sát thương khi duy trì chuỗi trả lời đúng liên tiếp."
+        },
+        "tactical": {
+          "name": "Vuốt Sắc Xé Dòng",
+          "desc": "Mỗi lượt đúng mức Khó nạp nhanh thêm 10% thanh Nộ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_13.webp",
+        "/assets/fields/prehistoric/vfx/ult_13.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c14",
+      "field": "prehistoric",
+      "name": "Bạo Chúa Khủng Long",
+      "title": "Bạo Chúa Đỉnh Cao • Kỷ Phấn Trắng",
+      "bio": "Mãnh thú cổ đại Bạo Chúa Khủng Long (T-Rex) từ Kỷ Phấn Trắng, làm chủ chiêu thức Cú Đớp Bạo Chúa và tuyệt kỹ Tiếng Gầm Hủy Diệt Kỷ Phấn Trắng.",
+      "image": "assets/fields/prehistoric/chars/c14.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c14.webp",
+      "splash": "assets/fields/prehistoric/splash/c14.webp",
+      "stats": {
+        "atk": 82,
+        "def": 80,
+        "spd": 86,
+        "iq": 91
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Cú Đớp Bạo Chúa",
+      "ultimate": "Tiếng Gầm Hủy Diệt Kỷ Phấn Trắng",
+      "moveset": [
+        "Cú Đớp Bạo Chúa",
+        "Gầm Rung Miệng Lửa",
+        "Cú Đớp Diệt Chủng",
+        "Tiếng Gầm Hủy Diệt Kỷ Phấn Trắng"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Uy Quyền Bạo Chúa",
+          "desc": "Tăng 15% sát thương đòn trọng kích và đòn Tuyệt chiêu hủy diệt."
+        },
+        "tactical": {
+          "name": "Hàm Thép Nghiền Xương",
+          "desc": "Đòn PERFECT gây sát thương chí mạng bùng nổ và xuyên giáp hoàn toàn."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_14.webp",
+        "/assets/fields/prehistoric/vfx/ult_14.webp"
+      ]
+    },
+    {
+      "id": "prehistoric:c15",
+      "field": "prehistoric",
+      "name": "Cá Mập Cự Đại",
+      "title": "Quái Thú Vực Thẳm • Kỷ Tân Cận",
+      "bio": "Mãnh thú cổ đại Cá Mập Cự Đại (Megalodon) từ Kỷ Tân Cận, làm chủ chiêu thức Xoáy Hàm Cự Đại và tuyệt kỹ Vực Thẳm Hàm Cá Mập Cắn Xé.",
+      "image": "assets/fields/prehistoric/chars/c15.webp",
+      "avatar": "assets/fields/prehistoric/avatars/c15.webp",
+      "splash": "assets/fields/prehistoric/splash/c15.webp",
+      "stats": {
+        "atk": 89,
+        "def": 85,
+        "spd": 79,
+        "iq": 79
+      },
+      "free": false,
+      "price": 350,
+      "skill": "Xoáy Hàm Cự Đại",
+      "ultimate": "Vực Thẳm Hàm Cá Mập Cắn Xé",
+      "moveset": [
+        "Xoáy Hàm Cự Đại",
+        "Xé Sóng Vực Thẳm",
+        "Cự Hàm Đại Dương",
+        "Vực Thẳm Hàm Cá Mập Cắn Xé"
+      ],
+      "skills": {
+        "passive": {
+          "name": "Cảm Biến Đại Dương",
+          "desc": "Càng về cuối hiệp, sức tấn công và tốc độ nạp Nộ càng bùng nổ mạnh mẽ."
+        },
+        "tactical": {
+          "name": "Hàm Cá Mập Siêu Đại",
+          "desc": "Đòn PERFECT cộng thêm 12% điểm thanh Nộ và phá vỡ phòng thủ."
+        }
+      },
+      "vfx": [
+        "/assets/fields/prehistoric/vfx/basic_15.webp",
+        "/assets/fields/prehistoric/vfx/ult_15.webp"
+      ]
     }
   ],
   "arenas": [
@@ -15149,6 +15749,156 @@
       "thumb": "assets/fields/vehicles/arenas/a15_thumb.webp",
       "free": false,
       "price": 250
+    },
+    {
+      "id": "prehistoric:a01",
+      "field": "prehistoric",
+      "name": "Đáy Biển Cambri Cổ Đại",
+      "desc": "Đấu trường Đáy Biển Cambri Cổ Đại tái hiện thế giới tiền sử Kỷ Cambri gắn liền với Bọ Ba Thùy Khổng Lồ.",
+      "image": "assets/fields/prehistoric/arenas/a01.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a01_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "prehistoric:a02",
+      "field": "prehistoric",
+      "name": "Hẻm Núi Sa Mạc Gobi Cổ",
+      "desc": "Đấu trường Hẻm Núi Sa Mạc Gobi Cổ tái hiện thế giới tiền sử Kỷ Phấn Trắng gắn liền với Khủng Long Lông Vũ.",
+      "image": "assets/fields/prehistoric/arenas/a02.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a02_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "prehistoric:a03",
+      "field": "prehistoric",
+      "name": "Thung Lũng Đá Bazan Cổ",
+      "desc": "Đấu trường Thung Lũng Đá Bazan Cổ tái hiện thế giới tiền sử Kỷ Phấn Trắng gắn liền với Khủng Long Đuôi Chùy.",
+      "image": "assets/fields/prehistoric/arenas/a03.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a03_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "prehistoric:a04",
+      "field": "prehistoric",
+      "name": "Đỉnh Vách Đá Biển Gió Lộng",
+      "desc": "Đấu trường Đỉnh Vách Đá Biển Gió Lộng tái hiện thế giới tiền sử Kỷ Phấn Trắng gắn liền với Thằn Lằn Bay.",
+      "image": "assets/fields/prehistoric/arenas/a04.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a04_thumb.webp",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "prehistoric:a05",
+      "field": "prehistoric",
+      "name": "Đầm Lầy Hoa Súng Phấn Trắng",
+      "desc": "Đấu trường Đầm Lầy Hoa Súng Phấn Trắng tái hiện thế giới tiền sử Kỷ Phấn Trắng gắn liền với Khủng Long Mỏ Vịt.",
+      "image": "assets/fields/prehistoric/arenas/a05.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a05_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a06",
+      "field": "prehistoric",
+      "name": "Thảo Nguyên Phấn Trắng & Rừng Thông Cổ",
+      "desc": "Đấu trường Thảo Nguyên Phấn Trắng & Rừng Thông Cổ tái hiện thế giới tiền sử Kỷ Phấn Trắng gắn liền với Tam Giác Long.",
+      "image": "assets/fields/prehistoric/arenas/a06.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a06_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a07",
+      "field": "prehistoric",
+      "name": "Đầm Lầy Đỏ Kỷ Permi",
+      "desc": "Đấu trường Đầm Lầy Đỏ Kỷ Permi tái hiện thế giới tiền sử Kỷ Permi gắn liền với Thằn Lằn Lưng Buồm.",
+      "image": "assets/fields/prehistoric/arenas/a07.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a07_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a08",
+      "field": "prehistoric",
+      "name": "Thung Lũng Dương Xỉ Kỷ Jura",
+      "desc": "Đấu trường Thung Lũng Dương Xỉ Kỷ Jura tái hiện thế giới tiền sử Kỷ Jura gắn liền với Kiếm Long.",
+      "image": "assets/fields/prehistoric/arenas/a08.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a08_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a09",
+      "field": "prehistoric",
+      "name": "Hẻm Vực Đại Dương Phấn Trắng",
+      "desc": "Đấu trường Hẻm Vực Đại Dương Phấn Trắng tái hiện thế giới tiền sử Kỷ Phấn Trắng gắn liền với Chúa Tể Biển Sâu.",
+      "image": "assets/fields/prehistoric/arenas/a09.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a09_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a10",
+      "field": "prehistoric",
+      "name": "Rừng Cổ Thụ Khổng Lồ Tán Mây",
+      "desc": "Đấu trường Rừng Cổ Thụ Khổng Lồ Tán Mây tái hiện thế giới tiền sử Kỷ Jura gắn liền với Khủng Long Cổ Dài.",
+      "image": "assets/fields/prehistoric/arenas/a10.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a10_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a11",
+      "field": "prehistoric",
+      "name": "Hẻm Băng Kỷ Băng Hà",
+      "desc": "Đấu trường Hẻm Băng Kỷ Băng Hà tái hiện thế giới tiền sử Kỷ Băng Hà gắn liền với Hổ Răng Kiếm.",
+      "image": "assets/fields/prehistoric/arenas/a11.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a11_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a12",
+      "field": "prehistoric",
+      "name": "Đồng Băng Tuyết Phủ & Rừng Thông Bắc Cực",
+      "desc": "Đấu trường Đồng Băng Tuyết Phủ & Rừng Thông Bắc Cực tái hiện thế giới tiền sử Kỷ Băng Hà gắn liền với Voi Ma Mút.",
+      "image": "assets/fields/prehistoric/arenas/a12.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a12_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a13",
+      "field": "prehistoric",
+      "name": "Châu Thổ Sông Cổ Bắc Phi",
+      "desc": "Đấu trường Châu Thổ Sông Cổ Bắc Phi tái hiện thế giới tiền sử Kỷ Phấn Trắng gắn liền với Hắc Long Gai Lưng.",
+      "image": "assets/fields/prehistoric/arenas/a13.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a13_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a14",
+      "field": "prehistoric",
+      "name": "Miệng Núi Lửa Dung Nham Phun Trào",
+      "desc": "Đấu trường Miệng Núi Lửa Dung Nham Phun Trào tái hiện thế giới tiền sử Kỷ Phấn Trắng gắn liền với Bạo Chúa Khủng Long.",
+      "image": "assets/fields/prehistoric/arenas/a14.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a14_thumb.webp",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "prehistoric:a15",
+      "field": "prehistoric",
+      "name": "Lòng Chảo Đại Dương Cận Nhiệt Đới Cổ",
+      "desc": "Đấu trường Lòng Chảo Đại Dương Cận Nhiệt Đới Cổ tái hiện thế giới tiền sử Kỷ Tân Cận gắn liền với Cá Mập Cự Đại.",
+      "image": "assets/fields/prehistoric/arenas/a15.webp",
+      "thumb": "assets/fields/prehistoric/arenas/a15_thumb.webp",
+      "free": false,
+      "price": 250
     }
   ],
   "vfx": {
@@ -17988,6 +18738,158 @@
         "file": "/assets/fields/vehicles/vfx/ult_15.webp",
         "shape": "beam",
         "color": "#6366F1"
+      }
+    ],
+    "prehistoric": [
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_01.webp",
+        "shape": "slash",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_01.webp",
+        "shape": "beam",
+        "color": "#06B6D4"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_02.webp",
+        "shape": "slash",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_02.webp",
+        "shape": "beam",
+        "color": "#F97316"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_03.webp",
+        "shape": "slash",
+        "color": "#EA580C"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_03.webp",
+        "shape": "beam",
+        "color": "#EA580C"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_04.webp",
+        "shape": "slash",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_04.webp",
+        "shape": "beam",
+        "color": "#38BDF8"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_05.webp",
+        "shape": "slash",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_05.webp",
+        "shape": "beam",
+        "color": "#10B981"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_06.webp",
+        "shape": "slash",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_06.webp",
+        "shape": "beam",
+        "color": "#D97706"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_07.webp",
+        "shape": "slash",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_07.webp",
+        "shape": "beam",
+        "color": "#EF4444"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_08.webp",
+        "shape": "slash",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_08.webp",
+        "shape": "beam",
+        "color": "#22C55E"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_09.webp",
+        "shape": "slash",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_09.webp",
+        "shape": "beam",
+        "color": "#0284C7"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_10.webp",
+        "shape": "slash",
+        "color": "#84CC16"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_10.webp",
+        "shape": "beam",
+        "color": "#84CC16"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_11.webp",
+        "shape": "slash",
+        "color": "#60A5FA"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_11.webp",
+        "shape": "beam",
+        "color": "#60A5FA"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_12.webp",
+        "shape": "slash",
+        "color": "#93C5FD"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_12.webp",
+        "shape": "beam",
+        "color": "#93C5FD"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_13.webp",
+        "shape": "slash",
+        "color": "#A855F7"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_13.webp",
+        "shape": "beam",
+        "color": "#A855F7"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_14.webp",
+        "shape": "slash",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_14.webp",
+        "shape": "beam",
+        "color": "#DC2626"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/basic_15.webp",
+        "shape": "slash",
+        "color": "#2563EB"
+      },
+      {
+        "file": "/assets/fields/prehistoric/vfx/ult_15.webp",
+        "shape": "beam",
+        "color": "#2563EB"
       }
     ]
   }

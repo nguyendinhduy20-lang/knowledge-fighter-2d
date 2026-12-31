@@ -31,7 +31,7 @@ for (const subDir of ['questions', 'questions_en']) {
     const count = JSON.parse(buf.toString('utf8')).length;
     byField[field] = count;
     totalQuestions += count;
-    const gz = zlib.gzipSync(buf, { level: 6 });
+    const gz = zlib.gzipSync(buf, { level: 9 });
     fs.writeFileSync(`${full}.gz`, gz);
     fs.unlinkSync(full);
     rawBytes += buf.length;

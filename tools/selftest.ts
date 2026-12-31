@@ -75,12 +75,12 @@ function assertNoUndefined(val: unknown, label: string, p = ''): void {
 }
 
 async function testCatalogAndEconomy(): Promise<Catalog> {
-  console.log('\n[1/5] Verifying Assets Catalog (19 Fields incl. Fashion & Vehicles), 90,000 Curated + Infinite Math Questions, Missions, 42 Titles & 50-Level Economy...');
+  console.log('\n[1/5] Verifying Assets Catalog (20 Fields incl. Prehistoric Dinosaurs), 95,000 Curated + Infinite Math Questions, Missions, 42 Titles & 50-Level Economy...');
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/public/data/assets_catalog.json'), 'utf8')) as Catalog;
 
-  assert.equal(FIELD_IDS.length, 19, 'Must have 19 knowledge fields');
-  assert.equal(catalog.characters.length, 285, `Must have exact 285 fighters (19x15), got ${catalog.characters.length}`);
-  assert.equal(catalog.arenas.length, 279, `Must have exact 279 arenas, got ${catalog.arenas.length}`);
+  assert.equal(FIELD_IDS.length, 20, 'Must have 20 knowledge fields');
+  assert.equal(catalog.characters.length, 300, `Must have exact 300 fighters (20x15), got ${catalog.characters.length}`);
+  assert.equal(catalog.arenas.length, 294, `Must have exact 294 arenas, got ${catalog.arenas.length}`);
   assert.equal(COMBAT_CONFIG.MAX_HP, 2000, 'Total HP must be doubled to 2000');
   assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.easy, 16500, 'Easy time must be +50% (16.5s)');
   assert.equal(COMBAT_CONFIG.QUESTION_TIME_MS.medium, 19500, 'Medium time must be +50% (19.5s)');
@@ -110,8 +110,8 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
   }
   const freeChars = catalog.characters.filter((c) => c.free);
   const freeArenas = catalog.arenas.filter((a) => a.free);
-  assert.equal(freeChars.length, 76, `Expected 76 free characters (4 per field x 19), got ${freeChars.length}`);
-  assert.equal(freeArenas.length, 76, `Expected 76 free arenas (4 per field x 19), got ${freeArenas.length}`);
+  assert.equal(freeChars.length, 80, `Expected 80 free characters (4 per field x 20), got ${freeChars.length}`);
+  assert.equal(freeArenas.length, 80, `Expected 80 free arenas (4 per field x 20), got ${freeArenas.length}`);
   for (const loadFile of [
     'loading_13_toan_hoc_19x9.webp',
     'loading_14_lich_su_the_gioi_19x9.webp',
@@ -120,6 +120,7 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     'loading_17_van_hoc_kinh_dien_19x9.webp',
     'loading_18_my_thuat_thoi_trang_19x9.webp',
     'loading_19_phuong_tien_toc_do_19x9.webp',
+    'loading_20_khung_long_tien_su_19x9.webp',
   ]) {
     assert.ok(
       fs.existsSync(path.join(ROOT, `client/public/assets/update2/loading/themes/${loadFile}`)),
@@ -134,11 +135,12 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     'sfx_ult_17_van_hoc_kinh_dien.mp3',
     'sfx_ult_18_my_thuat_thoi_trang.mp3',
     'sfx_ult_19_phuong_tien_toc_do.mp3',
+    'sfx_ult_20_khung_long_tien_su.mp3',
   ]) {
     const p = path.join(ROOT, `client/public/assets/sfx/tier3/${ultSfx}`);
     assert.ok(fs.existsSync(p) && fs.statSync(p).size > 25_000, `Missing or invalid Tier 3 Ultimate SFX: ${ultSfx}`);
   }
-  for (const bespokeField of ['math', 'history', 'geo', 'anime', 'literature', 'fashion', 'vehicles'] as const) {
+  for (const bespokeField of ['math', 'history', 'geo', 'anime', 'literature', 'fashion', 'vehicles', 'prehistoric'] as const) {
     const fChars = catalog.characters.filter((c) => c.field === bespokeField);
     assert.equal(fChars.length, 15, `Must have 15 ${bespokeField} fighters`);
     fChars.forEach((fc, idx) => {
@@ -235,7 +237,7 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
       seen.add(q.id);
     }
   }
-  assert.equal(totalQuestions, 90000, `Expected 90,000 curated static questions across 18 fields, got ${totalQuestions}`);
+  assert.equal(totalQuestions, 95000, `Expected 95,000 curated static questions across 19 fields, got ${totalQuestions}`);
 
   // Verify (THPT) removed from School field & titles
   assert.ok(!FIELD_MAP.school.name.includes('THPT'), `School field must not include (THPT), got "${FIELD_MAP.school.name}"`);
@@ -244,18 +246,20 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     assert.ok(!ti.name.includes('THPT') && !ti.description.includes('THPT'), `Title ${ti.id} still contains THPT`);
   }
 
-  // Verify full English catalog_en.json (285 fighters + 279 arenas) & ALL 90,000 English questions + EN procedural Math
+  // Verify full English catalog_en.json (300 fighters + 294 arenas) & ALL 95,000 English questions + EN procedural Math
   const catalogEn = JSON.parse(fs.readFileSync(path.join(ROOT, 'client/public/data/catalog_en.json'), 'utf8')) as {
     characters: Record<string, { name: string; title: string; ultimate: string; moveset: string[] }>;
     arenas: Record<string, { name: string; desc: string }>;
   };
-  assert.equal(Object.keys(catalogEn.characters).length, 285, 'catalog_en must cover all 285 characters');
-  assert.equal(Object.keys(catalogEn.arenas).length, 279, 'catalog_en must cover all 279 arenas');
+  assert.equal(Object.keys(catalogEn.characters).length, 300, 'catalog_en must cover all 300 characters');
+  assert.equal(Object.keys(catalogEn.arenas).length, 294, 'catalog_en must cover all 294 arenas');
   assert.ok(catalogEn.characters['history:c04']?.name.toLowerCase().includes('steppe'), `Expected history:c04 EN name to include Steppe, got ${catalogEn.characters['history:c04']?.name}`);
   assert.ok(catalogEn.characters['anime:c01']?.name.length > 2, 'catalog_en must translate anime:c01');
   assert.ok(catalogEn.characters['literature:c01']?.name.length > 2, 'catalog_en must translate literature:c01');
   assert.ok(catalogEn.characters['fashion:c01']?.name.length > 2, 'catalog_en must translate fashion:c01');
   assert.ok(catalogEn.characters['vehicles:c01']?.name.length > 2, 'catalog_en must translate vehicles:c01');
+  assert.ok(catalogEn.characters['prehistoric:c01']?.name.length > 2, 'catalog_en must translate prehistoric:c01');
+  assert.ok(catalogEn.characters['prehistoric:c14']?.name.length > 2, 'catalog_en must translate prehistoric:c14');
 
   let totalEnQuestions = 0;
   for (const f of FIELD_IDS) {
@@ -280,8 +284,8 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
       assert.ok(q.question && q.question.trim().length > 0, `Empty EN question in ${q.id}`);
     }
   }
-  assert.equal(totalEnQuestions, 90000, `Expected 90,000 English static questions across 18 fields, got ${totalEnQuestions}`);
-  console.log('   -> All 90,000 VI + 90,000 EN static questions (18 fields) + VI/EN Procedural Math (∞), 285 chars, 279 arenas validated ✓');
+  assert.equal(totalEnQuestions, 95000, `Expected 95,000 English static questions across 19 fields, got ${totalEnQuestions}`);
+  console.log('   -> All 95,000 VI + 95,000 EN static questions (19 fields) + VI/EN Procedural Math (∞), 300 chars, 294 arenas validated ✓');
 
   // Verify Missions & 42 Titles JSON config + all 42 WebP UI kit assets
   assert.equal(ECONOMY.MAX_LEVEL, 50, 'Max level must be 50');
@@ -1382,9 +1386,9 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
     online: { activeRooms: number; connectedSockets: number };
     memoryRssMb: number;
   };
-  assert.equal(h.catalog.characters, 285, 'Server health must report 285 characters');
-  assert.equal(h.catalog.arenas, 279, 'Server health must report 279 arenas');
-  assert.equal(h.catalog.questions, 90000, 'Server health must report 90,000 curated static questions');
+  assert.equal(h.catalog.characters, 300, 'Server health must report 300 characters');
+  assert.equal(h.catalog.arenas, 294, 'Server health must report 294 arenas');
+  assert.equal(h.catalog.questions, 95000, 'Server health must report 95,000 curated static questions');
   assert.ok(h.online.activeRooms >= 30, `Expected >= 30 simultaneous rooms from 60 Quick Match players, got ${h.online.activeRooms}`);
   assert.ok(h.memoryRssMb < 420, `Server RSS memory (${h.memoryRssMb} MB) must stay safely below 512 MiB limit`);
   console.log(
@@ -1395,10 +1399,10 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
 }
 
 async function testBrowserE2E() {
-  console.log('\n[4/5] Running Real Headless Chrome E2E (19 Fields + Sharp Web Canvas + Offline Fashion VI & Vehicles EN + Online Quick Match + Gzip + 0 Console Errors)...');
+  console.log('\n[4/5] Running Real Headless Chrome E2E (20 Fields incl. Prehistoric Dinosaurs + Sharp Web Canvas + Offline & Online Quick Match + Gzip + 0 Console Errors)...');
 
-  // Verify Express serves all 20 studio MP3 music tracks + new Fashion/Vehicles/Anime/Literature/History/Geo/Math branding/VFX/SFX cleanly over HTTP
-  for (const track of ['lobby', 'vietnam', 'science', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo', 'anime', 'literature', 'fashion', 'vehicles']) {
+  // Verify Express serves all 21 studio MP3 music tracks + new Prehistoric/Fashion/Vehicles/Anime/Literature/History/Geo/Math branding/VFX/SFX cleanly over HTTP
+  for (const track of ['lobby', 'vietnam', 'science', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo', 'anime', 'literature', 'fashion', 'vehicles', 'prehistoric']) {
     const resp = await fetch(`${BASE_URL}/assets/music/${track}.mp3`, { method: 'HEAD' });
     assert.equal(resp.status, 200, `Expected HTTP 200 for /assets/music/${track}.mp3, got ${resp.status}`);
   }
@@ -1417,6 +1421,8 @@ async function testBrowserE2E() {
     '/assets/neo_comic/covers/fashion.webp',
     '/assets/neo_comic/icons/vehicles.webp',
     '/assets/neo_comic/covers/vehicles.webp',
+    '/assets/neo_comic/icons/prehistoric.webp',
+    '/assets/neo_comic/covers/prehistoric.webp',
     '/assets/update2/loading/themes/loading_13_toan_hoc_19x9.webp',
     '/assets/update2/loading/themes/loading_14_lich_su_the_gioi_19x9.webp',
     '/assets/update2/loading/themes/loading_15_dia_ly_ky_quan_19x9.webp',
@@ -1424,6 +1430,7 @@ async function testBrowserE2E() {
     '/assets/update2/loading/themes/loading_17_van_hoc_kinh_dien_19x9.webp',
     '/assets/update2/loading/themes/loading_18_my_thuat_thoi_trang_19x9.webp',
     '/assets/update2/loading/themes/loading_19_phuong_tien_toc_do_19x9.webp',
+    '/assets/update2/loading/themes/loading_20_khung_long_tien_su_19x9.webp',
     '/assets/fields/math/vfx/basic_01.webp',
     '/assets/fields/math/vfx/ult_01.webp',
     '/assets/fields/history/chars/c01.webp',
@@ -1455,6 +1462,16 @@ async function testBrowserE2E() {
     '/assets/fields/vehicles/arenas/a01.webp',
     '/assets/fields/vehicles/vfx/basic_01.webp',
     '/assets/fields/vehicles/vfx/ult_01.webp',
+    '/assets/fields/prehistoric/chars/c01.webp',
+    '/assets/fields/prehistoric/chars/c14.webp',
+    '/assets/fields/prehistoric/avatars/c01.webp',
+    '/assets/fields/prehistoric/avatars/c14.webp',
+    '/assets/fields/prehistoric/splash/c01.webp',
+    '/assets/fields/prehistoric/splash/c14.webp',
+    '/assets/fields/prehistoric/arenas/a01.webp',
+    '/assets/fields/prehistoric/arenas/a14.webp',
+    '/assets/fields/prehistoric/vfx/basic_01.webp',
+    '/assets/fields/prehistoric/vfx/ult_14.webp',
     '/assets/sfx/tier3/sfx_ult_13_toan_hoc.mp3',
     '/assets/sfx/tier3/sfx_ult_14_lich_su_the_gioi.mp3',
     '/assets/sfx/tier3/sfx_ult_15_dia_ly_ky_quan.mp3',
@@ -1462,6 +1479,7 @@ async function testBrowserE2E() {
     '/assets/sfx/tier3/sfx_ult_17_van_hoc_kinh_dien.mp3',
     '/assets/sfx/tier3/sfx_ult_18_my_thuat_thoi_trang.mp3',
     '/assets/sfx/tier3/sfx_ult_19_phuong_tien_toc_do.mp3',
+    '/assets/sfx/tier3/sfx_ult_20_khung_long_tien_su.mp3',
     '/assets/update2/menu/ui_kit/logo_knowledge_arena_en.webp',
     '/assets/update2/menu/ui_kit/btn_vao_tro_choi_en_normal.webp',
     '/assets/fields/history/chars/c04.webp',
@@ -1479,7 +1497,7 @@ async function testBrowserE2E() {
     assert.equal(resp.status, 200, `Expected HTTP 200 for ${assetUrl}, got ${resp.status}`);
   }
   // Verify pre-compressed gzip serving AND streaming gunzip fallback on VI + EN 5,000-question JSONs
-  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife', 'history', 'geo', 'anime', 'literature', 'fashion', 'vehicles']) {
+  for (const nf of ['finance', 'mythology', 'ocean', 'wildlife', 'history', 'geo', 'anime', 'literature', 'fashion', 'vehicles', 'prehistoric']) {
     for (const dir of ['questions', 'questions_en']) {
       const qResp = await fetch(`${BASE_URL}/data/${dir}/${nf}.json?v=4`, {
         headers: { 'Accept-Encoding': 'gzip' },
@@ -1490,11 +1508,11 @@ async function testBrowserE2E() {
       assert.equal(qList.length, 5000, `Gzip-decoded ${dir}/${nf}.json must contain 5,000 questions`);
     }
   }
-  const plainResp = await fetch(`${BASE_URL}/data/questions_en/vehicles.json?v=4`, {
+  const plainResp = await fetch(`${BASE_URL}/data/questions_en/prehistoric.json?v=4`, {
     headers: { 'Accept-Encoding': 'identity' },
   });
   assert.equal(plainResp.status, 200, 'Expected HTTP 200 for non-gzip EN gunzip fallback');
-  assert.equal(((await plainResp.json()) as Question[]).length, 5000, 'Gunzip fallback must decode all 5,000 EN vehicles questions');
+  assert.equal(((await plainResp.json()) as Question[]).length, 5000, 'Gunzip fallback must decode all 5,000 EN prehistoric questions');
 
   // Verify Express serves ALL 42 mission UI kit WebP sprites cleanly (HTTP 200)
   const missionManifest = JSON.parse(
@@ -1597,23 +1615,23 @@ async function testBrowserE2E() {
   await page.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 5000 });
   console.log(`   -> 19:9 MissionsScreen + Sharp LoadingScreen canvas (${loadCanvasCheck.w}x${loadCanvasCheck.h}) verified ✓`);
 
-  // Enter Offline -> Verify all 19 field cards render, NO "5.000 CÂU", NO "70.000+", NO "(THPT)" -> Select Fashion -> Battle!
+  // Enter Offline -> Verify all 20 field cards render, NO "5.000 CÂU", NO "70.000+", NO "(THPT)" -> Select Prehistoric -> Battle!
   await page.click('[data-testid="btn-mode-offline"]');
-  for (const nf of ['school', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo', 'anime', 'literature', 'fashion', 'vehicles']) {
+  for (const nf of ['school', 'finance', 'mythology', 'ocean', 'wildlife', 'math', 'history', 'geo', 'anime', 'literature', 'fashion', 'vehicles', 'prehistoric']) {
     await page.waitForSelector(`[data-testid="field-card-${nf}"]`);
   }
   const fieldScreenText = await page.locator('body').innerText();
   assert.ok(!fieldScreenText.includes('5.000 CÂU'), 'FieldSelectScreen must NOT display "5.000 CÂU" badge');
   assert.ok(!fieldScreenText.includes('70.000+'), 'FieldSelectScreen must NOT display "70.000+" annotation badge');
   assert.ok(!fieldScreenText.includes('THPT'), 'FieldSelectScreen must NOT display "(THPT)" on Học đường');
-  await page.click('[data-testid="field-card-fashion"]');
+  await page.click('[data-testid="field-card-prehistoric"]');
   await sleep(150);
   await page.screenshot({ path: '/tmp/e2e_02_fields.png' });
   await page.click('[data-testid="btn-confirm-field"]');
 
-  // Select Fashion Fighter c01 and verify sharp Splash Art rendering in CharacterSelect + ArenaSelect + Battle!
-  await page.waitForSelector('[data-testid="char-card-fashion:c01"]');
-  await page.click('[data-testid="char-card-fashion:c01"]');
+  // Select Prehistoric Fighter c02 (Velociraptor) and verify sharp Splash Art + all 15 ?v=3 avatars in CharacterSelect + ArenaSelect + Battle!
+  await page.waitForSelector('[data-testid="char-card-prehistoric:c02"]');
+  await page.click('[data-testid="char-card-prehistoric:c02"]');
   await page.waitForSelector('[data-testid="btn-confirm-char"]');
   await page.waitForSelector('[data-testid="char-splash-p1"]');
   await sleep(300);
@@ -1622,34 +1640,35 @@ async function testBrowserE2E() {
     return { src: img.getAttribute('src') || '', complete: img.complete, w: img.naturalWidth, h: img.naturalHeight };
   });
   assert.ok(
-    p1SplashOk.src.includes('/assets/fields/fashion/splash/c01.webp') && p1SplashOk.complete && p1SplashOk.w >= 400,
-    `CharacterSelect P1 must render loaded fashion:c01 Splash Art, got ${JSON.stringify(p1SplashOk)}`,
+    p1SplashOk.src.includes('/assets/fields/prehistoric/splash/c02.webp') && p1SplashOk.complete && p1SplashOk.w >= 400,
+    `CharacterSelect P1 must render loaded prehistoric:c02 Splash Art, got ${JSON.stringify(p1SplashOk)}`,
   );
-  const fashionSelectAvatars = await page.evaluate(() => {
-    const imgs = Array.from(document.querySelectorAll('[data-testid^="char-card-fashion:"] img')) as HTMLImageElement[];
+  const prehistoricSelectAvatars = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll('[data-testid^="char-card-prehistoric:"] img')) as HTMLImageElement[];
     return {
       total: imgs.length,
       v3Loaded: imgs.filter((im) => im.getAttribute('src')?.includes('?v=3') && im.complete && im.naturalWidth === 256).length,
     };
   });
   assert.ok(
-    fashionSelectAvatars.total === 15 && fashionSelectAvatars.v3Loaded === 15,
-    `CharacterSelect must load all 15 updated ?v=3 256x256 fashion avatars, got ${JSON.stringify(fashionSelectAvatars)}`,
+    prehistoricSelectAvatars.total === 15 && prehistoricSelectAvatars.v3Loaded === 15,
+    `CharacterSelect must load all 15 ?v=3 256x256 prehistoric avatars, got ${JSON.stringify(prehistoricSelectAvatars)}`,
   );
-  await page.screenshot({ path: '/tmp/e2e_03b_fashion_char.png' });
+  await page.screenshot({ path: '/tmp/e2e_03b_prehistoric_char.png' });
   await page.click('[data-testid="btn-confirm-char"]');
 
-  await page.waitForSelector('[data-testid="arena-card-fashion:a01"]');
+  await page.waitForSelector('[data-testid="arena-card-prehistoric:a02"]');
+  await page.click('[data-testid="arena-card-prehistoric:a02"]');
   await page.waitForSelector('[data-testid="btn-start-battle"]');
   await sleep(220);
   await page.screenshot({ path: '/tmp/e2e_04_arenas.png' });
   await page.click('[data-testid="btn-start-battle"]');
 
-  // Wait for 1-2-3-CHIẾN countdown + first Fine Arts & Fashion question to appear!
+  // Wait for 1-2-3-CHIẾN countdown + first Prehistoric Dinosaurs question to appear!
   await page.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
   await sleep(320);
   const hudAvatarsCheck = await page.evaluate(() => {
-    const imgs = Array.from(document.querySelectorAll('img[src*="/assets/fields/fashion/avatars/"]')) as HTMLImageElement[];
+    const imgs = Array.from(document.querySelectorAll('img[src*="/assets/fields/prehistoric/avatars/"]')) as HTMLImageElement[];
     return {
       total: imgs.length,
       v3Loaded: imgs.filter((im) => im.getAttribute('src')?.includes('?v=3') && im.complete && im.naturalWidth === 256).length,
@@ -1657,7 +1676,7 @@ async function testBrowserE2E() {
   });
   assert.ok(
     hudAvatarsCheck.total >= 2 && hudAvatarsCheck.v3Loaded === hudAvatarsCheck.total,
-    `CombatHUD must render both P1 & P2 updated ?v=3 256x256 avatars, got ${JSON.stringify(hudAvatarsCheck)}`,
+    `CombatHUD must render both P1 & P2 updated ?v=3 256x256 prehistoric avatars, got ${JSON.stringify(hudAvatarsCheck)}`,
   );
   // Verify WebGL ArenaCanvas backing buffer matches exact physical pixels 1:1 (zero CSS resampling blur!)
   const arenaCanvasCheck = await page.evaluate(() => {
@@ -1668,7 +1687,7 @@ async function testBrowserE2E() {
   });
   assert.ok(arenaCanvasCheck && Math.abs(arenaCanvasCheck.w - arenaCanvasCheck.expW) <= 2, `ArenaCanvas WebGL buffer must match physical px 1:1, got ${JSON.stringify(arenaCanvasCheck)}`);
   await page.screenshot({ path: '/tmp/e2e_05_battle_quiz.png' });
-  console.log(`   -> Fine Arts & Classic Fashion Offline battle + 19-Field Select + updated ?v=3 Avatars + sharp WebGL ArenaCanvas (${arenaCanvasCheck.w}x${arenaCanvasCheck.h}) verified ✓`);
+  console.log(`   -> Dinosaurs & Prehistoric World Offline battle + 20-Field Select + updated ?v=3 Avatars + sharp WebGL ArenaCanvas (${arenaCanvasCheck.w}x${arenaCanvasCheck.h}) verified ✓`);
 
   await page.click('[data-testid="answer-btn-0"]');
   await sleep(380);
