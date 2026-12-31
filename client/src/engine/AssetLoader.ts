@@ -159,7 +159,7 @@ class AssetLoaderImpl {
   }
 }
 
-export const AVATAR_CACHE_VERSION = '2';
+export const AVATAR_CACHE_VERSION = '3';
 export const SPLASH_CACHE_VERSION = '2';
 
 export function resolveAvatarUrl(avatar: string): string {

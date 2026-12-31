@@ -1625,6 +1625,17 @@ async function testBrowserE2E() {
     p1SplashOk.src.includes('/assets/fields/fashion/splash/c01.webp') && p1SplashOk.complete && p1SplashOk.w >= 400,
     `CharacterSelect P1 must render loaded fashion:c01 Splash Art, got ${JSON.stringify(p1SplashOk)}`,
   );
+  const fashionSelectAvatars = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll('[data-testid^="char-card-fashion:"] img')) as HTMLImageElement[];
+    return {
+      total: imgs.length,
+      v3Loaded: imgs.filter((im) => im.getAttribute('src')?.includes('?v=3') && im.complete && im.naturalWidth === 256).length,
+    };
+  });
+  assert.ok(
+    fashionSelectAvatars.total === 15 && fashionSelectAvatars.v3Loaded === 15,
+    `CharacterSelect must load all 15 updated ?v=3 256x256 fashion avatars, got ${JSON.stringify(fashionSelectAvatars)}`,
+  );
   await page.screenshot({ path: '/tmp/e2e_03b_fashion_char.png' });
   await page.click('[data-testid="btn-confirm-char"]');
 
@@ -1637,6 +1648,17 @@ async function testBrowserE2E() {
   // Wait for 1-2-3-CHIẾN countdown + first Fine Arts & Fashion question to appear!
   await page.waitForSelector('[data-testid="answer-btn-0"]', { timeout: 12000 });
   await sleep(320);
+  const hudAvatarsCheck = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll('img[src*="/assets/fields/fashion/avatars/"]')) as HTMLImageElement[];
+    return {
+      total: imgs.length,
+      v3Loaded: imgs.filter((im) => im.getAttribute('src')?.includes('?v=3') && im.complete && im.naturalWidth === 256).length,
+    };
+  });
+  assert.ok(
+    hudAvatarsCheck.total >= 2 && hudAvatarsCheck.v3Loaded === hudAvatarsCheck.total,
+    `CombatHUD must render both P1 & P2 updated ?v=3 256x256 avatars, got ${JSON.stringify(hudAvatarsCheck)}`,
+  );
   // Verify WebGL ArenaCanvas backing buffer matches exact physical pixels 1:1 (zero CSS resampling blur!)
   const arenaCanvasCheck = await page.evaluate(() => {
     const c = document.querySelector('canvas') as HTMLCanvasElement | null;
@@ -1646,7 +1668,7 @@ async function testBrowserE2E() {
   });
   assert.ok(arenaCanvasCheck && Math.abs(arenaCanvasCheck.w - arenaCanvasCheck.expW) <= 2, `ArenaCanvas WebGL buffer must match physical px 1:1, got ${JSON.stringify(arenaCanvasCheck)}`);
   await page.screenshot({ path: '/tmp/e2e_05_battle_quiz.png' });
-  console.log(`   -> Fine Arts & Classic Fashion Offline battle + 19-Field Select + sharp WebGL ArenaCanvas (${arenaCanvasCheck.w}x${arenaCanvasCheck.h}) verified ✓`);
+  console.log(`   -> Fine Arts & Classic Fashion Offline battle + 19-Field Select + updated ?v=3 Avatars + sharp WebGL ArenaCanvas (${arenaCanvasCheck.w}x${arenaCanvasCheck.h}) verified ✓`);
 
   await page.click('[data-testid="answer-btn-0"]');
   await sleep(380);
