@@ -30,7 +30,7 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
           setLang(lang === 'vi' ? 'en' : 'vi');
         }}
         title={t('Đổi ngôn ngữ sang Tiếng Anh (EN)', 'Switch language to Vietnamese (VI)')}
-        className={`comic-btn-sm h-7 sm:h-9 px-2 sm:px-2.5 rounded-lg flex items-center justify-center gap-1 font-black text-[10px] sm:text-xs uppercase cursor-pointer bg-[#FFFDF5] text-[#0B0E18] hover:bg-[#FFE600] transition-colors shrink-0 ${className}`}
+        className={`comic-btn-sm mobile-topbar-lang h-7 sm:h-9 px-2 sm:px-2.5 rounded-lg flex items-center justify-center gap-1 font-black text-[10px] sm:text-xs uppercase cursor-pointer bg-[#FFFDF5] text-[#0B0E18] hover:bg-[#FFE600] transition-colors shrink-0 ${className}`}
       >
         <span aria-hidden="true">{lang === 'en' ? '🇬🇧' : '🇻🇳'}</span>
         <span>{lang === 'en' ? 'EN' : 'VI'}</span>

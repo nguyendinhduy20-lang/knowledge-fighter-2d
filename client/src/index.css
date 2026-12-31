@@ -706,6 +706,292 @@
   }
 }
 
+/* Touch-scrollable strips without distracting scrollbar chrome */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ================================================================
+   CRAMPED MOBILE BROWSER & APP LANDSCAPE (300px–450px height)
+   Covers Android Chrome, iOS Safari w/ address bar, and Capacitor App
+   while keeping desktop >= 720p layout 100% untouched!
+   ================================================================ */
+@media (max-height: 450px) and (orientation: landscape) {
+  .mobile-hide-compact {
+    display: none !important;
+  }
+
+  /* Prevent iOS 16px anti-zoom rule from vertically bloating compact landscape inputs */
+  .mobile-compact-input {
+    line-height: 1.15 !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    min-height: 28px !important;
+    height: 30px !important;
+  }
+
+  /* Sleek app-grade single-row TopBar (~38px instead of 68px!) */
+  .mobile-topbar {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    border-bottom-width: 2.5px !important;
+    gap: 6px !important;
+  }
+
+  .mobile-topbar-btn {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+  }
+
+  .mobile-topbar-icon {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 13px !important;
+  }
+
+  .mobile-topbar-lang {
+    height: 28px !important;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+    font-size: 10px !important;
+  }
+
+  .mobile-topbar-avatar {
+    width: 26px !important;
+    height: 26px !important;
+    border-width: 2px !important;
+  }
+
+  .mobile-topbar-kc {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  /* Online Lobby modal: compact chrome so 9:3 Ranked Hero + Friendly Room breathe cleanly */
+  .mobile-lobby-wrap {
+    padding: 4px 6px !important;
+  }
+  .mobile-lobby-modal {
+    padding: 5px 10px !important;
+    gap: 5px !important;
+    border-radius: 12px !important;
+  }
+  .mobile-lobby-hero-inner {
+    padding: 6px 10px !important;
+    gap: 3px !important;
+  }
+  .mobile-lobby-badge {
+    width: clamp(68px, 24.5vh, 108px) !important;
+    height: clamp(68px, 24.5vh, 108px) !important;
+  }
+  .mobile-lobby-win-arc {
+    width: clamp(112px, 31vh, 152px) !important;
+    margin-bottom: -10px !important;
+  }
+  .mobile-lobby-title-arc {
+    width: clamp(118px, 32vh, 160px) !important;
+    margin-top: -9px !important;
+  }
+  .mobile-lobby-title-arc-empty {
+    height: 6px !important;
+    aspect-ratio: auto !important;
+    margin-top: 0 !important;
+  }
+  .mobile-lobby-mm-card {
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+  .mobile-lobby-friendly {
+    padding: 6px 7px !important;
+    gap: 4px !important;
+    border-top-width: 3px !important;
+  }
+  .mobile-lobby-friendly-box {
+    padding: 5px 6px !important;
+    gap: 4px !important;
+  }
+
+  /* Online Room Phase 2: switch P1/P2 cards to sleek horizontal layout on short mobile landscape */
+  .mobile-room-shell {
+    padding: 5px 8px !important;
+    gap: 5px !important;
+  }
+  .mobile-room-topbar {
+    padding: 4px 8px !important;
+    gap: 6px !important;
+  }
+  .mobile-room-player-card {
+    padding: 14px 8px 6px 8px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 8px !important;
+  }
+  .mobile-room-role-badge {
+    position: absolute !important;
+    top: 5px !important;
+    left: 8px !important;
+    margin-top: 0 !important;
+    padding: 1px 6px !important;
+    font-size: 8px !important;
+  }
+  .mobile-room-avatar {
+    width: 48px !important;
+    height: 48px !important;
+    margin: 0 !important;
+    border-width: 2.5px !important;
+  }
+  .mobile-room-waiting {
+    flex-direction: row !important;
+    gap: 8px !important;
+    padding-top: 8px !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+  .mobile-room-waiting-q {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 20px !important;
+  }
+
+  /* Modals (Profile & Leaderboard): compact headers & footers for maximum scrollable body */
+  .mobile-modal-backdrop {
+    padding: 5px 8px !important;
+  }
+  .mobile-modal-shell {
+    max-height: 97% !important;
+    width: 98% !important;
+    border-radius: 12px !important;
+  }
+  .mobile-modal-header {
+    padding: 5px 10px !important;
+    border-bottom-width: 2.5px !important;
+  }
+  .mobile-modal-tabs {
+    padding: 4px 10px !important;
+    border-bottom-width: 2px !important;
+    flex-wrap: nowrap !important;
+  }
+  .mobile-modal-body {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+  }
+  .mobile-modal-footer {
+    padding: 5px 10px !important;
+    border-top-width: 2px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  /* Field / Character / Arena Select: maximize visible rows & prevent name clipping */
+  .mobile-select-shell {
+    padding: 5px 8px !important;
+    gap: 5px !important;
+  }
+  .mobile-select-banner {
+    padding: 2px 10px !important;
+  }
+  .mobile-char-splash {
+    min-height: 76px !important;
+    margin-top: 3px !important;
+    margin-bottom: 3px !important;
+  }
+  .mobile-char-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+  .mobile-char-card {
+    padding: 3px !important;
+  }
+  .mobile-char-card-name {
+    margin-top: 2px !important;
+    padding-top: 0 !important;
+    padding-bottom: 1px !important;
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+  }
+  .mobile-arena-hero {
+    height: 39% !important;
+    min-height: 82px !important;
+    max-height: 112px !important;
+  }
+  .mobile-arena-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .mobile-field-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(90px, 1fr) !important;
+    gap: 6px !important;
+  }
+
+  /* HomeScreen: ensure BOTH giant yellow CTA buttons are 100% visible with full bullets */
+  .mobile-home-header {
+    padding-top: 4px !important;
+  }
+  .mobile-home-cards-wrap {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  .mobile-home-card-inner {
+    padding: 8px 12px !important;
+  }
+  .mobile-home-card-copy {
+    max-width: 90% !important;
+  }
+  .mobile-home-cta {
+    padding: 4px 12px !important;
+    font-size: 10.5px !important;
+  }
+  .mobile-home-footer {
+    padding-bottom: 4px !important;
+  }
+
+  /* Battle QuizOverlay: crisp fit on 300-360px browser viewports with 3-line questions */
+  .mobile-quiz-wrap {
+    bottom: 1.2% !important;
+    width: min(95%, 1460px) !important;
+  }
+  .mobile-quiz-answer {
+    min-height: 34px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
+  /* ResultScreen: prevent vertical cut-off & keep all action buttons comfortably tappable */
+  .mobile-result-card {
+    padding: 8px 12px !important;
+    gap: 10px !important;
+  }
+  .mobile-result-right {
+    justify-content: flex-start !important;
+    gap: 5px !important;
+  }
+}
+
+@media (max-height: 350px) and (orientation: landscape) {
+  .mobile-hide-ultra-short {
+    display: none !important;
+  }
+
+  .mobile-lobby-badge {
+    width: 66px !important;
+    height: 66px !important;
+  }
+}
+
 /* Portrait-mode rotate reminder (only appears on mobile web if not rotated yet; Android APK locks sensorLandscape) */
 .rotate-device-overlay {
   display: none;

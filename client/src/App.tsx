@@ -13,9 +13,13 @@ import { getOnlineSocket } from './services/OnlineClient';
 import { exitNativeAndroidApp, getApiBaseUrl, requestNativeFullscreen } from './services/nativeAndroid';
 import {
   installIOSSafariViewportSync,
+  isAndroidBrowser,
   isIOSDevice,
   isIOSInAppBrowser,
   isIOSStandalonePWA,
+  isStandaloneDisplayMode,
+  supportsWebFullscreen,
+  toggleWebFullscreen,
 } from './services/iosSafari';
 import { TopBar } from './components/TopBar';
 import { ProfileModal } from './components/ProfileModal';
@@ -980,8 +984,10 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
 const RotateDeviceOverlay: React.FC = () => {
   const { t } = useLanguage();
   const isIOS = isIOSDevice();
+  const isAndroid = isAndroidBrowser();
   const isInApp = isIOSInAppBrowser();
-  const isStandalone = isIOSStandalonePWA();
+  const isStandalone = isIOSStandalonePWA() || isStandaloneDisplayMode();
+  const canFs = isAndroid && !isStandalone && supportsWebFullscreen();
 
   return (
     <div
@@ -1002,6 +1008,27 @@ const RotateDeviceOverlay: React.FC = () => {
           'Knowledge Arena is optimized for landscape mode (19:9). Unlock portrait lock and rotate your device to start battling!',
         )}
       </p>
+      {canFs && (
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.unlock();
+            soundEngine.playSelect();
+            void toggleWebFullscreen();
+          }}
+          className="comic-skew-btn px-5 py-2.5 bg-[#FFE600] text-[#0B0E18] font-comic-title text-sm uppercase cursor-pointer"
+        >
+          <span>⛶ {t('XOAY NGANG & TOÀN MÀN HÌNH', 'LANDSCAPE FULLSCREEN')}</span>
+        </button>
+      )}
+      {isAndroid && !isStandalone && (
+        <div className="max-w-xs px-3.5 py-2.5 rounded-xl bg-[#151B2E] text-[#00E5FF] border-[2.5px] border-[#00E5FF] shadow-[4px_4px_0_#0B0E18] text-xs font-extrabold leading-relaxed">
+          {t(
+            '💡 Mẹo Android: bấm ⋮ → Thêm vào màn hình chính để mở game toàn màn hình như ứng dụng!',
+            '💡 Android Tip: tap ⋮ → Add to Home screen to launch fullscreen like a native app!',
+          )}
+        </div>
+      )}
       {isIOS && isInApp && (
         <div className="max-w-xs px-3.5 py-2.5 rounded-xl bg-[#FEF3C7] text-[#1E1B0A] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] text-xs font-extrabold leading-relaxed">
           {t(
@@ -1011,7 +1038,7 @@ const RotateDeviceOverlay: React.FC = () => {
         </div>
       )}
       {isIOS && !isInApp && !isStandalone && (
-        <div className="max-w-xs px-3.5 py-2 rounded-xl bg-[#151B2E] text-[#00E5FF] border-[2.5px] border-[#00E5FF] shadow-[4px_4px_0_#0B0E18] text-xs font-extrabold leading-relaxed">
+        <div className="max-w-xs px-3.5 py-2.5 rounded-xl bg-[#151B2E] text-[#00E5FF] border-[2.5px] border-[#00E5FF] shadow-[4px_4px_0_#0B0E18] text-xs font-extrabold leading-relaxed">
           {t(
             '💡 Mẹo iOS Safari: bấm Chia sẻ (⎋) → Thêm vào MH chính để chơi toàn màn hình không thanh địa chỉ!',
             '💡 iOS Safari Tip: tap Share (⎋) → Add to Home Screen for true fullscreen without the address bar!',

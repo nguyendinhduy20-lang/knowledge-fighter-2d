@@ -64,7 +64,7 @@ export const QuizOverlay: React.FC<QuizOverlayProps> = ({
 
   return (
     <div
-      className={`absolute left-1/2 bottom-[2%] lg:bottom-[4.2%] z-30 w-[min(92%,1460px)] lg:w-[min(68%,1460px)] ${
+      className={`mobile-quiz-wrap absolute left-1/2 bottom-[2%] lg:bottom-[4.2%] z-30 w-[min(92%,1460px)] lg:w-[min(68%,1460px)] ${
         showcaseMode ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
       style={{
@@ -131,13 +131,13 @@ export const QuizOverlay: React.FC<QuizOverlayProps> = ({
           />
         </div>
 
-        <div className="relative z-10 px-3 sm:px-6 pt-[clamp(6px,1.5vh,12px)] pb-[clamp(5px,1.2vh,10px)] text-center">
-          <p className="text-[clamp(12px,min(1.62vw,3.3vh),24px)] font-bold text-[#0B0E18] leading-[1.28] sm:leading-[1.35] line-clamp-2 sm:line-clamp-3">
+        <div className="relative z-10 px-3 sm:px-6 pt-[clamp(5px,1.3vh,12px)] pb-[clamp(4px,1vh,10px)] text-center">
+          <p className="text-[clamp(11.5px,min(1.58vw,3.1vh),24px)] font-bold text-[#0B0E18] leading-[1.24] sm:leading-[1.35] line-clamp-2 sm:line-clamp-3">
             {question.question}
           </p>
         </div>
 
-        <div className="relative z-10 grid grid-cols-2 gap-x-2 sm:gap-x-3.5 gap-y-1.5 sm:gap-y-2.5 px-2.5 sm:px-5 pb-[clamp(7px,1.6vh,16px)] pt-0.5">
+        <div className="relative z-10 grid grid-cols-2 gap-x-2 sm:gap-x-3.5 gap-y-1.5 sm:gap-y-2.5 px-2.5 sm:px-5 pb-[clamp(6px,1.4vh,16px)] pt-0.5">
           {question.options.map((opt, idx) => {
             const isSelected = selectedIndex === idx;
             const isCorrect = correctIndex !== null && idx === correctIndex;
@@ -164,18 +164,18 @@ export const QuizOverlay: React.FC<QuizOverlayProps> = ({
                 disabled={selectedIndex !== null || showcaseMode}
                 onClick={() => onAnswer(idx)}
                 data-testid={`answer-btn-${idx}`}
-                className={`comic-btn group relative flex items-center gap-2 sm:gap-3 px-2 sm:px-3.5 py-[clamp(5px,1.1vh,10px)] min-h-[42px] sm:min-h-[46px] rounded-xl text-left cursor-pointer disabled:cursor-default ${btnColors} ${animClass}`}
+                className={`mobile-quiz-answer comic-btn group relative flex items-center gap-2 sm:gap-3 px-2 sm:px-3.5 py-[clamp(4px,1vh,10px)] min-h-[38px] sm:min-h-[46px] rounded-xl text-left cursor-pointer disabled:cursor-default ${btnColors} ${animClass}`}
                 style={inlineStyle}
               >
                 <span
-                  className={`w-[clamp(22px,min(2.4vw,5.4vh),36px)] h-[clamp(22px,min(2.4vw,5.4vh),36px)] rounded-md border-2 border-[#0B0E18] flex items-center justify-center font-comic-title text-[clamp(11px,min(1.25vw,2.8vh),18px)] leading-none shrink-0 ${
+                  className={`w-[clamp(20px,min(2.3vw,5.2vh),36px)] h-[clamp(20px,min(2.3vw,5.2vh),36px)] rounded-md border-2 border-[#0B0E18] flex items-center justify-center font-comic-title text-[clamp(10.5px,min(1.2vw,2.7vh),18px)] leading-none shrink-0 ${
                     isWrong ? 'bg-[#FFFDF5] text-[#FF3B30]' : 'bg-[#0B0E18] text-[#FFFDF5]'
                   }`}
                 >
                   {LETTERS[idx]}
                 </span>
 
-                <span className="text-[clamp(10.5px,min(1.18vw,2.6vh),18px)] font-semibold leading-[1.22] sm:leading-[1.32] line-clamp-3 flex-1">
+                <span className="text-[clamp(10px,min(1.15vw,2.5vh),18px)] font-semibold leading-[1.2] sm:leading-[1.32] line-clamp-3 flex-1">
                   {opt}
                 </span>
 

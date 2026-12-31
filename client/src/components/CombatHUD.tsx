@@ -287,11 +287,11 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
         />
       </div>
 
-      <div className="absolute top-[1%] right-[0.8%] flex flex-col items-center gap-1.5 pointer-events-auto">
+      <div className="absolute top-[1%] right-[0.8%] flex flex-col items-center gap-1 sm:gap-1.5 pointer-events-auto">
         <button
           onClick={onToggleMute}
           title={muted ? t('Bật âm thanh', 'Unmute audio') : t('Tắt âm thanh', 'Mute audio')}
-          className={`comic-btn-sm w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black cursor-pointer ${
+          className={`comic-btn-sm mobile-topbar-icon w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs sm:text-sm font-black cursor-pointer ${
             muted ? 'bg-[#FF3B30] text-white' : 'bg-[#FFFDF5] text-[#0B0E18]'
           }`}
         >
@@ -301,7 +301,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({
           onClick={onPause}
           data-testid="btn-battle-pause"
           title={t('Tạm dừng / Rời trận', 'Pause / Leave match')}
-          className="comic-btn-sm w-8 h-8 rounded-lg bg-[#FFE600] text-[#0B0E18] flex items-center justify-center text-sm font-black cursor-pointer"
+          className="comic-btn-sm mobile-topbar-icon w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#FFE600] text-[#0B0E18] flex items-center justify-center text-xs sm:text-sm font-black cursor-pointer"
         >
           ❚❚
         </button>

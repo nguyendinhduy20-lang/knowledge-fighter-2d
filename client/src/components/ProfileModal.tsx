@@ -99,8 +99,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/82 p-2 sm:p-4">
-      <div className="relative comic-panel-lg rounded-2xl w-[min(96%,1540px)] max-h-[94dvh] flex flex-col overflow-hidden bg-[#151B2E]">
+    <div className="mobile-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/82 p-2 sm:p-4">
+      <div className="mobile-modal-shell relative comic-panel-lg rounded-2xl w-[min(96%,1540px)] max-h-[94dvh] flex flex-col overflow-hidden bg-[#151B2E]">
         <img
           src="/assets/ui_pack/bg/bg_player_profile.webp"
           alt=""
@@ -108,9 +108,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         />
 
         {/* Comic Header */}
-        <div className="relative z-10 flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2 sm:py-3.5 bg-[#00E5FF] border-b-[3px] sm:border-b-[4px] border-[#0B0E18] shrink-0">
+        <div className="mobile-modal-header relative z-10 flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2 sm:py-3.5 bg-[#00E5FF] border-b-[3px] sm:border-b-[4px] border-[#0B0E18] shrink-0">
           <div className="min-w-0">
-            <h2 className="font-comic-title text-sm sm:text-xl text-[#0B0E18] uppercase leading-tight truncate">
+            <h2 className="font-comic-title text-xs sm:text-xl text-[#0B0E18] uppercase leading-tight truncate">
               {t('THẺ ĐẤU SĨ & CHIẾN TÍCH', 'FIGHTER PROFILE & STATS')}
             </h2>
             <p className="mobile-hide-short text-xs font-bold text-[#0B0E18]/80 truncate">
@@ -129,7 +129,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   soundEngine.playClick();
                   void signInWithGoogle();
                 }}
-                className="comic-btn-sm px-3 sm:px-4 py-1.5 rounded-lg bg-[#FFE600] text-[#0B0E18] font-black text-[10px] sm:text-xs uppercase cursor-pointer"
+                className="comic-btn-sm px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg bg-[#FFE600] text-[#0B0E18] font-black text-[9.5px] sm:text-xs uppercase cursor-pointer whitespace-nowrap"
               >
                 {t('ĐỒNG BỘ GMAIL', 'SYNC GMAIL')}
               </button>
@@ -140,7 +140,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   void signOut();
                 }}
                 data-testid="btn-sign-out"
-                className="comic-btn-sm px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#FF3B30] text-white font-black text-[10px] sm:text-xs uppercase cursor-pointer"
+                className="comic-btn-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-[#FF3B30] text-white font-black text-[9.5px] sm:text-xs uppercase cursor-pointer whitespace-nowrap"
               >
                 {t('ĐĂNG XUẤT', 'SIGN OUT')}
               </button>
@@ -154,13 +154,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 setDeleteError(null);
                 setShowDeleteConfirm(true);
               }}
-              className="comic-btn-sm px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0B0E18] text-[#FF6B6B] border-[#FF3B30] font-black text-[10px] sm:text-xs uppercase cursor-pointer hover:bg-[#7F1D1D] hover:text-white transition-colors"
+              className="comic-btn-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-[#0B0E18] text-[#FF6B6B] border-[#FF3B30] font-black text-[9.5px] sm:text-xs uppercase cursor-pointer hover:bg-[#7F1D1D] hover:text-white transition-colors whitespace-nowrap"
             >
               {t('XÓA TÀI KHOẢN', 'DELETE ACCOUNT')}
             </button>
             <button
               onClick={handleClose}
-              className="comic-btn-sm w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-sm cursor-pointer"
+              className="comic-btn-sm w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-xs sm:text-sm cursor-pointer"
             >
               ✕
             </button>
@@ -168,7 +168,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {authError && (
-          <div className="relative z-10 mx-5 mt-3 px-4 py-2.5 rounded-xl comic-panel-sm bg-[#FFE600] text-xs font-bold text-[#0B0E18] flex items-center justify-between gap-3">
+          <div className="relative z-10 mx-3 sm:mx-5 mt-2 px-3 py-2 rounded-xl comic-panel-sm bg-[#FFE600] text-xs font-bold text-[#0B0E18] flex items-center justify-between gap-3">
             <span>{authError.message}</span>
             {authError.showStandaloneLink && (
               <a
@@ -183,25 +183,25 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
         )}
 
-        <div className="relative z-10 p-5 overflow-y-auto custom-scroll grid grid-cols-1 md:grid-cols-12 gap-4 comic-halftone">
+        <div className="mobile-modal-body relative z-10 p-3 sm:p-5 overflow-y-auto custom-scroll grid grid-cols-1 min-[620px]:grid-cols-12 gap-3 sm:gap-4 comic-halftone">
           {/* Left: Identity, Avatar Picker & Settings */}
-          <div className="md:col-span-5 flex flex-col gap-3.5">
-            <div className="comic-panel-sm rounded-xl p-3 bg-[#FFFDF5] text-[#0B0E18] flex flex-col gap-2">
-              <div className="flex items-center gap-3">
+          <div className="min-[620px]:col-span-5 flex flex-col gap-2.5 sm:gap-3.5">
+            <div className="comic-panel-sm rounded-xl p-2.5 sm:p-3 bg-[#FFFDF5] text-[#0B0E18] flex flex-col gap-1.5 sm:gap-2">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <img
                   src={resolveAvatarUrl(avatar)}
                   alt={name}
-                  className="w-16 h-16 rounded-xl object-cover border-[3px] border-[#0B0E18] bg-[#0B0E18] shrink-0"
+                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl object-cover border-[2.5px] sm:border-[3px] border-[#0B0E18] bg-[#0B0E18] shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-slate-600">
+                  <label className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-slate-600">
                     {t('Tên hiển thị', 'Display Name')}
                   </label>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={32}
-                    className="mt-0.5 w-full px-2.5 py-1.5 rounded-lg bg-white border-[2.5px] border-[#0B0E18] outline-none text-sm font-black text-[#0B0E18]"
+                    className="mobile-compact-input mt-0.5 w-full px-2.5 py-1 sm:py-1.5 rounded-lg bg-white border-[2px] sm:border-[2.5px] border-[#0B0E18] outline-none text-xs sm:text-sm font-black text-[#0B0E18]"
                   />
                 </div>
               </div>
@@ -338,18 +338,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
 
           {/* Right: Stats, Field Accuracy & Recent Matches */}
-          <div className="md:col-span-7 flex flex-col gap-3.5">
-            <div className="grid grid-cols-4 gap-2">
+          <div className="min-[620px]:col-span-7 flex flex-col gap-2.5 sm:gap-3.5">
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
               {[
                 { label: t('Tổng trận', 'Matches'), val: profile.stats.totalMatches, bar: '#00E5FF' },
                 { label: t('Tỷ lệ thắng', 'Win Rate'), val: `${winRate}%`, bar: '#22C55E' },
                 { label: t('Chính xác', 'Accuracy'), val: `${accuracy}%`, bar: '#FFE600' },
                 { label: t('Combo max', 'Max Combo'), val: `x${profile.stats.maxCombo}`, bar: '#FF2A85' },
               ].map((s) => (
-                <div key={s.label} className="comic-panel-sm rounded-xl p-2.5 bg-[#FFFDF5] text-[#0B0E18] text-center relative overflow-hidden">
+                <div key={s.label} className="comic-panel-sm rounded-xl p-1.5 sm:p-2.5 bg-[#FFFDF5] text-[#0B0E18] text-center relative overflow-hidden">
                   <div className="absolute top-0 left-0 right-0 h-1.5 border-b border-[#0B0E18]" style={{ backgroundColor: s.bar }} />
-                  <div className="text-[10px] font-black uppercase text-slate-600 pt-0.5">{s.label}</div>
-                  <div className="font-comic-num text-lg font-bold text-[#0B0E18] mt-0.5">{s.val}</div>
+                  <div className="text-[9px] sm:text-[10px] font-black uppercase text-slate-600 pt-0.5 truncate">{s.label}</div>
+                  <div className="font-comic-num text-sm sm:text-lg font-bold text-[#0B0E18] mt-0.5">{s.val}</div>
                 </div>
               ))}
             </div>

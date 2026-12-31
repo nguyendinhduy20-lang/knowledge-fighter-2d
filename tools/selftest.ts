@@ -2173,6 +2173,99 @@ async function testBrowserE2E() {
   await iosCtx.close();
   console.log('   -> iOS Safari E2E (/ios landing, iPhone Portrait rotate+tip, Landscape DPR-capped WebGL battle, ?v=2 Splash Art) verified ✓');
 
+  // ── Cramped Mobile Browser Layout Audit: Android Chrome (740x312) & iOS Safari w/ URL Bar (844x330) ──
+  const mobileChecks: Array<{ label: string; width: number; height: number; ua: string; expectFsBtn: boolean }> = [
+    {
+      label: 'Android Chrome (740x312)',
+      width: 740,
+      height: 312,
+      ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
+      expectFsBtn: true,
+    },
+    {
+      label: 'iOS Safari w/ bar (844x330)',
+      width: 844,
+      height: 330,
+      ua: iosUA,
+      expectFsBtn: false,
+    },
+  ];
+  for (const mc of mobileChecks) {
+    const mCtx = await browser.newContext({
+      viewport: { width: mc.width, height: mc.height },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      userAgent: mc.ua,
+    });
+    await mCtx.route('https://*.firebaseapp.com/__/auth/iframe*', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }),
+    );
+    const mPage = await mCtx.newPage();
+    mPage.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(`[${mc.label} console.error] ${msg.text()}`);
+    });
+    mPage.on('pageerror', (err) => errors.push(`[${mc.label} pageerror] ${err.message}`));
+
+    const assertInBounds = async (screenLabel: string, testIds: string[]) => {
+      await sleep(160);
+      const report = await mPage.evaluate((ids) => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const header = document.querySelector('header');
+        const headerH = header ? Math.round(header.getBoundingClientRect().height) : 0;
+        const failed: string[] = [];
+        for (const id of ids) {
+          const el = document.querySelector(`[data-testid="${id}"]`);
+          if (!el) {
+            failed.push(`${id}:MISSING`);
+            continue;
+          }
+          const r = el.getBoundingClientRect();
+          if (r.width < 10 || r.height < 10) {
+            failed.push(`${id}:ZERO(${Math.round(r.width)}x${Math.round(r.height)})`);
+            continue;
+          }
+          if (r.left < -2 || r.top < -2 || r.right > vw + 2 || r.bottom > vh + 2) {
+            failed.push(`${id}:CLIP(${Math.round(r.left)},${Math.round(r.top)}..${Math.round(r.right)},${Math.round(r.bottom)} vs ${vw}x${vh})`);
+          }
+        }
+        return { headerH, failed };
+      }, testIds);
+      if (report.headerH > 0) {
+        assert.ok(
+          report.headerH <= 54,
+          `${mc.label} ${screenLabel}: compact mobile TopBar must be <= 54px, got ${report.headerH}px`,
+        );
+      }
+      assert.equal(
+        report.failed.length,
+        0,
+        `${mc.label} ${screenLabel}: clipped/missing controls -> ${report.failed.join(', ')}`,
+      );
+    };
+
+    await mPage.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'domcontentloaded' });
+    await mPage.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 12000 });
+    const hasMenuFs = (await mPage.locator('[data-testid="btn-menu-fullscreen"]').count()) > 0;
+    assert.equal(hasMenuFs, mc.expectFsBtn, `${mc.label}: MainMenu fullscreen button presence mismatch`);
+
+    await mPage.click('[data-testid="btn-enter-game"]');
+    await mPage.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 8000 });
+    await assertInBounds('HomeScreen', ['btn-mode-offline', 'btn-mode-online']);
+
+    await mPage.click('[data-testid="btn-mode-online"]');
+    await mPage.waitForSelector('[data-testid="online-lobby-modal"]', { timeout: 8000 });
+    await assertInBounds('OnlineLobby', ['btn-quick-match', 'btn-create-room', 'input-room-code', 'btn-join-room', 'ranked-kp-bar']);
+
+    await mPage.click('[data-testid="btn-create-room"]');
+    await mPage.waitForSelector('[data-testid="room-code-display"]', { timeout: 8000 });
+    await assertInBounds('OnlineRoom', ['room-code-display', 'btn-room-ready', 'input-room-chat', 'btn-send-chat']);
+
+    await mCtx.close();
+  }
+  console.log('   -> Mobile Browser UI Audit (Android Chrome 740x312 + iOS Safari 844x330 zero-clipping & Fullscreen toggle) verified ✓');
+
   await browser.close();
   assert.equal(errors.length, 0, `Browser had console/page errors:\n${errors.join('\n')}`);
   console.log('   -> Browser E2E passed with 0 console errors ✓');

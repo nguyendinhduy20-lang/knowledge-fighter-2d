@@ -105,22 +105,22 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/85 p-2 sm:p-4"
+      className="mobile-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/85 p-2 sm:p-4"
       onClick={handleClose}
     >
       <div
         data-testid="ranking-leaderboard-modal"
-        className="relative comic-panel-lg rounded-2xl w-[min(97%,1520px)] max-h-[94dvh] flex flex-col overflow-hidden bg-[#151B2E]"
+        className="mobile-modal-shell relative comic-panel-lg rounded-2xl w-[min(97%,1520px)] max-h-[94dvh] flex flex-col overflow-hidden bg-[#151B2E]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Accent Header */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-[#FFE600] border-b-[3.5px] border-[#0B0E18] shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#0B0E18] border-2 border-[#0B0E18] flex items-center justify-center text-lg sm:text-2xl shrink-0 -rotate-3">
+        <div className="mobile-modal-header relative z-10 flex flex-nowrap items-center justify-between gap-2 px-3.5 sm:px-5 py-2 sm:py-3 bg-[#FFE600] border-b-[3.5px] border-[#0B0E18] shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-[#0B0E18] border-2 border-[#0B0E18] flex items-center justify-center text-sm sm:text-xl shrink-0 -rotate-3">
               🏆
             </div>
             <div className="min-w-0">
-              <h2 className="font-comic-title text-sm sm:text-xl text-[#0B0E18] uppercase leading-tight truncate">
+              <h2 className="font-comic-title text-xs sm:text-lg text-[#0B0E18] uppercase leading-tight truncate">
                 {t('BẢNG XẾP HẠNG & BẬC TRI THỨC', 'RANKING & TOP 100 LEADERBOARD')}
               </h2>
               <p className="mobile-hide-short text-[11px] sm:text-xs font-extrabold text-[#0B0E18]/80 truncate">
@@ -133,14 +133,14 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <span className="px-2.5 py-1 rounded-lg bg-[#0B0E18] text-[#FFE600] font-comic-num text-[10px] sm:text-xs font-bold uppercase">
+            <span className="px-2 py-0.5 sm:py-1 rounded-lg bg-[#0B0E18] text-[#FFE600] font-comic-num text-[9.5px] sm:text-xs font-bold uppercase whitespace-nowrap">
               {t(`MÙA ${season.seasonNumber} • ${season.daysRemaining} NGÀY`, `S${season.seasonNumber} • ${season.daysRemaining}D`)}
             </span>
             <button
               type="button"
               onClick={handleClose}
               data-testid="btn-close-leaderboard"
-              className="comic-btn-sm w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-sm cursor-pointer"
+              className="comic-btn-sm w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-[#FFFDF5] text-[#0B0E18] font-black text-xs sm:text-sm cursor-pointer"
             >
               ✕
             </button>
@@ -148,8 +148,8 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
         </div>
 
         {/* Navigation Tabs */}
-        <div className="relative z-10 px-3 sm:px-5 py-2 bg-[#0E1322] border-b-[3px] border-[#0B0E18] flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-2">
+        <div className="mobile-modal-tabs relative z-10 px-3 sm:px-5 py-1.5 sm:py-2 bg-[#0E1322] border-b-[3px] border-[#0B0E18] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
               data-testid="tab-rank-leaderboard"
@@ -157,7 +157,7 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                 soundEngine.playClick();
                 setTab('leaderboard');
               }}
-              className={`comic-btn-sm px-3 sm:px-4 py-1.5 rounded-lg font-black text-[10.5px] sm:text-xs uppercase cursor-pointer ${
+              className={`comic-btn-sm px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg font-black text-[10px] sm:text-xs uppercase cursor-pointer whitespace-nowrap ${
                 tab === 'leaderboard'
                   ? 'bg-[#00E5FF] text-[#0B0E18]'
                   : 'bg-[#1E2742] text-slate-200 hover:bg-[#283457]'
@@ -172,17 +172,17 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                 soundEngine.playClick();
                 setTab('roadmap');
               }}
-              className={`comic-btn-sm px-3 sm:px-4 py-1.5 rounded-lg font-black text-[10.5px] sm:text-xs uppercase cursor-pointer ${
+              className={`comic-btn-sm px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg font-black text-[10px] sm:text-xs uppercase cursor-pointer whitespace-nowrap ${
                 tab === 'roadmap'
                   ? 'bg-[#FF2A85] text-white'
                   : 'bg-[#1E2742] text-slate-200 hover:bg-[#283457]'
               }`}
             >
-              📜 {t('5 BẬC RANK & ĐIỂM TRI THỨC (KP)', '5 RANK TIERS & KNOWLEDGE POINT (KP)')}
+              📜 {t('5 BẬC RANK & ĐIỂM TRI THỨC (KP)', '5 RANK TIERS & KP')}
             </button>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 text-[10.5px] font-extrabold text-slate-300">
+          <div className="hidden lg:flex items-center gap-2 text-[10.5px] font-extrabold text-slate-300 shrink-0">
             <span className="px-2 py-0.5 rounded bg-[#1E2742] border border-[#0B0E18] text-[#00E5FF]">
               ⚡ {t('Chỉ tính ở Tìm trận nhanh (Gmail)', 'Quick Match only (Gmail)')}
             </span>
@@ -190,7 +190,7 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
         </div>
 
         {/* Main Scrollable Content */}
-        <div className="relative z-10 flex-1 overflow-y-auto custom-scroll p-3 sm:p-5 comic-halftone min-h-0">
+        <div className="mobile-modal-body relative z-10 flex-1 overflow-y-auto custom-scroll p-3 sm:p-5 comic-halftone min-h-0">
           {tab === 'leaderboard' ? (
             <div className="space-y-3 sm:space-y-4">
               {/* Daily Snapshot Status Strip */}
@@ -477,7 +477,7 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
               </div>
 
               {/* 5 Rank Tiers × 5 Mastery Titles Roadmap */}
-              <div data-testid="ranking-tiers-roadmap" className="grid grid-cols-1 md:grid-cols-5 gap-2.5">
+              <div data-testid="ranking-tiers-roadmap" className="grid grid-cols-1 min-[600px]:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
                 {RANK_TIERS.map((tier) => {
                   const isCurrentTier = !isGuest && myTier.index === tier.index;
                   const tierCompleted = !isGuest && myRanking.masteredCount >= (tier.index + 1) * 5;
@@ -490,7 +490,7 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                   return (
                     <div
                       key={tier.id}
-                      className={`comic-panel-sm rounded-xl p-2.5 bg-[#0B1020] flex flex-col gap-2 relative overflow-hidden ${
+                      className={`comic-panel-sm rounded-xl p-2 sm:p-2.5 bg-[#0B1020] flex flex-col gap-1.5 sm:gap-2 relative overflow-hidden ${
                         isCurrentTier ? 'ring-2 ring-[#FFE600]' : ''
                       }`}
                     >
@@ -502,19 +502,19 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                         <RankTierCrest
                           tierId={tier.id}
                           stage={displayStage}
-                          className="w-12 h-12 shrink-0"
+                          className="w-10 h-10 sm:w-12 sm:h-12 shrink-0"
                           alt={tier.nameEn}
                         />
                         <div className="min-w-0">
-                          <div className="font-comic-title text-xs uppercase truncate" style={{ color: visual.accent }}>
+                          <div className="font-comic-title text-[11px] sm:text-xs uppercase truncate" style={{ color: visual.accent }}>
                             {tier.index + 1}. {tier.nameEn}
                           </div>
-                          <div className="text-[11px] font-black text-[#FFFDF5] truncate">
+                          <div className="text-[10.5px] sm:text-[11px] font-black text-[#FFFDF5] truncate">
                             {lang === 'en' ? tier.nameEn : tier.nameVi}
                           </div>
                         </div>
                       </div>
-                      <p className="text-[10px] font-semibold text-slate-300 italic leading-snug min-h-[26px]">
+                      <p className="text-[9.5px] sm:text-[10px] font-semibold text-slate-300 italic leading-snug min-h-[24px]">
                         {lang === 'en' ? tier.journeyEn : tier.journeyVi}
                       </p>
 
@@ -549,7 +549,7 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                           return (
                             <div
                               key={title.id}
-                              className={`px-2 py-1 rounded-lg border-2 text-[10.5px] font-bold flex items-center justify-between gap-1.5 ${
+                              className={`px-2 py-1 rounded-lg border-2 text-[10px] sm:text-[10.5px] font-bold flex items-center justify-between gap-1.5 ${
                                 mastered
                                   ? 'bg-[#131A2E] border-black text-[#FFFDF5]'
                                   : isNext
@@ -560,7 +560,7 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                               <div className="flex items-center gap-1.5 min-w-0">
                                 <RankTitleIcon
                                   title={title}
-                                  className="w-6 h-6 shrink-0"
+                                  className="w-5 h-5 sm:w-6 sm:h-6 shrink-0"
                                   glow={mastered}
                                   dimmed={!mastered && !isNext}
                                   alt={formatRankTitleLabel(title, lang)}
@@ -595,14 +595,14 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
         </div>
 
         {/* Bottom Sticky My Rank / Gmail CTA Footer */}
-        <div className="relative z-10 px-3.5 sm:px-5 py-2.5 bg-[#0E1322] border-t-[3px] border-[#0B0E18] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="mobile-modal-footer relative z-10 px-3 sm:px-5 py-1.5 sm:py-2.5 bg-[#0E1322] border-t-[3px] border-[#0B0E18] flex items-center justify-between gap-2 shrink-0">
           {isGuest ? (
             <>
-              <div className="text-[11px] sm:text-xs font-bold text-slate-200">
+              <div className="text-[10px] sm:text-xs font-bold text-slate-200 truncate min-w-0">
                 🔒{' '}
                 {t(
-                  'Tài khoản Khách không được tính Bậc Xếp Hạng & Top 100. Đăng nhập Gmail để lưu Rank & Điểm Tri Thức (KP)!',
-                  'Guest accounts do not track Rank or Top 100. Sign in with Gmail to earn Rank & Knowledge Points (KP)!',
+                  'Đăng nhập Gmail để tính Bậc Xếp Hạng, Điểm Tri Thức (KP) & Top 100!',
+                  'Sign in with Gmail to earn Rank, Knowledge Points (KP) & Top 100!',
                 )}
               </div>
               <button
@@ -611,27 +611,27 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                   soundEngine.playSelect();
                   void signInWithGoogle();
                 }}
-                className="comic-btn-sm px-3.5 py-1.5 rounded-lg bg-[#FFE600] text-[#0B0E18] font-black text-xs uppercase cursor-pointer shrink-0"
+                className="comic-btn-sm px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-[#FFE600] text-[#0B0E18] font-black text-[10px] sm:text-xs uppercase cursor-pointer shrink-0 whitespace-nowrap"
               >
-                {t('ĐĂNG NHẬP GMAIL', 'SIGN IN WITH GMAIL')}
+                {t('ĐĂNG NHẬP GMAIL', 'SIGN IN GMAIL')}
               </button>
             </>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="px-2.5 py-1 rounded-lg bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-xs font-black text-[#0B0E18]">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="px-2 py-0.5 sm:py-1 rounded-lg bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[10px] sm:text-xs font-black text-[#0B0E18] shrink-0">
                   {myRank ? `#${myRank}` : t('NGOÀI TOP 100', 'UNLISTED')}
                 </span>
                 <RankBadge masteredCount={myRanking.masteredCount} size="sm" showCount />
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs font-black">
+              <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs font-black shrink-0 whitespace-nowrap">
                 <span className="text-[#22C55E]">
                   ⚔ {myRanking.winsInTitle}/{RANKING_RULES.WINS_PER_TITLE} {t('thắng', 'wins')}
                 </span>
                 <span className="text-[#00E5FF]">
                   ✦ {myRanking.kpBuffer}/{RANKING_RULES.KP_PER_TITLE} KP
                 </span>
-                <span className="text-[#FFE600] font-comic-num">
+                <span className="hidden sm:inline text-[#FFE600] font-comic-num">
                   {t('Tổng mùa:', 'Season:')} {myRanking.seasonKpTotal.toLocaleString()} KP ({myRanking.seasonWins}W-
                   {myRanking.seasonLosses}L)
                 </span>

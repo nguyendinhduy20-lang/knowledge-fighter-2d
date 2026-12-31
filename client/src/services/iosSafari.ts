@@ -110,20 +110,117 @@ export async function copyTextSafely(text: string): Promise<boolean> {
   }
 }
 
+export function isAndroidBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /Android/i.test(navigator.userAgent || '');
+}
+
+export function isMobileTouchDevice(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  if (isIOSDevice() || isAndroidBrowser()) return true;
+  try {
+    return window.matchMedia?.('(pointer: coarse)')?.matches === true;
+  } catch {
+    return false;
+  }
+}
+
+export function isStandaloneDisplayMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (isIOSStandalonePWA()) return true;
+  try {
+    return (
+      window.matchMedia?.('(display-mode: standalone)')?.matches === true ||
+      window.matchMedia?.('(display-mode: fullscreen)')?.matches === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Checks whether the current browser supports the standard Web Fullscreen API
+ * (supported on Android Chrome, Samsung Internet, Edge, Firefox Mobile; unsupported on iPhone Safari).
+ */
+export function supportsWebFullscreen(): boolean {
+  if (typeof document === 'undefined' || isIOSDevice()) return false;
+  const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
+  return Boolean(
+    (document.fullscreenEnabled ?? true) &&
+      (typeof el.requestFullscreen === 'function' || typeof el.webkitRequestFullscreen === 'function'),
+  );
+}
+
+export function isWebFullscreenActive(): boolean {
+  if (typeof document === 'undefined') return false;
+  const doc = document as Document & { webkitFullscreenElement?: Element | null };
+  return Boolean(document.fullscreenElement || doc.webkitFullscreenElement);
+}
+
+/**
+ * Toggles edge-to-edge Web Fullscreen on Android mobile browsers (and attempts landscape lock)
+ * so playing in Chrome/Samsung Internet feels identical to the native Android app.
+ */
+export async function toggleWebFullscreen(): Promise<boolean> {
+  if (typeof document === 'undefined') return false;
+  const doc = document as Document & {
+    webkitFullscreenElement?: Element | null;
+    webkitExitFullscreen?: () => Promise<void> | void;
+  };
+  const el = document.documentElement as HTMLElement & {
+    webkitRequestFullscreen?: () => Promise<void> | void;
+  };
+
+  try {
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      if (typeof doc.exitFullscreen === 'function') await doc.exitFullscreen();
+      else if (typeof doc.webkitExitFullscreen === 'function') await doc.webkitExitFullscreen();
+      return false;
+    }
+    if (typeof el.requestFullscreen === 'function') {
+      await el.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions);
+    } else if (typeof el.webkitRequestFullscreen === 'function') {
+      await el.webkitRequestFullscreen();
+    } else {
+      return false;
+    }
+    // Best-effort landscape lock on Android browsers after entering fullscreen
+    try {
+      const orient = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+      if (orient && typeof orient.lock === 'function') {
+        await orient.lock('landscape');
+      }
+    } catch {
+      // ignore if browser disallows orientation lock
+    }
+    return true;
+  } catch {
+    return isWebFullscreenActive();
+  }
+}
+
 /**
  * Synchronizes `--app-width` and `--app-height` CSS custom properties with `window.visualViewport`
- * so iOS Safari's dynamic address bar, bottom toolbar, and keyboard dismissal never clip the 19:9 stage.
+ * across BOTH iOS Safari/PWA and Android mobile browsers so dynamic address bars, toolbars,
+ * and virtual keyboard dismissal never clip or misalign the 19:9 game stage.
  * Also suppresses iOS Safari pinch-to-zoom `gesturestart` on the game stage.
  */
 export function installIOSSafariViewportSync(): () => void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return () => {};
   const root = document.documentElement;
   const ios = isIOSDevice();
+  const android = isAndroidBrowser();
   if (ios) {
     root.classList.add('is-ios-safari');
   }
+  if (android) {
+    root.classList.add('is-android-browser');
+  }
   if (isIOSStandalonePWA()) {
     root.classList.add('is-ios-standalone');
+  }
+  if (isStandaloneDisplayMode()) {
+    root.classList.add('is-standalone-pwa');
   }
 
   let rafId: number | null = null;
@@ -135,8 +232,9 @@ export function installIOSSafariViewportSync(): () => void {
     const h = Math.round(vv?.height || window.innerHeight || 0);
     if (w > 0) root.style.setProperty('--app-width', `${w}px`);
     if (h > 0) root.style.setProperty('--app-height', `${h}px`);
-    // Prevent iOS Safari from getting stuck scrolled down after rotating or closing the virtual keyboard
-    if (ios && (window.scrollY !== 0 || window.scrollX !== 0)) {
+    root.classList.toggle('is-web-fullscreen', isWebFullscreenActive());
+    // Prevent mobile browsers (iOS Safari & Android Chrome) from staying offset after rotation or keyboard close
+    if ((ios || android) && (window.scrollY !== 0 || window.scrollX !== 0)) {
       window.scrollTo(0, 0);
     }
   };
@@ -156,6 +254,8 @@ export function installIOSSafariViewportSync(): () => void {
   window.addEventListener('resize', scheduleSync, { passive: true });
   window.addEventListener('orientationchange', scheduleSync, { passive: true });
   window.addEventListener('pageshow', scheduleSync, { passive: true });
+  document.addEventListener('fullscreenchange', scheduleSync, { passive: true });
+  document.addEventListener('webkitfullscreenchange', scheduleSync as EventListener, { passive: true });
   window.visualViewport?.addEventListener('resize', scheduleSync, { passive: true });
   window.visualViewport?.addEventListener('scroll', scheduleSync, { passive: true });
 
@@ -173,6 +273,8 @@ export function installIOSSafariViewportSync(): () => void {
     window.removeEventListener('resize', scheduleSync);
     window.removeEventListener('orientationchange', scheduleSync);
     window.removeEventListener('pageshow', scheduleSync);
+    document.removeEventListener('fullscreenchange', scheduleSync);
+    document.removeEventListener('webkitfullscreenchange', scheduleSync as EventListener);
     window.visualViewport?.removeEventListener('resize', scheduleSync);
     window.visualViewport?.removeEventListener('scroll', scheduleSync);
     if (ios) {

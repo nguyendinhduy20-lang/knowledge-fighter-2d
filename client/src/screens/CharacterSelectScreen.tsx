@@ -117,7 +117,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
   };
 
   return (
-    <div className="relative flex-1 flex flex-col p-3 sm:p-3.5 gap-2.5 overflow-hidden bg-[#151B2E]">
+    <div className="mobile-select-shell relative flex-1 flex flex-col p-2 sm:p-3.5 gap-1.5 sm:gap-2.5 overflow-hidden bg-[#151B2E]">
       <img
         src={`${UI_BG}/bg_fighter_select.webp`}
         alt=""
@@ -126,16 +126,16 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
       <div className="absolute inset-0 bg-[#151B2E]/72 comic-halftone pointer-events-none" />
 
       {/* Top Comic Header Strip */}
-      <div className="relative z-10 flex items-center justify-between gap-3 shrink-0">
+      <div className="relative z-10 flex items-center justify-between gap-2 shrink-0">
         <div
-          className="px-4 py-1 bg-[#151B2E] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew flex items-center gap-2.5"
+          className="mobile-select-banner px-3 sm:px-4 py-0.5 sm:py-1 bg-[#151B2E] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] sm:shadow-[4px_4px_0_#0B0E18] comic-skew flex items-center gap-2"
           style={{ borderLeftWidth: '8px', borderLeftColor: fieldDef.accent }}
         >
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs sm:text-sm font-black uppercase text-[#FFFDF5]">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] sm:text-sm font-black uppercase text-[#FFFDF5]">
               {t('CHỦ ĐỀ:', 'FIELD:')} {ft.name}
             </span>
-            <span className="font-comic-num text-xs font-bold text-[#FFE600]">
+            <span className="font-comic-num text-[10.5px] sm:text-xs font-bold text-[#FFE600]">
               • {unlockedCount}/{chars.length} {t('TƯỚNG ĐÃ MỞ • 350 KC / TƯỚNG', 'UNLOCKED • 350 KC EACH')}
             </span>
           </div>
@@ -149,29 +149,29 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
       </div>
 
       {/* 3-Column Neo-Comic Layout: P1 Showcase | Center Roster Grid | P2/AI Showcase */}
-      <div className="relative z-10 flex-1 grid grid-cols-12 gap-2 sm:gap-3 overflow-hidden min-h-0">
+      <div className="relative z-10 flex-1 grid grid-cols-12 gap-1.5 sm:gap-3 overflow-hidden min-h-0">
         {/* LEFT: P1 Showcase Panel */}
-        <div className="col-span-5 sm:col-span-4 lg:col-span-3 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between bg-[#151B2E] border-[3px] sm:border-[4px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] sm:shadow-[6px_6px_0_#0B0E18] relative overflow-y-auto custom-scroll min-h-0">
+        <div className="col-span-4 lg:col-span-3 rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 flex flex-col justify-between bg-[#151B2E] border-[2.5px] sm:border-[4px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] sm:shadow-[6px_6px_0_#0B0E18] relative overflow-y-auto custom-scroll min-h-0">
           <div className="absolute top-0 left-0 right-0 h-1.5 sm:h-2 bg-[#00E5FF] border-b-2 border-[#0B0E18]" />
 
           {preview && (
             <>
-              <div className="flex items-center justify-between gap-1 pt-0.5 sm:pt-1 shrink-0">
-                <span className="px-2 sm:px-2.5 py-0.5 bg-[#00E5FF] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[9px] sm:text-[10px] font-black text-[#0B0E18] uppercase">
+              <div className="flex items-center justify-between gap-1 pt-0.5 shrink-0">
+                <span className="px-1.5 sm:px-2.5 py-0.5 bg-[#00E5FF] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[8.5px] sm:text-[10px] font-black text-[#0B0E18] uppercase">
                   <span>P1 • {t('BẠN', 'YOU')}</span>
                 </span>
-                <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#0B0E18] border-2 border-[#22C55E] font-comic-num text-[9px] sm:text-[10px] font-bold text-[#22C55E]">
+                <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#0B0E18] border-[1.5px] sm:border-2 border-[#22C55E] font-comic-num text-[8.5px] sm:text-[10px] font-bold text-[#22C55E]">
                   HP {COMBAT_CONFIG.MAX_HP}
                 </span>
                 {!previewUnlocked && (
-                  <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[9px] sm:text-[10px] font-bold text-[#0B0E18]">
+                  <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#FFE600] border-[1.5px] sm:border-2 border-[#0B0E18] font-comic-num text-[8.5px] sm:text-[10px] font-bold text-[#0B0E18]">
                     🔒 {preview.price} KC
                   </span>
                 )}
               </div>
 
               {/* Fighter Character Splash Art Showcase */}
-              <div className="relative flex-1 min-h-[112px] sm:min-h-[130px] lg:min-h-[185px] w-full flex items-center justify-center my-1 sm:my-1.5 rounded-xl bg-[#0E1322] border-[2.5px] sm:border-[3px] border-[#0B0E18] overflow-hidden">
+              <div className="mobile-char-splash relative flex-1 min-h-[104px] sm:min-h-[126px] lg:min-h-[185px] w-full flex items-center justify-center my-1 sm:my-1.5 rounded-xl bg-[#0E1322] border-[2px] sm:border-[3px] border-[#0B0E18] overflow-hidden">
                 <img
                   src={previewSplashUrl}
                   alt=""
@@ -196,41 +196,41 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                     previewUnlocked ? '' : 'grayscale-[68%] brightness-75'
                   }`}
                 />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0B0E18]/55 to-transparent z-20" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0B0E18]/65 to-transparent z-20" />
               </div>
 
-              <div className="space-y-1 sm:space-y-1.5 shrink-0">
+              <div className="space-y-1 shrink-0">
                 <div className="text-center">
-                  <h3 className="text-[clamp(12px,min(1.4vw,3.1vh),19px)] font-black text-[#FFFDF5] uppercase leading-tight truncate comic-stroke-xs">
+                  <h3 className="text-[clamp(11px,min(1.3vw,2.9vh),19px)] font-black text-[#FFFDF5] uppercase leading-tight truncate comic-stroke-xs">
                     {preview.name}
                   </h3>
-                  <div className="inline-flex items-center gap-1 mt-0.5 px-1.5 sm:px-2 py-0.5 rounded bg-[#0B0E18] border border-[#FFE600]/70 text-[8.5px] sm:text-[9.5px] font-black text-[#FFE600] uppercase">
-                    <span className="truncate max-w-[130px]">{preview.title}</span>
+                  <div className="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded bg-[#0B0E18] border border-[#FFE600]/70 text-[8px] sm:text-[9.5px] font-black text-[#FFE600] uppercase max-w-full">
+                    <span className="truncate max-w-[115px]">{preview.title}</span>
                     <span>•</span>
-                    <span style={{ color: fieldDef.accent2 }}>{ft.short}</span>
+                    <span className="truncate" style={{ color: fieldDef.accent2 }}>{ft.short}</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 sm:gap-y-1">
+                <div className="mobile-hide-ultra-short grid grid-cols-2 gap-x-2 gap-y-0.5 sm:gap-y-1">
                   <StatRow label={t('Sát thương', 'Attack')} value={preview.stats.atk} color="#00E5FF" />
                   <StatRow label={t('Tốc độ', 'Speed')} value={preview.stats.spd} color="#FFE600" />
                   <StatRow label={t('Phòng thủ', 'Defense')} value={preview.stats.def} color="#22C55E" />
                   <StatRow label={t('Trí tuệ', 'Intellect')} value={preview.stats.iq} color="#FF2A85" />
                 </div>
 
-                <div className="p-1 sm:p-1.5 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] space-y-0.5 sm:space-y-1">
+                <div className="p-1 sm:p-1.5 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] space-y-0.5">
                   {preview.moveset && (
-                    <div className="grid grid-cols-2 gap-1 text-[8px] sm:text-[9px] font-extrabold leading-tight">
-                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Cơ bản', 'Basic')}: ${preview.moveset[0]}`}>
+                    <div className="grid grid-cols-2 gap-1 text-[7.5px] sm:text-[9px] font-extrabold leading-tight">
+                      <div className="px-1 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Cơ bản', 'Basic')}: ${preview.moveset[0]}`}>
                         <span className="text-[#00E5FF]">1.</span> {preview.moveset[0]}
                       </div>
-                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Trung cấp', 'Medium')}: ${preview.moveset[1]}`}>
+                      <div className="px-1 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Trung cấp', 'Medium')}: ${preview.moveset[1]}`}>
                         <span className="text-[#22C55E]">2.</span> {preview.moveset[1]}
                       </div>
-                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Trọng kích', 'Heavy')}: ${preview.moveset[2]}`}>
+                      <div className="px-1 py-0.5 rounded bg-[#1E2742] text-slate-100 truncate" title={`${t('Trọng kích', 'Heavy')}: ${preview.moveset[2]}`}>
                         <span className="text-[#F97316]">3.</span> {preview.moveset[2]}
                       </div>
-                      <div className="px-1 sm:px-1.5 py-0.5 rounded bg-[#FF2A85] text-white truncate" title={`${t('Tuyệt chiêu', 'Ultimate')}: ${preview.moveset[3]}`}>
+                      <div className="px-1 py-0.5 rounded bg-[#FF2A85] text-white truncate" title={`${t('Tuyệt chiêu', 'Ultimate')}: ${preview.moveset[3]}`}>
                         <span>★</span> {preview.moveset[3]}
                       </div>
                     </div>
@@ -252,14 +252,14 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
         </div>
 
         {/* CENTER: Neo-Comic Roster Grid + Action Bar */}
-        <div className="col-span-7 sm:col-span-8 lg:col-span-6 flex flex-col justify-between gap-1.5 sm:gap-2 overflow-hidden min-h-0">
+        <div className="col-span-8 lg:col-span-6 flex flex-col justify-between gap-1 sm:gap-2 overflow-hidden min-h-0">
           {notice && (
-            <div className="comic-panel-sm px-3 py-1 rounded-lg bg-[#FFE600] text-[#0B0E18] text-[11px] sm:text-xs font-black text-center shrink-0">
+            <div className="comic-panel-sm px-3 py-1 rounded-lg bg-[#FFE600] text-[#0B0E18] text-[10.5px] sm:text-xs font-black text-center shrink-0">
               {notice}
             </div>
           )}
 
-          <div className="flex-1 grid grid-cols-4 gap-1.5 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 pb-1 content-start">
+          <div className="mobile-char-grid flex-1 grid grid-cols-4 gap-1.5 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 pb-1 content-start">
             {chars.map((c) => {
               const owned = isUnlocked(c);
               const isPreview = preview?.id === c.id;
@@ -283,7 +283,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                     }
                   }}
                   data-testid={`char-card-${c.id}`}
-                  className={`comic-btn-sm relative rounded-xl p-1.5 flex flex-col items-center cursor-pointer ${
+                  className={`mobile-char-card comic-btn-sm relative rounded-xl p-1.5 flex flex-col items-center cursor-pointer ${
                     isPreview
                       ? owned
                         ? 'bg-[#00E5FF] comic-sticker'
@@ -310,27 +310,27 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                     />
 
                     {isP1Selected ? (
-                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#00E5FF] border-2 border-[#0B0E18] text-[#0B0E18] text-[8.5px] font-black uppercase leading-none">
+                      <span className="absolute top-0.5 left-0.5 px-1 sm:px-1.5 py-0.5 rounded bg-[#00E5FF] border-[1.5px] sm:border-2 border-[#0B0E18] text-[#0B0E18] text-[7.5px] sm:text-[8.5px] font-black uppercase leading-none">
                         {t('P1 CHỌN', 'P1 PICK')}
                       </span>
                     ) : isPreview && !owned ? (
-                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] text-[#0B0E18] text-[8.5px] font-black uppercase leading-none">
+                      <span className="absolute top-0.5 left-0.5 px-1 sm:px-1.5 py-0.5 rounded bg-[#FFE600] border-[1.5px] sm:border-2 border-[#0B0E18] text-[#0B0E18] text-[7.5px] sm:text-[8.5px] font-black uppercase leading-none">
                         👁 {t('XEM TRƯỚC', 'PREVIEW')}
                       </span>
                     ) : isP2 ? (
-                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#FF2A85] border-2 border-[#0B0E18] text-white text-[8.5px] font-black uppercase leading-none">
+                      <span className="absolute top-0.5 left-0.5 px-1 sm:px-1.5 py-0.5 rounded bg-[#FF2A85] border-[1.5px] sm:border-2 border-[#0B0E18] text-white text-[7.5px] sm:text-[8.5px] font-black uppercase leading-none">
                         {t('P2 CHỌN', 'P2 PICK')}
                       </span>
                     ) : owned ? (
-                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#22C55E] border-2 border-[#0B0E18] text-[#0B0E18] text-[8px] font-black uppercase leading-none">
+                      <span className="absolute top-0.5 left-0.5 px-1 sm:px-1.5 py-0.5 rounded bg-[#22C55E] border-[1.5px] sm:border-2 border-[#0B0E18] text-[#0B0E18] text-[7px] sm:text-[8px] font-black uppercase leading-none">
                         {t('SẴN SÀNG', 'READY')}
                       </span>
                     ) : null}
 
                     {!owned && (
                       <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0B0E18]/60 comic-halftone">
-                        <span className="text-lg leading-none drop-shadow-[2px_2px_0_#0B0E18]">🔒</span>
-                        <span className="mt-1 px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-comic-num text-[10px] font-bold text-[#0B0E18] leading-none">
+                        <span className="text-base sm:text-lg leading-none drop-shadow-[2px_2px_0_#0B0E18]">🔒</span>
+                        <span className="mt-0.5 px-1.5 py-0.5 rounded bg-[#FFE600] border-[1.5px] sm:border-2 border-[#0B0E18] font-comic-num text-[9px] sm:text-[10px] font-bold text-[#0B0E18] leading-none">
                           {c.price} KC
                         </span>
                       </div>
@@ -338,7 +338,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                   </div>
 
                   <span
-                    className={`mt-1 block shrink-0 pt-0.5 pb-1 text-[10.5px] leading-[1.45] font-black truncate w-full text-center px-1 ${
+                    className={`mobile-char-card-name mt-1 block shrink-0 pt-0.5 pb-0.5 text-[10px] sm:text-[10.5px] leading-[1.35] font-black truncate w-full text-center px-0.5 ${
                       isPreview || isP1Selected ? 'text-[#0B0E18]' : isP2 ? 'text-white' : 'text-[#FFFDF5]'
                     }`}
                   >
@@ -349,14 +349,14 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 shrink-0">
             {preview && !previewUnlocked ? (
               <>
                 <button
                   disabled={busyId === preview.id}
                   onClick={() => handleUnlock(preview)}
                   data-testid="btn-unlock-char"
-                  className={`comic-skew-btn px-6 py-2.5 bg-[#FFE600] disabled:opacity-55 disabled:cursor-not-allowed text-[#0B0E18] font-black text-xs sm:text-sm uppercase cursor-pointer ${
+                  className={`comic-skew-btn mobile-topbar-btn px-5 py-1.5 sm:py-2 bg-[#FFE600] disabled:opacity-55 disabled:cursor-not-allowed text-[#0B0E18] font-black text-xs sm:text-sm uppercase cursor-pointer ${
                     profile.knowCoins < preview.price ? 'opacity-65' : ''
                   }`}
                 >
@@ -377,7 +377,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                       soundEngine.playBack();
                       setPreviewCharId(selectedCharId);
                     }}
-                    className="comic-skew-btn px-4 py-2.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
+                    className="comic-skew-btn mobile-topbar-btn px-3.5 py-1.5 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-xs uppercase cursor-pointer"
                   >
                     <span>↩ {t('VỀ TƯỚNG ĐANG CHỌN', 'BACK TO SELECTED')}</span>
                   </button>
@@ -388,7 +388,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                 <button
                   disabled={confirmed}
                   onClick={handleRandomChar}
-                  className="comic-skew-btn px-4 py-2 bg-[#FFFDF5] disabled:opacity-45 text-[#0B0E18] font-black text-xs sm:text-sm uppercase cursor-pointer"
+                  className="comic-skew-btn mobile-topbar-btn px-3.5 sm:px-4 py-1.5 sm:py-2 bg-[#FFFDF5] disabled:opacity-45 text-[#0B0E18] font-black text-xs sm:text-sm uppercase cursor-pointer"
                   title={t('Chọn ngẫu nhiên', 'Random fighter')}
                 >
                   <span>🎲 {t('NGẪU NHIÊN', 'RANDOM')}</span>
@@ -401,7 +401,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
                     onConfirm(preview.id);
                   }}
                   data-testid="btn-confirm-char"
-                  className="comic-skew-btn px-7 py-2 bg-[#22C55E] disabled:opacity-55 text-[#0B0E18] font-black text-sm sm:text-base uppercase cursor-pointer"
+                  className="comic-skew-btn mobile-topbar-btn px-5 sm:px-7 py-1.5 sm:py-2 bg-[#22C55E] disabled:opacity-55 text-[#0B0E18] font-black text-xs sm:text-base uppercase cursor-pointer"
                 >
                   <span>
                     {confirmed

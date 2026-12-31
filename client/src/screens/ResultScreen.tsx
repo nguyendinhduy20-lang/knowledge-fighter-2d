@@ -64,7 +64,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   }, [targetPct, rewards.kcGained, rewards.levelsGained.length, rankedOutcome?.promotedTier]);
 
   return (
-    <div className="relative flex-1 flex items-center justify-center px-[3%] py-[2%] overflow-hidden bg-[#151B2E]">
+    <div className="relative flex-1 flex items-center justify-center px-[2%] sm:px-[3%] py-[1.4%] sm:py-[2%] overflow-hidden bg-[#151B2E]">
       {/* Subtle UI GAME Background + Halftone + Victory Speed Lines */}
       <img
         src={`${UI_BG}/${summary.won ? 'bg_victory.webp' : 'bg_defeat.webp'}`}
@@ -74,7 +74,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
       <div className="absolute inset-0 bg-[#151B2E]/68 comic-halftone pointer-events-none" />
       {summary.won && <div className="absolute inset-0 comic-speed-lines opacity-45 pointer-events-none" />}
 
-      <div className="relative z-10 w-full h-full comic-panel-lg rounded-xl sm:rounded-2xl px-[clamp(12px,2.2vw,46px)] py-[clamp(10px,1.8vh,38px)] grid grid-cols-1 min-[540px]:grid-cols-12 gap-[clamp(10px,1.9vw,40px)] items-center overflow-hidden">
+      <div className="mobile-result-card relative z-10 w-full h-full comic-panel-lg rounded-xl sm:rounded-2xl px-[clamp(10px,2vw,46px)] py-[clamp(8px,1.6vh,38px)] grid grid-cols-1 min-[540px]:grid-cols-12 gap-[clamp(8px,1.8vw,40px)] items-center overflow-hidden">
         <div
           className="absolute top-0 left-0 right-0 h-2 sm:h-3 border-b-[2.5px] sm:border-b-[3px] border-[#0B0E18]"
           style={{ backgroundColor: summary.won ? '#FFE600' : '#FF3B30' }}
@@ -84,20 +84,20 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
         <div className="min-[540px]:col-span-5 h-full flex flex-col items-center justify-center text-center pt-1 min-h-0">
           <div className="relative inline-flex items-center justify-center shrink-0">
             <h1
-              className={`font-comic-title text-[clamp(22px,min(4.2vw,7.4vh),74px)] leading-none uppercase comic-stroke-lg anim-vs-emblem ${
+              className={`font-comic-title text-[clamp(20px,min(4vw,7vh),74px)] leading-none uppercase comic-stroke-lg anim-vs-emblem ${
                 summary.won ? 'text-[#FFE600]' : 'text-[#FF3B30]'
               }`}
             >
               {summary.won ? t('CHIẾN THẮNG!', 'VICTORY!') : t('THẤT BẠI!', 'DEFEAT!')}
             </h1>
             {summary.won && accuracy >= 75 && (
-              <span className="ml-2 px-2.5 py-0.5 sm:py-1 bg-[#22C55E] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] font-comic-title text-[clamp(14px,1.8vw,32px)] text-[#0B0E18] -rotate-12">
+              <span className="ml-2 px-2 py-0.5 sm:py-1 bg-[#22C55E] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] font-comic-title text-[clamp(13px,1.7vw,32px)] text-[#0B0E18] -rotate-12">
                 S
               </span>
             )}
           </div>
 
-          <div className="mt-1 sm:mt-1.5 px-3 sm:px-4 py-0.5 sm:py-1 rounded-lg bg-[#0B0E18] border-2 border-[#FFFDF5]/40 text-[clamp(10px,min(1vw,2.4vh),18px)] font-extrabold text-[#FFFDF5] shrink-0">
+          <div className="mt-1 sm:mt-1.5 px-2.5 sm:px-4 py-0.5 sm:py-1 rounded-lg bg-[#0B0E18] border-2 border-[#FFFDF5]/40 text-[clamp(9.5px,min(1vw,2.3vh),18px)] font-extrabold text-[#FFFDF5] shrink-0">
             {t('TỶ SỐ HIỆP:', 'ROUND SCORE:')}{' '}
             <span className="font-comic-num text-[#FFE600]">
               {summary.roundsWon} – {summary.roundsLost}
@@ -106,9 +106,9 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           </div>
 
           {myChar && (
-            <div className="relative my-1.5 sm:my-2 w-full flex-1 min-h-[70px] lg:min-h-[150px] max-h-[380px] rounded-xl bg-[#0E1322] border-[3px] sm:border-[3.5px] border-[#0B0E18] comic-halftone-yellow flex items-end justify-center p-1.5 sm:p-2.5 overflow-hidden">
+            <div className="relative my-1 sm:my-2 w-full flex-1 min-h-[64px] lg:min-h-[150px] max-h-[380px] rounded-xl bg-[#0E1322] border-[2.5px] sm:border-[3.5px] border-[#0B0E18] comic-halftone-yellow flex items-end justify-center p-1 sm:p-2.5 overflow-hidden">
               <div
-                className="absolute bottom-2 w-[65%] h-4 sm:h-7 rounded-full border-[2.5px] sm:border-[3px] border-[#0B0E18]"
+                className="absolute bottom-2 w-[65%] h-3.5 sm:h-7 rounded-full border-[2px] sm:border-[3px] border-[#0B0E18]"
                 style={{ backgroundColor: summary.won ? '#FFE600' : '#FF3B30' }}
               />
               <img
@@ -120,7 +120,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           )}
 
           <div className="flex flex-col items-center gap-0.5 shrink-0 max-w-full">
-            <div className="text-[clamp(12px,min(1.4vw,3vh),24px)] font-black text-[#FFFDF5] uppercase comic-stroke-xs truncate max-w-full">
+            <div className="text-[clamp(11px,min(1.3vw,2.8vh),24px)] font-black text-[#FFFDF5] uppercase comic-stroke-xs truncate max-w-full">
               {profile.displayName}{' '}
               <span className="text-[#FFE600] text-[0.82em]">• {myChar?.name}</span>
             </div>
@@ -129,14 +129,14 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 <TitleBadge titleId={profile.equippedTitleId} size="sm" />
               </div>
             )}
-            <div className="text-[clamp(9px,min(0.9vw,2vh),15px)] font-black uppercase truncate max-w-full" style={{ color: fieldDef.accent2 }}>
+            <div className="text-[clamp(8.5px,min(0.88vw,1.9vh),15px)] font-black uppercase truncate max-w-full" style={{ color: fieldDef.accent2 }}>
               {myChar?.title} • {fieldTexts.name}
             </div>
           </div>
         </div>
 
         {/* Right: Comic Scorecard, EXP Progress, Know Coin, Ranked/KP Card & Action Buttons */}
-        <div className="min-[540px]:col-span-7 h-full min-h-0 flex flex-col justify-center gap-[clamp(5px,1vh,16px)] overflow-y-auto custom-scroll pr-1 py-1">
+        <div className="mobile-result-right min-[540px]:col-span-7 h-full min-h-0 flex flex-col justify-center gap-[clamp(5px,1vh,16px)] overflow-y-auto custom-scroll pr-1 py-1">
           <div className="grid grid-cols-4 gap-[clamp(5px,1vw,18px)] shrink-0">
             {[
               { label: t('Chính xác', 'Accuracy'), value: `${accuracy}%`, sub: `${summary.correct}/${summary.answered}`, bg: '#00E5FF' },

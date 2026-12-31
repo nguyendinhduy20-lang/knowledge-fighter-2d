@@ -38,7 +38,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
   };
 
   return (
-    <div className="relative flex-1 flex flex-col justify-between px-2.5 sm:px-6 py-[clamp(6px,1.1vh,12px)] overflow-hidden bg-[#151B2E]">
+    <div className="mobile-select-shell relative flex-1 flex flex-col justify-between px-2.5 sm:px-6 py-[clamp(5px,1vh,12px)] overflow-hidden bg-[#151B2E]">
       {/* Mode-specific Neo-Comic Pop Background (Offline Dojo / Online PvP Arena) + Halftone Veil */}
       <img
         src={`${MODE_BGS}/${mode === 'online' ? 'online' : 'offline'}.webp`}
@@ -48,18 +48,18 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
       <div className="absolute inset-0 bg-[#151B2E]/72 comic-halftone pointer-events-none" />
 
       {/* Top Comic Header Strip */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-1.5 sm:mb-2 shrink-0">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-1 sm:mb-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="px-3 sm:px-4 py-0.5 sm:py-1 bg-[#FFE600] border-[3px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] sm:shadow-[4px_4px_0_#0B0E18] comic-skew">
-            <h1 className="font-comic-title text-[clamp(12px,min(1.9vw,3.5vh),26px)] leading-none text-[#0B0E18] uppercase">
+          <div className="mobile-select-banner px-3 sm:px-4 py-0.5 sm:py-1 bg-[#FFE600] border-[2.5px] sm:border-[3.5px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] sm:shadow-[4px_4px_0_#0B0E18] comic-skew">
+            <h1 className="font-comic-title text-[clamp(11px,min(1.8vw,3.3vh),26px)] leading-none text-[#0B0E18] uppercase">
               {t('CHỌN LĨNH VỰC KIẾN THỨC', 'SELECT KNOWLEDGE FIELD')}
             </h1>
           </div>
         </div>
 
         {mode === 'online' && (
-          <div className="px-3 py-0.5 sm:py-1 bg-[#FF2A85] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew">
-            <span className="text-[10px] sm:text-xs font-black text-white uppercase">
+          <div className="px-2.5 sm:px-3 py-0.5 sm:py-1 bg-[#FF2A85] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] comic-skew">
+            <span className="text-[9.5px] sm:text-xs font-black text-white uppercase">
               {canSelect
                 ? t('★ BẠN LÀ CHỦ PHÒNG — HÃY CHỌN CHỦ ĐỀ', '★ YOU ARE HOST — PICK THE FIELD')
                 : t(
@@ -71,8 +71,8 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
         )}
       </div>
 
-      {/* Responsive Comic Panel Grid of 17 Knowledge Fields (6x3 on desktop, scrollable on compact mobile) */}
-      <div className="relative z-10 flex-1 grid grid-cols-3 min-[660px]:grid-cols-4 xl:grid-cols-6 auto-rows-[minmax(116px,1fr)] sm:auto-rows-[minmax(136px,1fr)] gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 py-0.5 min-h-0">
+      {/* Responsive Comic Panel Grid of 20 Knowledge Fields (6 cols on desktop, compact 4 cols on mobile landscape) */}
+      <div className="mobile-field-grid relative z-10 flex-1 grid grid-cols-3 min-[660px]:grid-cols-4 xl:grid-cols-6 auto-rows-[minmax(112px,1fr)] sm:auto-rows-[minmax(132px,1fr)] gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 py-0.5 min-h-0">
         {FIELDS.map((f) => {
           const isSelected = selectedField === f.id;
           const ft = fieldText(f);
@@ -104,7 +104,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
                 onConfirm();
               }}
               data-testid={`field-card-${f.id}`}
-              className={`comic-btn group relative rounded-xl sm:rounded-2xl overflow-hidden text-left flex flex-col justify-between p-2 sm:p-2.5 bg-[#151B2E] ${
+              className={`comic-btn group relative rounded-xl sm:rounded-2xl overflow-hidden text-left flex flex-col justify-between p-1.5 sm:p-2.5 bg-[#151B2E] ${
                 isSelected ? 'comic-sticker -translate-y-0.5' : ''
               } ${canSelect ? 'cursor-pointer' : 'cursor-default'}`}
               style={{
@@ -140,11 +140,11 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
                 <img
                   src={`/${f.icon}`}
                   alt={ft.name}
-                  className="w-[clamp(28px,min(3.3vw,7.2vh),60px)] h-[clamp(28px,min(3.3vw,7.2vh),60px)] object-contain drop-shadow-[2px_2px_0_#0B0E18] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 shrink-0"
+                  className="w-[clamp(24px,min(3.1vw,6.8vh),60px)] h-[clamp(24px,min(3.1vw,6.8vh),60px)] object-contain drop-shadow-[2px_2px_0_#0B0E18] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 shrink-0"
                 />
 
                 {isSelected && (
-                  <span className="px-1.5 sm:px-2 py-0.5 bg-[#FFE600] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(8px,0.72vw,11.5px)] font-black text-[#0B0E18] uppercase">
+                  <span className="px-1.5 sm:px-2 py-0.5 bg-[#FFE600] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(7.5px,0.7vw,11.5px)] font-black text-[#0B0E18] uppercase">
                     <span>★ {t('CHỌN', 'PICKED')}</span>
                   </span>
                 )}
@@ -152,33 +152,33 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
 
               {/* Field Title, Tagline & Progress Bars */}
               <div className="relative z-10 mt-0.5">
-                <h3 className="text-[clamp(10.5px,min(1.2vw,2.6vh),19px)] font-black text-[#FFFDF5] uppercase tracking-tight leading-tight comic-stroke-xs truncate">
+                <h3 className="text-[clamp(10px,min(1.15vw,2.5vh),19px)] font-black text-[#FFFDF5] uppercase tracking-tight leading-tight comic-stroke-xs truncate">
                   {ft.name}
                 </h3>
                 <p className="mobile-hide-short text-[clamp(9px,0.78vw,12.5px)] font-semibold text-slate-100/95 mt-0.5 line-clamp-1 drop-shadow-[1px_1px_0_#0B0E18]">
                   {ft.tagline}
                 </p>
 
-                <div className="mt-1 grid grid-cols-2 gap-1.5 sm:gap-2">
+                <div className="mt-0.5 sm:mt-1 grid grid-cols-2 gap-1.5 sm:gap-2">
                   <div>
-                    <div className="flex justify-between text-[clamp(8px,0.7vw,11px)] font-black">
+                    <div className="flex justify-between text-[clamp(7.5px,0.68vw,11px)] font-black">
                       <span className="text-slate-100 uppercase">{t('TƯỚNG', 'FIGHTERS')}</span>
                       <span className="font-comic-num text-[#00E5FF]">
                         {ownedChars}/{totalChars}
                       </span>
                     </div>
-                    <div className="h-1.5 sm:h-2 rounded-sm bg-[#0B0E18] p-[1px] mt-0.5 overflow-hidden border border-white/15">
+                    <div className="h-1.5 rounded-sm bg-[#0B0E18] p-[1px] mt-0.5 overflow-hidden border border-white/15">
                       <div className="h-full" style={{ width: `${charPct}%`, backgroundColor: f.accent }} />
                     </div>
                   </div>
                   <div>
-                    <div className="flex justify-between text-[clamp(8px,0.75vw,11.5px)] font-black">
+                    <div className="flex justify-between text-[clamp(7.5px,0.7vw,11.5px)] font-black">
                       <span className="text-slate-100 uppercase">{t('SÀN', 'ARENAS')}</span>
                       <span className="font-comic-num text-[#FFE600]">
                         {ownedArenas}/{totalArenas}
                       </span>
                     </div>
-                    <div className="h-1.5 sm:h-2 rounded-sm bg-[#0B0E18] p-[1px] mt-0.5 overflow-hidden border border-white/15">
+                    <div className="h-1.5 rounded-sm bg-[#0B0E18] p-[1px] mt-0.5 overflow-hidden border border-white/15">
                       <div className="h-full bg-[#FFE600]" style={{ width: `${arenaPct}%` }} />
                     </div>
                   </div>
@@ -190,12 +190,12 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
       </div>
 
       {/* Bottom Tactile Neo-Comic Pop CTA Buttons */}
-      <div className="relative z-10 mt-1.5 sm:mt-2.5 flex items-center justify-center gap-3 sm:gap-4 shrink-0">
+      <div className="relative z-10 mt-1 sm:mt-2 flex items-center justify-center gap-2.5 sm:gap-4 shrink-0">
         {canSelect && (
           <>
             <button
               onClick={pickRandomField}
-              className="comic-skew-btn px-3.5 sm:px-5 py-1.5 sm:py-2.5 bg-[#FFFDF5] text-[#0B0E18] font-black text-[11px] sm:text-sm uppercase cursor-pointer"
+              className="comic-skew-btn mobile-topbar-btn px-3.5 sm:px-5 py-1 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-[11px] sm:text-sm uppercase cursor-pointer"
               title={t('Chọn ngẫu nhiên 1 lĩnh vực', 'Pick a random knowledge field')}
             >
               <span>🎲 {t('CHỦ ĐỀ NGẪU NHIÊN', 'RANDOM FIELD')}</span>
@@ -206,7 +206,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
                 onConfirm();
               }}
               data-testid="btn-confirm-field"
-              className="comic-skew-btn px-5 sm:px-7 py-1.5 sm:py-2.5 bg-[#FFE600] text-[#0B0E18] font-black text-xs sm:text-base uppercase cursor-pointer"
+              className="comic-skew-btn mobile-topbar-btn px-5 sm:px-7 py-1 sm:py-2 bg-[#FFE600] text-[#0B0E18] font-black text-xs sm:text-base uppercase cursor-pointer"
             >
               <span>{t('XÁC NHẬN & CHỌN TƯỚNG →', 'CONFIRM & PICK FIGHTER →')}</span>
             </button>

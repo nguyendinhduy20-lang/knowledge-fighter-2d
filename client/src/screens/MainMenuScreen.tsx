@@ -1,7 +1,15 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine } from '../engine/SoundEngine';
 import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
+import { isNativeAndroid } from '../services/nativeAndroid';
+import {
+  isMobileTouchDevice,
+  isStandaloneDisplayMode,
+  isWebFullscreenActive,
+  supportsWebFullscreen,
+  toggleWebFullscreen,
+} from '../services/iosSafari';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { SharpCanvasImage } from '../components/SharpCanvasImage';
 
@@ -165,8 +173,22 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
   const [sfxVol, setSfxVol] = useState(() => soundEngine.getSfxVolume());
   const [bgmMuted, setBgmMuted] = useState(() => soundEngine.isBgmMuted());
   const [sfxMuted, setSfxMuted] = useState(() => soundEngine.isSfxMuted());
+  const showFullscreenBtn =
+    !isNativeAndroid() && !isStandaloneDisplayMode() && isMobileTouchDevice() && supportsWebFullscreen();
+  const [isFs, setIsFs] = useState(() => isWebFullscreenActive());
 
-  React.useEffect(() => {
+  useEffect(() => {
+    if (!showFullscreenBtn) return;
+    const onFs = () => setIsFs(isWebFullscreenActive());
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('webkitfullscreenchange', onFs as EventListener);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs);
+      document.removeEventListener('webkitfullscreenchange', onFs as EventListener);
+    };
+  }, [showFullscreenBtn]);
+
+  useEffect(() => {
     return soundEngine.subscribeAudioSettings(() => {
       setBgmVol(soundEngine.getBgmVolume());
       setSfxVol(soundEngine.getSfxVolume());
@@ -248,6 +270,27 @@ export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onS
         alt={t('Đấu Trường Tri Thức', 'Knowledge Arena')}
         className="absolute inset-0 w-full h-full pointer-events-none select-none"
       />
+
+      {/* Top-Left Android Mobile Browser 1-Tap Fullscreen Pill */}
+      {showFullscreenBtn && (
+        <div className="absolute top-[2.6%] left-[2.2%] z-30">
+          <button
+            type="button"
+            data-testid="btn-menu-fullscreen"
+            onClick={() => {
+              soundEngine.unlock();
+              soundEngine.playClick();
+              void toggleWebFullscreen().then(setIsFs);
+            }}
+            className={`comic-btn-sm px-2.5 sm:px-3 py-1 rounded-xl font-black text-[10px] sm:text-xs uppercase cursor-pointer inline-flex items-center gap-1.5 ${
+              isFs ? 'bg-[#00E5FF] text-[#0B0E18]' : 'bg-[#0B0E18]/90 text-[#FFE600] border-[#FFE600]'
+            }`}
+          >
+            <span>{isFs ? '⤢' : '⛶'}</span>
+            <span>{isFs ? t('THOÁT TOÀN MH', 'EXIT FULLSCREEN') : t('TOÀN MÀN HÌNH', 'FULLSCREEN')}</span>
+          </button>
+        </div>
+      )}
 
       {/* Top-Right Language Switcher (Tiếng Việt / English) */}
       <div className="absolute top-[2.6%] right-[2.2%] z-30">

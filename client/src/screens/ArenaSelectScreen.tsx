@@ -124,7 +124,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
   const previewMissingKc = preview ? Math.max(0, preview.price - profile.knowCoins) : 0;
 
   return (
-    <div className="relative flex-1 flex flex-col gap-2.5 p-3 sm:p-4 overflow-hidden bg-[#151B2E]">
+    <div className="mobile-select-shell relative flex-1 flex flex-col gap-1.5 sm:gap-2.5 p-2 sm:p-4 overflow-hidden bg-[#151B2E]">
       <img
         src={`${UI_BG}/bg_arena_select.webp`}
         alt=""
@@ -135,22 +135,22 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
       {/* Top Comic Header & Online Union Pool Strip */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div
-          className="px-4 py-1 bg-[#151B2E] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew flex items-center gap-2"
+          className="mobile-select-banner px-3 sm:px-4 py-0.5 sm:py-1 bg-[#151B2E] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] sm:shadow-[4px_4px_0_#0B0E18] comic-skew flex items-center gap-2"
           style={{ borderLeftWidth: '8px', borderLeftColor: fieldDef.accent }}
         >
           <div className="flex items-center gap-2">
-            <span className="text-xs sm:text-sm font-black uppercase text-[#FFFDF5]">
+            <span className="text-[11px] sm:text-sm font-black uppercase text-[#FFFDF5]">
               {t('CHỌN SÀN ĐẤU', 'SELECT ARENA')} • {ft.name}
             </span>
-            <span className="font-comic-num text-xs font-bold text-[#FFE600]">
+            <span className="font-comic-num text-[10.5px] sm:text-xs font-bold text-[#FFE600]">
               • {t('MỞ THÊM: 250 KC / SÀN', 'UNLOCK: 250 KC EACH')}
             </span>
           </div>
         </div>
 
         {mode === 'online' && (
-          <div className="px-4 py-1 bg-[#00E5FF] border-[3px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] comic-skew">
-            <div className="flex items-center gap-2 text-xs font-black text-[#0B0E18] uppercase">
+          <div className="mobile-select-banner px-3 sm:px-4 py-0.5 sm:py-1 bg-[#00E5FF] border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] sm:shadow-[4px_4px_0_#0B0E18] comic-skew">
+            <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black text-[#0B0E18] uppercase">
               <span>★ {t('SÀN GỘP CHUNG 2 TÀI KHOẢN:', 'SHARED ROOM ARENAS:')}</span>
               <span className="font-comic-num">
                 {playableCount}/{arenas.length} {t('SÀN', 'ARENAS')}
@@ -162,7 +162,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
 
       {/* Large 19:9 Neo-Comic Arena Preview Showcase */}
       {preview && (
-        <div className="relative z-10 h-[38%] min-h-[108px] lg:h-[44%] lg:min-h-[168px] rounded-xl sm:rounded-2xl overflow-hidden border-[3px] sm:border-[4px] border-[#0B0E18] shadow-[5px_5px_0_#0B0E18] sm:shadow-[8px_8px_0_#0B0E18] bg-[#0B0E18] shrink-0">
+        <div className="mobile-arena-hero relative z-10 h-[38%] min-h-[92px] lg:h-[44%] lg:min-h-[168px] rounded-xl sm:rounded-2xl overflow-hidden border-[2.5px] sm:border-[4px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] sm:shadow-[8px_8px_0_#0B0E18] bg-[#0B0E18] shrink-0">
           <SharpCanvasImage
             src={`/${preview.image}?v=9`}
             alt={preview.name}
@@ -172,9 +172,9 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E18]/92 via-[#0B0E18]/25 to-transparent" />
 
           {/* Status Stamp Top-Left */}
-          <div className="absolute top-2 sm:top-3 left-2.5 sm:left-4 flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="absolute top-1.5 sm:top-3 left-2 sm:left-4 flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span
-              className={`px-2.5 sm:px-3 py-0.5 sm:py-1 border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] sm:shadow-[3px_3px_0_#0B0E18] comic-skew inline-block text-[10px] sm:text-[11px] font-black uppercase ${
+              className={`px-2 sm:px-3 py-0.5 sm:py-1 border-[2px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] sm:shadow-[3px_3px_0_#0B0E18] comic-skew inline-block text-[9px] sm:text-[11px] font-black uppercase ${
                 previewPlayable ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#FFE600] text-[#0B0E18]'
               }`}
             >
@@ -186,7 +186,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
             </span>
 
             {mode === 'online' && !canSelect && roomSelectedArena && preview.id !== roomSelectedArena.id && (
-              <span className="px-2.5 py-0.5 sm:py-1 border-[2.5px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew inline-block bg-[#00E5FF] text-[#0B0E18] text-[9.5px] sm:text-[10.5px] font-black uppercase">
+              <span className="px-2 py-0.5 sm:py-1 border-[2px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew inline-block bg-[#00E5FF] text-[#0B0E18] text-[9px] sm:text-[10.5px] font-black uppercase">
                 <span>
                   ★ {t('PHÒNG ĐANG CHỌN:', 'ROOM PICK:')} {roomSelectedArena.name}
                 </span>
@@ -194,21 +194,21 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
             )}
           </div>
 
-          <div className="absolute bottom-2 sm:bottom-3 left-2.5 sm:left-4 right-2.5 sm:right-4 flex items-end justify-between gap-2.5 sm:gap-4">
+          <div className="absolute bottom-1.5 sm:bottom-3 left-2 sm:left-4 right-2 sm:right-4 flex items-end justify-between gap-2 sm:gap-4">
             <div className="min-w-0">
-              <h2 className="font-comic-title text-[clamp(14px,min(2.2vw,4.2vh),30px)] leading-tight text-[#FFFDF5] uppercase comic-stroke-md truncate">
+              <h2 className="font-comic-title text-[clamp(13px,min(2vw,3.9vh),30px)] leading-tight text-[#FFFDF5] uppercase comic-stroke-md truncate">
                 {preview.name}
               </h2>
               <p className="mobile-hide-short text-xs font-semibold text-slate-200 max-w-2xl line-clamp-1 mt-0.5">{preview.desc}</p>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {!isOwnedPersonally(preview) && (
                 <button
                   disabled={busyId === preview.id}
                   onClick={() => handleUnlock(preview)}
                   data-testid="btn-unlock-arena"
-                  className={`comic-skew-btn px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FFE600] disabled:opacity-55 disabled:cursor-not-allowed text-[#0B0E18] font-black text-[10.5px] sm:text-xs uppercase cursor-pointer ${
+                  className={`comic-skew-btn mobile-topbar-btn px-2.5 sm:px-4 py-1 sm:py-2 bg-[#FFE600] disabled:opacity-55 disabled:cursor-not-allowed text-[#0B0E18] font-black text-[10px] sm:text-xs uppercase cursor-pointer ${
                     profile.knowCoins < preview.price ? 'opacity-65' : ''
                   }`}
                 >
@@ -232,14 +232,14 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                         soundEngine.playBack();
                         setPreviewArenaId(selectedArenaId);
                       }}
-                      className="comic-skew-btn px-3 py-1.5 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-[10.5px] sm:text-xs uppercase cursor-pointer"
+                      className="comic-skew-btn mobile-topbar-btn px-2.5 sm:px-3 py-1 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-[10px] sm:text-xs uppercase cursor-pointer"
                     >
                       <span>↩ {t('VỀ SÀN CHỌN', 'BACK TO PICK')}</span>
                     </button>
                   )}
                   <button
                     onClick={handleRandomArena}
-                    className="comic-skew-btn px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-[11px] sm:text-sm uppercase cursor-pointer"
+                    className="comic-skew-btn mobile-topbar-btn px-2.5 sm:px-4 py-1 sm:py-2 bg-[#FFFDF5] text-[#0B0E18] font-black text-[10.5px] sm:text-sm uppercase cursor-pointer"
                     title={t('Chọn sàn ngẫu nhiên', 'Pick a random arena')}
                   >
                     <span>🎲 {t('NGẪU NHIÊN', 'RANDOM')}</span>
@@ -251,13 +251,13 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
                       onConfirm(preview.id);
                     }}
                     data-testid="btn-start-battle"
-                    className="comic-skew-btn px-4 sm:px-7 py-1.5 sm:py-2.5 bg-[#FFE600] disabled:opacity-45 text-[#0B0E18] font-comic-title text-xs sm:text-base uppercase cursor-pointer"
+                    className="comic-skew-btn mobile-topbar-btn px-3.5 sm:px-7 py-1 sm:py-2.5 bg-[#FFE600] disabled:opacity-45 text-[#0B0E18] font-comic-title text-xs sm:text-base uppercase cursor-pointer"
                   >
                     <span>{t('CHIẾN NGAY! →', 'FIGHT NOW! →')}</span>
                   </button>
                 </>
               ) : (
-                <div className="px-3 py-1.5 bg-[#0B0E18] border-[2.5px] sm:border-[3px] border-[#FFE600] comic-skew text-[10px] sm:text-xs font-black text-[#FFE600]">
+                <div className="px-3 py-1 bg-[#0B0E18] border-[2px] sm:border-[3px] border-[#FFE600] comic-skew text-[10px] sm:text-xs font-black text-[#FFE600]">
                   <span>⏳ {t('CHỦ PHÒNG CHỌN SÀN', 'HOST PICKING ARENA')}</span>
                 </div>
               )}
@@ -267,13 +267,13 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
       )}
 
       {notice && (
-        <div className="relative z-10 comic-panel-sm px-3 py-1 rounded-lg bg-[#FFE600] text-[#0B0E18] text-[11px] sm:text-xs font-black text-center shrink-0">
+        <div className="relative z-10 comic-panel-sm px-3 py-1 rounded-lg bg-[#FFE600] text-[#0B0E18] text-[10.5px] sm:text-xs font-black text-center shrink-0">
           {notice}
         </div>
       )}
 
       {/* Neo-Comic Arena Thumbnail Gallery */}
-      <div className="relative z-10 flex-1 grid grid-cols-4 lg:grid-cols-5 auto-rows-max gap-2 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 pb-1 content-start">
+      <div className="mobile-arena-grid relative z-10 flex-1 grid grid-cols-4 lg:grid-cols-5 auto-rows-max gap-1.5 sm:gap-2.5 overflow-y-auto custom-scroll pr-1 pb-1 content-start">
         {arenas.map((a) => {
           const playable = isPlayable(a);
           const isPreview = preview?.id === a.id;
