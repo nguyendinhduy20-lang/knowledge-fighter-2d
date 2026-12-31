@@ -4,118 +4,115 @@ import {
   formatRankTitleLabel,
   getLatestMasteredTitle,
   getRankTier,
+  getTitlesMasteredInCurrentTier,
   RANKING_RULES,
+  type RankSubTitleDef,
+  type RankTierDef,
   type RankTierId,
 } from '@shared/ranking';
+import type { Language } from '@shared/i18n';
 import { useLanguage } from '../services/LanguageContext';
+
+export const RANK_ASSET_VER = 'v=1';
+export const RANK_HERO_BANNER_URL = `/assets/ranking/banner/ranked_mode_banner_21x9.webp?${RANK_ASSET_VER}`;
+
+const RANK_VISUAL_META: Record<RankTierId, { accent: string; glow: string }> = {
+  novice: { accent: '#38BDF8', glow: 'rgba(56, 189, 248, 0.48)' },
+  scholar: { accent: '#60A5FA', glow: 'rgba(96, 165, 250, 0.50)' },
+  expert: { accent: '#FB7185', glow: 'rgba(244, 63, 94, 0.52)' },
+  master: { accent: '#34D399', glow: 'rgba(52, 211, 153, 0.52)' },
+  sage: { accent: '#FFD600', glow: 'rgba(255, 214, 0, 0.56)' },
+};
+
+export function getRankAccentMeta(tierId: RankTierId): { accent: string; glow: string } {
+  return RANK_VISUAL_META[tierId] ?? RANK_VISUAL_META.novice;
+}
+
+/**
+ * Maps a player's mastered title count (0..25) to the exact visual evolution stage (1..5)
+ * inside their current Rank Tier so every single one of the 25 evolving Rank Badges is earned:
+ *   0 titles in tier -> stage1
+ *   1 title  in tier -> stage2
+ *   2 titles in tier -> stage3
+ *   3 titles in tier -> stage4
+ *   4 or 5   in tier -> stage5 (max tier crest right before promotion, or Sage Apotheosis 25/25)
+ */
+export function getRankBadgeStage(masteredCount: number): number {
+  const inTier = getTitlesMasteredInCurrentTier(masteredCount);
+  return Math.max(1, Math.min(RANKING_RULES.TITLES_PER_TIER, inTier + 1));
+}
+
+export function getRankTierStageBadgeUrl(tierId: RankTierId, stage = 1): string {
+  const s = Math.max(1, Math.min(RANKING_RULES.TITLES_PER_TIER, Math.floor(stage || 1)));
+  return `/assets/ranking/badges/${tierId}_stage${s}.webp?${RANK_ASSET_VER}`;
+}
+
+export function getRankBadgeImageUrl(masteredCount: number): string {
+  const tier = getRankTier(masteredCount);
+  const stage = getRankBadgeStage(masteredCount);
+  return getRankTierStageBadgeUrl(tier.id, stage);
+}
+
+export function getRankTitleIconUrl(titleOrId: RankSubTitleDef | string): string {
+  const id = typeof titleOrId === 'string' ? titleOrId : titleOrId.id;
+  return `/assets/ranking/titles/${id}.webp?${RANK_ASSET_VER}`;
+}
+
+export function getSingleLangRankTierName(tier: RankTierDef, lang: Language): string {
+  return lang === 'en' ? tier.nameEn.toUpperCase() : tier.nameVi.toUpperCase();
+}
+
+export function getSingleLangRankTitleName(title: RankSubTitleDef, lang: Language): string {
+  return lang === 'en' ? title.nameEn : title.nameVi;
+}
 
 export const RankTierCrest: React.FC<{
   tierId: RankTierId;
+  stage?: number;
+  masteredCount?: number;
   className?: string;
-}> = ({ tierId, className = 'w-6 h-6' }) => {
-  switch (tierId) {
-    case 'novice':
-      return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-          <polygon
-            points="24,3 42,13 42,35 24,45 6,35 6,13"
-            fill="#38BDF8"
-            stroke="#0B0E18"
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
-          <polygon
-            points="24,10 35,16.5 35,31.5 24,38 13,31.5 13,16.5"
-            fill="#BAE6FD"
-            stroke="#0B0E18"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-          <polygon points="24,15 30,24 24,33 18,24" fill="#0284C7" stroke="#0B0E18" strokeWidth="2.2" />
-        </svg>
-      );
-    case 'scholar':
-      return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-          <polygon
-            points="24,3 41,11 44,29 24,45 4,29 7,11"
-            fill="#10B981"
-            stroke="#0B0E18"
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M14 19 L24 14 L34 19 L34 31 L24 35 L14 31 Z"
-            fill="#A7F3D0"
-            stroke="#0B0E18"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-          <path d="M24 14 V35" stroke="#0B0E18" strokeWidth="2.5" />
-          <polygon points="24,8 26.5,12 24,15 21.5,12" fill="#FFE600" stroke="#0B0E18" strokeWidth="1.8" />
-        </svg>
-      );
-    case 'expert':
-      return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-          <polygon
-            points="24,2 32,14 46,18 36,29 38,44 24,37 10,44 12,29 2,18 16,14"
-            fill="#A855F7"
-            stroke="#0B0E18"
-            strokeWidth="3.8"
-            strokeLinejoin="round"
-          />
-          <polygon
-            points="24,11 33,24 24,35 15,24"
-            fill="#E9D5FF"
-            stroke="#0B0E18"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-          <circle cx="24" cy="24" r="4" fill="#FFE600" stroke="#0B0E18" strokeWidth="2" />
-        </svg>
-      );
-    case 'master':
-      return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-          <polygon
-            points="6,15 16,22 24,6 32,22 42,15 39,37 24,45 9,37"
-            fill="#FF2A85"
-            stroke="#0B0E18"
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
-          <polygon
-            points="13,26 24,16 35,26 32,35 24,39 16,35"
-            fill="#FBCFE8"
-            stroke="#0B0E18"
-            strokeWidth="2.4"
-            strokeLinejoin="round"
-          />
-          <polygon points="24,20 29,28 24,35 19,28" fill="#FFE600" stroke="#0B0E18" strokeWidth="2" />
-        </svg>
-      );
-    case 'sage':
-      return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-          <polygon
-            points="24,2 29,11 39,8 37,18 46,24 37,30 39,40 29,37 24,46 19,37 9,40 11,30 2,24 11,18 9,8 19,11"
-            fill="#FFE600"
-            stroke="#0B0E18"
-            strokeWidth="3.5"
-            strokeLinejoin="round"
-          />
-          <circle cx="24" cy="24" r="11" fill="#FFFDF5" stroke="#0B0E18" strokeWidth="2.8" />
-          <polygon
-            points="24,15 27,21 33,24 27,27 24,33 21,27 15,24 21,21"
-            fill="#F97316"
-            stroke="#0B0E18"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-  }
+  alt?: string;
+}> = ({ tierId, stage, masteredCount, className = 'w-7 h-7', alt = '' }) => {
+  const resolvedStage =
+    typeof stage === 'number'
+      ? stage
+      : typeof masteredCount === 'number'
+        ? getRankBadgeStage(masteredCount)
+        : 1;
+  const src = getRankTierStageBadgeUrl(tierId, resolvedStage);
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className={`${className} object-contain select-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]`}
+    />
+  );
+};
+
+export const RankTitleIcon: React.FC<{
+  title: RankSubTitleDef | string;
+  className?: string;
+  alt?: string;
+  glow?: boolean;
+  dimmed?: boolean;
+}> = ({ title, className = 'w-6 h-6', alt = '', glow = false, dimmed = false }) => {
+  const src = getRankTitleIconUrl(title);
+  return (
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className={`${className} object-contain select-none ${
+        dimmed
+          ? 'opacity-40 grayscale'
+          : glow
+            ? 'drop-shadow-[0_0_10px_rgba(255,214,0,0.85)]'
+            : 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]'
+      }`}
+    />
+  );
 };
 
 interface RankBadgeProps {
@@ -123,6 +120,7 @@ interface RankBadgeProps {
   size?: 'xs' | 'sm' | 'md' | 'lg';
   showTitle?: boolean;
   showCount?: boolean;
+  singleLang?: boolean;
   className?: string;
 }
 
@@ -131,59 +129,67 @@ export const RankBadge: React.FC<RankBadgeProps> = ({
   size = 'sm',
   showTitle = true,
   showCount = false,
+  singleLang = false,
   className = '',
 }) => {
   const { lang, t } = useLanguage();
   const clamped = Math.max(0, Math.min(RANKING_RULES.TOTAL_TITLES, Math.floor(masteredCount || 0)));
   const tier = getRankTier(clamped);
+  const stage = getRankBadgeStage(clamped);
   const latestTitle = getLatestMasteredTitle(clamped);
+  const visual = getRankAccentMeta(tier.id);
 
   const crestSize =
     size === 'xs'
-      ? 'w-4 h-4'
+      ? 'w-5 h-5'
       : size === 'sm'
-        ? 'w-5 h-5'
+        ? 'w-7 h-7'
         : size === 'md'
-          ? 'w-7 h-7'
-          : 'w-10 h-10';
+          ? 'w-10 h-10'
+          : 'w-14 h-14';
 
   const padCls =
     size === 'xs'
-      ? 'px-1.5 py-0.5 gap-1 text-[9px]'
+      ? 'px-1.5 py-0.5 gap-1 text-[9.5px]'
       : size === 'sm'
-        ? 'px-2 py-0.5 gap-1.5 text-[10px]'
+        ? 'px-2 py-0.5 gap-1.5 text-[10.5px]'
         : size === 'md'
           ? 'px-2.5 py-1 gap-2 text-xs'
           : 'px-3.5 py-1.5 gap-2.5 text-sm';
 
+  const tierText = singleLang ? getSingleLangRankTierName(tier, lang) : formatRankTierLabel(tier, lang);
+  const titleText = latestTitle
+    ? singleLang
+      ? getSingleLangRankTitleName(latestTitle, lang)
+      : formatRankTitleLabel(latestTitle, lang)
+    : t('Khởi đầu hành trình', 'Beginning Journey');
+
   return (
     <div
-      className={`inline-flex items-center rounded-lg border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] bg-[#0E1322] max-w-full ${padCls} ${className}`}
+      className={`inline-flex items-center rounded-lg border-2 border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] font-black leading-tight ${padCls} ${className}`}
       style={{
-        boxShadow: `2.5px 2.5px 0 #0B0E18`,
-        backgroundImage: `linear-gradient(125deg, ${tier.bgTint}, rgba(14, 19, 34, 0.94))`,
+        backgroundColor: '#0B1020',
+        borderColor: '#000000',
+        boxShadow: `0 0 0 1.5px ${visual.accent}, 2.5px 2.5px 0 #000000`,
       }}
+      title={`${tierText}${latestTitle ? ` • ${titleText}` : ''}`}
     >
-      <RankTierCrest tierId={tier.id} className={`${crestSize} shrink-0 drop-shadow-[1px_1px_0_#0B0E18]`} />
-      <div className="min-w-0 leading-tight text-left">
-        <div className="flex items-center gap-1.5">
-          <span
-            className="font-black uppercase tracking-wide truncate"
-            style={{ color: tier.accent }}
-          >
-            {formatRankTierLabel(tier, lang)}
+      <RankTierCrest tierId={tier.id} stage={stage} className={`${crestSize} shrink-0`} alt={tierText} />
+      <div className="min-w-0 flex flex-col text-left">
+        <div className="flex items-center gap-1 min-w-0">
+          <span className="uppercase tracking-wide truncate" style={{ color: visual.accent }}>
+            {tierText}
           </span>
           {showCount && (
-            <span className="font-comic-num text-[0.85em] px-1 rounded bg-[#0B0E18] text-[#FFE600] shrink-0">
+            <span className="px-1 rounded bg-[#16223E] border border-black font-comic-num text-[0.82em] text-[#FFE600] shrink-0">
               {clamped}/{RANKING_RULES.TOTAL_TITLES}
             </span>
           )}
         </div>
         {showTitle && (
-          <div className="text-[0.85em] font-bold text-[#FFFDF5]/90 truncate">
-            {latestTitle
-              ? formatRankTitleLabel(latestTitle, lang)
-              : t('Khởi đầu hành trình', 'Starting Journey')}
+          <div className="inline-flex items-center gap-1 text-[0.84em] font-bold text-slate-200 truncate">
+            {latestTitle && <RankTitleIcon title={latestTitle} className="w-3.5 h-3.5 shrink-0" />}
+            <span className="truncate">{titleText}</span>
           </div>
         )}
       </div>

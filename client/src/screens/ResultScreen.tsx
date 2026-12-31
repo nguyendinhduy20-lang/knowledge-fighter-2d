@@ -7,7 +7,7 @@ import type { Catalog } from '@shared/types';
 import { soundEngine } from '../engine/SoundEngine';
 import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
-import { RankBadge } from '../components/RankBadge';
+import { RankBadge, RankTierCrest, RankTitleIcon } from '../components/RankBadge';
 import { TitleBadge } from '../components/TitleBadge';
 
 interface ResultScreenProps {
@@ -290,16 +290,27 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
               </div>
 
               {(rankedOutcome.newlyMasteredTitles.length > 0 || rankedOutcome.promotedTier) && (
-                <div className="px-2.5 py-1.5 rounded-lg bg-[#FFE600] border-2 border-[#0B0E18] text-[#0B0E18] text-[10.5px] sm:text-xs font-black space-y-0.5">
+                <div className="px-2.5 py-1.5 rounded-lg bg-[#FFE600] border-2 border-[#0B0E18] text-[#0B0E18] text-[10.5px] sm:text-xs font-black space-y-1">
                   {rankedOutcome.newlyMasteredTitles.map((nt) => (
-                    <div key={nt.id}>
-                      ★ {t('LĨNH HỘI DANH HIỆU MỚI:', 'NEW RANK TITLE MASTERED:')} {formatRankTitleLabel(nt, lang)}
+                    <div key={nt.id} className="flex items-center gap-1.5">
+                      <RankTitleIcon title={nt} className="w-6 h-6 shrink-0" alt={formatRankTitleLabel(nt, lang)} />
+                      <span>
+                        ★ {t('LĨNH HỘI DANH HIỆU MỚI:', 'NEW RANK TITLE MASTERED:')} {formatRankTitleLabel(nt, lang)}
+                      </span>
                     </div>
                   ))}
                   {rankedOutcome.promotedTier && (
-                    <div className="text-[#BE185D]">
-                      👑 {t('THĂNG BẬC RANK MỚI:', 'PROMOTED TO NEW RANK TIER:')}{' '}
-                      {formatRankTierLabel(rankedOutcome.promotedTier, lang)}!
+                    <div className="flex items-center gap-1.5 text-[#BE185D]">
+                      <RankTierCrest
+                        tierId={rankedOutcome.promotedTier.id}
+                        stage={1}
+                        className="w-6 h-6 shrink-0"
+                        alt={rankedOutcome.promotedTier.nameEn}
+                      />
+                      <span>
+                        👑 {t('THĂNG BẬC RANK MỚI:', 'PROMOTED TO NEW RANK TIER:')}{' '}
+                        {formatRankTierLabel(rankedOutcome.promotedTier, lang)}!
+                      </span>
                     </div>
                   )}
                 </div>

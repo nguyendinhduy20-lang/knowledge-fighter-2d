@@ -148,6 +148,18 @@ async function testCatalogAndEconomy(): Promise<Catalog> {
     });
   }
 
+  // Verify all 51 Ranking System visual assets (25 evolving badges + 25 mastery title icons + 21:9 hero banner)
+  for (const tierSlug of ['novice', 'scholar', 'expert', 'master', 'sage'] as const) {
+    for (let stage = 1; stage <= 5; stage++) {
+      const badgePath = path.join(ROOT, `client/public/assets/ranking/badges/${tierSlug}_stage${stage}.webp`);
+      const titlePath = path.join(ROOT, `client/public/assets/ranking/titles/${tierSlug}_${stage}.webp`);
+      assert.ok(fs.existsSync(badgePath) && fs.statSync(badgePath).size > 2_000, `Missing rank badge: ${badgePath}`);
+      assert.ok(fs.existsSync(titlePath) && fs.statSync(titlePath).size > 1_000, `Missing rank title icon: ${titlePath}`);
+    }
+  }
+  const rankBannerPath = path.join(ROOT, 'client/public/assets/ranking/banner/ranked_mode_banner_21x9.webp');
+  assert.ok(fs.existsSync(rankBannerPath) && fs.statSync(rankBannerPath).size > 30_000, `Missing ranked hero banner: ${rankBannerPath}`);
+
   let totalQuestions = 0;
   for (const f of FIELD_IDS) {
     assert.equal(freeChars.filter((c) => c.field === f).length, 4, `Field ${f} must have 4 free chars`);
@@ -1759,7 +1771,19 @@ async function testBrowserE2E() {
   await page.screenshot({ path: '/tmp/e2e_17_delete_web.png' });
   console.log('   -> Play Store /privacy, /terms, /delete-account, /.well-known/assetlinks.json, /?web_delete=1 & POST /api/ugc/report verified ✓');
 
-  // Reload cleanly with `?queue_warn_sec=2` to verify Ranking Leaderboard Modal (both tabs) + Live Queue Timer + 2-Minute AI Fallback!
+  // Verify HTTP 200 for new Ranking System WebP assets
+  for (const rankUrl of [
+    '/assets/ranking/banner/ranked_mode_banner_21x9.webp',
+    '/assets/ranking/badges/novice_stage1.webp',
+    '/assets/ranking/badges/sage_stage5.webp',
+    '/assets/ranking/titles/novice_1.webp',
+    '/assets/ranking/titles/sage_5.webp',
+  ]) {
+    const r = await fetch(`${BASE_URL}${rankUrl}`);
+    assert.equal(r.status, 200, `Expected HTTP 200 for ${rankUrl}`);
+  }
+
+  // Reload cleanly with `?queue_warn_sec=2` to verify redesigned 9:3 Online Lobby + Ranking Leaderboard Modal (both tabs) + Live Queue Timer + 2-Minute AI Fallback!
   await page.goto(`${BASE_URL}/?skip_loading=1&queue_warn_sec=2`, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-testid="main-menu-screen"]', { timeout: 10000 });
   await page.click('[data-testid="btn-lang-vi"]');
@@ -1767,7 +1791,63 @@ async function testBrowserE2E() {
   await page.click('[data-testid="btn-enter-game"]');
   await page.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 10000 });
   await page.click('[data-testid="btn-mode-online"]');
-  await page.waitForSelector('[data-testid="btn-open-leaderboard"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="online-lobby-modal"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="ranked-hero-banner"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="friendly-room-panel"]', { timeout: 5000 });
+  await sleep(320);
+
+  // Verify 9:3 asymmetric layout, flush heights, oversized evolving Rank Badge, 5 win dots, KP bar, single-language VI (no ELO / no x/5)
+  const onlineLobbyCheck = await page.evaluate(() => {
+    const hero = document.querySelector('[data-testid="ranked-hero-banner"]') as HTMLElement | null;
+    const friendly = document.querySelector('[data-testid="friendly-room-panel"]') as HTMLElement | null;
+    const badge = document.querySelector('[data-testid="ranked-hero-badge"]') as HTMLImageElement | null;
+    const tierEl = document.querySelector('[data-testid="ranked-hero-tier-name"]') as HTMLElement | null;
+    const dots = [0, 1, 2, 3, 4].map((i) => document.querySelector(`[data-testid="ranked-win-dot-${i}"]`) !== null);
+    const kpBar = document.querySelector('[data-testid="ranked-kp-bar"]') !== null;
+    const heroRect = hero?.getBoundingClientRect();
+    const friendlyRect = friendly?.getBoundingClientRect();
+    return {
+      heroW: heroRect?.width || 0,
+      heroH: heroRect?.height || 0,
+      friendlyW: friendlyRect?.width || 0,
+      friendlyH: friendlyRect?.height || 0,
+      badgeSrc: badge?.getAttribute('src') || '',
+      badgeComplete: Boolean(badge?.complete),
+      badgeNaturalW: badge?.naturalWidth || 0,
+      tierText: (tierEl?.textContent || '').trim(),
+      heroText: (hero?.innerText || '').trim(),
+      dotsCount: dots.filter(Boolean).length,
+      kpBar,
+    };
+  });
+  const totalSplitW = onlineLobbyCheck.heroW + onlineLobbyCheck.friendlyW;
+  const heroRatio = totalSplitW > 0 ? onlineLobbyCheck.heroW / totalSplitW : 0;
+  assert.ok(
+    heroRatio >= 0.7 && heroRatio <= 0.79,
+    `Ranked Hero must occupy ~75% (9/12 cols), got ratio ${heroRatio.toFixed(3)} (${onlineLobbyCheck.heroW} vs ${onlineLobbyCheck.friendlyW})`,
+  );
+  assert.ok(
+    Math.abs(onlineLobbyCheck.heroH - onlineLobbyCheck.friendlyH) <= 4,
+    `Friendly Room panel must be flush in height with Ranked Hero, got ${onlineLobbyCheck.heroH} vs ${onlineLobbyCheck.friendlyH}`,
+  );
+  assert.ok(
+    onlineLobbyCheck.badgeSrc.includes('/assets/ranking/badges/novice_stage1.webp') &&
+      onlineLobbyCheck.badgeComplete &&
+      onlineLobbyCheck.badgeNaturalW >= 300,
+    `Ranked Hero must render crisp evolving Rank Badge WebP, got ${JSON.stringify(onlineLobbyCheck)}`,
+  );
+  assert.equal(onlineLobbyCheck.dotsCount, 5, 'Ranked Hero must display 5 curved win-count dots');
+  assert.equal(onlineLobbyCheck.kpBar, true, 'Ranked Hero must display centered Knowledge Points progress bar');
+  assert.equal(
+    onlineLobbyCheck.tierText.toUpperCase(),
+    'NGƯỜI MỚI',
+    `VI mode must show single-language tier name NGƯỜI MỚI, got "${onlineLobbyCheck.tierText}"`,
+  );
+  assert.ok(
+    !/\bELO\b/i.test(onlineLobbyCheck.heroText) && !/\b[0-5]\s*\/\s*5\b/.test(onlineLobbyCheck.heroText),
+    `Ranked Hero must omit hidden-ELO wording and x/5 labels, got:\n${onlineLobbyCheck.heroText}`,
+  );
+  await page.screenshot({ path: '/tmp/e2e_18b_online_lobby_vi.png' });
 
   // Open Top 100 Daily Leaderboard Modal + 5 Rank Tiers Roadmap Tab & capture screenshots
   await page.click('[data-testid="btn-open-leaderboard"]');
@@ -1781,20 +1861,38 @@ async function testBrowserE2E() {
     roadmapText.includes('NOVICE') && roadmapText.includes('SAGE') && roadmapText.includes('Apotheosis'),
     'Ranking roadmap must display all 5 tiers from NOVICE to SAGE / Apotheosis',
   );
-  await sleep(220);
+  await page.waitForFunction(
+    () => {
+      const imgs = Array.from(document.querySelectorAll('[data-testid="ranking-tiers-roadmap"] img')) as HTMLImageElement[];
+      return imgs.length >= 55 && imgs.every((im) => im.complete && im.naturalWidth >= 100);
+    },
+    undefined,
+    { timeout: 10000 },
+  );
+  const roadmapImgsOk = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll('[data-testid="ranking-tiers-roadmap"] img')) as HTMLImageElement[];
+    return { total: imgs.length, loaded: imgs.filter((im) => im.complete && im.naturalWidth >= 100).length };
+  });
+  assert.ok(
+    roadmapImgsOk.total >= 55 && roadmapImgsOk.loaded === roadmapImgsOk.total,
+    `Ranking roadmap must load all 5 main badges + 25 stage strips + 25 title icons, got ${JSON.stringify(roadmapImgsOk)}`,
+  );
+  await sleep(160);
   await page.screenshot({ path: '/tmp/e2e_19b_ranking_roadmap.png' });
   await page.click('[data-testid="btn-close-leaderboard"]');
   await sleep(120);
 
-  // Start Quick Match alone -> verify live queue timer -> wait 2.5s (simulated 2-min threshold) -> verify AI fallback prompt -> switch straight to VS AI!
+  // Start Quick Match alone -> verify live queue timer + Searching card screenshot -> wait 2.5s (simulated 2-min threshold) -> verify AI fallback prompt -> switch straight to VS AI!
   await page.click('[data-testid="btn-quick-match"]');
   await page.waitForSelector('[data-testid="queue-timer"]', { timeout: 5000 });
+  await sleep(220);
+  await page.screenshot({ path: '/tmp/e2e_18c_online_searching.png' });
   await page.waitForSelector('[data-testid="queue-timeout-prompt"]', { timeout: 6000 });
   await sleep(200);
   await page.screenshot({ path: '/tmp/e2e_20_queue_ai_prompt.png' });
   await page.click('[data-testid="btn-queue-switch-ai"]');
   await page.waitForSelector('[data-testid="field-card-vietnam"]', { timeout: 6000 });
-  console.log('   -> Ranking Top 100 Modal, 5-Tier Roadmap, Live Queue Timer & 2-Minute VS AI Fallback switch verified ✓');
+  console.log('   -> Redesigned 9:3 Online Lobby, 51 Ranking Assets, Top 100 Modal, 5-Tier Roadmap, Live Queue Timer & 2-Minute VS AI Fallback verified ✓');
 
   // Return to Online Lobby cleanly for 2-Tab Quick Match UI Walkthrough on Geography & Wonders (`geo`)
   await page.goto(`${BASE_URL}/?skip_loading=1`, { waitUntil: 'networkidle' });
@@ -1992,6 +2090,13 @@ async function testBrowserE2E() {
   });
   assert.equal(landscapeRotateDisplay, 'none', 'iPhone landscape must hide rotate-device-overlay');
   await iosPage.click('[data-testid="btn-enter-game"]');
+  await iosPage.waitForSelector('[data-testid="btn-mode-online"]', { timeout: 8000 });
+  await iosPage.click('[data-testid="btn-mode-online"]');
+  await iosPage.waitForSelector('[data-testid="ranked-hero-banner"]', { timeout: 8000 });
+  await iosPage.waitForSelector('[data-testid="friendly-room-panel"]', { timeout: 8000 });
+  await sleep(260);
+  await iosPage.screenshot({ path: '/tmp/e2e_ios_online_lobby.png' });
+  await iosPage.click('button[title="Quay lại"], button[title="Back"]');
   await iosPage.waitForSelector('[data-testid="btn-mode-offline"]', { timeout: 8000 });
   await iosPage.click('[data-testid="btn-mode-offline"]');
   await iosPage.waitForSelector('[data-testid="field-card-music"]', { timeout: 8000 });

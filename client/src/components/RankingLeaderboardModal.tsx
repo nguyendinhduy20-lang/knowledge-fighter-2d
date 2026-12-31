@@ -18,7 +18,13 @@ import { getApiBaseUrl } from '../services/nativeAndroid';
 import { useProfile } from '../services/ProfileContext';
 import { resolveAvatarUrl } from '../engine/AssetLoader';
 import { soundEngine } from '../engine/SoundEngine';
-import { RankBadge, RankTierCrest } from './RankBadge';
+import {
+  getRankAccentMeta,
+  getRankBadgeStage,
+  RankBadge,
+  RankTierCrest,
+  RankTitleIcon,
+} from './RankBadge';
 import { TitleBadge } from './TitleBadge';
 
 interface RankingLeaderboardModalProps {
@@ -475,21 +481,32 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                 {RANK_TIERS.map((tier) => {
                   const isCurrentTier = !isGuest && myTier.index === tier.index;
                   const tierCompleted = !isGuest && myRanking.masteredCount >= (tier.index + 1) * 5;
+                  const visual = getRankAccentMeta(tier.id);
+                  const displayStage = tierCompleted
+                    ? 5
+                    : isCurrentTier
+                      ? getRankBadgeStage(myRanking.masteredCount)
+                      : 1;
                   return (
                     <div
                       key={tier.id}
-                      className={`comic-panel-sm rounded-xl p-2.5 bg-[#1E2742] flex flex-col gap-2 relative overflow-hidden ${
+                      className={`comic-panel-sm rounded-xl p-2.5 bg-[#0B1020] flex flex-col gap-2 relative overflow-hidden ${
                         isCurrentTier ? 'ring-2 ring-[#FFE600]' : ''
                       }`}
                     >
                       <div
-                        className="absolute top-0 left-0 right-0 h-1.5 border-b border-[#0B0E18]"
-                        style={{ backgroundColor: tier.accent }}
+                        className="absolute top-0 left-0 right-0 h-1.5 border-b border-black"
+                        style={{ backgroundColor: visual.accent }}
                       />
                       <div className="flex items-center gap-2 pt-1">
-                        <RankTierCrest tierId={tier.id} className="w-8 h-8 shrink-0" />
+                        <RankTierCrest
+                          tierId={tier.id}
+                          stage={displayStage}
+                          className="w-12 h-12 shrink-0"
+                          alt={tier.nameEn}
+                        />
                         <div className="min-w-0">
-                          <div className="font-comic-title text-xs uppercase truncate" style={{ color: tier.accent }}>
+                          <div className="font-comic-title text-xs uppercase truncate" style={{ color: visual.accent }}>
                             {tier.index + 1}. {tier.nameEn}
                           </div>
                           <div className="text-[11px] font-black text-[#FFFDF5] truncate">
@@ -501,6 +518,30 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                         {lang === 'en' ? tier.journeyEn : tier.journeyVi}
                       </p>
 
+                      {/* 5-Stage Badge Evolution Mini Preview */}
+                      <div className="grid grid-cols-5 gap-1 px-1.5 py-1 rounded-lg bg-[#131A2E] border border-black/80">
+                        {[1, 2, 3, 4, 5].map((st) => {
+                          const unlockedStage = tierCompleted || (isCurrentTier && st <= displayStage);
+                          return (
+                            <div
+                              key={st}
+                              className="flex items-center justify-center"
+                              title={`${tier.nameEn} Stage ${st}`}
+                            >
+                              <RankTierCrest
+                                tierId={tier.id}
+                                stage={st}
+                                className={`w-6 h-6 transition-transform ${
+                                  unlockedStage
+                                    ? 'opacity-100 scale-105'
+                                    : 'opacity-35 grayscale'
+                                }`}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+
                       <div className="space-y-1 flex-1">
                         {tier.titles.map((title) => {
                           const mastered = !isGuest && myRanking.masteredCount >= title.order;
@@ -508,17 +549,24 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                           return (
                             <div
                               key={title.id}
-                              className={`px-2 py-1 rounded-lg border-2 text-[10.5px] font-bold flex items-center justify-between gap-1 ${
+                              className={`px-2 py-1 rounded-lg border-2 text-[10.5px] font-bold flex items-center justify-between gap-1.5 ${
                                 mastered
-                                  ? 'bg-[#0E1322] border-[#0B0E18] text-[#FFFDF5]'
+                                  ? 'bg-[#131A2E] border-black text-[#FFFDF5]'
                                   : isNext
                                     ? 'bg-[#FFE600]/20 border-[#FFE600] text-[#FFE600]'
-                                    : 'bg-[#0E1322]/60 border-[#0B0E18]/80 text-slate-400'
+                                    : 'bg-[#0E1322]/60 border-black/80 text-slate-400'
                               }`}
                             >
-                              <span className="truncate">
-                                {title.subIndex + 1}. {formatRankTitleLabel(title, lang)}
-                              </span>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <RankTitleIcon
+                                  title={title}
+                                  className="w-6 h-6 shrink-0"
+                                  glow={mastered}
+                                  dimmed={!mastered && !isNext}
+                                  alt={formatRankTitleLabel(title, lang)}
+                                />
+                                <span className="truncate">{formatRankTitleLabel(title, lang)}</span>
+                              </div>
                               <span className="shrink-0 font-black">
                                 {mastered ? '✓' : isNext ? '▶' : '•'}
                               </span>
