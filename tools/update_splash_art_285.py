@@ -53,6 +53,48 @@ FOLDER_TO_FIELD = {
 
 ORIGINAL_8_FIELDS = {"school", "vietnam", "movie", "music", "food", "sport", "medical", "science"}
 
+# Visually verified Drive-slot (1-based) -> catalog character ID overrides for fields
+# whose Drive Splash Art batch ordering differed from manifest_avatars_all_12_themes.json:
+# - music: Drive batches are 4bce (01-05), fd42 (06-10), bb38 (11-20)
+# - food:  Drive batches are 16ec (01-05), e3ec (06-10), 55d8 (11-15)
+EXPLICIT_SLOT_TO_CID = {
+    ("music", 1): "music:c05",
+    ("music", 2): "music:c01",
+    ("music", 3): "music:c02",
+    ("music", 4): "music:c03",
+    ("music", 5): "music:c04",
+    ("music", 6): "music:c20",
+    ("music", 7): "music:c16",
+    ("music", 8): "music:c17",
+    ("music", 9): "music:c18",
+    ("music", 10): "music:c19",
+    ("music", 11): "music:c15",
+    ("music", 12): "music:c06",
+    ("music", 13): "music:c07",
+    ("music", 14): "music:c08",
+    ("music", 15): "music:c09",
+    ("music", 16): "music:c10",
+    ("music", 17): "music:c11",
+    ("music", 18): "music:c12",
+    ("music", 19): "music:c13",
+    ("music", 20): "music:c14",
+    ("food", 1): "food:c05",
+    ("food", 2): "food:c01",
+    ("food", 3): "food:c02",
+    ("food", 4): "food:c03",
+    ("food", 5): "food:c04",
+    ("food", 6): "food:c15",
+    ("food", 7): "food:c11",
+    ("food", 8): "food:c12",
+    ("food", 9): "food:c13",
+    ("food", 10): "food:c14",
+    ("food", 11): "food:c10",
+    ("food", 12): "food:c06",
+    ("food", 13): "food:c07",
+    ("food", 14): "food:c08",
+    ("food", 15): "food:c09",
+}
+
 
 def norm_vi(s: str) -> str:
     s = s.replace("đ", "d").replace("Đ", "D")
@@ -88,6 +130,7 @@ def main():
     avatar_man = json.load(open(AVATAR_MANIFEST, encoding="utf-8"))
 
     # 1. Build exact lookup maps for catalog characters
+    cat_by_id = {c["id"]: c for c in cat["characters"]}
     cat_by_image = {c["image"]: c for c in cat["characters"]}
     cat_by_field_slot = {}
     for c in cat["characters"]:
@@ -140,7 +183,9 @@ def main():
             assert m and int(m.group(1)) == slot_1based, (
                 f"Unexpected numbering in {folder_name}: index {slot_1based} got {img['name']}"
             )
-            if field in ORIGINAL_8_FIELDS:
+            if (field, slot_1based) in EXPLICIT_SLOT_TO_CID:
+                target = cat_by_id[EXPLICIT_SLOT_TO_CID[(field, slot_1based)]]
+            elif field in ORIGINAL_8_FIELDS:
                 target = orig8_slot_to_char[(field, slot_1based)]
             else:
                 target = cat_by_field_slot[(field, slot_1based)]
