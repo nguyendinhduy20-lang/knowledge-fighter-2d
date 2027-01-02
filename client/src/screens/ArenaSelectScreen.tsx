@@ -125,13 +125,13 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
   const previewMissingKc = preview ? Math.max(0, preview.price - profile.knowCoins) : 0;
 
   return (
-    <div className="mobile-select-shell relative flex-1 flex flex-col gap-1.5 sm:gap-2.5 p-2 sm:p-4 overflow-hidden bg-[#151B2E]">
+    <div className="mobile-select-shell relative flex-1 flex flex-col gap-1.5 sm:gap-2.5 p-2 sm:p-4 overflow-hidden bg-[#0B1020]">
       <img
         src={`${UI_BG}/bg_arena_select.webp?${HD_BG_VER}`}
         alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-26"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-92 pointer-events-none select-none"
       />
-      <div className="absolute inset-0 bg-[#151B2E]/72 comic-halftone pointer-events-none" />
+      <div className="absolute inset-0 bg-[#0B1020]/28 pointer-events-none" />
 
       {/* Top Comic Header & Online Union Pool Strip */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 shrink-0">

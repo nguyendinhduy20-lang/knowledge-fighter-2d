@@ -26,22 +26,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div className="relative flex-1 flex flex-col justify-between overflow-hidden bg-[#151B2E]">
-      {/* Subtle UI GAME Background veiled with dark Neo-Comic Pop charcoal + Ben-Day Halftone */}
+      {/* Official Neo Pop Comic Mode Select Background (01_mode_select) */}
       <img
-        src={`${UI_BG}/bg_mode_select.webp?v=12`}
+        src={`${UI_BG}/bg_mode_select.webp?v=13`}
         alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-26"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-92 pointer-events-none select-none"
       />
-      <div className="absolute inset-0 bg-[#151B2E]/68 comic-halftone pointer-events-none" />
-
-      {/* Diagonal Comic Background Accent Split */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-22"
-        style={{
-          background:
-            'linear-gradient(112deg, rgba(0,229,255,0.45) 0%, rgba(0,229,255,0.12) 49.4%, #0B0E18 49.4%, #0B0E18 50.6%, rgba(255,42,133,0.14) 50.6%, rgba(255,42,133,0.48) 100%)',
-        }}
-      />
+      <div className="absolute inset-0 bg-[#0B1020]/30 pointer-events-none" />
 
       {/* Auth Warning Banner if popup blocked */}
       {authError && (

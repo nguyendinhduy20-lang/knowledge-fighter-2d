@@ -15,7 +15,7 @@ interface FieldSelectScreenProps {
   onConfirm: () => void;
 }
 
-const MODE_BGS = '/assets/neo_comic/modes';
+const UI_BG = '/assets/ui_pack/bg';
 
 export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
   catalog,
@@ -38,14 +38,14 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
   };
 
   return (
-    <div className="mobile-select-shell relative flex-1 flex flex-col justify-between px-2.5 sm:px-6 py-[clamp(5px,1vh,12px)] overflow-hidden bg-[#151B2E]">
-      {/* Mode-specific Neo-Comic Pop Background (Offline Dojo / Online PvP Arena) + Halftone Veil */}
+    <div className="mobile-select-shell relative flex-1 flex flex-col justify-between px-2.5 sm:px-6 py-[clamp(5px,1vh,12px)] overflow-hidden bg-[#0B1020]">
+      {/* Official Neo Pop Comic 20-Field Lobby Background (02_theme_lobby) */}
       <img
-        src={`${MODE_BGS}/${mode === 'online' ? 'online' : 'offline'}.webp?v=12`}
+        src={`${UI_BG}/bg_theme_select.webp?v=13`}
         alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-32"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-92 pointer-events-none select-none"
       />
-      <div className="absolute inset-0 bg-[#151B2E]/72 comic-halftone pointer-events-none" />
+      <div className="absolute inset-0 bg-[#0B1020]/32 pointer-events-none" />
 
       {/* Top Comic Header Strip */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-1 sm:mb-2 shrink-0">

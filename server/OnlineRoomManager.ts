@@ -16,6 +16,8 @@ import { moderateChatMessage, sanitizeDisplayName } from '../shared/moderation';
 import type {
   ChatMessage,
   ClientToServerEvents,
+  MatchFoundEvent,
+  MatchFoundOpponentInfo,
   OnlineMatchEndEvent,
   OnlineProfilePayload,
   OnlineQuestionEvent,
@@ -38,6 +40,7 @@ const DISCONNECT_GRACE_MS = 60_000;
 const IDLE_ROOM_TTL_MS = 15 * 60_000;
 const CHAT_RATE_WINDOW_MS = 10_000;
 const CHAT_RATE_MAX_MSGS = 6;
+const MATCH_CONFIRM_TIMEOUT_MS = Math.max(1_500, Math.min(30_000, Number(process.env.MATCH_CONFIRM_TIMEOUT_MS) || 10_000));
 
 interface MemberInternal extends RoomMember {
   socketId: string;
@@ -100,12 +103,26 @@ interface QueueEntry {
   queuedAt: number;
 }
 
+interface PendingMatchInternal {
+  matchId: string;
+  first: QueueEntry;
+  second: QueueEntry;
+  firstAccepted: boolean;
+  secondAccepted: boolean;
+  expiresAt: number;
+  timeoutMs: number;
+  timer: NodeJS.Timeout;
+  resolved: boolean;
+}
+
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export class OnlineRoomManager {
   private readonly rooms = new Map<string, RoomInternal>();
   private readonly socketRoom = new Map<string, { code: string; slot: Side }>();
   private readonly quickQueue: QueueEntry[] = [];
+  private readonly pendingMatches = new Map<string, PendingMatchInternal>();
+  private readonly socketPendingMatch = new Map<string, string>();
 
   constructor(
     private readonly io: GameIO,
@@ -168,6 +185,7 @@ export class OnlineRoomManager {
 
     socket.on('room:create', (payload, cb) => {
       try {
+        this.cancelPendingMatchForSocket(socket.id, 'self_declined');
         this.leaveCurrentRoom(socket);
         this.removeFromQueue(socket.id);
         const code = this.generateCode();
@@ -209,6 +227,7 @@ export class OnlineRoomManager {
         if (room.members.p2) return cb({ ok: false, error: 'Phòng đã đủ 2 người chơi.' });
         if (room.phase !== 'waiting') return cb({ ok: false, error: 'Trận đấu trong phòng đã bắt đầu.' });
 
+        this.cancelPendingMatchForSocket(socket.id, 'self_declined');
         this.leaveCurrentRoom(socket);
         this.removeFromQueue(socket.id);
 
@@ -287,6 +306,7 @@ export class OnlineRoomManager {
 
     socket.on('room:quick_match', async (payload, cb) => {
       try {
+        this.cancelPendingMatchForSocket(socket.id, 'self_declined');
         this.leaveCurrentRoom(socket);
         this.removeFromQueue(socket.id);
 
@@ -326,9 +346,9 @@ export class OnlineRoomManager {
           queuedAt: Date.now(),
         });
 
-        const matched = this.tryMatchQuickQueue(socket.id);
-        if (matched) {
-          cb({ ok: true, status: 'matched', room: matched.room, slot: matched.slot });
+        const proposal = this.tryMatchQuickQueue(socket.id);
+        if (proposal) {
+          cb({ ok: true, status: 'match_found', proposal });
           return;
         }
         cb({ ok: true, status: 'queued' });
@@ -337,10 +357,27 @@ export class OnlineRoomManager {
       }
     });
 
-    socket.on('room:cancel_queue', () => this.removeFromQueue(socket.id));
+    socket.on('room:cancel_queue', () => {
+      this.removeFromQueue(socket.id);
+      this.cancelPendingMatchForSocket(socket.id, 'self_declined');
+    });
+
+    socket.on('match:accept', (payload) => {
+      const matchId = String(payload?.matchId || '');
+      if (!matchId) return;
+      this.handlePendingMatchAccept(socket.id, matchId);
+    });
+
+    socket.on('match:decline', (payload) => {
+      const matchId = String(payload?.matchId || '');
+      const tracked = this.socketPendingMatch.get(socket.id);
+      if (matchId && tracked && tracked !== matchId) return;
+      this.cancelPendingMatchForSocket(socket.id, 'self_declined');
+    });
 
     socket.on('room:leave', () => {
       this.removeFromQueue(socket.id);
+      this.cancelPendingMatchForSocket(socket.id, 'self_declined');
       this.leaveCurrentRoom(socket);
     });
 
@@ -639,6 +676,7 @@ export class OnlineRoomManager {
 
     socket.on('disconnect', () => {
       this.removeFromQueue(socket.id);
+      this.cancelPendingMatchForSocket(socket.id, 'opponent_disconnected');
       this.handleSocketDisconnect(socket);
     });
   }
@@ -1022,12 +1060,149 @@ export class OnlineRoomManager {
     if (idx >= 0) this.quickQueue.splice(idx, 1);
   }
 
+  private toOpponentInfo(p: OnlineProfilePayload): MatchFoundOpponentInfo {
+    return {
+      name: sanitizeDisplayName(String(p.name || 'Võ Sĩ'), 'Võ Sĩ'),
+      avatar: String(p.avatar || '').slice(0, 512),
+      level: Math.max(1, Math.min(50, Number(p.level) || 1)),
+      equippedTitleId: typeof p.equippedTitleId === 'string' ? p.equippedTitleId.slice(0, 64) : null,
+      rankBadge: p.isGuest ? null : (p.rankBadge ?? null),
+    };
+  }
+
+  private clearPendingMatch(pm: PendingMatchInternal) {
+    pm.resolved = true;
+    clearTimeout(pm.timer);
+    this.pendingMatches.delete(pm.matchId);
+    if (this.socketPendingMatch.get(pm.first.socket.id) === pm.matchId) {
+      this.socketPendingMatch.delete(pm.first.socket.id);
+    }
+    if (this.socketPendingMatch.get(pm.second.socket.id) === pm.matchId) {
+      this.socketPendingMatch.delete(pm.second.socket.id);
+    }
+  }
+
+  private handlePendingMatchTimeout(matchId: string) {
+    const pm = this.pendingMatches.get(matchId);
+    if (!pm || pm.resolved) return;
+    this.clearPendingMatch(pm);
+    if (pm.first.socket.connected) {
+      pm.first.socket.emit('match:cancelled', { matchId, reason: 'timeout' });
+    }
+    if (pm.second.socket.connected) {
+      pm.second.socket.emit('match:cancelled', { matchId, reason: 'timeout' });
+    }
+  }
+
+  private cancelPendingMatchForSocket(socketId: string, actorReason: 'self_declined' | 'opponent_disconnected') {
+    const matchId = this.socketPendingMatch.get(socketId);
+    if (!matchId) return;
+    const pm = this.pendingMatches.get(matchId);
+    if (!pm || pm.resolved) {
+      this.socketPendingMatch.delete(socketId);
+      return;
+    }
+    this.clearPendingMatch(pm);
+    const isFirst = pm.first.socket.id === socketId;
+    const actor = isFirst ? pm.first : pm.second;
+    const other = isFirst ? pm.second : pm.first;
+    if (actorReason === 'self_declined' && actor.socket.connected) {
+      actor.socket.emit('match:cancelled', { matchId, reason: 'self_declined' });
+    }
+    if (other.socket.connected) {
+      other.socket.emit('match:cancelled', {
+        matchId,
+        reason: actorReason === 'opponent_disconnected' ? 'opponent_disconnected' : 'opponent_declined',
+      });
+    }
+  }
+
+  private handlePendingMatchAccept(socketId: string, matchId: string) {
+    const pm = this.pendingMatches.get(matchId);
+    if (!pm || pm.resolved) return;
+    const isFirst = pm.first.socket.id === socketId;
+    const isSecond = pm.second.socket.id === socketId;
+    if (!isFirst && !isSecond) return;
+
+    if (isFirst) pm.firstAccepted = true;
+    else pm.secondAccepted = true;
+
+    if (pm.firstAccepted && pm.secondAccepted) {
+      this.clearPendingMatch(pm);
+      if (!pm.first.socket.connected || !pm.second.socket.connected) {
+        if (pm.first.socket.connected) {
+          pm.first.socket.emit('match:cancelled', { matchId, reason: 'opponent_disconnected' });
+        }
+        if (pm.second.socket.connected) {
+          pm.second.socket.emit('match:cancelled', { matchId, reason: 'opponent_disconnected' });
+        }
+        return;
+      }
+      this.finalizeMatchedRoom(pm.first, pm.second);
+      return;
+    }
+
+    if (pm.first.socket.connected) {
+      pm.first.socket.emit('match:found_update', {
+        matchId,
+        myAccepted: pm.firstAccepted,
+        opponentAccepted: pm.secondAccepted,
+      });
+    }
+    if (pm.second.socket.connected) {
+      pm.second.socket.emit('match:found_update', {
+        matchId,
+        myAccepted: pm.secondAccepted,
+        opponentAccepted: pm.firstAccepted,
+      });
+    }
+  }
+
+  private finalizeMatchedRoom(first: QueueEntry, second: QueueEntry) {
+    const now = Date.now();
+    const code = this.generateCode();
+    const p1 = this.makeMember('p1', first.socket.id, first.profile, first.hiddenElo);
+    const p2 = this.makeMember('p2', second.socket.id, second.profile, second.hiddenElo);
+    const field: FieldId = 'vietnam';
+    const room: RoomInternal = {
+      code,
+      phase: 'waiting',
+      hostSlot: 'p1',
+      isPrivateRoom: false,
+      isRankedMatch: true,
+      members: { p1, p2 },
+      field,
+      unionArenas: computeUnionArenas(p1.unlockedArenas, p2.unlockedArenas, field, this.store.catalog),
+      arenaId: null,
+      chat: [
+        this.sysMsg(
+          `Ghép trận Xếp Hạng thành công! ${p1.name} (Chủ phòng) vs ${p2.name}. Hãy bàn luận và bấm Sẵn sàng!`,
+        ),
+      ],
+      round: 1,
+      roundTimeLeft: COMBAT_CONFIG.ROUND_TIME_SEC,
+      activeTurns: {},
+      turnCounters: { p1: 0, p2: 0 },
+      rankStats: this.emptyRankStats(),
+      matchSeq: 0,
+      lastActivityAt: now,
+    };
+
+    this.rooms.set(code, room);
+    this.socketRoom.set(first.socket.id, { code, slot: 'p1' });
+    this.socketRoom.set(second.socket.id, { code, slot: 'p2' });
+    first.socket.join(code);
+    second.socket.join(code);
+    const snap = this.snapshot(room);
+    first.socket.emit('room:matched', { room: snap, slot: 'p1' });
+    second.socket.emit('room:matched', { room: snap, slot: 'p2' });
+  }
+
   /**
    * Pairs waiting Quick Match players by closest Hidden ELO within dynamic tolerance.
-   * When population is small (<= 2 waiting players), bypasses ELO after a brief 2.5s burst window
-   * so players never get stuck waiting for a match.
+   * Sends a 10-second Match Found confirmation modal to both players before creating the Ranked room.
    */
-  private tryMatchQuickQueue(triggerSocketId?: string): { room: RoomSnapshot; slot: Side } | null {
+  private tryMatchQuickQueue(triggerSocketId?: string): MatchFoundEvent | null {
     // Prune disconnected sockets first
     for (let i = this.quickQueue.length - 1; i >= 0; i--) {
       if (!this.quickQueue[i].socket.connected) {
@@ -1035,7 +1210,7 @@ export class OnlineRoomManager {
       }
     }
 
-    let triggerResult: { room: RoomSnapshot; slot: Side } | null = null;
+    let triggerProposal: MatchFoundEvent | null = null;
     const now = Date.now();
 
     while (this.quickQueue.length >= 2) {
@@ -1070,57 +1245,55 @@ export class OnlineRoomManager {
 
       const entryB = this.quickQueue.splice(bestJ, 1)[0];
       const entryA = this.quickQueue.splice(bestI, 1)[0];
-      // Earlier-queued player becomes Host (p1)
+      // Earlier-queued player becomes Host (p1) once both accept
       const [first, second] = entryA.queuedAt <= entryB.queuedAt ? [entryA, entryB] : [entryB, entryA];
 
-      const code = this.generateCode();
-      const p1 = this.makeMember('p1', first.socket.id, first.profile, first.hiddenElo);
-      const p2 = this.makeMember('p2', second.socket.id, second.profile, second.hiddenElo);
-      const field: FieldId = 'vietnam';
-      const room: RoomInternal = {
-        code,
-        phase: 'waiting',
-        hostSlot: 'p1',
-        isPrivateRoom: false,
-        isRankedMatch: true,
-        members: { p1, p2 },
-        field,
-        unionArenas: computeUnionArenas(p1.unlockedArenas, p2.unlockedArenas, field, this.store.catalog),
-        arenaId: null,
-        chat: [
-          this.sysMsg(
-            `Ghép trận Xếp Hạng thành công! ${p1.name} (Chủ phòng) vs ${p2.name}. Hãy bàn luận và bấm Sẵn sàng!`,
-          ),
-        ],
-        round: 1,
-        roundTimeLeft: COMBAT_CONFIG.ROUND_TIME_SEC,
-        activeTurns: {},
-        turnCounters: { p1: 0, p2: 0 },
-        rankStats: this.emptyRankStats(),
-        matchSeq: 0,
-        lastActivityAt: now,
+      const matchId = `pm-${crypto.randomBytes(6).toString('hex')}`;
+      const expiresAt = now + MATCH_CONFIRM_TIMEOUT_MS;
+      const timer = setTimeout(() => this.handlePendingMatchTimeout(matchId), MATCH_CONFIRM_TIMEOUT_MS);
+      const pm: PendingMatchInternal = {
+        matchId,
+        first,
+        second,
+        firstAccepted: false,
+        secondAccepted: false,
+        expiresAt,
+        timeoutMs: MATCH_CONFIRM_TIMEOUT_MS,
+        timer,
+        resolved: false,
+      };
+      this.pendingMatches.set(matchId, pm);
+      this.socketPendingMatch.set(first.socket.id, matchId);
+      this.socketPendingMatch.set(second.socket.id, matchId);
+
+      const proposalForFirst: MatchFoundEvent = {
+        matchId,
+        expiresAt,
+        timeoutMs: MATCH_CONFIRM_TIMEOUT_MS,
+        opponent: this.toOpponentInfo(second.profile),
+        myAccepted: false,
+        opponentAccepted: false,
+      };
+      const proposalForSecond: MatchFoundEvent = {
+        matchId,
+        expiresAt,
+        timeoutMs: MATCH_CONFIRM_TIMEOUT_MS,
+        opponent: this.toOpponentInfo(first.profile),
+        myAccepted: false,
+        opponentAccepted: false,
       };
 
-      this.rooms.set(code, room);
-      this.socketRoom.set(first.socket.id, { code, slot: 'p1' });
-      this.socketRoom.set(second.socket.id, { code, slot: 'p2' });
-      first.socket.join(code);
-      second.socket.join(code);
-      const snap = this.snapshot(room);
+      first.socket.emit('match:found', proposalForFirst);
+      second.socket.emit('match:found', proposalForSecond);
 
       if (triggerSocketId && first.socket.id === triggerSocketId) {
-        second.socket.emit('room:matched', { room: snap, slot: 'p2' });
-        triggerResult = { room: snap, slot: 'p1' };
+        triggerProposal = proposalForFirst;
       } else if (triggerSocketId && second.socket.id === triggerSocketId) {
-        first.socket.emit('room:matched', { room: snap, slot: 'p1' });
-        triggerResult = { room: snap, slot: 'p2' };
-      } else {
-        first.socket.emit('room:matched', { room: snap, slot: 'p1' });
-        second.socket.emit('room:matched', { room: snap, slot: 'p2' });
+        triggerProposal = proposalForSecond;
       }
     }
 
-    return triggerResult;
+    return triggerProposal;
   }
 
   private emptyRankStats(): { p1: SlotPerfAccumulator; p2: SlotPerfAccumulator } {

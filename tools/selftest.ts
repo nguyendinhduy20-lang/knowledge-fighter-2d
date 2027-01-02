@@ -1134,23 +1134,61 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
     new Promise<void>((res) => q2.once('connect', res)),
   ]);
 
-  const p1Prof = { uid: 'qm-p1', name: 'Nhanh 1', avatar: '', level: 2, unlockedChars: freeChars, unlockedArenas: freeArenas };
-  const p2Prof = { uid: 'qm-p2', name: 'Nhanh 2', avatar: '', level: 2, unlockedChars: freeChars, unlockedArenas: freeArenas };
+  const p1Prof = { uid: 'qm-p1', name: 'Nhanh 1', avatar: 'assets/fields/vietnam/avatars/c01.webp', level: 2, unlockedChars: freeChars, unlockedArenas: freeArenas };
+  const p2Prof = { uid: 'qm-p2', name: 'Nhanh 2', avatar: 'assets/fields/vietnam/avatars/c02.webp', level: 4, unlockedChars: freeChars, unlockedArenas: freeArenas };
 
+  // (0) Verify 10s Match Found Decline cancels cleanly for BOTH players (returns to Ranked Lobby)
+  const fd1P = new Promise<{ matchId: string; timeoutMs: number; opponent: { name: string; avatar: string; level: number } }>((res) =>
+    q1.once('match:found', res),
+  );
+  const fd2P = new Promise<{ matchId: string; timeoutMs: number; opponent: { name: string; avatar: string; level: number } }>((res) =>
+    q2.once('match:found', res),
+  );
+  const cancel1P = new Promise<{ matchId: string; reason: string }>((res) => q1.once('match:cancelled', res));
+  const cancel2P = new Promise<{ matchId: string; reason: string }>((res) => q2.once('match:cancelled', res));
+
+  const d1 = await new Promise<{ ok: true; status: string } | { ok: false; error: string }>((res) =>
+    q1.emit('room:quick_match', { profile: p1Prof }, res),
+  );
+  assert.ok(d1.ok && d1.status === 'queued', 'First Quick Match player must queue');
+  const d2 = await new Promise<{ ok: true; status: string } | { ok: false; error: string }>((res) =>
+    q2.emit('room:quick_match', { profile: p2Prof }, res),
+  );
+  assert.ok(d2.ok && d2.status === 'match_found', 'Second Quick Match player must receive match_found');
+  const [fd1, fd2] = await Promise.all([fd1P, fd2P]);
+  assert.equal(fd1.matchId, fd2.matchId);
+  assert.equal(fd1.timeoutMs, 10000);
+  assert.equal(fd1.opponent.name, 'Nhanh 2');
+  assert.equal(fd1.opponent.avatar, p2Prof.avatar);
+  assert.equal(fd2.opponent.name, 'Nhanh 1');
+  assert.equal(fd2.opponent.avatar, p1Prof.avatar);
+  q2.emit('match:decline', { matchId: fd2.matchId });
+  const [c1, c2] = await Promise.all([cancel1P, cancel2P]);
+  assert.equal(c1.reason, 'opponent_declined');
+  assert.equal(c2.reason, 'self_declined');
+
+  // (1) Re-queue & verify Dual Accept enters the Ranked Quick Match room cleanly
+  const p1Found = new Promise<{ matchId: string }>((res) => q1.once('match:found', res));
+  const p2Found = new Promise<{ matchId: string }>((res) => q2.once('match:found', res));
   const p1Matched = new Promise<{ room: RoomSnapshot; slot: 'p1' | 'p2' }>((res) => q1.once('room:matched', res));
+  const p2Matched = new Promise<{ room: RoomSnapshot; slot: 'p1' | 'p2' }>((res) => q2.once('room:matched', res));
+
   const q1Ack = await new Promise<{ ok: true; status: string } | { ok: false; error: string }>((res) =>
     q1.emit('room:quick_match', { profile: p1Prof }, res),
   );
   assert.ok(q1Ack.ok && q1Ack.status === 'queued', 'First Quick Match player must queue');
 
-  const q2Ack = await new Promise<{ ok: true; status: string; room?: RoomSnapshot; slot?: 'p1' | 'p2' } | { ok: false; error: string }>((res) =>
+  const q2Ack = await new Promise<{ ok: true; status: string } | { ok: false; error: string }>((res) =>
     q2.emit('room:quick_match', { profile: p2Prof }, res),
   );
-  assert.ok(q2Ack.ok && q2Ack.status === 'matched' && q2Ack.room, 'Second Quick Match player must match immediately');
-  const m1 = await p1Matched;
+  assert.ok(q2Ack.ok && q2Ack.status === 'match_found', 'Second Quick Match player must receive match_found');
+  const [mf1, mf2] = await Promise.all([p1Found, p2Found]);
+  q1.emit('match:accept', { matchId: mf1.matchId });
+  q2.emit('match:accept', { matchId: mf2.matchId });
+  const [m1, m2] = await Promise.all([p1Matched, p2Matched]);
   assert.equal(m1.slot, 'p1');
-  assert.equal(q2Ack.slot, 'p2');
-  assert.equal(m1.room.code, q2Ack.room.code);
+  assert.equal(m2.slot, 'p2');
+  assert.equal(m1.room.code, m2.room.code);
 
   // Track exact event order & lastMatchResult receipt for BOTH Quick Match players!
   const p1Events: string[] = [];
@@ -1243,6 +1281,7 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
   await Promise.all(eloSocks.map((s) => new Promise<void>((res) => s.once('connect', res))));
   const eloRooms = new Map<string, RoomSnapshot>();
   eloSocks.forEach((s, idx) => {
+    s.on('match:found', ({ matchId }) => s.emit('match:accept', { matchId }));
     s.on('room:matched', ({ room }) => eloRooms.set(eloSpecs[idx].uid, room));
   });
   for (let i = 0; i < eloSpecs.length; i++) {
@@ -1269,7 +1308,7 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
       );
     });
   }
-  await sleep(300);
+  await sleep(350);
   assert.equal(eloRooms.size, 4, 'All 4 ELO test players must be matched');
   assert.equal(
     eloRooms.get('elo-low-1')?.code,
@@ -1298,6 +1337,8 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
     new Promise<void>((res) => isoA.once('connect', res)),
     new Promise<void>((res) => isoB.once('connect', res)),
   ]);
+  isoA.on('match:found', ({ matchId }) => isoA.emit('match:accept', { matchId }));
+  isoB.on('match:found', ({ matchId }) => isoB.emit('match:accept', { matchId }));
   const isoMatched = Promise.all([
     new Promise<RoomSnapshot>((res) => isoA.once('room:matched', ({ room }) => res(room))),
     new Promise<RoomSnapshot>((res) => isoB.once('room:matched', ({ room }) => res(room))),
@@ -1357,7 +1398,9 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
   // High-concurrency stress check: 60 simultaneous Quick Match players (30 parallel rooms!)
   const sockets: TSocket[] = [];
   for (let i = 0; i < 60; i++) {
-    sockets.push(io(BASE_URL, { transports: ['websocket'] }));
+    const s: TSocket = io(BASE_URL, { transports: ['websocket'] });
+    s.on('match:found', ({ matchId }) => s.emit('match:accept', { matchId }));
+    sockets.push(s);
   }
   await Promise.all(sockets.map((s) => new Promise<void>((res) => s.once('connect', res))));
   await Promise.all(
@@ -1381,6 +1424,7 @@ async function testQuickMatchAndConcurrency(catalog: Catalog) {
         }),
     ),
   );
+  await sleep(350);
   const h = (await (await fetch(`${BASE_URL}/api/health`)).json()) as {
     catalog: { characters: number; arenas: number; questions: number };
     online: { activeRooms: number; connectedSockets: number };
@@ -1654,6 +1698,22 @@ async function testBrowserE2E() {
     prehistoricSelectAvatars.total === 15 && prehistoricSelectAvatars.v3Loaded === 15,
     `CharacterSelect must load all 15 ?v=3 256x256 prehistoric avatars, got ${JSON.stringify(prehistoricSelectAvatars)}`,
   );
+  // Verify Offline AI already locked its fighter with visible Splash Art on entry + Fighter Profile modal opens cleanly!
+  await page.waitForSelector('[data-testid="char-splash-p2"]');
+  await page.waitForSelector('[data-testid="p2-locked-stamp"]');
+  const offlineAiSplashOk = await page.locator('[data-testid="char-splash-p2"]').evaluate((el) => {
+    const img = el as HTMLImageElement;
+    return { src: img.getAttribute('src') || '', complete: img.complete, w: img.naturalWidth };
+  });
+  assert.ok(
+    offlineAiSplashOk.src.includes('/assets/fields/prehistoric/splash/') && offlineAiSplashOk.complete && offlineAiSplashOk.w >= 400,
+    `Offline CharacterSelect must immediately display AI's locked Prehistoric Splash Art, got ${JSON.stringify(offlineAiSplashOk)}`,
+  );
+  await page.click('[data-testid="btn-fighter-profile-p1"]');
+  await page.waitForSelector('[data-testid="fighter-profile-modal"]', { timeout: 5000 });
+  await page.screenshot({ path: '/tmp/e2e_03c_fighter_profile_modal.png' });
+  await page.click('[data-testid="btn-close-fighter-profile"]');
+  await sleep(120);
   await page.screenshot({ path: '/tmp/e2e_03b_prehistoric_char.png' });
   await page.click('[data-testid="btn-confirm-char"]');
 
@@ -1959,6 +2019,30 @@ async function testBrowserE2E() {
   await page2.waitForSelector('[data-testid="btn-quick-match"]');
   await page2.click('[data-testid="btn-quick-match"]');
 
+  // Both tabs see 10s Match Found confirmation modal with opponent avatar & name!
+  await page.waitForSelector('[data-testid="match-found-modal"]', { timeout: 10000 });
+  await page2.waitForSelector('[data-testid="match-found-modal"]', { timeout: 10000 });
+  await page.waitForSelector('[data-testid="match-found-opponent-avatar"]');
+  await page.waitForSelector('[data-testid="match-found-opponent-name"]');
+  await page.waitForSelector('[data-testid="match-found-countdown"]');
+  await sleep(180);
+  await page.screenshot({ path: '/tmp/e2e_07a_match_found_modal.png' });
+
+  // First test Decline: P2 declines -> BOTH return cleanly to Ranked Lobby with notice!
+  await page2.click('[data-testid="btn-decline-match"]');
+  await page.waitForSelector('[data-testid="match-cancelled-notice"]', { timeout: 6000 });
+  await page2.waitForSelector('[data-testid="match-cancelled-notice"]', { timeout: 6000 });
+  await page.waitForSelector('[data-testid="btn-quick-match"]', { timeout: 6000 });
+  await page2.waitForSelector('[data-testid="btn-quick-match"]', { timeout: 6000 });
+
+  // Re-queue and test Dual Accept -> enter Ranked Quick Match room!
+  await page.click('[data-testid="btn-quick-match"]');
+  await page2.click('[data-testid="btn-quick-match"]');
+  await page.waitForSelector('[data-testid="match-found-modal"]', { timeout: 10000 });
+  await page2.waitForSelector('[data-testid="match-found-modal"]', { timeout: 10000 });
+  await page.click('[data-testid="btn-accept-match"]');
+  await page2.click('[data-testid="btn-accept-match"]');
+
   // Both tabs matched into the same Ranked Quick Match room!
   await page.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
   await page2.waitForSelector('[data-testid="btn-room-ready"]', { timeout: 10000 });
@@ -2055,6 +2139,16 @@ async function testBrowserE2E() {
   await page2.click('button[title="Tạm dừng / Rời trận"]');
   await page2.click('button:has-text("RỜI TRẬN VỀ SẢNH")');
   await page.waitForSelector('[data-testid="btn-rematch"]', { timeout: 10000 });
+  await page.waitForSelector('[data-testid="result-char-splash"]', { timeout: 5000 });
+  await sleep(260);
+  const resultSplashOk = await page.locator('[data-testid="result-char-splash"]').evaluate((el) => {
+    const img = el as HTMLImageElement;
+    return { src: img.getAttribute('src') || '', complete: img.complete, w: img.naturalWidth };
+  });
+  assert.ok(
+    resultSplashOk.src.includes('/assets/fields/geo/splash/') && resultSplashOk.complete && resultSplashOk.w >= 400,
+    `ResultScreen must render character Splash Art, got ${JSON.stringify(resultSplashOk)}`,
+  );
   await page.screenshot({ path: '/tmp/e2e_10_quickmatch_result.png' });
   console.log('   -> 2-tab Quick Match battle (Geography & Wonders PvP) + Online Unlocks + ResultScreen UI verified ✓');
 

@@ -1,7 +1,7 @@
 import { isNativeAndroid } from './nativeAndroid';
 
 /** Cache-busting version for upgraded 2280x1080 low-compression WebP backgrounds */
-export const HD_BG_VER = 'v=12';
+export const HD_BG_VER = 'v=13';
 
 /** Free GitHub Pages CDN serving offloaded HD 2280x1080 arenas & loading themes on Web */
 const DEFAULT_GH_PAGES_CDN = 'https://nguyendinhduy20-lang.github.io/knowledge-fighter-2d';

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { UGC_REPORT_REASONS, type UgcReportReason } from '@shared/moderation';
-import type { RoomSnapshot, Side, UgcReportPayload } from '@shared/protocol';
+import type { MatchFoundEvent, RoomSnapshot, Side, UgcReportPayload } from '@shared/protocol';
 import {
   getCurrentSeasonInfo,
   getLatestMasteredTitle,
@@ -29,6 +29,9 @@ interface OnlineLobbyScreenProps {
   room: RoomSnapshot | null;
   mySlot: Side | null;
   queued: boolean;
+  pendingMatch: MatchFoundEvent | null;
+  matchNotice: string | null;
+  onDismissMatchNotice: () => void;
   error: string | null;
   blockedUids: string[];
   moderationNotice: { id: number; level: 'warn' | 'blocked'; message: string } | null;
@@ -36,6 +39,8 @@ interface OnlineLobbyScreenProps {
   onToggleBlockUser: (targetUid: string, blocked: boolean) => void;
   onReportUser: (payload: UgcReportPayload) => Promise<{ ok: true; reportId: string } | { ok: false; error: string }>;
   onQuickMatch: () => void;
+  onAcceptMatch: (matchId: string) => void;
+  onDeclineMatch: (matchId: string) => void;
   onCancelQueue: () => void;
   onSwitchToOffline: () => void;
   onOpenLeaderboard: (tab?: 'leaderboard' | 'roadmap') => void;
@@ -109,6 +114,9 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   room,
   mySlot,
   queued,
+  pendingMatch,
+  matchNotice,
+  onDismissMatchNotice,
   error,
   blockedUids,
   moderationNotice,
@@ -116,6 +124,8 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   onToggleBlockUser,
   onReportUser,
   onQuickMatch,
+  onAcceptMatch,
+  onDeclineMatch,
   onCancelQueue,
   onSwitchToOffline,
   onOpenLeaderboard,
@@ -137,12 +147,39 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   const [reportResult, setReportResult] = useState<{ ok: true; reportId: string } | { ok: false; error: string } | null>(null);
   const [queueElapsedSec, setQueueElapsedSec] = useState(0);
   const [timeoutPromptDismissed, setTimeoutPromptDismissed] = useState(false);
+  const [matchRemainMs, setMatchRemainMs] = useState(10_000);
+  const lastUrgentSecRef = useRef<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const hadP2Ref = useRef(Boolean(room?.members.p2));
   const quickChips = isEn ? QUICK_CHIPS_EN : QUICK_CHIPS_VI;
   const blockedSet = useMemo(() => new Set(blockedUids), [blockedUids]);
   const myRanking = useMemo(() => normalizeRankingState(profile.ranking), [profile.ranking]);
   const season = useMemo(() => getCurrentSeasonInfo(), []);
+
+  // Smooth 10-second confirmation countdown synced to local clock upon receipt (immune to server/client clock skew)
+  useEffect(() => {
+    if (!pendingMatch) {
+      setMatchRemainMs(10_000);
+      lastUrgentSecRef.current = null;
+      return;
+    }
+    const totalMs = Math.max(1_000, pendingMatch.timeoutMs || 10_000);
+    const deadline = Date.now() + totalMs;
+    setMatchRemainMs(totalMs);
+    lastUrgentSecRef.current = null;
+
+    const tick = () => {
+      const rem = Math.max(0, deadline - Date.now());
+      setMatchRemainMs(rem);
+      const sec = Math.ceil(rem / 1000);
+      if (sec >= 1 && sec <= 3 && lastUrgentSecRef.current !== sec) {
+        lastUrgentSecRef.current = sec;
+        soundEngine.playUrgentTick();
+      }
+    };
+    const id = window.setInterval(tick, 80);
+    return () => window.clearInterval(id);
+  }, [pendingMatch?.matchId, pendingMatch?.timeoutMs]);
 
   // Production threshold = 120s (2 minutes); supports `?queue_warn_sec=N` query param for automated E2E testing
   const queueWarnThresholdSec = useMemo(() => {
@@ -320,6 +357,25 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
           {error && (
             <div className="ranked-comic-pill px-3.5 py-0.5 rounded-xl bg-[#FF3B30] text-white text-[clamp(10px,0.95vw,14px)] font-black text-center shrink-0">
               ⚠ {error}
+            </div>
+          )}
+
+          {matchNotice && !error && (
+            <div
+              data-testid="match-cancelled-notice"
+              className="ranked-comic-pill px-3.5 py-1 rounded-xl bg-[#FFD600] text-[#0B1020] text-[clamp(10px,0.92vw,13px)] font-black flex items-center justify-between gap-2 shrink-0"
+            >
+              <span className="truncate">ℹ {matchNotice}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onDismissMatchNotice();
+                }}
+                className="px-2 py-0.5 rounded bg-[#0B1020] text-[#FFD600] text-[10px] font-black uppercase cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
             </div>
           )}
 
@@ -757,8 +813,169 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
           </div>
         </div>
 
+        {/* 10-Second Online Match Found Confirmation Modal (Accept / Decline) */}
+        {pendingMatch && (() => {
+          const opp = pendingMatch.opponent;
+          const totalMs = Math.max(1_000, pendingMatch.timeoutMs || 10_000);
+          const pct = Math.max(0, Math.min(100, (matchRemainMs / totalMs) * 100));
+          const remainSec = Math.max(0, Math.ceil(matchRemainMs / 1000));
+          const isUrgent = remainSec <= 3;
+          const oppInitials = (opp.name || 'P2')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((s) => s[0]?.toUpperCase() || '')
+            .join('') || 'P2';
+
+          return (
+            <div
+              data-testid="match-found-modal"
+              className="mobile-modal-backdrop fixed inset-0 z-50 bg-[#060913]/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
+            >
+              <div className="mobile-match-found-shell relative comic-panel-lg rounded-xl sm:rounded-2xl w-[min(96%,560px)] max-h-[96dvh] bg-[#0B1020] border-[3px] sm:border-[4px] border-black shadow-[8px_8px_0_#000] overflow-hidden flex flex-col">
+                {/* Top Header + Live 10s Countdown Pill */}
+                <div className="mobile-match-found-header px-3.5 sm:px-5 py-2 sm:py-3 bg-gradient-to-r from-[#FF2A85] via-[#E11D48] to-[#FF2A85] border-b-[3px] border-black flex items-center justify-between gap-2 shrink-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-base sm:text-xl leading-none animate-bounce">⚡</span>
+                    <div className="min-w-0">
+                      <h3 className="font-comic-title text-sm sm:text-xl text-[#FFD600] uppercase leading-tight drop-shadow-[2px_2px_0_#000] truncate">
+                        {t('TÌM THẤY ĐỐI THỦ!', 'MATCH FOUND!')}
+                      </h3>
+                      <p className="mobile-hide-short text-[10px] sm:text-xs font-extrabold text-white/95 truncate">
+                        {t('Xác nhận ghép trận Xếp Hạng 1vs1 trong 10 giây', 'Confirm your Ranked 1vs1 match within 10 seconds')}
+                      </p>
+                    </div>
+                  </div>
+                  <div
+                    data-testid="match-found-countdown"
+                    className={`mobile-match-found-countdown px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-xl border-[2.5px] border-black shadow-[3px_3px_0_#000] font-comic-num text-base sm:text-2xl font-black tabular-nums shrink-0 ${
+                      isUrgent ? 'bg-[#FF3B30] text-white animate-pulse' : 'bg-[#FFD600] text-[#0B1020]'
+                    }`}
+                  >
+                    {remainSec}s
+                  </div>
+                </div>
+
+                {/* Smooth Animated Countdown Bar */}
+                <div className="h-1.5 sm:h-2.5 w-full bg-[#151B2E] border-b-2 border-black overflow-hidden shrink-0">
+                  <div
+                    className="h-full transition-[width] duration-100 linear"
+                    style={{
+                      width: `${pct}%`,
+                      background: isUrgent
+                        ? 'linear-gradient(90deg, #FF3B30, #FF8800)'
+                        : 'linear-gradient(90deg, #00E5FF, #22C55E, #FFD600)',
+                    }}
+                  />
+                </div>
+
+                {/* Body: Opponent Avatar, Name, Badges & Dual-Ready Status */}
+                <div className="mobile-match-found-body p-3 sm:p-5 flex flex-col gap-2.5 sm:gap-4 comic-halftone bg-[#10182E]/92 overflow-y-auto custom-scroll">
+                  <div className="mobile-match-found-opp rounded-xl bg-[#0B1020] border-[2.5px] sm:border-[3px] border-black shadow-[4px_4px_0_#000] p-2.5 sm:p-4 flex items-center gap-3 sm:gap-4 shrink-0">
+                    {/* Opponent Avatar */}
+                    <div className="mobile-match-found-avatar relative w-14 h-14 sm:w-20 sm:h-20 rounded-2xl border-[3px] border-[#00E5FF] shadow-[4px_4px_0_#000] bg-[#151B2E] overflow-hidden shrink-0 flex items-center justify-center">
+                      {opp.avatar ? (
+                        <img
+                          data-testid="match-found-opponent-avatar"
+                          src={resolveAvatarUrl(opp.avatar)}
+                          alt={opp.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div
+                          data-testid="match-found-opponent-avatar"
+                          className="w-full h-full bg-gradient-to-br from-[#FF2A85] to-[#7C3AED] flex items-center justify-center font-comic-title text-xl sm:text-3xl text-[#FFD600]"
+                        >
+                          {oppInitials}
+                        </div>
+                      )}
+                      <span className="absolute -bottom-0.5 -right-0.5 px-1.5 py-0.5 rounded-tl-md bg-[#FFD600] border-t-2 border-l-2 border-black font-comic-num text-[9px] sm:text-[10.5px] font-black text-[#0B1020] leading-none">
+                        LV.{opp.level}
+                      </span>
+                    </div>
+
+                    {/* Opponent Name + Rank + Title */}
+                    <div className="flex-1 min-w-0 text-left space-y-0.5 sm:space-y-1">
+                      <div className="text-[9px] sm:text-[10.5px] font-black uppercase tracking-wider text-[#00E5FF]">
+                        ⚔ {t('ĐỐI THỦ ĐƯỢC GHÉP', 'MATCHED OPPONENT')}
+                      </div>
+                      <div
+                        data-testid="match-found-opponent-name"
+                        className="font-comic-title text-base sm:text-2xl text-[#FFFDF5] uppercase leading-tight truncate drop-shadow-[2px_2px_0_#000]"
+                      >
+                        {opp.name}
+                      </div>
+                      {(opp.rankBadge || opp.equippedTitleId) && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {opp.rankBadge && (
+                            <RankBadge masteredCount={opp.rankBadge.masteredCount} size="xs" />
+                          )}
+                          {opp.equippedTitleId && (
+                            <TitleBadge titleId={opp.equippedTitleId} size="xs" />
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Both Players Confirmation Status Strip */}
+                  <div className="grid grid-cols-2 gap-2 text-[10px] sm:text-xs font-black uppercase shrink-0">
+                    <div
+                      className={`mobile-match-found-status px-2.5 py-1.5 rounded-lg border-2 border-black text-center truncate ${
+                        pendingMatch.myAccepted
+                          ? 'bg-[#22C55E] text-[#0B1020]'
+                          : 'bg-[#1E2742] text-[#FFD600]'
+                      }`}
+                    >
+                      {pendingMatch.myAccepted
+                        ? `✓ ${t('BẠN: ĐÃ ĐỒNG Ý', 'YOU: ACCEPTED')}`
+                        : `⏳ ${t('BẠN: CHỜ XÁC NHẬN', 'YOU: PENDING')}`}
+                    </div>
+                    <div
+                      className={`mobile-match-found-status px-2.5 py-1.5 rounded-lg border-2 border-black text-center truncate ${
+                        pendingMatch.opponentAccepted
+                          ? 'bg-[#22C55E] text-[#0B1020]'
+                          : 'bg-[#1E2742] text-slate-300'
+                      }`}
+                    >
+                      {pendingMatch.opponentAccepted
+                        ? `✓ ${t('ĐỐI THỦ: ĐÃ ĐỒNG Ý', 'RIVAL: ACCEPTED')}`
+                        : `⏳ ${t('ĐỐI THỦ: ĐANG CHỜ...', 'RIVAL: PENDING...')}`}
+                    </div>
+                  </div>
+
+                  {/* Accept / Decline CTA Buttons */}
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-0.5 shrink-0">
+                    <button
+                      type="button"
+                      data-testid="btn-decline-match"
+                      onClick={() => onDeclineMatch(pendingMatch.matchId)}
+                      className="mobile-match-found-btn comic-skew-btn py-2 sm:py-3 px-3 bg-[#FF3B30] hover:bg-[#FF5247] text-white font-comic-title text-xs sm:text-base uppercase cursor-pointer"
+                    >
+                      <span>✕ {t('TỪ CHỐI', 'DECLINE')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pendingMatch.myAccepted}
+                      data-testid="btn-accept-match"
+                      onClick={() => onAcceptMatch(pendingMatch.matchId)}
+                      className="mobile-match-found-btn comic-skew-btn py-2 sm:py-3 px-3 bg-[#22C55E] hover:bg-[#34D399] disabled:opacity-70 text-[#0B1020] font-comic-title text-xs sm:text-base uppercase cursor-pointer"
+                    >
+                      <span>
+                        {pendingMatch.myAccepted
+                          ? `✓ ${t('ĐÃ ĐỒNG Ý...', 'ACCEPTED...')}`
+                          : `✓ ${t('ĐỒNG Ý GHÉP TRẬN', 'ACCEPT MATCH')}`}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {/* 2-Minute Matchmaking Wait Recommendation Overlay */}
-        {showQueueAiPrompt && (
+        {showQueueAiPrompt && !pendingMatch && (
           <div
             data-testid="queue-timeout-prompt"
             className="fixed inset-0 z-50 bg-[#0B0E18]/82 backdrop-blur-sm flex items-center justify-center p-4"

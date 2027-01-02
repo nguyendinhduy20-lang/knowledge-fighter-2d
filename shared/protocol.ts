@@ -109,6 +109,28 @@ export interface OnlineProfilePayload {
   unlockedArenas: string[];
 }
 
+export interface MatchFoundOpponentInfo {
+  name: string;
+  avatar: string;
+  level: number;
+  equippedTitleId?: string | null;
+  rankBadge?: PublicRankBadgeInfo | null;
+}
+
+export interface MatchFoundEvent {
+  matchId: string;
+  expiresAt: number;
+  timeoutMs: number;
+  opponent: MatchFoundOpponentInfo;
+  myAccepted: boolean;
+  opponentAccepted: boolean;
+}
+
+export interface MatchCancelledEvent {
+  matchId: string;
+  reason: 'self_declined' | 'opponent_declined' | 'timeout' | 'opponent_disconnected';
+}
+
 export interface ClientToServerEvents {
   'room:create': (
     payload: { profile: OnlineProfilePayload },
@@ -128,9 +150,15 @@ export interface ClientToServerEvents {
   ) => void;
   'room:quick_match': (
     payload: { profile: OnlineProfilePayload },
-    cb: (res: { ok: true; status: 'queued' | 'matched'; room?: RoomSnapshot; slot?: Side } | { ok: false; error: string }) => void,
+    cb: (
+      res:
+        | { ok: true; status: 'queued' | 'match_found' | 'matched'; proposal?: MatchFoundEvent; room?: RoomSnapshot; slot?: Side }
+        | { ok: false; error: string },
+    ) => void,
   ) => void;
   'room:cancel_queue': () => void;
+  'match:accept': (payload: { matchId: string }) => void;
+  'match:decline': (payload: { matchId: string }) => void;
   'room:leave': () => void;
   'room:chat': (text: string) => void;
   'room:ready': (ready: boolean) => void;
@@ -152,6 +180,9 @@ export interface ClientToServerEvents {
 export interface ServerToClientEvents {
   'room:update': (room: RoomSnapshot) => void;
   'room:matched': (payload: { room: RoomSnapshot; slot: Side }) => void;
+  'match:found': (payload: MatchFoundEvent) => void;
+  'match:found_update': (payload: { matchId: string; myAccepted: boolean; opponentAccepted: boolean }) => void;
+  'match:cancelled': (payload: MatchCancelledEvent) => void;
   'room:chat': (msg: ChatMessage) => void;
   'room:moderation_notice': (payload: { level: 'warn' | 'blocked'; message: string }) => void;
   'room:error': (msg: string) => void;

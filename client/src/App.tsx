@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { applyMatchResult, type MatchRewardBreakdown, type MatchSummary } from '@shared/economy';
 import type { FieldId } from '@shared/fields';
 import type { QuickNavDestination } from '@shared/missionsConfig';
-import type { OnlineMatchEndEvent, OnlineQuestionEvent, RoomSnapshot, Side, UgcReportPayload } from '@shared/protocol';
+import type { MatchCancelledEvent, MatchFoundEvent, OnlineMatchEndEvent, OnlineQuestionEvent, RoomSnapshot, Side, UgcReportPayload } from '@shared/protocol';
 import { toPublicRankBadge } from '@shared/ranking';
 import type { Catalog } from '@shared/types';
 import { assetLoader } from './engine/AssetLoader';
@@ -66,10 +66,16 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
   const [showMissions, setShowMissions] = useState(false);
   const [leaderboardModalTab, setLeaderboardModalTab] = useState<'leaderboard' | 'roadmap' | null>(null);
 
-  // Offline selections
+  // Offline selections (AI locks a random character as soon as Offline Character Select is entered)
   const [field, setField] = useState<FieldId>('vietnam');
   const [myCharId, setMyCharId] = useState<string>(() => catalog.characters.find((c) => c.field === 'vietnam')?.id || catalog.characters[0].id);
-  const [aiCharId, setAiCharId] = useState<string>(() => catalog.characters.find((c) => c.field === 'vietnam')?.id || catalog.characters[0].id);
+  const [aiCharId, setAiCharId] = useState<string>(() => {
+    const fieldChars = catalog.characters.filter((c) => c.field === 'vietnam');
+    const firstId = fieldChars[0]?.id;
+    const others = fieldChars.filter((c) => c.id !== firstId);
+    const pool = others.length ? others : fieldChars;
+    return pool[Math.floor(Math.random() * pool.length)]?.id || catalog.characters[0].id;
+  });
   const [arenaId, setArenaId] = useState<string>(() => catalog.arenas.find((a) => a.field === 'vietnam')?.id || catalog.arenas[0].id);
 
   // Result state
@@ -79,12 +85,15 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
   const [room, setRoom] = useState<RoomSnapshot | null>(null);
   const [mySlot, setMySlot] = useState<Side | null>(null);
   const [queued, setQueued] = useState(false);
+  const [pendingMatch, setPendingMatch] = useState<MatchFoundEvent | null>(null);
+  const [matchNotice, setMatchNotice] = useState<string | null>(null);
   const [onlineError, setOnlineError] = useState<string | null>(null);
   const [reconnecting, setReconnecting] = useState(false);
   const [recoveredQuestion, setRecoveredQuestion] = useState<OnlineQuestionEvent | null>(null);
   const [blockedUids, setBlockedUids] = useState<string[]>(() => loadBlockedUids());
   const [moderationNotice, setModerationNotice] = useState<{ id: number; level: 'warn' | 'blocked'; message: string } | null>(null);
   const moderationTimerRef = useRef<number | null>(null);
+  const lastFoundMatchIdRef = useRef<string | null>(null);
 
   const roomRef = useRef<RoomSnapshot | null>(room);
   roomRef.current = room;
@@ -101,7 +110,18 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     setMuted(soundEngine.toggleMute());
   };
 
-  // Sync default char/arena when changing offline field
+  const pickOfflineAiChar = useCallback(
+    (f: FieldId, preferNotId?: string): string => {
+      const fieldChars = catalog.characters.filter((c) => c.field === f);
+      if (!fieldChars.length) return catalog.characters[0].id;
+      const others = preferNotId ? fieldChars.filter((c) => c.id !== preferNotId) : fieldChars;
+      const pool = others.length ? others : fieldChars;
+      return pool[Math.floor(Math.random() * pool.length)].id;
+    },
+    [catalog],
+  );
+
+  // Sync default char/arena and lock AI fighter when changing offline field
   const selectOfflineField = (f: FieldId) => {
     soundEngine.playClick();
     setField(f);
@@ -109,17 +129,18 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     const firstArena = catalog.arenas.find((a) => a.field === f && (a.free || profile.unlockedArenas.includes(a.id))) || catalog.arenas.find((a) => a.field === f);
     if (firstChar) setMyCharId(firstChar.id);
     if (firstArena) setArenaId(firstArena.id);
+    setAiCharId(pickOfflineAiChar(f, firstChar?.id));
   };
 
   const launchOfflineBattle = () => {
     soundEngine.unlock();
     soundEngine.playVersusReveal();
-    // Offline rule: AI can pick any character in the chosen field randomly
+    // Keep the exact AI fighter that was locked upon entering Character Select (only fallback if missing/wrong field)
     const fieldChars = catalog.characters.filter((c) => c.field === field);
-    const others = fieldChars.filter((c) => c.id !== myCharId);
-    const pickPool = others.length ? others : fieldChars;
-    const aiPick = pickPool[Math.floor(Math.random() * pickPool.length)];
-    setAiCharId(aiPick.id);
+    const validLockedAi = fieldChars.some((c) => c.id === aiCharId);
+    if (!validLockedAi) {
+      setAiCharId(pickOfflineAiChar(field, myCharId));
+    }
     setScreen('offline_battle');
   };
 
@@ -212,15 +233,65 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
         finalizeOnlineMatch(snap, mySlotRef.current, snap.lastMatchResult);
       }
     };
+    const onMatchFound = (ev: MatchFoundEvent) => {
+      setQueued(false);
+      setOnlineError(null);
+      setMatchNotice(null);
+      setPendingMatch(ev);
+      if (lastFoundMatchIdRef.current !== ev.matchId) {
+        lastFoundMatchIdRef.current = ev.matchId;
+        soundEngine.playMatchFound();
+      }
+    };
+    const onMatchFoundUpdate = (ev: { matchId: string; myAccepted: boolean; opponentAccepted: boolean }) => {
+      setPendingMatch((prev) =>
+        prev && prev.matchId === ev.matchId
+          ? { ...prev, myAccepted: ev.myAccepted, opponentAccepted: ev.opponentAccepted }
+          : prev,
+      );
+    };
+    const onMatchCancelled = (ev: MatchCancelledEvent) => {
+      setPendingMatch((prev) => (prev && prev.matchId !== ev.matchId ? prev : null));
+      setQueued(false);
+      soundEngine.playBack();
+      const isEnLang = langRef.current === 'en';
+      if (ev.reason === 'self_declined') {
+        setMatchNotice(
+          isEnLang
+            ? 'You declined the match — returned to the Ranked Arena lobby.'
+            : 'Bạn đã từ chối ghép trận — đã quay về màn hình Đấu Xếp Hạng.',
+        );
+      } else if (ev.reason === 'opponent_declined') {
+        setMatchNotice(
+          isEnLang
+            ? 'Opponent declined the match — returned to the Ranked Arena lobby.'
+            : 'Đối thủ đã từ chối ghép trận — đã quay về màn hình Đấu Xếp Hạng.',
+        );
+      } else if (ev.reason === 'timeout') {
+        setMatchNotice(
+          isEnLang
+            ? '10-second match confirmation expired — returned to the Ranked Arena lobby.'
+            : 'Hết thời gian 10 giây xác nhận ghép trận — đã quay về màn hình Đấu Xếp Hạng.',
+        );
+      } else {
+        setMatchNotice(
+          isEnLang
+            ? 'Opponent disconnected — returned to the Ranked Arena lobby.'
+            : 'Đối thủ đã ngắt kết nối — đã quay về màn hình Đấu Xếp Hạng.',
+        );
+      }
+    };
     const onMatched = ({ room: snap, slot }: { room: RoomSnapshot; slot: Side }) => {
       setQueued(false);
+      setPendingMatch(null);
+      setMatchNotice(null);
       setOnlineError(null);
       setRecoveredQuestion(null);
       roomRef.current = snap;
       mySlotRef.current = slot;
       setRoom(snap);
       setMySlot(slot);
-      soundEngine.playMatchFound();
+      soundEngine.playSelect();
     };
     const onMatchEnd = (ev: OnlineMatchEndEvent) => {
       const activeRoom = roomRef.current;
@@ -241,6 +312,7 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     const onErr = (msg: string) => setOnlineError(msg);
 
     const onDisconnect = () => {
+      setPendingMatch(null);
       if (roomRef.current) {
         setReconnecting(true);
       }
@@ -281,6 +353,9 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     };
 
     socket.on('room:update', onUpdate);
+    socket.on('match:found', onMatchFound);
+    socket.on('match:found_update', onMatchFoundUpdate);
+    socket.on('match:cancelled', onMatchCancelled);
     socket.on('room:matched', onMatched);
     socket.on('match:end', onMatchEnd);
     socket.on('room:chat', onChat);
@@ -293,6 +368,9 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
 
     return () => {
       socket.off('room:update', onUpdate);
+      socket.off('match:found', onMatchFound);
+      socket.off('match:found_update', onMatchFoundUpdate);
+      socket.off('match:cancelled', onMatchCancelled);
       socket.off('room:matched', onMatched);
       socket.off('match:end', onMatchEnd);
       socket.off('room:chat', onChat);
@@ -443,6 +521,8 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
     setRoom(null);
     setMySlot(null);
     setQueued(false);
+    setPendingMatch(null);
+    setMatchNotice(null);
     setOnlineError(null);
     setModerationNotice(null);
     setReconnecting(false);
@@ -480,6 +560,9 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
           room={room}
           mySlot={mySlot}
           queued={queued}
+          pendingMatch={pendingMatch}
+          matchNotice={matchNotice}
+          onDismissMatchNotice={() => setMatchNotice(null)}
           error={onlineError}
           blockedUids={blockedUids}
           moderationNotice={moderationNotice}
@@ -489,26 +572,49 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
           onQuickMatch={() => {
             soundEngine.unlock();
             setOnlineError(null);
+            setMatchNotice(null);
             getOnlineSocket().emit('room:quick_match', { profile: buildOnlineProfilePayload() }, (res) => {
               if (!res.ok) return setOnlineError(res.error);
-              if (res.status === 'queued') setQueued(true);
-              else if (res.room && res.slot) {
+              if (res.status === 'queued') {
+                setQueued(true);
+              } else if (res.status === 'match_found' && res.proposal) {
+                setQueued(false);
+                setPendingMatch(res.proposal);
+                if (lastFoundMatchIdRef.current !== res.proposal.matchId) {
+                  lastFoundMatchIdRef.current = res.proposal.matchId;
+                  soundEngine.playMatchFound();
+                }
+              } else if (res.room && res.slot) {
                 roomRef.current = res.room;
                 mySlotRef.current = res.slot;
                 handledOnlineMatchKeyRef.current = null;
                 setRoom(res.room);
                 setMySlot(res.slot);
                 setQueued(false);
+                setPendingMatch(null);
               }
             });
+          }}
+          onAcceptMatch={(matchId) => {
+            soundEngine.unlock();
+            soundEngine.playSelect();
+            getOnlineSocket().emit('match:accept', { matchId });
+            setPendingMatch((prev) => (prev && prev.matchId === matchId ? { ...prev, myAccepted: true } : prev));
+          }}
+          onDeclineMatch={(matchId) => {
+            soundEngine.playBack();
+            getOnlineSocket().emit('match:decline', { matchId });
           }}
           onCancelQueue={() => {
             getOnlineSocket().emit('room:cancel_queue');
             setQueued(false);
+            setPendingMatch(null);
           }}
           onSwitchToOffline={() => {
             getOnlineSocket().emit('room:cancel_queue');
             setQueued(false);
+            setPendingMatch(null);
+            setMatchNotice(null);
             setOnlineError(null);
             selectOfflineField(field);
             setScreen('offline_field');
@@ -848,6 +954,7 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
             onSelect={selectOfflineField}
             onConfirm={() => {
               soundEngine.playSelect();
+              setAiCharId(pickOfflineAiChar(field, myCharId));
               setScreen('offline_char');
             }}
           />
@@ -859,6 +966,11 @@ const GameShell: React.FC<{ rawCatalog: Catalog }> = ({ rawCatalog }) => {
             field={field}
             selectedCharId={myCharId}
             mode="offline"
+            opponentInfo={{
+              name: t('AI Đấu Sĩ', 'AI Fighter'),
+              charId: aiCharId,
+              confirmed: true,
+            }}
             onSelect={(cid) => setMyCharId(cid)}
             onConfirm={(cid) => {
               setMyCharId(cid);
