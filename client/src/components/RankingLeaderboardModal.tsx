@@ -25,6 +25,7 @@ import {
   RankTierCrest,
   RankTitleIcon,
 } from './RankBadge';
+import { WIN_GEM_ACTIVE_URL, WIN_SOCKET_EMPTY_URL } from '../services/bgAssetUrl';
 import { TitleBadge } from './TitleBadge';
 
 interface RankingLeaderboardModalProps {
@@ -383,7 +384,7 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
                 <div className="lg:col-span-7 comic-panel rounded-xl p-3.5 bg-[#1E2742] space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <RankBadge masteredCount={myRanking.masteredCount} size="md" showCount />
+                    <RankBadge masteredCount={myRanking.masteredCount} size="md" showCount singleLang framed />
                     <div className="text-right">
                       <div className="text-[10px] font-black text-slate-300 uppercase">
                         {t('DANH HIỆU KẾ TIẾP', 'NEXT MASTERY TITLE')}
@@ -405,15 +406,21 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                           {myRanking.winsInTitle} / {RANKING_RULES.WINS_PER_TITLE}
                         </span>
                       </div>
-                      <div className="grid grid-cols-5 gap-1">
-                        {Array.from({ length: RANKING_RULES.WINS_PER_TITLE }).map((_, idx) => (
-                          <div
-                            key={idx}
-                            className={`h-2.5 rounded-sm border border-[#0B0E18] ${
-                              idx < myRanking.winsInTitle ? 'bg-[#22C55E]' : 'bg-[#1E2742]'
-                            }`}
-                          />
-                        ))}
+                      <div className="flex items-center justify-between gap-1.5 px-1">
+                        {Array.from({ length: RANKING_RULES.WINS_PER_TITLE }).map((_, idx) => {
+                          const lit = idx < myRanking.winsInTitle;
+                          return (
+                            <img
+                              key={idx}
+                              src={lit ? WIN_GEM_ACTIVE_URL : WIN_SOCKET_EMPTY_URL}
+                              alt=""
+                              draggable={false}
+                              className={`w-6 h-6 sm:w-7 sm:h-7 object-contain select-none ${
+                                lit ? 'drop-shadow-[0_0_8px_rgba(34,197,94,0.85)]' : 'opacity-90'
+                              }`}
+                            />
+                          );
+                        })}
                       </div>
                       <div className="text-[10px] font-semibold text-slate-300">
                         {t('Đủ 5 trận thắng → Lĩnh hội danh hiệu mới', '5 cumulative wins → Master next title')}
@@ -446,12 +453,6 @@ export const RankingLeaderboardModal: React.FC<RankingLeaderboardModalProps> = (
                       {t(
                         'Chỉ ghi nhận ở chế độ Tìm trận nhanh Online (ván đầu) với tài khoản Gmail; Phòng riêng & Đấu lại là giao hữu.',
                         'Recorded only in Online Quick Match (Match #1) on Gmail accounts; Private Rooms & Rematches are friendly.',
-                      )}
-                    </li>
-                    <li>
-                      {t(
-                        'Ghép cặp tự động theo ELO ẩn cân bằng thực lực (tự bỏ qua ELO khi ít người tìm trận).',
-                        'Pairs players with close Hidden ELO (automatically ignores ELO when population is low).',
                       )}
                     </li>
                     <li>

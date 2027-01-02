@@ -833,7 +833,7 @@
     gap: 6px !important;
   }
   .mobile-room-player-card {
-    padding: 14px 8px 6px 8px !important;
+    padding: 22px 8px 6px 8px !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: flex-start !important;
@@ -1046,6 +1046,17 @@
   .mobile-match-found-btn {
     padding: 6px 10px !important;
     font-size: 12px !important;
+  }
+
+  /* MissionsScreen Full Title Cards: keep all text strictly inside dark ribbon on short mobile landscape */
+  .mobile-title-card {
+    min-height: 88px !important;
+    padding: 9px 10% 8px 10% !important;
+    gap: 2px !important;
+  }
+  .mobile-title-desc {
+    font-size: 8px !important;
+    line-height: 1.15 !important;
   }
 }
 

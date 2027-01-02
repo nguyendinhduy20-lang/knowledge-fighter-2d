@@ -23,6 +23,16 @@ import {
   RankBadge,
   RankTitleIcon,
 } from '../components/RankBadge';
+import {
+  FRIENDLY_ROOM_CARD_BG_URL,
+  getReadyRankBorderUrl,
+  ONLINE_LOBBY_OUTER_BG_URL,
+  READY_CHAT_BG_URL,
+  READY_P1_BG_URL,
+  READY_P2_BG_URL,
+  WIN_GEM_ACTIVE_URL,
+  WIN_SOCKET_EMPTY_URL,
+} from '../services/bgAssetUrl';
 import { TitleBadge } from '../components/TitleBadge';
 
 interface OnlineLobbyScreenProps {
@@ -57,8 +67,6 @@ interface ReportDraft {
   messageId?: string;
   messageText?: string;
 }
-
-const MODE_ONLINE_BG = '/assets/neo_comic/modes/online.webp?v=12';
 
 const QUICK_CHIPS_VI = [
   'Đấu Văn hóa VN nhé?',
@@ -306,11 +314,14 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
     return (
       <div className="mobile-lobby-wrap relative flex-1 flex flex-col items-center justify-center px-[1.4%] sm:px-[2.4%] py-[0.9%] sm:py-[1.3%] overflow-hidden bg-[#060913]">
         <img
-          src={MODE_ONLINE_BG}
+          src={ONLINE_LOBBY_OUTER_BG_URL}
           alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-22 pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-92 pointer-events-none select-none"
         />
-        <div className="absolute inset-0 bg-[#060913]/78 comic-halftone pointer-events-none" />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: 'radial-gradient(circle at 50% 50%, rgba(6,9,19,0.28) 0%, rgba(6,9,19,0.52) 100%)' }}
+        />
 
         {/* Neo Pop Comic Obsidian Modal (#0B1020 + #FF2A85 Top Border + Hard Black Ink Shadow) */}
         <div
@@ -522,12 +533,19 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                                 : t('Trận thắng xếp hạng còn lại', 'Remaining ranked win')
                             }
                             style={{ left: pt.left, top: pt.top }}
-                            className={`absolute -translate-x-1/2 -translate-y-1/2 w-[clamp(10px,min(1.2vw,2.4vh),18px)] h-[clamp(10px,min(1.2vw,2.4vh),18px)] rounded-full border-2 transition-transform duration-150 hover:scale-125 ${
-                              isLit
-                                ? 'border-black bg-gradient-to-br from-[#6EE7B7] via-[#10B981] to-[#FFD600] shadow-[0_0_12px_rgba(16,185,129,0.95),0_0_5px_#FFD600]'
-                                : 'border-white/75 bg-[#0B1224] shadow-[0_0_0_2px_#000000,0_2px_6px_rgba(0,0,0,0.95)]'
-                            }`}
-                          />
+                            className="absolute -translate-x-1/2 -translate-y-1/2 w-[clamp(16px,min(2vw,3.8vh),28px)] h-[clamp(16px,min(2vw,3.8vh),28px)] flex items-center justify-center transition-transform duration-150 hover:scale-125"
+                          >
+                            <img
+                              src={isLit ? WIN_GEM_ACTIVE_URL : WIN_SOCKET_EMPTY_URL}
+                              alt=""
+                              draggable={false}
+                              className={`w-full h-full object-contain pointer-events-none select-none ${
+                                isLit
+                                  ? 'drop-shadow-[0_0_10px_rgba(34,197,94,0.95)]'
+                                  : 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]'
+                              }`}
+                            />
+                          </span>
                         );
                       })}
                     </div>
@@ -711,30 +729,39 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
             {/* ZONE 2 (3/12 COLS = 25% WIDTH): COMPACT MERGED FRIENDLY ROOM PANEL (FLUSH HEIGHT) */}
             <aside
               data-testid="friendly-room-panel"
-              className="mobile-lobby-friendly col-span-3 ranked-halftone-pink bg-[#131A2E] ranked-comic-border rounded-xl sm:rounded-2xl p-[clamp(6px,1vw,16px)] flex flex-col justify-between gap-[clamp(3px,0.65vh,12px)] border-t-4 border-t-[#FFD600] h-full min-h-0 overflow-hidden"
+              className="mobile-lobby-friendly relative col-span-3 bg-[#131A2E] ranked-comic-border rounded-xl sm:rounded-2xl p-[clamp(6px,1vw,16px)] flex flex-col justify-between gap-[clamp(3px,0.65vh,12px)] border-t-4 border-t-[#FFD600] h-full min-h-0 overflow-hidden"
+              style={{
+                backgroundImage: `url('${FRIENDLY_ROOM_CARD_BG_URL}')`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
             >
+              <div className="absolute inset-0 bg-[#0B1020]/30 pointer-events-none" />
               {/* Header */}
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <span className="ranked-comic-pill w-[clamp(20px,2vw,32px)] h-[clamp(20px,2vw,32px)] rounded-lg bg-[#FFD600] text-[#0B1020] flex items-center justify-center text-[clamp(9.5px,0.95vw,14px)] font-black shrink-0">
                   ★
                 </span>
                 <div className="min-w-0">
-                  <div className="text-[clamp(9px,0.85vw,13px)] font-black uppercase text-[#FFD600] leading-tight truncate">
+                  <div className="text-[clamp(9px,0.85vw,13px)] font-black uppercase text-[#FFD600] leading-tight truncate drop-shadow-[1px_1px_0_#000]">
                     {t('PHÒNG GIAO HỮU', 'FRIENDLY ROOM')}
                   </div>
-                  <div className="mobile-hide-compact text-[clamp(7.5px,0.7vw,10.5px)] font-semibold text-slate-400 truncate">
+                  <div className="mobile-hide-compact text-[clamp(7.5px,0.7vw,10.5px)] font-semibold text-slate-200 truncate">
                     {t('Mời bạn bè · Không tính Điểm Kiến Thức', 'Play with friends · Unranked')}
                   </div>
                 </div>
               </div>
 
               {/* SECTION A: CREATE PRIVATE ROOM (6-char code generator + copy in room) */}
-              <div className="mobile-lobby-friendly-box bg-[#0B1020]/85 border-2 border-black rounded-xl p-[clamp(5px,0.75vw,12px)] flex flex-col justify-between gap-[clamp(3px,0.6vh,10px)] shrink-0">
+              <div
+                className="mobile-lobby-friendly-box relative z-10 border-2 border-black rounded-xl p-[clamp(5px,0.75vw,12px)] flex flex-col justify-between gap-[clamp(3px,0.6vh,10px)] shrink-0 backdrop-blur-[2px]"
+                style={{ backgroundColor: 'rgba(15, 21, 38, 0.78)' }}
+              >
                 <div className="mobile-hide-ultra-short text-[clamp(8.5px,0.78vw,11.5px)] font-black uppercase text-white flex items-center gap-1">
                   <span className="text-[#FFD600]">●</span>
                   <span className="truncate">{t('Tạo phòng riêng mới', 'Create Private Room')}</span>
                 </div>
-                <p className="mobile-hide-short text-[clamp(9px,0.75vw,11px)] text-slate-300 leading-snug">
+                <p className="mobile-hide-short text-[clamp(9px,0.75vw,11px)] text-slate-200 leading-snug">
                   {t(
                     'Sinh mã phòng 6 ký tự & sao chép để mời bạn bè đấu 1vs1 giao hữu.',
                     'Generate & copy a 6-character code to invite a friend for 1vs1.',
@@ -754,10 +781,10 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
               </div>
 
               {/* Compact Divider */}
-              <div className="flex items-center gap-1 text-[clamp(7px,0.64vw,10px)] font-black uppercase tracking-wider text-slate-400 shrink-0">
-                <div className="h-[1px] flex-1 bg-white/15" />
+              <div className="relative z-10 flex items-center gap-1 text-[clamp(7px,0.64vw,10px)] font-black uppercase tracking-wider text-slate-200 shrink-0 drop-shadow-[1px_1px_0_#000]">
+                <div className="h-[1px] flex-1 bg-white/25" />
                 <span className="truncate">{t('VÀO BẰNG MÃ', 'JOIN BY CODE')}</span>
-                <div className="h-[1px] flex-1 bg-white/15" />
+                <div className="h-[1px] flex-1 bg-white/25" />
               </div>
 
               {/* SECTION B: JOIN BY 6-CHAR ROOM CODE */}
@@ -771,7 +798,8 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                     soundEngine.playLocked();
                   }
                 }}
-                className="mobile-lobby-friendly-box bg-[#0B1020]/85 border-2 border-black rounded-xl p-[clamp(5px,0.75vw,12px)] flex flex-col gap-[clamp(3px,0.6vh,10px)] shrink-0"
+                className="mobile-lobby-friendly-box relative z-10 border-2 border-black rounded-xl p-[clamp(5px,0.75vw,12px)] flex flex-col gap-[clamp(3px,0.6vh,10px)] shrink-0 backdrop-blur-[2px]"
+                style={{ backgroundColor: 'rgba(15, 21, 38, 0.78)' }}
               >
                 <div className="mobile-hide-ultra-short text-[clamp(8.5px,0.78vw,11.5px)] font-black uppercase text-white flex items-center gap-1">
                   <span className="text-[#FF2A85]">🔑</span>
@@ -908,7 +936,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
                       {(opp.rankBadge || opp.equippedTitleId) && (
                         <div className="flex flex-wrap items-center gap-1.5">
                           {opp.rankBadge && (
-                            <RankBadge masteredCount={opp.rankBadge.masteredCount} size="xs" />
+                            <RankBadge masteredCount={opp.rankBadge.masteredCount} size="xs" singleLang />
                           )}
                           {opp.equippedTitleId && (
                             <TitleBadge titleId={opp.equippedTitleId} size="xs" />
@@ -1037,16 +1065,19 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
   const unionTotal = new Set([...p1.unlockedArenas, ...(p2?.unlockedArenas || [])]).size;
 
   return (
-    <div className="mobile-room-shell relative flex-1 flex flex-col gap-1.5 sm:gap-2.5 p-2 sm:p-4 overflow-hidden bg-[#151B2E]">
+    <div className="mobile-room-shell relative flex-1 flex flex-col gap-1.5 sm:gap-2.5 p-2 sm:p-4 overflow-hidden bg-[#0B1020]">
       <img
-        src={MODE_ONLINE_BG}
+        src={ONLINE_LOBBY_OUTER_BG_URL}
         alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-36"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-78 pointer-events-none select-none"
       />
-      <div className="absolute inset-0 bg-[#151B2E]/70 comic-halftone pointer-events-none" />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(circle at 50% 50%, rgba(11,16,32,0.34) 0%, rgba(6,9,19,0.68) 100%)' }}
+      />
 
       {/* Top Room Sticker Header Bar */}
-      <div className="mobile-room-topbar relative z-10 flex items-center justify-between gap-2 sm:gap-3 px-2 sm:px-4 py-1 sm:py-2 rounded-xl comic-panel bg-[#151B2E] shrink-0">
+      <div className="mobile-room-topbar relative z-10 flex items-center justify-between gap-2 sm:gap-3 px-2 sm:px-4 py-1 sm:py-2 rounded-xl comic-panel bg-[#151B2E]/92 shrink-0">
         <button
           onClick={() => {
             soundEngine.playBack();
@@ -1108,8 +1139,8 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
       <div className="relative z-10 flex-1 grid grid-cols-12 gap-2 sm:gap-3.5 overflow-hidden min-h-0">
         <div className="col-span-12 min-[560px]:col-span-7 flex flex-col justify-between gap-1.5 sm:gap-2.5 min-h-0">
           {/* P1 + Comic VS Starburst + P2 */}
-          <div className="relative flex-1 grid grid-cols-2 gap-2 sm:gap-3.5 items-stretch min-h-0">
-            <div className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[clamp(30px,min(4.2vw,8.5vh),108px)] h-[clamp(30px,min(4.2vw,8.5vh),108px)] items-center justify-center pointer-events-none">
+          <div className="relative flex-1 grid grid-cols-2 gap-2 sm:gap-5 md:p-2 items-stretch min-h-0">
+            <div className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-[clamp(30px,min(4.2vw,8.5vh),108px)] h-[clamp(30px,min(4.2vw,8.5vh),108px)] items-center justify-center pointer-events-none">
               <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full drop-shadow-[4px_4px_0_#0B0E18]">
                 <polygon
                   points="50,2 62,20 84,10 80,32 98,42 82,58 94,78 72,78 64,98 48,84 28,96 28,74 6,72 18,52 4,34 26,30 22,8 42,20"
@@ -1130,135 +1161,156 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
             ].map(({ slot, member, isHost }) => {
               const isOppCard = Boolean(member && mySlot && mySlot !== slot);
               const isCardBlocked = Boolean(member && blockedSet.has(member.uid));
+              const memberTier = member ? getRankTier(member.rankBadge?.masteredCount ?? 0) : null;
+              const cardBgUrl = isHost ? READY_P1_BG_URL : READY_P2_BG_URL;
               return (
-                <div
-                  key={slot}
-                  className={`mobile-room-player-card relative rounded-xl sm:rounded-2xl p-[clamp(6px,1.3vh,34px)] flex flex-col items-center justify-between text-center comic-panel overflow-hidden min-w-0 ${
-                    isHost ? 'comic-halftone-cyan' : 'comic-halftone-magenta'
-                  }`}
-                >
-                  <div
-                    className="absolute top-0 left-0 right-0 h-1.5 sm:h-2.5 border-b-2 border-[#0B0E18]"
-                    style={{ backgroundColor: isHost ? '#00E5FF' : '#FF2A85' }}
-                  />
+                <div key={slot} className="relative flex flex-col min-w-0 min-h-0">
+                  {/* Ornate 3:4 Rank Card Border Overlay on Desktop/Tablet (wings & crown wrap cleanly outside card) */}
+                  {memberTier && (
+                    <img
+                      src={getReadyRankBorderUrl(memberTier.id)}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      className="mobile-hide-short hidden md:block absolute -inset-[10px] w-[calc(100%+20px)] h-[calc(100%+20px)] object-fill pointer-events-none select-none z-20 drop-shadow-[0_6px_14px_rgba(0,0,0,0.75)]"
+                    />
+                  )}
+                  <div className="mobile-room-player-card relative flex-1 rounded-xl sm:rounded-2xl p-[clamp(6px,1.5vh,28px)] md:px-[clamp(22px,2.4vw,38px)] md:pt-[clamp(28px,4.6vh,48px)] md:pb-[clamp(20px,3vh,36px)] flex flex-col items-center justify-between text-center comic-panel overflow-hidden min-w-0 bg-[#0B1020]">
+                    <img
+                      src={cardBgUrl}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      className="absolute inset-0 w-full h-full object-cover object-center opacity-92 pointer-events-none select-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#0B1020]/30 via-[#0B1020]/20 to-[#0B1020]/70 pointer-events-none" />
 
-                  {/* Role Sticker */}
-                  <span
-                    className={`mobile-room-role-badge mt-0.5 sm:mt-1 px-[clamp(7px,1.1vw,20px)] py-[clamp(1.5px,0.4vh,8px)] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(8px,min(0.85vw,2.1vh),15px)] font-black uppercase shrink-0 ${
-                      isHost ? 'bg-[#00E5FF] text-[#0B0E18]' : 'bg-[#FF2A85] text-white'
-                    }`}
-                  >
-                    <span>{isHost ? t('★ CHỦ PHÒNG • P1', '★ HOST • P1') : t('KHÁCH • P2', 'GUEST • P2')}</span>
-                  </span>
+                    {/* Role Sticker */}
+                    <span
+                      className={`mobile-room-role-badge relative z-10 mt-0.5 sm:mt-1 px-[clamp(7px,1.1vw,18px)] py-[clamp(1.5px,0.4vh,7px)] border-[2px] sm:border-[2.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] comic-skew text-[clamp(8px,min(0.85vw,2vh),14px)] font-black uppercase shrink-0 ${
+                        isHost ? 'bg-[#00E5FF] text-[#0B0E18]' : 'bg-[#FF2A85] text-white'
+                      }`}
+                    >
+                      <span>{isHost ? t('★ CHỦ PHÒNG • P1', '★ HOST • P1') : t('KHÁCH • P2', 'GUEST • P2')}</span>
+                    </span>
 
-                  {member ? (
-                    <>
-                      <div className="mobile-room-avatar relative my-0.5 w-[clamp(44px,min(7.8vw,14vh),170px)] h-[clamp(44px,min(7.8vw,14vh),170px)] rounded-xl sm:rounded-2xl overflow-hidden border-[2.5px] sm:border-[4px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] bg-[#0B0E18] shrink-0">
-                        <img
-                          src={resolveAvatarUrl(member.avatar)}
-                          alt={member.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-
-                      <div className="flex-1 min-w-0 max-w-full flex flex-col items-center [@media(max-height:450px)]:items-start gap-0.5">
-                        <div className="text-[clamp(10.5px,min(1.3vw,2.7vh),28px)] font-black text-[#FFFDF5] uppercase tracking-tight comic-stroke-xs truncate max-w-full">
-                          {member.name} {mySlot === slot && <span className="text-[0.72em] text-[#FFE600]">({t('BẠN', 'YOU')})</span>}
+                    {member ? (
+                      <>
+                        <div className="mobile-room-avatar relative z-10 my-0.5 w-[clamp(44px,min(7.2vw,13vh),146px)] h-[clamp(44px,min(7.2vw,13vh),146px)] rounded-xl sm:rounded-2xl overflow-hidden border-[2.5px] sm:border-[4px] border-[#0B0E18] shadow-[3px_3px_0_#0B0E18] bg-[#0B0E18] shrink-0">
+                          <img
+                            src={resolveAvatarUrl(member.avatar)}
+                            alt={member.name}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                        <div className="flex flex-wrap items-center gap-1">
-                          <div className="inline-block px-1.5 py-0.5 rounded bg-[#FFE600] border-[1.5px] sm:border-2 border-[#0B0E18] font-comic-num text-[clamp(8.5px,min(0.85vw,2vh),16px)] font-bold text-[#0B0E18] leading-none">
-                            {t(`CẤP ${member.level}`, `LV.${member.level}`)}
+
+                        <div className="relative z-10 flex-1 min-w-0 max-w-full w-full flex flex-col items-center [@media(max-height:450px)]:items-start justify-center gap-0.5 sm:gap-1">
+                          <div className="text-[clamp(10.5px,min(1.25vw,2.5vh),24px)] font-black text-[#FFFDF5] uppercase tracking-tight comic-stroke-xs truncate max-w-full">
+                            {member.name} {mySlot === slot && <span className="text-[0.72em] text-[#FFE600]">({t('BẠN', 'YOU')})</span>}
+                          </div>
+                          <div className="flex flex-wrap items-center justify-center [@media(max-height:450px)]:justify-start gap-1 max-w-full">
+                            <div className="inline-block px-1.5 py-0.5 rounded bg-[#FFE600] border-[1.5px] sm:border-2 border-[#0B0E18] font-comic-num text-[clamp(8.5px,min(0.85vw,2vh),15px)] font-bold text-[#0B0E18] leading-none shrink-0">
+                              {t(`CẤP ${member.level}`, `LV.${member.level}`)}
+                            </div>
+                            {member.rankBadge && (
+                              <RankBadge
+                                masteredCount={member.rankBadge.masteredCount}
+                                size="xs"
+                                showTitle={false}
+                                showCount
+                                singleLang
+                              />
+                            )}
                           </div>
                           {member.equippedTitleId && (
-                            <TitleBadge titleId={member.equippedTitleId} size="xs" />
-                          )}
-                          {member.rankBadge && (
-                            <RankBadge masteredCount={member.rankBadge.masteredCount} size="xs" showTitle={false} showCount />
-                          )}
-                        </div>
-
-                        {/* Ready Ink Stamp + Opponent UGC Safety Micro-Controls */}
-                        <div className="flex flex-wrap items-center justify-center [@media(max-height:450px)]:justify-start gap-1 pt-0.5 shrink-0">
-                          <div
-                            className={`px-[clamp(6px,1.2vw,24px)] py-[clamp(1.5px,0.4vh,9px)] border-[2px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] font-comic-title text-[clamp(8px,min(0.9vw,2vh),17px)] uppercase -rotate-1 ${
-                              member.ready ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#0E1322] text-slate-300'
-                            }`}
-                          >
-                            {member.ready ? t('✓ SẴN SÀNG!', '✓ READY!') : t('CHƯA SẴN SÀNG', 'NOT READY')}
-                          </div>
-                          {isOppCard && (
-                            <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                data-testid="btn-report-opponent"
-                                onClick={() => openReportModal({ targetUid: member.uid, targetName: member.name })}
-                                title={t('Báo cáo người chơi này', 'Report this player')}
-                                className="comic-btn-sm px-1.5 py-0.5 rounded bg-[#1E2742] hover:bg-[#FF3B30] text-[#FFFDF5] text-[8.5px] sm:text-[10px] font-black uppercase cursor-pointer"
-                              >
-                                🚩 {t('Báo cáo', 'Report')}
-                              </button>
-                              <button
-                                type="button"
-                                data-testid="btn-block-opponent"
-                                onClick={() => {
-                                  soundEngine.playClick();
-                                  onToggleBlockUser(member.uid, !isCardBlocked);
-                                }}
-                                title={
-                                  isCardBlocked
-                                    ? t('Bỏ chặn tin nhắn từ người chơi này', 'Unblock messages from this player')
-                                    : t('Chặn tin nhắn từ người chơi này', 'Block messages from this player')
-                                }
-                                className={`comic-btn-sm px-1.5 py-0.5 rounded text-[8.5px] sm:text-[10px] font-black uppercase cursor-pointer ${
-                                  isCardBlocked
-                                    ? 'bg-[#FF3B30] text-white'
-                                    : 'bg-[#1E2742] hover:bg-[#FFE600] hover:text-[#0B0E18] text-slate-200'
-                                }`}
-                              >
-                                {isCardBlocked ? t('🚫 Đã chặn', '🚫 Blocked') : t('🚫 Chặn', '🚫 Block')}
-                              </button>
+                            <div className="max-w-full flex justify-center [@media(max-height:450px)]:justify-start">
+                              <TitleBadge titleId={member.equippedTitleId} size="xs" />
                             </div>
                           )}
-                        </div>
-                      </div>
 
-                      <div className="mobile-hide-short w-full grid grid-cols-2 gap-1.5 sm:gap-2.5 pt-0.5">
-                        <div className="p-[clamp(4px,0.9vh,16px)] rounded-lg sm:rounded-xl bg-[#0E1322] border-2 border-[#0B0E18]">
-                          <div className="text-[clamp(8px,0.8vw,13px)] text-slate-300 font-black uppercase">{t('TƯỚNG', 'FIGHTERS')}</div>
-                          <div className="font-comic-num text-[clamp(12px,min(1.4vw,3vh),26px)] font-bold text-[#00E5FF]">
-                            {member.unlockedChars.length}
+                          {/* Ready Ink Stamp + Opponent UGC Safety Micro-Controls */}
+                          <div className="flex flex-wrap items-center justify-center [@media(max-height:450px)]:justify-start gap-1 pt-0.5 shrink-0">
+                            <div
+                              className={`px-[clamp(6px,1.1vw,20px)] py-[clamp(1.5px,0.4vh,8px)] border-[2px] sm:border-[3px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] font-comic-title text-[clamp(8px,min(0.9vw,2vh),16px)] uppercase -rotate-1 ${
+                                member.ready ? 'bg-[#22C55E] text-[#0B0E18]' : 'bg-[#0E1322]/90 text-slate-200'
+                              }`}
+                            >
+                              {member.ready ? t('✓ SẴN SÀNG!', '✓ READY!') : t('CHƯA SẴN SÀNG', 'NOT READY')}
+                            </div>
+                            {isOppCard && (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  data-testid="btn-report-opponent"
+                                  onClick={() => openReportModal({ targetUid: member.uid, targetName: member.name })}
+                                  title={t('Báo cáo người chơi này', 'Report this player')}
+                                  className="comic-btn-sm px-1.5 py-0.5 rounded bg-[#1E2742] hover:bg-[#FF3B30] text-[#FFFDF5] text-[8.5px] sm:text-[10px] font-black uppercase cursor-pointer"
+                                >
+                                  🚩 {t('Báo cáo', 'Report')}
+                                </button>
+                                <button
+                                  type="button"
+                                  data-testid="btn-block-opponent"
+                                  onClick={() => {
+                                    soundEngine.playClick();
+                                    onToggleBlockUser(member.uid, !isCardBlocked);
+                                  }}
+                                  title={
+                                    isCardBlocked
+                                      ? t('Bỏ chặn tin nhắn từ người chơi này', 'Unblock messages from this player')
+                                      : t('Chặn tin nhắn từ người chơi này', 'Block messages from this player')
+                                  }
+                                  className={`comic-btn-sm px-1.5 py-0.5 rounded text-[8.5px] sm:text-[10px] font-black uppercase cursor-pointer ${
+                                    isCardBlocked
+                                      ? 'bg-[#FF3B30] text-white'
+                                      : 'bg-[#1E2742] hover:bg-[#FFE600] hover:text-[#0B0E18] text-slate-200'
+                                  }`}
+                                >
+                                  {isCardBlocked ? t('🚫 Đã chặn', '🚫 Blocked') : t('🚫 Chặn', '🚫 Block')}
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </div>
-                        <div className="p-[clamp(4px,0.9vh,16px)] rounded-lg sm:rounded-xl bg-[#0E1322] border-2 border-[#0B0E18]">
-                          <div className="text-[clamp(8px,0.8vw,13px)] text-slate-300 font-black uppercase">{t('SÀN ĐẤU', 'ARENAS')}</div>
-                          <div className="font-comic-num text-[clamp(12px,min(1.4vw,3vh),26px)] font-bold text-[#FFE600]">
-                            {member.unlockedArenas.length}
+
+                        <div className="mobile-hide-short relative z-10 w-full grid grid-cols-2 gap-1.5 sm:gap-2 pt-0.5">
+                          <div className="p-[clamp(4px,0.8vh,12px)] rounded-lg sm:rounded-xl bg-[#0E1322]/85 border-2 border-[#0B0E18]">
+                            <div className="text-[clamp(8px,0.78vw,12px)] text-slate-300 font-black uppercase">{t('TƯỚNG', 'FIGHTERS')}</div>
+                            <div className="font-comic-num text-[clamp(12px,min(1.3vw,2.6vh),22px)] font-bold text-[#00E5FF]">
+                              {member.unlockedChars.length}
+                            </div>
+                          </div>
+                          <div className="p-[clamp(4px,0.8vh,12px)] rounded-lg sm:rounded-xl bg-[#0E1322]/85 border-2 border-[#0B0E18]">
+                            <div className="text-[clamp(8px,0.78vw,12px)] text-slate-300 font-black uppercase">{t('SÀN ĐẤU', 'ARENAS')}</div>
+                            <div className="font-comic-num text-[clamp(12px,min(1.3vw,2.6vh),22px)] font-bold text-[#FFE600]">
+                              {member.unlockedArenas.length}
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="mobile-room-waiting relative z-10 flex-1 flex flex-col items-center justify-center gap-1.5 py-1">
+                        <div className="mobile-room-waiting-q w-[clamp(42px,min(7vw,13vh),136px)] h-[clamp(42px,min(7vw,13vh),136px)] rounded-xl sm:rounded-2xl border-[3px] border-dashed border-[#FFE600] bg-[#0E1322]/88 flex items-center justify-center font-comic-title text-[clamp(22px,3.2vw,60px)] text-[#FFE600] animate-pulse shrink-0">
+                          ?
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[clamp(10px,1.2vw,22px)] font-black text-[#FFFDF5] uppercase truncate">
+                            {t('Chờ Đối Thủ', 'Waiting for Opponent')}
+                          </div>
+                          <div className="text-[clamp(9px,0.95vw,16px)] font-semibold text-slate-200">
+                            {t('Mã', 'Code')} <span className="font-comic-num text-[#FFE600] font-bold">{room.code}</span>
                           </div>
                         </div>
                       </div>
-                    </>
-                  ) : (
-                    <div className="mobile-room-waiting flex-1 flex flex-col items-center justify-center gap-1.5 py-1">
-                      <div className="mobile-room-waiting-q w-[clamp(42px,min(7vw,13vh),144px)] h-[clamp(42px,min(7vw,13vh),144px)] rounded-xl sm:rounded-2xl border-[3px] border-dashed border-[#FFE600] bg-[#0E1322] flex items-center justify-center font-comic-title text-[clamp(22px,3.2vw,64px)] text-[#FFE600] animate-pulse shrink-0">
-                        ?
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[clamp(10px,1.2vw,24px)] font-black text-[#FFFDF5] uppercase truncate">
-                          {t('Chờ Đối Thủ', 'Waiting for Opponent')}
-                        </div>
-                        <div className="text-[clamp(9px,0.95vw,18px)] font-semibold text-slate-300">
-                          {t('Mã', 'Code')} <span className="font-comic-num text-[#FFE600] font-bold">{room.code}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
 
           {/* Bottom Union Pool Info + Tactile Ready CTA */}
-          <div className="comic-panel rounded-xl px-2.5 sm:px-4 py-1 sm:py-2 bg-[#1E2742] flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+          <div className="comic-panel rounded-xl px-2.5 sm:px-4 py-1 sm:py-2 bg-[#1E2742]/94 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
             <div className="text-[10px] sm:text-xs min-w-0">
               <div className="font-black text-[#00E5FF] uppercase truncate">
                 {t('Kho sàn gộp:', 'Shared arenas:')}{' '}
@@ -1290,7 +1342,7 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
         </div>
 
         {/* Right 5 cols: Comic Speech-Bubble Chat Panel + UGC Moderation */}
-        <div className="col-span-12 min-[560px]:col-span-5 comic-panel rounded-xl sm:rounded-2xl bg-[#151B2E] flex flex-col overflow-hidden min-h-0 min-w-0">
+        <div className="col-span-12 min-[560px]:col-span-5 comic-panel rounded-xl sm:rounded-2xl bg-[#0E1322] flex flex-col overflow-hidden min-h-0 min-w-0">
           <div className="px-2 sm:px-3 py-1 sm:py-1.5 bg-[#FFE600] border-b-[2px] sm:border-b-[3px] border-[#0B0E18] flex items-center justify-between gap-1.5 shrink-0">
             <h3 className="font-comic-title text-[10px] sm:text-xs text-[#0B0E18] uppercase truncate">
               💬 {t('CHAT BÀN LUẬN CHỦ ĐỀ', 'LOBBY TOPIC CHAT')}
@@ -1350,7 +1402,14 @@ export const OnlineLobbyScreen: React.FC<OnlineLobbyScreenProps> = ({
             </div>
           )}
 
-          <div className="flex-1 p-1.5 sm:p-2.5 overflow-y-auto custom-scroll space-y-1 sm:space-y-2 bg-[#0E1322] comic-halftone min-h-[44px]">
+          <div
+            className="flex-1 p-1.5 sm:p-2.5 overflow-y-auto custom-scroll space-y-1 sm:space-y-2 bg-[#0E1322] min-h-[44px]"
+            style={{
+              backgroundImage: `url('${READY_CHAT_BG_URL}')`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          >
             {room.chat.map((m) => {
               if (m.senderSlot === 'system') {
                 return (

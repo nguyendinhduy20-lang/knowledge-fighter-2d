@@ -1535,6 +1535,19 @@ async function testBrowserE2E() {
     '/assets/fields/fashion/splash/c01.webp',
     '/assets/fields/vehicles/splash/c01.webp',
     '/assets/fields/geo/splash/c01.webp',
+    '/assets/ui_pack/update04/top_navbar_bg.webp',
+    '/assets/ui_pack/update04/online_lobby_outer.webp',
+    '/assets/ui_pack/update04/friendly_room_card.webp',
+    '/assets/ui_pack/update04/win_gem_active.webp',
+    '/assets/ui_pack/update04/win_socket_empty.webp',
+    '/assets/ui_pack/update04/mini_title_common.webp',
+    '/assets/ui_pack/update04/mini_title_legendary.webp',
+    '/assets/ui_pack/update04/mini_rank_novice.webp',
+    '/assets/ui_pack/update04/mini_rank_sage.webp',
+    '/assets/ui_pack/update04/ready_p1_cyan.webp',
+    '/assets/ui_pack/update04/ready_p2_magenta.webp',
+    '/assets/ui_pack/update04/ready_chat_dark.webp',
+    '/assets/ui_pack/update04/ready_border_sage.webp',
     '/data/catalog_en.json',
   ]) {
     const resp = await fetch(`${BASE_URL}${assetUrl}`, { method: 'HEAD' });
@@ -1813,7 +1826,17 @@ async function testBrowserE2E() {
   await page.waitForSelector('[data-testid="btn-enter-game"]', { timeout: 10000 });
   await page.click('[data-testid="btn-enter-game"]');
   await page.waitForSelector('[data-testid="btn-open-profile"]', { timeout: 10000 });
+  const topBarBg = await page.locator('[data-testid="top-navbar"]').evaluate((el) => getComputedStyle(el).backgroundImage);
+  assert.ok(topBarBg.includes('top_navbar_bg.webp'), `TopBar must apply UPDATE 04 top_navbar_bg.webp, got ${topBarBg}`);
   await page.click('[data-testid="btn-open-profile"]');
+  await page.waitForSelector('[data-testid="profile-mini-rank-box"]', { timeout: 5000 });
+  const profileRankCheck = await page.locator('[data-testid="profile-mini-rank-box"]').innerText();
+  assert.ok(
+    profileRankCheck.toUpperCase().includes('NOVICE') && !profileRankCheck.toUpperCase().includes('NGƯỜI MỚI'),
+    `Profile mini rank box in EN mode must be strictly single-language, got "${profileRankCheck}"`,
+  );
+  await sleep(180);
+  await page.screenshot({ path: '/tmp/e2e_14b_profile_modal_en.png' });
   await page.waitForSelector('[data-testid="btn-open-privacy"]', { timeout: 5000 });
   await page.waitForSelector('[data-testid="btn-open-terms"]', { timeout: 5000 });
   await page.waitForSelector('[data-testid="btn-delete-account"]', { timeout: 5000 });
@@ -1957,6 +1980,11 @@ async function testBrowserE2E() {
   await page.screenshot({ path: '/tmp/e2e_19_ranking_leaderboard.png' });
   await page.click('[data-testid="tab-rank-roadmap"]');
   await page.waitForSelector('[data-testid="ranking-tiers-roadmap"]', { timeout: 5000 });
+  const roadmapModalText = await page.locator('[data-testid="ranking-leaderboard-modal"]').innerText();
+  assert.ok(
+    !/\bELO\b/i.test(roadmapModalText),
+    `5 Rank Tiers tab must NOT contain hidden-ELO note, got:\n${roadmapModalText}`,
+  );
   const roadmapText = await page.locator('[data-testid="ranking-tiers-roadmap"]').innerText();
   assert.ok(
     roadmapText.includes('NOVICE') && roadmapText.includes('SAGE') && roadmapText.includes('Apotheosis'),

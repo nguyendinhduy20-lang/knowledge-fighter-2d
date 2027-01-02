@@ -206,33 +206,38 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
               </div>
 
-              {/* Equipped Title right below player name */}
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-300">
-                <div className="flex items-center gap-1.5 min-w-0">
+              {/* Equipped Title right below player name — dedicated showcase strip prevents overflow on Web & Mobile */}
+              <div className="flex flex-col gap-1.5 pt-1.5 border-t border-slate-300">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-black uppercase text-slate-600 shrink-0">
-                    {t('Danh hiệu:', 'Title:')}
+                    {t('Danh hiệu đang dùng:', 'Equipped Title:')}
                   </span>
+                  {onOpenMissions && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playSelect();
+                        onClose();
+                        onOpenMissions();
+                      }}
+                      className="px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] text-[10px] font-black text-[#0B0E18] uppercase cursor-pointer shrink-0 hover:brightness-105"
+                    >
+                      ★ {t('ĐỔI', 'CHANGE')} ({unlockedTitlesCount}/42)
+                    </button>
+                  )}
+                </div>
+                <div
+                  data-testid="profile-mini-title-box"
+                  className="w-full rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] px-2 py-1.5 flex items-center justify-center overflow-hidden min-h-[44px]"
+                >
                   {profile.equippedTitleId ? (
-                    <TitleBadge titleId={profile.equippedTitleId} size="sm" />
+                    <TitleBadge titleId={profile.equippedTitleId} size="md" framed />
                   ) : (
-                    <span className="text-[11px] font-bold text-slate-500 italic">
-                      {t('Chưa trang bị', 'Not equipped')}
+                    <span className="text-[11px] font-bold text-slate-400 italic">
+                      {t('Chưa trang bị danh hiệu', 'No title equipped yet')}
                     </span>
                   )}
                 </div>
-                {onOpenMissions && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playSelect();
-                      onClose();
-                      onOpenMissions();
-                    }}
-                    className="px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] text-[10px] font-black text-[#0B0E18] uppercase cursor-pointer shrink-0 hover:brightness-105"
-                  >
-                    ★ {t('ĐỔI', 'CHANGE')} ({unlockedTitlesCount}/42)
-                  </button>
-                )}
               </div>
             </div>
 
@@ -374,17 +379,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 )}
               </div>
               {isGuest ? (
-                <div className="px-2.5 py-1.5 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] text-[11px] font-bold text-slate-300">
-                  🔒{' '}
-                  {t(
-                    'Đăng nhập Gmail để tích lũy Bậc Xếp Hạng (5 bậc × 5 danh hiệu), Điểm Tri Thức (KP) và tranh tài Top 100 mỗi ngày!',
-                    'Sign in with Gmail to earn Online Rank (5 tiers × 5 titles), Knowledge Points (KP), and compete in the daily Top 100!',
-                  )}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div data-testid="profile-mini-rank-box" className="shrink-0 max-w-full">
+                    <RankBadge masteredCount={0} size="md" showCount singleLang framed />
+                  </div>
+                  <div className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] text-[10.5px] sm:text-[11px] font-bold text-slate-300 leading-snug">
+                    🔒{' '}
+                    {t(
+                      'Đăng nhập Gmail để tích lũy Bậc Xếp Hạng (5 bậc × 5 danh hiệu), Điểm Tri Thức (KP) và tranh tài Top 100 mỗi ngày!',
+                      'Sign in with Gmail to earn Online Rank (5 tiers × 5 titles), Knowledge Points (KP), and compete in the daily Top 100!',
+                    )}
+                  </div>
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <RankBadge masteredCount={ranking.masteredCount} size="md" showCount />
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-black">
+                  <div data-testid="profile-mini-rank-box" className="shrink-0 max-w-full">
+                    <RankBadge masteredCount={ranking.masteredCount} size="md" showCount singleLang framed />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10.5px] sm:text-[11px] font-black">
                     <span className="px-2 py-1 rounded-lg bg-[#0E1322] border-2 border-[#0B0E18] text-[#22C55E]">
                       ⚔ {ranking.winsInTitle}/{RANKING_RULES.WINS_PER_TITLE} {t('thắng', 'wins')}
                     </span>

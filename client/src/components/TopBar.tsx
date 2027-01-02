@@ -12,6 +12,7 @@ import {
   supportsWebFullscreen,
   toggleWebFullscreen,
 } from '../services/iosSafari';
+import { TOP_NAVBAR_BG_URL } from '../services/bgAssetUrl';
 import { LanguageToggle } from './LanguageToggle';
 
 interface TopBarProps {
@@ -54,7 +55,16 @@ export const TopBar: React.FC<TopBarProps> = ({
   }, [showFullscreenToggle]);
 
   return (
-    <header className="mobile-topbar relative z-20 flex items-center justify-between gap-1.5 sm:gap-2.5 px-2 sm:px-5 py-[clamp(3px,0.8vh,8px)] bg-[#151B2E] comic-halftone border-b-[3px] sm:border-b-[4px] border-[#0B0E18] shrink-0">
+    <header
+      data-testid="top-navbar"
+      className="mobile-topbar relative z-20 flex items-center justify-between gap-1.5 sm:gap-2.5 px-2 sm:px-5 py-[clamp(4px,0.9vh,9px)] bg-[#0B1020] border-b-[2px] sm:border-b-[3px] border-[#0B0E18] shrink-0"
+      style={{
+        backgroundImage: `url('${TOP_NAVBAR_BG_URL}')`,
+        backgroundSize: '100% 100%',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+      }}
+    >
       <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
         {onBack && (
           <button

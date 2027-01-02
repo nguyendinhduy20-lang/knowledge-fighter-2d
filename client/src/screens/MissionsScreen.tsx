@@ -916,7 +916,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
         </section>
 
         {/* RIGHT COLUMN: 42 TITLE CARDS PANEL */}
-        <aside className="relative w-[27.5%] shrink-0 flex flex-col overflow-hidden px-[1.4%] pt-[1.4%] pb-[1.5%]">
+        <aside className="relative w-[31%] lg:w-[28.5%] shrink-0 flex flex-col overflow-hidden px-[1.3%] pt-[1.3%] pb-[1.5%]">
           <img
             src={`${ASSETS}/title_cards/panel_titles_frame.webp`}
             alt=""
@@ -925,11 +925,11 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
           />
 
           {/* Panel Header + Unlocked Counter */}
-          <div className="relative z-10 flex items-center justify-between gap-2 pb-1 shrink-0">
-            <h2 className="font-comic-title italic text-[clamp(11px,min(1.5vw,2.6vh),24px)] text-[#FFE600] uppercase leading-none">
+          <div className="relative z-10 flex items-center justify-between gap-1.5 pb-1 shrink-0">
+            <h2 className="font-comic-title italic text-[clamp(10.5px,min(1.45vw,2.5vh),23px)] text-[#FFE600] uppercase leading-none truncate">
               {t('THẺ DANH HIỆU', 'PLAYER TITLES')}
             </h2>
-            <span className="px-2 py-0.5 rounded bg-[#0B0E18] border border-[#FFD000]/70 font-comic-num text-[clamp(9px,0.9vw,14px)] font-black text-[#FFE600]">
+            <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#0B0E18] border border-[#FFD000]/70 font-comic-num text-[clamp(8.5px,0.85vw,13.5px)] font-black text-[#FFE600] shrink-0">
               {unlockedTitlesCount}/{MISSIONS_CONFIG.titles.length}
             </span>
           </div>
@@ -959,8 +959,8 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
             })}
           </div>
 
-          {/* Scrollable 42 Title Cards */}
-          <div className="relative z-10 flex-1 overflow-y-auto custom-scroll pr-1 space-y-[clamp(5px,1vh,12px)] min-h-0">
+          {/* Scrollable 42 Title Cards — Strictly contained within neon comic frame safe area on Web & Mobile */}
+          <div className="relative z-10 flex-1 overflow-y-auto custom-scroll pr-1 space-y-[clamp(6px,1.1vh,12px)] min-h-0">
             {visibleTitles.map((title) => {
               const st = profile.progression.titles[title.id] || { unlocked: false, rewardClaimed: false };
               const unlocked = st.unlocked;
@@ -969,12 +969,16 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
               const rarityStyle = MISSIONS_CONFIG.rarity_styles[title.rarity];
               const secretHidden = title.is_secret && !unlocked;
               const loc = titleText(title);
+              const descText = secretHidden
+                ? t('Điều kiện mở khóa bí mật: ???', 'Secret unlock condition: ???')
+                : loc.description;
 
               return (
                 <div
                   key={title.id}
                   data-testid={`title-card-${title.id}`}
-                  className="relative w-full aspect-[410/168] min-h-[78px] flex flex-col justify-between px-[7%] py-[5.5%] overflow-hidden"
+                  title={`${loc.name} — ${descText}`}
+                  className="mobile-title-card relative w-full min-h-[96px] sm:min-h-[112px] lg:min-h-[132px] flex flex-col justify-between gap-1 px-[9.5%] pt-[11px] pb-[10px] sm:pt-[14px] sm:pb-[13px] lg:pt-[17px] lg:pb-[15px] overflow-hidden"
                 >
                   <img
                     src={RARITY_CARD_BG[title.rarity]}
@@ -992,10 +996,10 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                     />
                   )}
 
-                  {/* Top Row: Rarity Tag + Branch / Reward */}
-                  <div className="relative z-20 flex items-center justify-between gap-1">
+                  {/* Top Row: Rarity Tag + Branch */}
+                  <div className="relative z-20 flex items-center justify-between gap-1.5 px-1 min-w-0 shrink-0">
                     <span
-                      className="px-1.5 py-[1px] rounded text-[clamp(7px,0.65vw,10px)] font-black uppercase border shrink-0 whitespace-nowrap"
+                      className="px-1.5 py-[1px] rounded text-[clamp(7px,0.6vw,9.5px)] font-black uppercase border shrink-0 whitespace-nowrap leading-tight"
                       style={{
                         backgroundColor: rarityStyle.bg_hex,
                         borderColor: rarityStyle.border_hex,
@@ -1004,36 +1008,36 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                     >
                       {rarityLabel(title.rarity)}
                     </span>
-                    <span className="text-[clamp(7px,0.64vw,10px)] font-bold text-slate-300 truncate">
+                    <span className="text-[clamp(7px,0.6vw,9.5px)] font-bold text-slate-300 truncate min-w-0 text-right pr-1">
                       {title.is_secret ? t('Ẩn', 'Secret') : branchLabel(title.branch) || TITLE_BRANCH_LABELS[title.branch]}
                     </span>
                   </div>
 
-                  {/* Center: Title Name & Condition (Hidden as ??? for locked secret titles!) */}
-                  <div className={`relative z-20 text-center my-auto ${!unlocked ? 'pl-1 pr-6' : 'px-1'}`}>
+                  {/* Center: Title Name & Condition (Strictly inside dark ribbon & clears locked padlock on right) */}
+                  <div className={`relative z-20 text-center my-auto min-w-0 overflow-hidden ${!unlocked ? 'pl-2.5 pr-7 sm:pr-8' : 'px-2.5 sm:px-3'}`}>
                     <div
-                      className="font-comic-title italic uppercase text-[clamp(9.5px,min(1.18vw,2vh),19px)] leading-tight truncate"
+                      className="font-comic-title italic uppercase text-[clamp(9px,min(1.04vw,1.85vh),16px)] leading-[1.15] truncate max-w-full"
                       style={{ color: unlocked ? rarityStyle.text_hex : '#E2E8F0' }}
                     >
                       {loc.name}
                     </div>
                     <p
                       data-testid={`title-desc-${title.id}`}
-                      className="text-[clamp(7px,min(0.7vw,1.3vh),11px)] font-semibold text-slate-200/95 line-clamp-2 leading-tight mt-0.5"
+                      className="mobile-title-desc text-[clamp(7.5px,min(0.68vw,1.25vh),10.5px)] font-semibold text-slate-200/95 line-clamp-2 leading-[1.22] mt-0.5 break-words overflow-hidden"
                     >
-                      {secretHidden ? t('Điều kiện mở khóa bí mật: ???', 'Secret unlock condition: ???') : loc.description}
+                      {descText}
                     </p>
                   </div>
 
-                  {/* Bottom Row: Reward / Unclaimed Claim Button & Equip / Equipped Status */}
-                  <div className="relative z-20 flex items-center justify-between gap-1 pt-0.5 min-w-0">
+                  {/* Bottom Row: Reward / Unclaimed Claim Button & Equip / Equipped / Locked Status */}
+                  <div className="relative z-20 flex items-center justify-between gap-1.5 pt-0.5 min-w-0 shrink-0">
                     {rewardUnclaimed ? (
                       <button
                         type="button"
                         data-testid={`btn-claim-title-${title.id}`}
                         disabled={busyKey === `title:${title.id}`}
                         onClick={() => void handleClaimSingle({ kind: 'title', id: title.id })}
-                        className="relative px-2 py-0.5 rounded bg-[#F97316] border-[1.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-white font-black text-[clamp(7px,0.68vw,10.5px)] uppercase cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap shrink-0"
+                        className="relative px-2 py-0.5 rounded bg-[#F97316] border-[1.5px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-white font-black text-[clamp(7px,0.64vw,10px)] uppercase cursor-pointer hover:brightness-110 active:scale-95 whitespace-nowrap shrink-0"
                       >
                         {t('NHẬN', 'CLAIM')} +{title.rewards.kc} KC
                         <img
@@ -1044,7 +1048,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                         />
                       </button>
                     ) : (
-                      <span className="font-comic-num text-[clamp(7px,0.65vw,10px)] font-bold text-[#FFE600]/95 whitespace-nowrap truncate">
+                      <span className="font-comic-num text-[clamp(7px,0.6vw,9.5px)] font-bold text-[#FFE600]/95 whitespace-nowrap truncate min-w-0">
                         +{title.rewards.exp} EXP • +{title.rewards.kc} KC
                       </span>
                     )}
@@ -1057,7 +1061,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                             data-testid={`btn-unequip-${title.id}`}
                             onClick={() => void handleEquipToggle(title)}
                             title="Click to unequip title"
-                            className="px-2 py-0.5 rounded bg-[#22C55E] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[#0B0E18] font-black text-[clamp(7.5px,0.75vw,11px)] uppercase cursor-pointer hover:brightness-110 shrink-0 whitespace-nowrap"
+                            className="px-2 py-0.5 rounded bg-[#22C55E] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[#0B0E18] font-black text-[clamp(7px,0.7vw,10.5px)] uppercase cursor-pointer hover:brightness-110 shrink-0 whitespace-nowrap"
                           >
                             ✓ EQUIPPED
                           </button>
@@ -1067,7 +1071,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                             data-testid={`btn-unequip-${title.id}`}
                             onClick={() => void handleEquipToggle(title)}
                             title="Bấm để gỡ danh hiệu"
-                            className="relative h-[clamp(18px,3.2vh,34px)] aspect-[156/50] border-0 bg-transparent p-0 cursor-pointer hover:brightness-110 shrink-0"
+                            className="relative h-[clamp(17px,2.9vh,30px)] aspect-[156/50] border-0 bg-transparent p-0 cursor-pointer hover:brightness-110 shrink-0"
                           >
                             <img
                               src={`${ASSETS}/title_cards/badge_dang_dung.webp`}
@@ -1083,7 +1087,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                           disabled={busyKey === `equip:${title.id}`}
                           data-testid={`btn-equip-${title.id}`}
                           onClick={() => void handleEquipToggle(title)}
-                          className="px-2 py-0.5 rounded bg-[#00E5FF] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[#0B0E18] font-black text-[clamp(7.5px,0.75vw,11px)] uppercase cursor-pointer hover:brightness-110 shrink-0 whitespace-nowrap"
+                          className="px-2 py-0.5 rounded bg-[#00E5FF] border-[2px] border-[#0B0E18] shadow-[2px_2px_0_#0B0E18] text-[#0B0E18] font-black text-[clamp(7px,0.7vw,10.5px)] uppercase cursor-pointer hover:brightness-110 shrink-0 whitespace-nowrap"
                         >
                           EQUIP
                         </button>
@@ -1095,11 +1099,11 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
                           label={`Trang bị ${loc.name}`}
                           testId={`btn-equip-${title.id}`}
                           onClick={() => void handleEquipToggle(title)}
-                          className="h-[clamp(18px,3.3vh,35px)] aspect-[156/52] shrink-0"
+                          className="h-[clamp(17px,3vh,31px)] aspect-[156/52] shrink-0"
                         />
                       )
                     ) : (
-                      <span className="pr-5 sm:pr-7 text-[clamp(7px,0.64vw,10px)] font-black uppercase text-slate-300 whitespace-nowrap shrink-0">
+                      <span className="pr-5 sm:pr-7 text-[clamp(7px,0.6vw,9.5px)] font-black uppercase text-slate-300 whitespace-nowrap shrink-0">
                         {t('ĐANG KHÓA', 'LOCKED')}
                       </span>
                     )}

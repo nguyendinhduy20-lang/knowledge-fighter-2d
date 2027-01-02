@@ -6,7 +6,7 @@ import { formatRankTierLabel, formatRankTitleLabel, RANKING_RULES } from '@share
 import type { Catalog } from '@shared/types';
 import { soundEngine } from '../engine/SoundEngine';
 import { resolveSplashUrl } from '../engine/AssetLoader';
-import { HD_BG_VER } from '../services/bgAssetUrl';
+import { HD_BG_VER, WIN_GEM_ACTIVE_URL, WIN_SOCKET_EMPTY_URL } from '../services/bgAssetUrl';
 import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
 import { RankBadge, RankTierCrest, RankTitleIcon } from '../components/RankBadge';
@@ -258,7 +258,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                   <span className="px-2 py-0.5 rounded bg-[#FFE600] border-2 border-[#0B0E18] font-black text-[9.5px] sm:text-[11px] text-[#0B0E18] uppercase">
                     🏆 {t(`XẾP HẠNG • MÙA ${rankedOutcome.seasonNumber}`, `RANKED • S${rankedOutcome.seasonNumber}`)}
                   </span>
-                  <RankBadge masteredCount={rankedOutcome.masteredAfter} size="xs" showCount />
+                  <RankBadge masteredCount={rankedOutcome.masteredAfter} size="xs" showCount singleLang />
                 </div>
                 {onOpenLeaderboard && (
                   <button
@@ -295,15 +295,21 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                           : `${rankedOutcome.winsDelta}`}
                     </span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1">
-                    {Array.from({ length: RANKING_RULES.WINS_PER_TITLE }).map((_, idx) => (
-                      <div
-                        key={idx}
-                        className={`h-2 rounded-sm border border-[#0B0E18] ${
-                          idx < rankedOutcome.winsInTitleAfter ? 'bg-[#22C55E]' : 'bg-[#1E2742]'
-                        }`}
-                      />
-                    ))}
+                  <div className="flex items-center justify-between gap-1 px-0.5">
+                    {Array.from({ length: RANKING_RULES.WINS_PER_TITLE }).map((_, idx) => {
+                      const lit = idx < rankedOutcome.winsInTitleAfter;
+                      return (
+                        <img
+                          key={idx}
+                          src={lit ? WIN_GEM_ACTIVE_URL : WIN_SOCKET_EMPTY_URL}
+                          alt=""
+                          draggable={false}
+                          className={`w-5 h-5 sm:w-6 sm:h-6 object-contain select-none ${
+                            lit ? 'drop-shadow-[0_0_6px_rgba(34,197,94,0.85)]' : 'opacity-90'
+                          }`}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
 
