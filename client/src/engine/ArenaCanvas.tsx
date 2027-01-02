@@ -3,6 +3,7 @@ import { Application, Assets, ColorMatrixFilter, Container, Graphics, Sprite, Te
 import type { ArenaDef, CharacterDef } from '@shared/types';
 import { clampCanvasDimensions, getSafeCanvasDpr } from '../services/iosSafari';
 import { CombatAIController, GROUND_Y, STAGE_H, STAGE_W } from './CombatAI';
+import { HD_BG_VER, resolveBgAssetUrl, toLocalBgAssetFallback } from '../services/bgAssetUrl';
 
 interface ArenaCanvasProps {
   arena: ArenaDef;
@@ -15,7 +16,7 @@ interface ArenaCanvasProps {
 
 const FIGHTER_DISPLAY_H = 490;
 
-const ARENA_ASSET_VER = 'v=9';
+const ARENA_ASSET_VER = HD_BG_VER;
 
 function toPublicPath(p: string, bust = false) {
   const base = p.startsWith('/') ? p : `/${p}`;
@@ -116,15 +117,21 @@ export const ArenaCanvas: React.FC<ArenaCanvasProps> = ({
       window.visualViewport?.addEventListener('resize', syncViewport, { passive: true });
 
       // Load textures with WebGL2 mipmaps + anisotropic filtering so downscaled arenas & fighters stay razor-sharp on PC web!
-      const loadCrispTex = (url: string, fallback: Texture, bust = false) =>
-        Assets.load<Texture>({
-          src: toPublicPath(url, bust),
-          data: { autoGenerateMipmaps: true, scaleMode: 'linear', maxAnisotropy: 8 },
-        }).catch(() => fallback);
+      const loadCrispTex = (url: string, fallback: Texture, bust = false, useBgCdn = false) => {
+        const resolved = useBgCdn ? resolveBgAssetUrl(url, bust) : toPublicPath(url, bust);
+        const texData = { autoGenerateMipmaps: true, scaleMode: 'linear' as const, maxAnisotropy: 8 };
+        return Assets.load<Texture>({ src: resolved, data: texData }).catch(() => {
+          const localFallback = toLocalBgAssetFallback(resolved);
+          if (localFallback) {
+            return Assets.load<Texture>({ src: localFallback, data: texData }).catch(() => fallback);
+          }
+          return fallback;
+        });
+      };
 
       const vfxUrls = Array.from(new Set([...p1Char.vfx, ...p2Char.vfx].filter(Boolean)));
       const [bgTex, p1Tex, p2Tex, ...loadedVfx] = await Promise.all([
-        loadCrispTex(arena.image, Texture.WHITE, true),
+        loadCrispTex(arena.image, Texture.WHITE, true, true),
         loadCrispTex(p1Char.image, Texture.WHITE, true),
         loadCrispTex(p2Char.image, Texture.WHITE, true),
         ...vfxUrls.map((u) => loadCrispTex(u, Texture.EMPTY, false)),

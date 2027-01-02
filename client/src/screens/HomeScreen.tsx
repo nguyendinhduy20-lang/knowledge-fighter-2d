@@ -28,7 +28,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     <div className="relative flex-1 flex flex-col justify-between overflow-hidden bg-[#151B2E]">
       {/* Subtle UI GAME Background veiled with dark Neo-Comic Pop charcoal + Ben-Day Halftone */}
       <img
-        src={`${UI_BG}/bg_mode_select.webp`}
+        src={`${UI_BG}/bg_mode_select.webp?v=12`}
         alt=""
         className="absolute inset-0 w-full h-full object-cover opacity-26"
       />
@@ -105,7 +105,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           >
             <div className="mobile-home-card-inner relative flex-1 rounded-lg sm:rounded-xl bg-[#0E1322] border-[2.5px] sm:border-[3.5px] border-[#0B0E18] overflow-hidden p-[clamp(8px,min(2.2vw,3vh),46px)] flex flex-col justify-between min-h-0">
               <img
-                src={`${MODE_BGS}/offline.webp`}
+                src={`${MODE_BGS}/offline.webp?v=12`}
                 alt={t('Chế độ Đấu với Máy Offline', 'Offline vs AI Mode')}
                 className="pointer-events-none absolute inset-0 w-full h-full object-cover object-[70%_center] transition-transform duration-300 group-hover:scale-105"
               />
@@ -173,7 +173,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           >
             <div className="mobile-home-card-inner relative flex-1 rounded-lg sm:rounded-xl bg-[#0E1322] border-[2.5px] sm:border-[3.5px] border-[#0B0E18] overflow-hidden p-[clamp(8px,min(2.2vw,3vh),46px)] flex flex-col justify-between min-h-0">
               <img
-                src={`${MODE_BGS}/online.webp`}
+                src={`${MODE_BGS}/online.webp?v=12`}
                 alt={t('Chế độ Đấu Online PvP 1vs1', 'Online PvP 1vs1 Mode')}
                 className="pointer-events-none absolute inset-0 w-full h-full object-cover object-[58%_center] transition-transform duration-300 group-hover:scale-105"
               />

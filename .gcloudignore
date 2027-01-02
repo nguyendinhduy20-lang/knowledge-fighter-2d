@@ -19,3 +19,6 @@ capacitor.config.json
 *.d.ts
 *.tsbuildinfo
 *.log
+# HD 2280x1080 arenas & loading themes served from GitHub Pages CDN on Web (bundled offline in Android PAD)
+dist/client/assets/fields/*/arenas/
+dist/client/assets/update2/loading/themes/

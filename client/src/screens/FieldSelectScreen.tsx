@@ -41,7 +41,7 @@ export const FieldSelectScreen: React.FC<FieldSelectScreenProps> = ({
     <div className="mobile-select-shell relative flex-1 flex flex-col justify-between px-2.5 sm:px-6 py-[clamp(5px,1vh,12px)] overflow-hidden bg-[#151B2E]">
       {/* Mode-specific Neo-Comic Pop Background (Offline Dojo / Online PvP Arena) + Halftone Veil */}
       <img
-        src={`${MODE_BGS}/${mode === 'online' ? 'online' : 'offline'}.webp`}
+        src={`${MODE_BGS}/${mode === 'online' ? 'online' : 'offline'}.webp?v=12`}
         alt=""
         className="absolute inset-0 w-full h-full object-cover opacity-32"
       />

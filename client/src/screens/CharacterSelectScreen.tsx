@@ -119,7 +119,7 @@ export const CharacterSelectScreen: React.FC<CharacterSelectScreenProps> = ({
   return (
     <div className="mobile-select-shell relative flex-1 flex flex-col p-2 sm:p-3.5 gap-1.5 sm:gap-2.5 overflow-hidden bg-[#151B2E]">
       <img
-        src={`${UI_BG}/bg_fighter_select.webp`}
+        src={`${UI_BG}/bg_fighter_select.webp?v=12`}
         alt=""
         className="absolute inset-0 w-full h-full object-cover opacity-26"
       />

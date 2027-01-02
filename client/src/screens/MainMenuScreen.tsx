@@ -162,7 +162,7 @@ const SegmentedAudioSlider: React.FC<SegmentedSliderProps> = ({
   );
 };
 
-const MENU_VER = 'v=9';
+const MENU_VER = 'v=12';
 
 export const MainMenuScreen: React.FC<MainMenuScreenProps> = ({ onEnterGame, onSyncMutedState }) => {
   const { profile, isGuest, syncing, signInWithGoogle, signOut, authError, clearAuthError, standaloneUrl } =

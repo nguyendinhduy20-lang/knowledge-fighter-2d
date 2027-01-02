@@ -13,7 +13,7 @@ import {
 import type { Language } from '@shared/i18n';
 import { useLanguage } from '../services/LanguageContext';
 
-export const RANK_ASSET_VER = 'v=1';
+export const RANK_ASSET_VER = 'v=2';
 export const RANK_HERO_BANNER_URL = `/assets/ranking/banner/ranked_mode_banner_21x9.webp?${RANK_ASSET_VER}`;
 
 const RANK_VISUAL_META: Record<RankTierId, { accent: string; glow: string }> = {

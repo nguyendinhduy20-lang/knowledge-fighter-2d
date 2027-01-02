@@ -97,12 +97,27 @@ export const SharpCanvasImage: React.FC<SharpCanvasImageProps> = ({
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dstW, dstH);
     };
 
+    let triedFallback = false;
     const img = new Image();
     img.decoding = 'async';
+    if (/^https?:\/\//i.test(src)) {
+      img.crossOrigin = 'anonymous';
+    }
     img.onload = () => {
       if (cancelled) return;
       imgRef.current = img;
       drawSharp();
+    };
+    img.onerror = () => {
+      if (cancelled || triedFallback) return;
+      if (/^https?:\/\//i.test(src)) {
+        const idx = src.indexOf('/assets/');
+        if (idx >= 0) {
+          triedFallback = true;
+          img.crossOrigin = null;
+          img.src = src.slice(idx);
+        }
+      }
     };
     img.src = src;
     if (img.complete && img.naturalWidth > 0) {

@@ -366,7 +366,7 @@ export const MissionsScreen: React.FC<MissionsScreenProps> = ({ onBack, onQuickN
     >
       {/* Official 19:9 Persona 5 / Comic Split Background */}
       <img
-        src={`${ASSETS}/backgrounds/missions_bg_19x9_2280x1080.webp`}
+        src={`${ASSETS}/backgrounds/missions_bg_19x9_2280x1080.webp?v=12`}
         alt=""
         draggable={false}
         className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"

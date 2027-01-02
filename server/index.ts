@@ -93,6 +93,13 @@ if (fs.existsSync(distClient)) {
     }),
   );
 
+  // Fallback redirect for HD 2280x1080 arenas & loading themes offloaded to GitHub Pages CDN on Cloud Run
+  const bgCdnBase = (process.env.BG_CDN_BASE || 'https://nguyendinhduy20-lang.github.io/knowledge-fighter-2d').replace(/\/+$/, '');
+  app.get(/^\/assets\/(fields\/[a-z0-9_-]+\/arenas\/[a-z0-9_.-]+\.webp|update2\/loading\/themes\/[a-z0-9_.-]+\.webp)$/i, (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.redirect(302, `${bgCdnBase}${req.originalUrl}`);
+  });
+
   // Serve lossless pre-compressed .json.gz for both Vietnamese (/data/questions/) and English (/data/questions_en/) question banks
   const serveCompressedQuestionDir = (subDir: 'questions' | 'questions_en') => {
     app.get(`/data/${subDir}/:file`, (req, res, next) => {

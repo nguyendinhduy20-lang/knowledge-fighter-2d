@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { soundEngine } from '../engine/SoundEngine';
 import { SharpCanvasImage } from '../components/SharpCanvasImage';
 import { useLanguage } from '../services/LanguageContext';
+import { HD_BG_VER, resolveBgAssetUrl } from '../services/bgAssetUrl';
 
 interface LoadingThemeSlide {
   slug: string;
@@ -13,7 +14,7 @@ interface LoadingThemeSlide {
   tipEn: string;
 }
 
-const ASSET_VER = 'v=11';
+const ASSET_VER = HD_BG_VER;
 
 const LOADING_THEMES: LoadingThemeSlide[] = [
   {
@@ -281,9 +282,12 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
   // Preload the 4 selected loading slides, all Main Menu assets, and all studio SFX buffers into RAM
   useEffect(() => {
     void soundEngine.preloadAllSfx();
-    const urls = [...slides.map((s) => s.image), ...PRELOAD_MENU_URLS];
+    const urls = [...slides.map((s) => resolveBgAssetUrl(s.image)), ...PRELOAD_MENU_URLS];
     for (const url of urls) {
       const img = new Image();
+      if (/^https?:\/\//i.test(url)) {
+        img.crossOrigin = 'anonymous';
+      }
       img.src = url;
     }
   }, [slides]);
@@ -342,7 +346,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ catalogReady, onCo
         {slides.map((slide, idx) => (
           <SharpCanvasImage
             key={slide.slug}
-            src={slide.image}
+            src={resolveBgAssetUrl(slide.image)}
             alt={isEn ? slide.nameEn : slide.name}
             className="absolute inset-0 w-full h-full transition-opacity duration-700 ease-out"
             style={{

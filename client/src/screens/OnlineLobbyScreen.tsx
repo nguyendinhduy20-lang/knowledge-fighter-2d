@@ -53,7 +53,7 @@ interface ReportDraft {
   messageText?: string;
 }
 
-const MODE_ONLINE_BG = '/assets/neo_comic/modes/online.webp';
+const MODE_ONLINE_BG = '/assets/neo_comic/modes/online.webp?v=12';
 
 const QUICK_CHIPS_VI = [
   'Đấu Văn hóa VN nhé?',

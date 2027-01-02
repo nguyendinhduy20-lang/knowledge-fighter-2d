@@ -67,7 +67,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
     <div className="relative flex-1 flex items-center justify-center px-[2%] sm:px-[3%] py-[1.4%] sm:py-[2%] overflow-hidden bg-[#151B2E]">
       {/* Subtle UI GAME Background + Halftone + Victory Speed Lines */}
       <img
-        src={`${UI_BG}/${summary.won ? 'bg_victory.webp' : 'bg_defeat.webp'}`}
+        src={`${UI_BG}/${summary.won ? 'bg_victory.webp' : 'bg_defeat.webp'}?v=12`}
         alt=""
         className="absolute inset-0 w-full h-full object-cover opacity-28"
       />

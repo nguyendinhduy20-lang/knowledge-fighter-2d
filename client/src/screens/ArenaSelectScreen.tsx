@@ -5,6 +5,7 @@ import { useProfile } from '../services/ProfileContext';
 import { useLanguage } from '../services/LanguageContext';
 import { soundEngine } from '../engine/SoundEngine';
 import { SharpCanvasImage } from '../components/SharpCanvasImage';
+import { HD_BG_VER, resolveBgAssetUrl, toLocalBgAssetFallback } from '../services/bgAssetUrl';
 
 interface ArenaSelectScreenProps {
   catalog: Catalog;
@@ -126,7 +127,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
   return (
     <div className="mobile-select-shell relative flex-1 flex flex-col gap-1.5 sm:gap-2.5 p-2 sm:p-4 overflow-hidden bg-[#151B2E]">
       <img
-        src={`${UI_BG}/bg_arena_select.webp`}
+        src={`${UI_BG}/bg_arena_select.webp?${HD_BG_VER}`}
         alt=""
         className="absolute inset-0 w-full h-full object-cover opacity-26"
       />
@@ -164,7 +165,7 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
       {preview && (
         <div className="mobile-arena-hero relative z-10 h-[38%] min-h-[92px] lg:h-[44%] lg:min-h-[168px] rounded-xl sm:rounded-2xl overflow-hidden border-[2.5px] sm:border-[4px] border-[#0B0E18] shadow-[4px_4px_0_#0B0E18] sm:shadow-[8px_8px_0_#0B0E18] bg-[#0B0E18] shrink-0">
           <SharpCanvasImage
-            src={`/${preview.image}?v=9`}
+            src={resolveBgAssetUrl(preview.image, true)}
             alt={preview.name}
             className="w-full h-full"
             filter={previewPlayable ? undefined : 'grayscale(65%) brightness(70%)'}
@@ -315,8 +316,17 @@ export const ArenaSelectScreen: React.FC<ArenaSelectScreenProps> = ({
             >
               <div className="relative w-full aspect-[19/9] shrink-0 bg-[#0B0E18] border-b-[3px] border-[#0B0E18]">
                 <img
-                  src={`/${a.thumb}`}
+                  src={resolveBgAssetUrl(a.thumb, true)}
                   alt={a.name}
+                  loading="eager"
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    const fb = toLocalBgAssetFallback(el.src);
+                    if (fb && el.dataset.fb !== '1') {
+                      el.dataset.fb = '1';
+                      el.src = fb;
+                    }
+                  }}
                   className={`w-full h-full object-cover ${playable ? '' : 'grayscale opacity-50'}`}
                 />
                 {!playable && (

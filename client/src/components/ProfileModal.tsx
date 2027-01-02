@@ -102,7 +102,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     <div className="mobile-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E18]/82 p-2 sm:p-4">
       <div className="mobile-modal-shell relative comic-panel-lg rounded-2xl w-[min(96%,1540px)] max-h-[94dvh] flex flex-col overflow-hidden bg-[#151B2E]">
         <img
-          src="/assets/ui_pack/bg/bg_player_profile.webp"
+          src="/assets/ui_pack/bg/bg_player_profile.webp?v=12"
           alt=""
           className="absolute inset-0 w-full h-full object-cover opacity-18 pointer-events-none"
         />
